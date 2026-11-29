@@ -39,6 +39,7 @@ function appareil(opts = {}) {
       indexNames: { contains: (n) => idb.index === n },
       createIndex(nom, chemin, o) { idb.index = nom; idb.indexInfos = { chemin, o }; },
       get(k) { const q = {}; const fin = reqs(); asynchrone(() => { q.result = idb.magasin.get(k); if (q.onsuccess) q.onsuccess(); fin(); }); return q; },
+      delete(k) { const q = {}; const fin = reqs(); asynchrone(() => { idb.magasin.delete(k); if (q.onsuccess) q.onsuccess(); fin(); }); return q; },
       put(v, k) { const q = {}; const fin = reqs(); idb.ecritures.push(k); asynchrone(() => { idb.magasin.set(k, v); if (q.onsuccess) q.onsuccess(); fin(); }); return q; },
       openCursor(plage) {
         const q = {}; const fin = reqs();
@@ -295,6 +296,37 @@ assert.equal(texte(Buffer.from((await serveur()).find((f) => f.nom === "tentacle
   assert.equal(r.length, 1); assert.equal(r[0].keepalive, true, "fetch keepalive");
   assert.deepEqual(r[0].corps.fichiers.map((f) => f.nom), ["tentacle.s00"], "seulement l'autosave");
   assert.ok(p.ecouteurs["document:visibilitychange"], "aussi à la mise en arrière-plan");
+}
+
+/* 8b. « Recommencer la partie » fait ailleurs (Norman, 2026-11-29 : « le bandeau apparaît constamment, Reprendre ici ne fait rien ») : un appareil qui a encore l'ANCIENNE partie renvoyait un conflit sans issue à chaque tour
+   (le serveur refuse pour toujours ce qui date d'avant l'effacement, même avec « force »). Il abandonne maintenant ces vieux fichiers, sans bandeau ; si l'horloge de l'appareil est décalée (on n'est pas sûr), rien n'est supprimé. */
+{
+  const vieux = appareil({ init: { ...base } });
+  poser(vieux, "tentacle.s00", "ancienne-partie", T0 + 2000);
+  await vieux.S.reprendre(JEU); vieux.S.suivre(JEU);
+  await tour(vieux);
+  assert.equal(vieux.S.etat.conflit, false);
+  await idleScummvmSauvegardesTraiterV1(sql, "norman@x.fr", { action: "effacer", jeu: "dott" }, { autorise: async () => true });   /* « Recommencer la partie » depuis un autre appareil */
+  poser(vieux, "tentacle.s00", "ancienne-partie-2", T0 + 3000);   /* l'ancienne partie change encore un peu : à envoyer, mais plus ancienne que l'effacement */
+  vieux.S.etat.dernierTs = {};
+  await tour(vieux);
+  assert.equal(vieux.S.etat.conflit, false, "aucun conflit sans issue");
+  assert.ok(!vieux.elements.some((e) => e.className === "scv-sync-msg" && e.parentNode), "aucun bandeau affiché");
+  assert.equal(fichierLocal(vieux, "tentacle.s00"), undefined, "l'ancienne partie est abandonnée sur cet appareil");
+  assert.ok(vieux.idb.magasin.get("/home/web_user/scummvm.ini"), "les autres fichiers de l'appareil restent");
+  const avant = ecritures(vieux).length;
+  await tour(vieux);
+  assert.equal(ecritures(vieux).length, avant, "plus rien n'est renvoyé en boucle");
+  assert.equal((await serveur()).length, 0, "le serveur ne ressuscite rien");
+  /* horloge d'appareil douteuse : le fichier est RÉCENT (après l'effacement) mais l'écart annoncé le fait paraître périmé : on ne supprime rien, le conflit est signalé */
+  const douteux = appareil({ init: { ...base }, jeton: "jeton-a" });
+  douteux.hote.ecart = -7200_000;   /* le pont croit l'appareil en avance de 2 h */
+  await douteux.S.reprendre(JEU); douteux.S.suivre(JEU);
+  poser(douteux, "tentacle.s00", "partie-neuve", Date.now() - 5);
+  await tour(douteux);
+  assert.equal(douteux.S.etat.conflit, true, "doute : conflit signalé, rien n'est supprimé");
+  assert.ok(fichierLocal(douteux, "tentacle.s00"), "le fichier récent est conservé");
+  for (const A of [vieux, douteux]) A.timers.length = 0;
 }
 
 /* 9. aucune donnée de sauvegarde dans les journaux (tous les appareils) ; branchement dans la page ; dictionnaire anglais ; index.html */

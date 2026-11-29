@@ -85,10 +85,11 @@ export async function idleScummvmSauvegardesTraiterV1(sql, compte, corps, ctx = 
   /* décision par fichier, sans rien écrire encore */
   const aEcrire = [];
   const conflits = [];
+  const perimes = [];   /* sous-ensemble de `conflits` : fichiers antérieurs à « Recommencer » (le client les abandonne au lieu d'afficher un conflit sans issue) */
   const eff = sqlRows(sql.exec("SELECT effacee_ms FROM idle_scummvm_effacements WHERE compte=? AND jeu=?", email, jeu))[0];
   const effaceeMs = eff ? Number(eff.effacee_ms) : 0;
   for (const f of entrants) {
-    if (f.maj < effaceeMs) { conflits.push(f.nom); continue; }   /* partie antérieure à « Recommencer » : jamais ressuscitée */
+    if (f.maj < effaceeMs) { conflits.push(f.nom); perimes.push(f.nom); continue; }   /* partie antérieure à « Recommencer » : jamais ressuscitée */
     const ex = existants.get(f.nom);
     if (!ex) { aEcrire.push(f); continue; }
     if (force) { aEcrire.push(f); continue; }
@@ -107,5 +108,5 @@ export async function idleScummvmSauvegardesTraiterV1(sql, compte, corps, ctx = 
     sql.exec("INSERT INTO idle_scummvm_sauvegardes(compte,jeu,nom,donnees,maj,taille) VALUES(?,?,?,?,?,?) ON CONFLICT(compte,jeu,nom) DO UPDATE SET donnees=excluded.donnees,maj=excluded.maj,taille=excluded.taille", email, jeu, f.nom, f.donnees, f.maj, f.donnees.length);
   }
   const etat = [...apres.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([nom, v]) => ({ nom, maj: v.maj }));
-  return { ok: true, fichiers: etat, conflits, maintenant };
+  return { ok: true, fichiers: etat, conflits, perimes, effaceeMs, maintenant };
 }

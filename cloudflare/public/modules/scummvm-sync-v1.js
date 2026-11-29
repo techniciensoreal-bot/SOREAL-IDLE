@@ -230,7 +230,7 @@
       r.fichiers.forEach(function(d){
         if(!d||!nomValide(d.nom,etat.cible)||!Number.isInteger(d.maj))return;
         const l=locaux.get(d.nom);
-        if(!l||d.maj>majLocal(l)+TOLERANCE_MS){signalerConflit();return;}
+        if(!l||d.maj>majLocal(l)+TOLERANCE_MS){try{diag({ev:'conflit',via:'verifier',nom:d.nom,local:l?majLocal(l):null,distant:d.maj,ecart:Math.round(ecart())});}catch(_e){}signalerConflit();return;}
         etat.connu[d.nom]=d.maj;
         if(Math.abs(d.maj-majLocal(l))<=TOLERANCE_MS)etat.dernierTs[d.nom]=l.ts;
       });
@@ -254,9 +254,37 @@
       return e;
     })};
   }
+  /*
+   * Fichiers plus anciens que le dernier « Recommencer la partie » du compte (Norman, 2026-11-29 : « le bandeau Partie reprise sur un autre appareil apparaît constamment, et Reprendre ici ne fait rien »). Le serveur ne les accepte JAMAIS
+   * (même avec « Reprendre ici » : il ne ressuscite pas une partie effacée) : l'appareil qui avait encore l'ancienne partie renvoyait donc un conflit à chaque tour, sans issue. Ils sont maintenant abandonnés sur CET appareil, à condition d'en être sûr :
+   * la date du fichier, recalée avec l'horloge du serveur lue dans la MÊME réponse, doit aussi précéder l'effacement (sinon c'est une horloge d'appareil décalée : on ne supprime rien et le conflit reste signalé).
+   */
+  function abandonnerPerimes(liste,perimes,r){
+    try{
+      const effacee=Number(r.effaceeMs),maintenant=Number(r.maintenant);
+      const decalage=Number.isFinite(maintenant)&&maintenant>0?maintenant-Date.now():ecart();
+      const sures=[];
+      liste.forEach(function(x){
+        if(perimes.indexOf(x.nom)<0)return;
+        if(Number.isFinite(effacee)&&x.f.ts+decalage<effacee-5000)sures.push(x);
+      });
+      if(sures.length<perimes.length){signalerConflit();return;}
+      const noms=sures.map(function(x){return x.nom;});
+      effacerLocaux(etat.cible,noms).then(function(ok){
+        if(!ok){signalerConflit();return;}
+        sures.forEach(function(x){etat.dernierTs[x.nom]=x.f.ts;});
+        etat.conflit=false;etat.force=false;messageConflit(false);
+        try{diag({ev:'perimes-abandonnes',noms:noms});}catch(_e){}
+      });
+    }catch(_e){signalerConflit();}
+  }
   function appliquerReponse(liste,r){
     if(!r||r.ok!==true)return false;
-    if(Array.isArray(r.conflits)&&r.conflits.length){signalerConflit();return true;}
+    const perimes=Array.isArray(r.perimes)?r.perimes:[];
+    const vrais=(Array.isArray(r.conflits)?r.conflits:[]).filter(function(n){return perimes.indexOf(n)<0;});
+    try{if(vrais.length||perimes.length)diag({ev:'conflit',via:'ecrire',vrais:vrais,perimes:perimes,effaceeMs:r.effaceeMs,force:etat.force});}catch(_e){}
+    if(vrais.length){signalerConflit();return true;}
+    if(perimes.length){abandonnerPerimes(liste,perimes,r);}
     const serveur={};
     (Array.isArray(r.fichiers)?r.fichiers:[]).forEach(function(f){if(f&&f.nom)serveur[f.nom]=f.maj;});
     liste.forEach(function(x){
@@ -312,7 +340,7 @@
   /* --- « Recommencer la partie » (Norman, 2026-11-23) : le serveur efface d'abord (toutes les sauvegardes du compte pour ce jeu + date d'effacement : un autre appareil ne peut plus ressusciter l'ancienne partie),
      puis seulement ensuite les fichiers de saves/ du jeu dans IndexedDB (la base n'est ni créée ni supprimée). Serveur injoignable : RIEN n'est effacé localement. Résout { ok:true } ou { ok:false, message }. --- */
   const TEXTE_ERREUR_EFFACER='Impossible d’effacer pour l’instant, réessaie.';
-  function effacerLocaux(cible){
+  function effacerLocaux(cible,noms){
     return ouvrir(false).then(function(db){
       if(!db)return true;   /* pas de base : rien à effacer */
       return new Promise(function(resolve){
@@ -328,7 +356,7 @@
           cur.onsuccess=function(){
             const c=cur.result;
             if(!c)return;
-            if(nomValide(String(c.key).slice(DOSSIER.length),cible))st.delete(c.key);
+            const n=String(c.key).slice(DOSSIER.length);if(nomValide(n,cible)&&(!noms||noms.indexOf(n)>=0))st.delete(c.key);
             c.continue();
           };
         }catch(_e){clore();}
