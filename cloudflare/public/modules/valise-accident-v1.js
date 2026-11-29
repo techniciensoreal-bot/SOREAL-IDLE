@@ -18,6 +18,10 @@
   var NIVEAU_MAX=5,SEUIL_COURSE=16,JOUR_MS=24*3600*1000;
   var CLE='soreal_idle_vomi_v1',CLE_PROCHAIN='soreal_idle_valise_prochain_vomi_v1',CLE_DOIGT='soreal_idle_vomi_doigt_vu_v1';
   var niveau=0,suivi=null,ignorerClicJusqua=0,dernierControle=0,repliquesEnAttente=false;
+  /* La valise brille quelques minutes une fois nettoyée, comme le Coffre (Norman, 2026-11-29 : « la valise doit aussi briller quand on la nettoie »). */
+  var DUREE_BRILLE_MS=4*60*1000,CLE_BRILLE='soreal_idle_valise_brille_v1',brilleJusqua=0;
+  (function(){try{brilleJusqua=Number(localStorage.getItem(CLE_BRILLE))||0;}catch(_e){}})();
+  function sauverBrille(){try{localStorage.setItem(CLE_BRILLE,String(Math.round(brilleJusqua)));}catch(_e){}}
 
   /* ---------- mémoire (liée au compte : clés soreal_idle_) ---------- */
   function sauver(){try{localStorage.setItem(CLE,JSON.stringify({niveau:niveau}));}catch(_e){}}
@@ -119,6 +123,13 @@
       '.aide-main-v1{position:fixed;z-index:9000;width:62px;height:72px;margin:-36px 0 0 -31px;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));animation:aideMain 1.1s ease-in-out infinite}',
       '.aide-main-v1 svg{display:block;width:100%;height:100%;overflow:visible;transform:rotate(180deg)}',
       '.aide-main-v1.vers-haut svg{transform:none}',
+      /* la valise brille une fois le vomi nettoyé (même éclat que le Coffre : halo doré qui respire + étoiles) */
+      '@keyframes vlBrille{0%,100%{opacity:.5}50%{opacity:1}}',
+      '@keyframes vlEtoile{0%,100%{opacity:0;transform:scale(.2) rotate(0deg)}50%{opacity:1;transform:scale(1) rotate(45deg)}}',
+      '.vl-brille-v1{position:absolute;inset:-8px;pointer-events:none;z-index:6;background:radial-gradient(ellipse at 50% 55%,rgba(255,236,140,.6),rgba(255,220,90,.22) 55%,transparent 72%);animation:vlBrille 2.6s ease-in-out infinite}',
+      '.vl-brille-v1 i{position:absolute;font-style:normal;font-size:24px;line-height:1;color:#fff6b0;text-shadow:0 0 6px #ffd84a,0 0 14px #ffbf1f,0 0 22px #ffbf1f;opacity:0;animation:vlEtoile 2.2s ease-in-out infinite}',
+      '.vl-bete.vl-brille{position:relative}',
+      '@media (prefers-reduced-motion:reduce){.vl-brille-v1,.vl-brille-v1 i{animation:none;opacity:.8}}',
       '@media (prefers-reduced-motion:reduce){.vl-flaque-v1,.vl-flaque-v1 i,.vl-doigt-v1,.aide-main-v1,.vl-section .vl-bete.vl-vomit{animation:none;opacity:1}}'
     ];
     for(var n=0;n<=NIVEAU_MAX;n+=1)css.push('.vl-bete[data-vomi="'+n+'"] .vl-vomi-svg{opacity:'+(n/NIVEAU_MAX).toFixed(2)+'}');
@@ -196,6 +207,20 @@
     var d=document.querySelector('.vl-doigt-v1');if(d&&d.parentNode)d.parentNode.removeChild(d);
   }
   /* remet en place l'état (flaque, coulures, main) : appelé après chaque redessin et toutes les 1,5 s */
+  /* ---------- la valise brille ---------- */
+  function majBrille(){
+    var b=document.querySelector('.vl-brille-v1');
+    if(Date.now()>=brilleJusqua||niveau>0){if(b&&b.parentNode)b.parentNode.removeChild(b);return;}
+    if(b)return;
+    var el=bete();if(!el)return;
+    style();
+    b=document.createElement('span');
+    b.className='vl-brille-v1';b.setAttribute('aria-hidden','true');b.setAttribute('data-morph-garder','');
+    var h='';
+    for(var k=0;k<9;k+=1)h+='<i style="left:'+Math.round(6+Math.random()*80)+'%;top:'+Math.round(4+Math.random()*78)+'%;animation-delay:'+(k*.31).toFixed(2)+'s;font-size:'+(16+Math.round(Math.random()*14))+'px">✦</i>';
+    b.innerHTML=h;
+    el.appendChild(b);
+  }
   function majFlaque(){
     var el=bete();
     var fl=document.querySelector('.vl-flaque-v1'),fd=document.querySelector('.vl-flaque-fond-v1');
@@ -248,12 +273,12 @@
     return true;
   }
   function horsEcran(){
-    niveau=NIVEAU_MAX;sauver();
+    niveau=NIVEAU_MAX;sauver();brilleJusqua=0;sauverBrille();
     repliquesEnAttente=true;
     majFlaque();
   }
   function nettoyer(){
-    niveau=0;sauver();majFlaque();
+    niveau=0;sauver();brilleJusqua=Date.now()+DUREE_BRILLE_MS;sauverBrille();majFlaque();majBrille();
   }
   /* La valise existe pour ce joueur (il a un Coffre) : sinon rien ne se passe */
   function coffreExiste(){
@@ -316,6 +341,7 @@
     if(n&&niveau>0){
       retirerDoigt();   /* une vraie frottée : la main a rempli son rôle */
       var elVomi=bete();niveau-=1;sauver();majFlaque();clic();
+      if(niveau<=0){brilleJusqua=Date.now()+DUREE_BRILLE_MS;sauverBrille();majBrille();}   /* nettoyée : la valise brille */
       if(niveau<=0){try{var prime=window.__SOREAL_IDLE_NETTOYAGE_AP_V1__;if(prime)prime.reclamer('valise',elVomi);}catch(_e){}}   /* vomi nettoyé : de 1 à 100 AP (très rarement 5 000), qui s'envolent de la Valise (Norman, 2026-10-29) */
     }
   },true);
@@ -369,12 +395,13 @@
   }
 
   (window.__SOREAL_IDLE_MORPH_ATTRIBUTS_GARDES_V1__=window.__SOREAL_IDLE_MORPH_ATTRIBUTS_GARDES_V1__||[]).push('data-vomi');
-  (window.__SOREAL_IDLE_APRES_REDESSIN_V1__=window.__SOREAL_IDLE_APRES_REDESSIN_V1__||[]).push(function(){majFlaque();});
+  (window.__SOREAL_IDLE_APRES_REDESSIN_V1__=window.__SOREAL_IDLE_APRES_REDESSIN_V1__||[]).push(function(){majFlaque();majBrille();});
 
   setInterval(function(){
     if((document.documentElement&&document.documentElement.classList&&document.documentElement.classList.contains&&document.documentElement.classList.contains('soreal-anim-coffre')))return;
     verifier();
     if(niveau>0)majFlaque();
+    majBrille();
     /* accident survenu hors de vue : les répliques sortent la première fois que la valise est entièrement à l'écran */
     if(repliquesEnAttente&&!document.hidden&&entierementVisible()){repliquesEnAttente=false;repliques();}
     majMain();
@@ -385,5 +412,5 @@
   window.__SOREAL_IDLE_VALISE_ACCIDENT_V1__={vomir:vomir,horsEcran:horsEcran,nettoyer:nettoyer,niveau:function(){return niveau;},majMain:majMain,verifier:verifier};
   window.__valiseVomirIdleV1__=vomir;   /* essais */
   style();
-  setTimeout(function(){majFlaque();majMain();},400);
+  setTimeout(function(){majFlaque();majBrille();majMain();},400);
 })();
