@@ -20,10 +20,20 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'7.3',
+    courante:'7.4',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'7.4',
+        nom:'Barème d’Énigmes',
+        date:'2026-11-29',
+        groupes:[
+          {menu:'scummvm', titre:'Énigmes', points:[
+            'Énigmes : le barème d’AP de Day of the Tentacle est corrigé pour qu’une partie menée jusqu’au bout atteigne bien le maximum ; l’AP déjà gagné est recalculé une fois sur ce barème.'
+          ]}
+        ]
+      },
       {
         version:'7.3',
         nom:'Chrono des défis',

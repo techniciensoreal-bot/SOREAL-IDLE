@@ -80,6 +80,41 @@ export function idleScummvmReinitialiserV1(state, payload) {
   if (retire > 0 && state.currencies) state.currencies.ap = Math.max(0, nombre(state.currencies.ap) - retire);
   return { retire, ap: 0, ignore: retire === 0 };
 }
+/*
+ * COURBE D'UN JEU RECALÉE (Norman, 2026-11-29 : « j'ai absolument tout fait et je suis à 348 découvertes, il faut que ce chiffre soit le maximum » ; « calcule les AP que Saka a déjà débloqués et mets-les à jour en fonction de ce qu'il aurait réellement dû recevoir »).
+ * Le catalogue (jeux.json sur R2) donnait 400 unités pour une partie complète ; la partie de Norman, menée jusqu'au bout sans rien oublier, en compte 348 (48 objets et 300 indicateurs : le reste du lecteur,
+ * dont des indicateurs de Maniac Mansion absent de notre version, ne se déclenche jamais). Le catalogue passe à 348 et le moteur recale UNE FOIS, pour chaque joueur déjà crédité, l'AP du jeu sur la courbe
+ * du catalogue actuel : AP crédité = F(unités déjà vues), l'écart (positif ou négatif) est appliqué à l'AP du joueur (jamais sous 0), le bonus de fin est offert si la partie est complète. Repère : `courbe` = nombre
+ * d'unités de référence de l'enregistrement (écrit à chaque crédit) ; la fonction ne touche que les enregistrements SANS repère (antérieurs à ce correctif) et le pose. Mêmes valeurs que jeux.json (test idle-scummvm-courbe-recalee-v1).
+ */
+export const IDLE_SCUMMVM_COURBES_V1 = { dott: { plafond: 150000, reference: 348, croissance: 100, bonus: 50000 } };
+/* AP cumulé après n unités : F(n) = limite × (r^n − 1) / (r^N − 1), r = croissance^(1/(N−1)) ; n ≥ N : la limite (même formule que idleScummvmProgresV1). */
+function courbeCumulV1(n, limite, reference, croissance) {
+  if (n >= reference) return limite;
+  const r = Math.pow(croissance, 1 / (reference - 1));
+  return Math.floor(limite * (Math.pow(r, n) - 1) / (Math.pow(r, reference) - 1));
+}
+export function idleScummvmRebaserCourbesV1(state) {
+  if (!apActifV1) return false;
+  const jeux = state && state.systems && state.systems.scummvm && state.systems.scummvm.data && state.systems.scummvm.data.jeux;
+  if (!jeux || typeof jeux !== "object") return false;
+  const entier = (v) => Math.max(0, Math.floor(Number.isFinite(Number(v)) ? Number(v) : 0));
+  let change = false;
+  for (const id of Object.keys(IDLE_SCUMMVM_COURBES_V1)) {
+    const c = IDLE_SCUMMVM_COURBES_V1[id], j = jeux[id];
+    if (!j || typeof j !== "object" || Array.isArray(j.ordre) || j.courbe !== undefined) continue;   /* seulement les enregistrements d'AVANT ce repère (un crédit récent le porte déjà) */
+    const unites = entier(j.unites), ancien = entier(j.apCredite);
+    const limite = Math.min(c.plafond, IDLE_SCUMMVM_AP_MAX_PAR_JEU_V1);
+    const cible = unites > 0 ? courbeCumulV1(Math.min(unites, UNITES_MAX_V1), limite, c.reference, c.croissance) : ancien;
+    const bonus = unites >= c.reference && !(entier(j.bonus) > 0) && c.bonus > 0 ? Math.min(c.bonus, IDLE_SCUMMVM_AP_MAX_PAR_JEU_V1) : 0;
+    j.apCredite = cible;
+    j.courbe = c.reference;
+    if (bonus > 0) j.bonus = bonus;
+    if (state.currencies && (cible !== ancien || bonus > 0)) state.currencies.ap = Math.max(0, (Number.isFinite(Number(state.currencies.ap)) ? Number(state.currencies.ap) : 0) + (cible - ancien) + bonus);
+    change = true;
+  }
+  return change;
+}
 const RIEN_V1 = (extra) => Object.assign({ ap: 0, apCredite: 0, unites: 0, nouveaux: [], ignore: true, desactive: true }, extra || {});
 /* Garde-fous de forme : identifiant de jeu court, nombre d'unités plausible (une sauvegarde SCUMM ne dépasse pas quelques milliers de faits). */
 const UNITES_MAX_V1 = 100000;
@@ -130,6 +165,8 @@ export function idleScummvmProgresV1(state, payload) {
   const ap = Math.max(0, Math.min(cible - dejaAp, limite - dejaAp));
   jeux[id] = { unites: Math.max(dejaUnites, unites), apCredite: dejaAp + ap, v: IDLE_SCUMMVM_VERSION_CREDITS_V1 };
   if (jeu.bonus > 0) jeux[id].bonus = Math.floor(num(jeu.bonus, 0));   /* déjà reçu : conservé */
+  /* repère de la courbe (voir idleScummvmRebaserCourbesV1) : celle du catalogue qui vient de créditer (0 = gain linéaire par unité, jamais recalé) ; un repère déjà posé est gardé */
+  jeux[id].courbe = jeu.courbe !== undefined ? jeu.courbe : (expo ? reference : 0);
   if (ap > 0) state.currencies.ap = Math.max(0, num(state.currencies.ap, 0)) + ap;   /* AP brut : jamais de multiplicateur */
   /* BONUS DE FIN (Norman, 2026-11-23 : « 50 000 AP offerts à ceux qui débloquent les 150 000 ») : une seule fois, quand le plafond du jeu est atteint ; montant { bonus } du catalogue, borné par la borne absolue ; non compté dans le plafond ni dans le compteur « x / plafond ». */
   let bonusAp = 0;

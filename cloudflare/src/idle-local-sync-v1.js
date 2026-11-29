@@ -153,12 +153,36 @@ function indexParEmail(coord, email) {
   return r && Number(r.source_row) > 1 ? Number(r.source_row) : 0;
 }
 
+/*
+ * Résumé d'Énigmes d'une ligne de joueur (administrateur : lecture seule des sauvegardes) : enregistrements `systems.scummvm.data.jeux` (unités vues, AP crédité, repère de courbe, bonus) et AP du joueur,
+ * pour vérifier ce que le moteur a crédité (Norman, 2026-11-29 : AP de Saka sur la courbe à 348). Cherche la cellule qui porte l'état du jeu ; rien d'autre de la ligne n'est renvoyé.
+ */
+export function resumeScummvmLigneV1(cellules) {
+  const lire = (o, profondeur) => {
+    if (!o || typeof o !== "object" || profondeur > 4) return null;
+    const sys = o.systems && typeof o.systems === "object" ? o.systems : null;
+    const jeux = sys && sys.scummvm && sys.scummvm.data && sys.scummvm.data.jeux;
+    if (jeux && typeof jeux === "object") return { jeux, ap: o.currencies && Number.isFinite(Number(o.currencies.ap)) ? Number(o.currencies.ap) : null };
+    for (const k of Object.keys(o)) { const r = lire(o[k], profondeur + 1); if (r) return r; }
+    return null;
+  };
+  for (const cellule of Array.isArray(cellules) ? cellules : []) {
+    if (typeof cellule !== "string" || !cellule.includes('"scummvm"')) continue;
+    let o = null;
+    try { o = JSON.parse(cellule); } catch (_) { continue; }
+    const r = lire(o, 0);
+    if (r) return r;
+  }
+  return null;
+}
+
 export function listerSauvegardesLocalesV1(coord, email) {
   assurerSauvegardes(coord);
-  return coord.sqlAll("SELECT id,at,motif,row_json,appareil FROM idle_sauvegardes_locales WHERE email=? ORDER BY at DESC LIMIT 200", sv(email).toLowerCase()).map((r) => {
+  return coord.sqlAll("SELECT id,at,motif,row_json,appareil FROM idle_sauvegardes_locales WHERE email=? ORDER BY at DESC LIMIT 200", sv(email).toLowerCase()).map((r, i) => {
     let c = [];
     try { c = JSON.parse(r.row_json); } catch (_) {}
-    return { id: Number(r.id), at: Number(r.at), motif: r.motif, appareil: sv(r.appareil), bossVaincus: Number(c[COL_BOSS_VAINCUS]) || 0, renaissances: Number(c[COL_RENAISSANCES]) || 0, derniereSynchro: c[COL_DERNIERE_SYNCHRO] || "", octets: r.row_json.length };
+    /* le résumé d'Énigmes relit toute la cellule d'état : seulement pour les 12 sauvegardes les plus récentes (coût borné) */
+    return { id: Number(r.id), at: Number(r.at), motif: r.motif, appareil: sv(r.appareil), bossVaincus: Number(c[COL_BOSS_VAINCUS]) || 0, renaissances: Number(c[COL_RENAISSANCES]) || 0, derniereSynchro: c[COL_DERNIERE_SYNCHRO] || "", octets: r.row_json.length, scummvm: i < 12 ? resumeScummvmLigneV1(c) : null };
   });
 }
 
