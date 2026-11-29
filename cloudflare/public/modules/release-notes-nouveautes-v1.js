@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Écrans 120 Hz : les barres (combat, PV, énergie, compteurs) suivent maintenant le rythme réel de l’écran au lieu de tourner à une image sur deux ; rien ne change sur un écran 60 Hz ni sur un appareil lent."
+    "Titans : un titan débloqué se lance toujours en combat manuel, même sans l’équipement de protection que le jeu n’exige pas pour l’affronter (un titan restait impossible à lancer)."
   ] };
 })();
