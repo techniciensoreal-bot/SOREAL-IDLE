@@ -3,10 +3,10 @@
  "resume": {
   "menus": 30,
   "pages": 34,
-  "keyframes": 436,
+  "keyframes": 438,
   "fichiersAvecWebAnimations": 21,
   "fichiersCanvas": 13,
-  "pointsEntreeRejouables": 296,
+  "pointsEntreeRejouables": 297,
   "mortsDeBase": 3,
   "retoursJoueur": 8,
   "retoursBoss": 7,
@@ -3933,6 +3933,15 @@
    ]
   },
   {
+   "nom": "vlBrille",
+   "definiePar": [
+    "modules/valise-accident-v1.js"
+   ],
+   "utilisePar": [
+    "modules/valise-accident-v1.js"
+   ]
+  },
+  {
    "nom": "vlBulle",
    "definiePar": [
     "modules/valise-v1.js"
@@ -3961,6 +3970,15 @@
   },
   {
    "nom": "vlDoigt",
+   "definiePar": [
+    "modules/valise-accident-v1.js"
+   ],
+   "utilisePar": [
+    "modules/valise-accident-v1.js"
+   ]
+  },
+  {
+   "nom": "vlEtoile",
    "definiePar": [
     "modules/valise-accident-v1.js"
    ],
@@ -4666,6 +4684,7 @@
   "__SOREAL_IDLE_TEXT_TRANSFORMS_V1__": "modules/text-transforms-v1.js",
   "__SOREAL_IDLE_THEME_V1__": "modules/theme-images-v1.js",
   "__SOREAL_IDLE_THE_END_UI_V1__": "modules/the-end-ui-v1.js",
+  "__SOREAL_IDLE_TICK_ECRAN_V1__": "modules/ui-boucle-v1.js",
   "__SOREAL_IDLE_TIME_FORMAT_V1__": "modules/time-format-v1.js",
   "__SOREAL_IDLE_TITANS_V1__": "modules/titans-v1.js",
   "__SOREAL_IDLE_TITAN_ECRAN_V1__": "modules/titans-combat-ecran-v1.js",

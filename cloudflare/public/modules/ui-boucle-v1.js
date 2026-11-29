@@ -2076,7 +2076,22 @@
         const intervalleFrameJeuVisibleV214=1000/15;
         let coutTickMsV1=1;
         const INTERVALLE_TICK_PLAFOND_MS_V1=15;
+        /*
+         * Écrans à haut taux de rafraîchissement (Norman, 2026-11-29 : « sur un écran 120 Hz, tout est très fluide sauf les barres : on dirait un autre framerate »). Tout ce que dessine le tick du jeu (barres de combat, PV, énergie, compteurs) était
+         * plafonné à ~66 images par seconde : à 120 Hz une barre n'avançait qu'une image sur deux pendant que le reste (animations du navigateur) tournait à 120. Quand l'écran rafraîchit à plus de ~83 Hz (intervalle moyen mesuré entre deux images,
+         * jamais supposé) ET que le calcul d'un tick coûte moins de 2 ms (moyenne mesurée sur CET appareil), le tick suit l'écran : une mise à jour à CHAQUE image. Sinon : plafond d'avant, inchangé (écrans 60 Hz, appareils lents).
+         */
+        let dernierRafMsV1=0,intervalleRafMsV1=1000/60;
+        function mesurerImageEcranV1_(maintenant){
+          if(dernierRafMsV1){
+            const d=maintenant-dernierRafMsV1;
+            if(d>1&&d<100)intervalleRafMsV1=intervalleRafMsV1*0.9+d*0.1;
+          }
+          dernierRafMsV1=maintenant;
+        }
+        window.__SOREAL_IDLE_TICK_ECRAN_V1__={intervalle:function(){return intervalleRafMsV1;},cout:function(){return coutTickMsV1;}};
         function intervalleAdaptatifJeuV1_(){
+          if(intervalleRafMsV1<12&&coutTickMsV1<2)return 0;   /* l'écran suit : une mise à jour par image */
           /* Plafond de 60 images de jeu par seconde (audit fluidité 2026-11-02) : sur un écran 120 Hz, le tick complet (barres, compteurs, PV) était refait à CHAQUE image, soit 120 fois par seconde, sans rien gagner de visible (dt est le temps réel écoulé). 15 ms : laisse passer toutes les images d'un écran 60 Hz (gigue comprise), une image sur deux à 120 Hz. */
           if(coutTickMsV1<4.5)return INTERVALLE_TICK_PLAFOND_MS_V1;
           if(coutTickMsV1<9)return 1000/30-3;
@@ -2087,6 +2102,7 @@
             Number.isFinite(Number(timestamp))
               ?Number(timestamp)
               :(typeof performance!=='undefined'&&performance.now?performance.now():Date.now());
+          mesurerImageEcranV1_(maintenantFrame);
 
           if(
             !dernierFrameJeuVisibleV214 ||

@@ -29,6 +29,9 @@
         nom:'Barème d’Énigmes',
         date:'2026-11-29',
         groupes:[
+          {menu:'general', titre:'Général', points:[
+            'Écrans 120 Hz : les barres (combat, PV, énergie, compteurs) suivent maintenant le rythme réel de l’écran au lieu de tourner à une image sur deux ; rien ne change sur un écran 60 Hz ni sur un appareil lent.'
+          ]},
           {menu:'renaissance', titre:'Renaissance', points:[
             'Renaissance : la phrase « Ton Nombre sera … fois plus grand » suit maintenant l’horloge comme la Variation (elle restait figée et se contredisait), et n’apparaît qu’à partir de 17 boss battus, comme dans le jeu.',
             'Renaissance : le Nombre annoncé si tu renais maintenant est suivi exactement pendant que la partie avance, y compris avec un NGU NUMBER élevé (l’ancien calcul s’éloignait de la vraie valeur).',
