@@ -247,6 +247,22 @@ export function nguNumberRebirthV1(state, timeFactor) {
 }
 
 /*
+ * Audit de la page Renaissance (2026-11-29). Coefficients (effet de chaque palier du NGU NUMBER, en ratio) : le client en a besoin pour suivre le NUMBER au Rebirth seconde par seconde
+ * (le facteur temps entre DEUX fois dans le NUMBER : une fois seul, une fois dans chaque palier 1 + coefficient x temps), sans connaître les niveaux. Vide sous le No NGU Challenge.
+ */
+export function nguNumberCoefsV1(state) {
+  if (state.challenge?.active === "noNgu" || trollNguOffV1(state)) return [];
+  const map = nguLevelsMapV1(state);
+  const out = [];
+  for (const tier of nguActiveTiersV1(state.difficulty)) {
+    const L = Math.max(0, num(map[tier]?.number, 0));
+    const a = L > 0 ? nguEffectPctV1(tier, "number", L) / 100 : 0;
+    if (a > 0) out.push(a);
+  }
+  return out;
+}
+
+/*
  * Lu dans le jeu (AllNGUController::nguChallengeUnlocked et unlocked100LevelChallenge, build 1260, 2026-11-17) : les conditions des défis No NGU et 100 Levels
  * comptent les niveaux de BASE (palier Normal) des NGU d'Énergie et des NGU de Magie séparément (No NGU : somme Énergie + Magie >= 10000, cumul sans remise à zéro entre les deux boucles ; 100 Levels : somme Énergie >= 10).
  */

@@ -41,6 +41,41 @@
         {id:'hacksNumberBonus',nom:'Bonus NUMBER des Hacks'}
       ];
 
+      /*
+       * Facteur de temps affiché comme dans le jeu (RebirthPowerDisplay::Update) : format « 0.00 » (2 décimales), ou « 0.00000000000 » (11 décimales) quand il est sous 1. Même fonction pour le rendu de la page et pour le suivi
+       * en direct (rebirth-live-v1.js), sinon la valeur changeait de précision à la première seconde (audit de la page Renaissance, 2026-11-29).
+       */
+      function facteurTempsAfficheIdleV1_(v){
+        const n=Number(v);
+        if(!Number.isFinite(n))return '0';
+        return n<1?n.toFixed(11):n.toFixed(2);
+      }
+      /* Math.Round du jeu : arrondi « au pair » pour une moitié exacte (ex. 2,5 -> 2), pas Math.round de JavaScript. */
+      function arrondiAuPairIdleV1_(x){
+        const f=Math.floor(x),d=x-f;
+        if(d<0.5)return f;
+        if(d>0.5)return f+1;
+        return f%2===0?f:f+1;
+      }
+      /*
+       * Phrase du jeu (RebirthPowerDisplay::Update) : « Your NUMBER will be X x larger / smaller if you rebirth! » (+ « Or ~N more / fewer bosses! » au-delà de 3 ; N = log10 du rapport arrondi au pair).
+       * Seuil lu dans l'IL : bossID >= 17, et bossID vaut le NOMBRE de boss battus pendant cette partie (il part de 0 à la Renaissance, +1 à chaque boss tué) : il faut donc 17 boss battus, pas 16 (audit 2026-11-29).
+       * Utilisée aussi par rebirth-live-v1.js pour tenir la phrase à jour chaque seconde, comme la Variation.
+       */
+      function phraseNombreIdleV1_(actuel,prochain,bossVaincus){
+        if(!(bossVaincus>=17&&actuel>0&&prochain>0&&Math.abs(prochain/actuel-1)>1e-9))return '';
+        const grandit=prochain>actuel,rapport=grandit?prochain/actuel:actuel/prochain,nbBoss=arrondiAuPairIdleV1_(Math.log10(rapport));
+        return (grandit?'Ton Nombre sera '+formatGrandNombreIdleV70_(rapport,3)+' fois plus grand si tu renais !':'Ton Nombre sera '+formatGrandNombreIdleV70_(rapport,3)+' fois plus petit si tu renais !')+
+          (nbBoss>3?(grandit?' (soit ~'+nbBoss+' boss de plus)':' (soit ~'+nbBoss+' boss de moins)'):'');
+      }
+      /* Durée minimale d'une partie avant de pouvoir renaître : 180 s, moins 10 s par niveau du souhait 20 (de 120 à 180 s ; Rebirth::minRebirthTime). Le moteur l'envoie (minimumRebirthSeconds) : plus de « 3 minutes » écrit en dur. */
+      function dureeMinimaleRenaissanceIdleV1_(secondes){
+        const s=Math.max(0,Math.round(Number(secondes)>0?Number(secondes):180));
+        if(s%60===0)return (s/60)+(s===60?' minute':' minutes');
+        return Math.floor(s/60)+' min '+(s%60)+' s';
+      }
+      window.__SOREAL_IDLE_RENAISSANCE_CALCULS_V1__={dureeMinimale:dureeMinimaleRenaissanceIdleV1_,facteurTempsAffiche:facteurTempsAfficheIdleV1_,phraseNombre:phraseNombreIdleV1_,arrondiAuPair:arrondiAuPairIdleV1_};
+
       function rendreRenaissanceIdleV14_(j){
         const r=j&&j.renaissance?j.renaissance:{};
         const meta=j&&j.systemes&&j.systemes.rebirth?j.systemes.rebirth:{};
@@ -51,12 +86,15 @@
         const sysSang=(j&&j.systemes&&Array.isArray(j.systemes.systems)?j.systemes.systems:[]).find(function(s){return s&&s.id==='bloodMagic';});
         const sangDebloque=Boolean(sysSang&&sysSang.state&&sysSang.state.unlocked);
         /* Le bonus de Magie du sang est TOUJOURS montré une fois Blood Magic débloquée, même à ×1 (Norman, 2026-10-15) : c'est lui que le sang dépensé fait monter. Les autres facteurs ne s'affichent que s'ils changent quelque chose. */
+        /* Audit 2026-11-29 : le jeu AFFICHE le NGU NUMBER SANS le facteur temps (RebirthPowerDisplay::Update appelle numberBonus(false)) alors que le NUMBER l'utilise ; le moteur envoie les deux. Facteurs de temps : 2 décimales, ou 11 s'ils sont sous 1 (format du jeu). */
+        const valeurAffichee=function(f){return f.id==='nguNumberBonus'&&preview.nguNumberBonusAffiche!==undefined?preview.nguNumberBonusAffiche:preview[f.id];};
+        const estFacteurTemps=function(f){return f.id==='currentTimeFactor'||f.id==='priorTimeFactor';};
         const detailsFacteurs=IDLE_REBIRTH_FACTOR_LABELS_V1
-          .filter(function(f){return (f.id==='bloodMagicBonus'&&sangDebloque)||(idleNombre_(preview[f.id])>0&&Math.abs(idleNombre_(preview[f.id])-1)>1e-9);})
+          .filter(function(f){return (f.id==='bloodMagicBonus'&&sangDebloque)||(idleNombre_(valeurAffichee(f))>0&&Math.abs(idleNombre_(valeurAffichee(f))-1)>1e-9);})
           .map(function(f){
             return '<div class="soreal-idle-rebirth-stat-v14">'+
               '<div class="soreal-idle-rebirth-stat-label-v14">'+f.nom+'</div>'+
-              '<div class="soreal-idle-rebirth-stat-value-v14">×'+formatGrandNombreIdleV70_(idleNombre_(preview[f.id]),3)+'</div>'+
+              '<div class="soreal-idle-rebirth-stat-value-v14">×'+(estFacteurTemps(f)?facteurTempsAfficheIdleV1_(idleNombre_(valeurAffichee(f))):formatGrandNombreIdleV70_(idleNombre_(valeurAffichee(f)),3))+'</div>'+
             '</div>';
           }).join('');
         /*
@@ -86,12 +124,7 @@
             ligne('🔢','Nombre actif',formatGrandNombreIdleV70_(actuel))+
           '</div>';
         /* Phrase du jeu (RebirthPowerDisplay::Update) : « Your NUMBER will be X x larger / smaller if you rebirth! » (+ « Or ~N more / fewer bosses! » au-delà de 3), seulement à partir du boss 17 ; N = log10 du rapport arrondi. */
-        let phraseNombre='';
-        if(idleEntier_(j&&j.bossVaincus)>=16&&actuel>0&&prochain>0&&Math.abs(prochain/actuel-1)>1e-9){
-          const grandit=prochain>actuel,rapport=grandit?prochain/actuel:actuel/prochain,nbBoss=Math.round(Math.log10(rapport));
-          phraseNombre=(grandit?'Ton Nombre sera '+formatGrandNombreIdleV70_(rapport,3)+' fois plus grand si tu renais !':'Ton Nombre sera '+formatGrandNombreIdleV70_(rapport,3)+' fois plus petit si tu renais !')+
-            (nbBoss>3?(grandit?' (soit ~'+nbBoss+' boss de plus)':' (soit ~'+nbBoss+' boss de moins)'):'');
-        }
+        const phraseNombre=phraseNombreIdleV1_(actuel,prochain,idleEntier_(j&&j.bossVaincus));
         const avertPit=meta.pitInutilise===true?'<div class="soreal-idle-rebirth-warning-v14 rb2-pit-inutilise" style="color:#ff4a4a;font-weight:700">PIT NON UTILISÉ</div>':'';
         return `
           <div id="sorealIdleBlocRenaissanceV27" class="soreal-idle-rebirth-v14 rb2-v1">
@@ -122,7 +155,7 @@
               (REG.idleEtat&&REG.idleEtat.renaissance&&!REG.idleEtat.renaissance.debloquee)
                 ?(REG.idleEtat.renaissance.aventureRequise
                   ?`<div class="soreal-idle-rebirth-warning-v14">Débloqué après avoir vaincu le boss ${REG.idleEtat.renaissance.aventureRequiseBoss||4} (déblocage d'Aventure).</div>`
-                  :'<div class="soreal-idle-rebirth-warning-v14">Disponible après 3 minutes de run.</div>')
+                  :'<div class="soreal-idle-rebirth-warning-v14">Disponible après '+dureeMinimaleRenaissanceIdleV1_(meta.minimumRebirthSeconds)+' de run.</div>')
                 :''
             }
             <div class="soreal-idle-window-title-v31">📐 Comment c’est calculé</div>

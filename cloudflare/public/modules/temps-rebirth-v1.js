@@ -26,7 +26,9 @@
     if(!hote||typeof hote.getIdleEtat!=='function'||!api||typeof api.runSecondes!=='function')return;
     var j=hote.getIdleEtat(),r=j&&j.renaissance;
     if(!r||r.debloquee||r.aventureRequise)return;
-    if(api.runSecondes(j)<MIN_REBIRTH_S)return;
+    /* durée minimale envoyée par le moteur (180 s, moins 10 s par niveau du souhait 20 : de 120 à 180 s) ; 180 si elle manque (audit de la page Renaissance, 2026-11-29) */
+    var meta=j.systemes&&j.systemes.rebirth,minimum=meta&&Number(meta.minimumRebirthSeconds)>0?Number(meta.minimumRebirthSeconds):MIN_REBIRTH_S;
+    if(api.runSecondes(j)<minimum)return;
     var maintenant=Date.now();
     if(maintenant-derniereSync<2500)return;
     derniereSync=maintenant;

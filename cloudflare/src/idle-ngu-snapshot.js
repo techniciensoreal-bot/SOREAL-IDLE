@@ -25,7 +25,7 @@ import { idsPortraitsDeChaineV1, idlePortraitsSnapshotV1 } from "./idle-portrait
 import { idsSkinsDeChaineV1, skinsSnapshotV1 } from "./idle-daycare-skins-v1.js";
 import { idleCookingSystemSnapshotV1 } from "./idle-cooking-v1.js";
 import { idleWandoosXlUnlockedV1 } from "./idle-wandoos-os-v1.js";
-import { nguNormalLevelSumsV1, achievementsSnapshotV1, apBonusMultiplierV1, apWithBonusV1, avecPorteeBonusV1, gearPctV1, gearSpecialsV1, hackFxV1, idleAdventureCombatStatsV1, idleNguAugmentationsVisiblesV1, idleNguBonuses, idleNguBonusesLectureV1, idleNguViderValeursV1, nguFxV1, nguSpeedMultiplierV1, setNguAllocationV1, applyNguTargetsV1, syncIdleNguState, unlockInfo } from "./idle-ngu-bonus.js";
+import { nguNormalLevelSumsV1, achievementsSnapshotV1, apBonusMultiplierV1, apWithBonusV1, avecPorteeBonusV1, gearPctV1, gearSpecialsV1, hackFxV1, idleAdventureCombatStatsV1, idleNguAugmentationsVisiblesV1, idleNguBonuses, idleNguBonusesLectureV1, idleNguViderValeursV1, nguFxV1, nguNumberCoefsV1, nguNumberRebirthV1, nguSpeedMultiplierV1, setNguAllocationV1, applyNguTargetsV1, syncIdleNguState, unlockInfo } from "./idle-ngu-bonus.js";
 import { augmentationGoldCost, augmentationSecondsForNextLevel, augmentationSecondsBrutNextLevel, externalResourceAllocation, fractionProgressionSecondesV1, idleNguEffectiveResourceStatV1, idleNguResourceBudget, totalAllocated } from "./idle-ngu-ressources.js";
 import { IDLE_NGU_AUGMENTATIONS, IDLE_NGU_BLOOD_RITUALS, IDLE_NGU_DIGGERS, IDLE_NGU_NEWBIE_OFFERS, IDLE_NGU_RESOURCE_PURCHASES, IDLE_NGU_SYSTEMS, IDLE_NGU_TRACKS, IDLE_NGU_YGG_FRUITS, MIN_REBIRTH_SECONDS, RESOURCE_KEYS, ressourceDecouverteV1, challengeCompletionsV1, challengeDefsForTierV1, challengePermanentBonuses, challengeTierV1, clamp, clone, int, nowMs, num } from "./idle-ngu-catalogues.js";
 import { applyRebirthResetV56_, daycareFactorsV1, expShopSnapshotV1, inventoryAutoEnvV1, resourceInfoV1 } from "./idle-ngu-actions.js";
@@ -223,7 +223,7 @@ function construireSnapshotNguV1(state, context, now) {
     ),
     currencies: clone(state.currencies),
     records: clone(state.records),
-    rebirth: { ...clone(state.rebirth), pitInutilise: Boolean(state.systems.moneyPit?.unlocked) && Math.max(0, Math.trunc(Number(state.systems.moneyPit?.data?.tossesThisRun) || 0)) === 0 && nowMs(now) >= Math.max(0, Number(state.systems.moneyPit?.data?.nextAt) || 0) },
+    rebirth: { ...clone(state.rebirth), preview: { ...clone(state.rebirth.preview), nguNumberBonusAffiche: nguNumberRebirthV1(state, 1), nguNumberCoefs: nguNumberCoefsV1(state) }, pitInutilise: Boolean(state.systems.moneyPit?.unlocked) && Math.max(0, Math.trunc(Number(state.systems.moneyPit?.data?.tossesThisRun) || 0)) === 0 && nowMs(now) >= Math.max(0, Number(state.systems.moneyPit?.data?.nextAt) || 0) },
     difficulty: state.difficulty,
     difficultyPeaks: clone(state.difficultyPeaks),
     /* difficultyUnlockRequirements et earlyGameTimeline ne sont plus envoyés au client (audit du 2026-10-10, IDLE-AUDIT-GP-002) : le client ne les lit pas, et ils listaient les boss à battre pour débloquer chaque système. */
