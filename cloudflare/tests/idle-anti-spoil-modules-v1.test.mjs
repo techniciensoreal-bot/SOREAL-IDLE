@@ -82,6 +82,7 @@ const LISTE_BLANCHE = [
   { fichier: "cards-page-v1.js", exact: "🔒 ", raison: "icône « carte protégée » (choix du joueur)" },
   { fichier: "cards-page-v1.js", contient: "🔒 Protéger", raison: "bouton « Protéger » d'une carte possédée" },
   { fichier: "boutique-exp-page-v1.js", contient: "' / '+H.idleEntier_(it.max)", raison: "plafond d'achat d'un article de boutique déjà affiché" },
+  { fichier: "scummvm-page-v1.js", contient: "' / '+esc(nombreLisible(totalDecouvertes))", raison: "septième exception de Norman (2026-11-29) : « Découvertes : x / 350 », le nombre d'une partie complète du jeu du menu Énigmes (AGENTS.md règle n°2, idle-scummvm-decouvertes-total-v1)" },
   { fichier: "wishes-page-v1.js", contient: "' / '+H.idleEntier_(sl.maxLevel)", raison: "niveau / niveau maximum d'un slot de souhait déjà possédé" },
   /* Pages extraites de soreal-idle-ui.js : « verrouille » = NOM DE CLASSE CSS de la ligne d'entraînement grisée (aucun texte affiché). */
   { fichier: "ui-*", contient: "verrouille\" data-basi", raison: "nom de classe CSS, pas un texte affiché" },

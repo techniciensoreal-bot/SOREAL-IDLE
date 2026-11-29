@@ -72,7 +72,8 @@ const luApres = L0.lire(await L0.decompresser(new Uint8Array(apres)), profil);
 const unitesApres = Array.from(L0.unites(luApres, profil));
 assert.ok(unitesApres.length >= 1, "la sauvegarde de référence contient au moins une unité de progrès");
 const uObjet = unitesApres.find((u) => u < profil.objetsGlobaux);
-const unite0 = unitesApres[0];
+const unite0 = unitesApres.find((u) => u === profil.objetsGlobaux + 151);   /* l'indicateur 151, seul changement du clic (les objets 300 et 301 comptent dès le départ, 2026-11-29) */
+assert.ok(unite0 !== undefined, "la sauvegarde de référence contient l'indicateur 151");
 const trophee = (id, extra = {}) => Object.assign({ id, nom: { fr: "Nom " + id, en: "Name " + id }, ap: 1000, objets: [], bits: [] }, extra);
 const T_VRAI = unite0 < profil.objetsGlobaux ? trophee("vrai", { objets: [unite0] }) : trophee("vrai", { bits: [unite0 - profil.objetsGlobaux] });
 const T_FAUX = trophee("faux", { objets: [799], bits: [2047] });   /* ni l'objet 799 ni le bit 2047 dans la sauvegarde de référence */
@@ -116,9 +117,9 @@ assert.ok(!unitesApres.includes(799) && !unitesApres.includes(profil.objetsGloba
   /* un indice d'objet ne se confond pas avec un bit (objet 9 n'est pas le bit 9) */
   const v2 = new Uint8Array(vu.length); v2[0] |= 1 << 1;   /* unité 1 = objet 1 */
   assert.deepEqual(Array.from(f.P.tropheesRemplis(f.P.validerTrophees({ version: 1, trophees: [trophee("b1", { bits: [1] })] }), v2, profil).map((t) => t.id)), []);
-  /* le départ de partie ne compte pas : la sauvegarde du début donne zéro unité */
+  /* le départ de partie : seuls le scalpel, le livre et l'ouvre-boîtes sont exclus ; l'offre d'emploi (300) et le prospectus (301) comptent (Norman, 2026-11-29) */
   const luDebut = L0.lire(await L0.decompresser(new Uint8Array(debut)), profil);
-  assert.deepEqual(Array.from(L0.unites(luDebut, profil)), []);
+  assert.deepEqual(Array.from(L0.unites(luDebut, profil)), [300, 301]);
 }
 
 /* 3. action moteur */

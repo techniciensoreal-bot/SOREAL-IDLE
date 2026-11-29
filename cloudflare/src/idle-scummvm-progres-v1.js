@@ -83,11 +83,13 @@ export function idleScummvmReinitialiserV1(state, payload) {
 /*
  * COURBE D'UN JEU RECALÉE (Norman, 2026-11-29 : « j'ai absolument tout fait et je suis à 348 découvertes, il faut que ce chiffre soit le maximum » ; « calcule les AP que Saka a déjà débloqués et mets-les à jour en fonction de ce qu'il aurait réellement dû recevoir »).
  * Le catalogue (jeux.json sur R2) donnait 400 unités pour une partie complète ; la partie de Norman, menée jusqu'au bout sans rien oublier, en compte 348 (48 objets et 300 indicateurs : le reste du lecteur,
- * dont des indicateurs de Maniac Mansion absent de notre version, ne se déclenche jamais). Le catalogue passe à 348 et le moteur recale UNE FOIS, pour chaque joueur déjà crédité, l'AP du jeu sur la courbe
+ * dont des indicateurs de Maniac Mansion absent de notre version, ne se déclenche jamais). Le catalogue passe à 348 (puis 350, quand l'offre d'emploi et le prospectus ont compté) et le moteur recale UNE FOIS, pour chaque joueur déjà crédité, l'AP du jeu sur la courbe
  * du catalogue actuel : AP crédité = F(unités déjà vues), l'écart (positif ou négatif) est appliqué à l'AP du joueur (jamais sous 0), le bonus de fin est offert si la partie est complète. Repère : `courbe` = nombre
  * d'unités de référence de l'enregistrement (écrit à chaque crédit) ; la fonction ne touche que les enregistrements SANS repère (antérieurs à ce correctif) et le pose. Mêmes valeurs que jeux.json (test idle-scummvm-courbe-recalee-v1).
  */
-export const IDLE_SCUMMVM_COURBES_V1 = { dott: { plafond: 150000, reference: 348, croissance: 100, bonus: 50000 } };
+export const IDLE_SCUMMVM_COURBES_V1 = { dott: { plafond: 150000, reference: 350, croissance: 100, bonus: 50000 } };
+/* repères de courbes déjà utilisées puis abandonnées : un enregistrement qui les porte est recalé sur la courbe actuelle (348 : 2026-11-29 matin, avant que l'offre d'emploi et le prospectus comptent : 348 + 2 = 350) */
+const COURBES_OBSOLETES_V1 = { dott: [348] };
 /* AP cumulé après n unités : F(n) = limite × (r^n − 1) / (r^N − 1), r = croissance^(1/(N−1)) ; n ≥ N : la limite (même formule que idleScummvmProgresV1). */
 function courbeCumulV1(n, limite, reference, croissance) {
   if (n >= reference) return limite;
@@ -102,7 +104,7 @@ export function idleScummvmRebaserCourbesV1(state) {
   let change = false;
   for (const id of Object.keys(IDLE_SCUMMVM_COURBES_V1)) {
     const c = IDLE_SCUMMVM_COURBES_V1[id], j = jeux[id];
-    if (!j || typeof j !== "object" || Array.isArray(j.ordre) || j.courbe !== undefined) continue;   /* seulement les enregistrements d'AVANT ce repère (un crédit récent le porte déjà) */
+    if (!j || typeof j !== "object" || Array.isArray(j.ordre) || (j.courbe !== undefined && !(COURBES_OBSOLETES_V1[id] || []).includes(j.courbe))) continue;   /* seulement les enregistrements d'AVANT ce repère ou portant un repère abandonné (un crédit récent porte déjà la courbe actuelle) */
     const unites = entier(j.unites), ancien = entier(j.apCredite);
     const limite = Math.min(c.plafond, IDLE_SCUMMVM_AP_MAX_PAR_JEU_V1);
     const cible = unites > 0 ? courbeCumulV1(Math.min(unites, UNITES_MAX_V1), limite, c.reference, c.croissance) : ancien;

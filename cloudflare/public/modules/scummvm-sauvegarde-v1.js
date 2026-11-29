@@ -20,7 +20,7 @@
  *   (minuteurs 11, 12, 13, 14, 47 ; aléa 118 ; temps 119, 125, 126, 128, 129 d'après vars.cpp) mais aussi des variables du script du jeu qui passent de 0 à une valeur puis retombent (228, 247) : sans les
  *   scripts du jeu, aucune règle vérifiable ne sépare « fait de scénario » et « variable de travail ». Elles pourront entrer quand une liste sûre sera établie (parties jouées jusqu'au bout) ;
  *   le lecteur les décode déjà (champ vars), seul le choix d'unités manque. Exclus aussi : positions, caméra, curseur, texte à l'écran (aucun n'est lu).
- * DÉPART DE PARTIE : les unités déjà vraies au tout début du jeu (profil.depart, mesurées sur la sauvegarde de référence du début de partie, cloudflare/tests/references) ne comptent pas : aucun AP gratuit.
+ * DÉPART DE PARTIE : les unités déjà vraies au tout début du jeu (profil.depart, mesurées sur la sauvegarde de référence du début de partie, cloudflare/tests/references) ne comptent pas : aucun AP gratuit. (Norman, 2026-11-29 : « l'offre d'emploi et le prospectus, ça devrait compter » : les objets 300 et 301 sont sortis de cette liste ; restent exclus le scalpel, le livre et l'ouvre-boîtes.)
  */
 (function(){
   'use strict';
@@ -31,7 +31,7 @@
   /* Paramètres propres à chaque jeu (valeurs lues dans TENTACLE.000, bloc MAXS de 38 octets lu par ScummEngine_v6::readMAXS : 800 variables, 2048 bits, 200 objets locaux, 50 verbes, 5 FlObjects, 80 emplacements d inventaire, 800 objets globaux ;
      scumm.cpp : 13 acteurs hors Maniac Mansion/v7/v8/HE ; script.h NUM_SCRIPT_SLOT = 80 ; scumm.h kMaxScriptNestingHE = 40). */
   const PROFILS={
-    tentacle:{acteurs:13,objetsLocaux:200,verbes:50,objetsGlobaux:800,paletteOmbre:256,variablesSalle:0,variables:800,bits:2048,depart:{objets:[300,301,709,710,711],bits:[48,78,93,100,246,352]}}
+    tentacle:{acteurs:13,objetsLocaux:200,verbes:50,objetsGlobaux:800,paletteOmbre:256,variablesSalle:0,variables:800,bits:2048,depart:{objets:[709,710,711],bits:[48,78,93,100,246,352]}}
   };
 
   function lecteur(oct){

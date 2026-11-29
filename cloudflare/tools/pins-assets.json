@@ -612,8 +612,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 385,
-  "sha": "f5faf971cdc72b4ecb7f802a82ff79ab85e7a69f"
+  "pin": 386,
+  "sha": "f234ea9162acc68f74400c0761e2eb0f0392f0c7"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -732,12 +732,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 476,
-  "sha": "ea88d4ff6624359f7640e1da91bff9a158a9031f"
+  "pin": 478,
+  "sha": "f4a1ef6d09b5105a5e34d1aee44f4eebcc4624a6"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1121,
-  "sha": "afef16d4d93d6e3902bf6795d28dea62b9c8334a"
+  "pin": 1123,
+  "sha": "f1cc3a936cce8a3539e0fc202fe0d265b06979c8"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 2,
@@ -760,16 +760,16 @@
   "sha": "7b4d6094b02b443fcc8b4dae48704cdbbbfd0037"
  },
  "/modules/scummvm-page-v1.js": {
-  "pin": 66,
-  "sha": "dce3c2f4d55a6862e5f2f8e50de168ae3f966374"
+  "pin": 67,
+  "sha": "b757e67377addea7b70fa0c09154a3999bfb707e"
  },
  "/modules/scummvm-progres-v1.js": {
   "pin": 17,
   "sha": "81356c41d260cf880b8f58a8943576e64fc1222f"
  },
  "/modules/scummvm-sauvegarde-v1.js": {
-  "pin": 2,
-  "sha": "5f965b918a3be6f225b571af2ee0aec23f0b8ede"
+  "pin": 3,
+  "sha": "8798a49d897c6c5c736df2c2ae5bf33e8baf057d"
  },
  "/modules/scummvm-sync-v1.js": {
   "pin": 4,
@@ -848,12 +848,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1179,
-  "sha": "629ef93d3796d37b921914cd71c582f13298c4f7"
+  "pin": 1181,
+  "sha": "f4c3b21df5a8bc20c3c338593c1442a3b9d9b32d"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 999,
-  "sha": "7a70ae1ddb518f89820bc7cc2b945814f95976db"
+  "pin": 1001,
+  "sha": "1b1edc70178fb69e82a62086922ea5be10124c9f"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,

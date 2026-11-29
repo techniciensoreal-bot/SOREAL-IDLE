@@ -68,7 +68,7 @@ console.log("idle-scummvm-inflate-v1: OK (" + n + " décompressions comparées �
   const pg = readFileSync("cloudflare/public/modules/scummvm-page-v1.js", "utf8");
   const pr = readFileSync("cloudflare/public/modules/scummvm-progres-v1.js", "utf8");
   assert.ok(pg.includes("Découvertes :") && pg.includes("P.decouvertes(jeuCourant.id)"), "la page montre le compteur");
-  assert.ok(!/Découvertes :<\/span> <b>'\+[^;]*' \/ '/.test(pg), "aucun dénominateur");
+  assert.ok(pg.includes("totalDecouvertes"), "le total vient du catalogue (exception du 2026-11-29, idle-scummvm-decouvertes-total-v1)");
   assert.ok(pr.includes("function decouvertes(jeuId)") && pr.includes("decouvertes:decouvertes"), "le suivi l'expose");
   console.log("compteur Découvertes : OK");
 }

@@ -1,5 +1,5 @@
 /*
- * Norman (2026-11-29) : partie de Day of the Tentacle menée jusqu'au bout = 348 unités (48 objets + 300 indicateurs) ; le catalogue disait 400. La référence passe à 348 (jeux.json sur R2) et le moteur
+ * Norman (2026-11-29) : partie de Day of the Tentacle menée jusqu'au bout = 348 unités (48 objets + 300 indicateurs) ; le catalogue disait 400. Puis l'offre d'emploi et le prospectus comptent (+2 : 350). La référence passe à 350 (jeux.json sur R2) et le moteur
  * recale UNE FOIS l'AP déjà crédité de chaque joueur sur cette courbe (cas de Saka) : AP crédité = F(unités vues), écart appliqué à l'AP du joueur, bonus de fin si la partie est complète.
  */
 import assert from "node:assert/strict";
@@ -8,7 +8,7 @@ import { IDLE_SCUMMVM_COURBES_V1, idleScummvmRebaserCourbesV1 } from "../src/idl
 import { IDLE_SCUMMVM_BOSS_V1 } from "../src/idle-ngu-catalogues.js";
 
 const C = IDLE_SCUMMVM_COURBES_V1.dott;
-assert.deepEqual(C, { plafond: 150000, reference: 348, croissance: 100, bonus: 50000 }, "mêmes valeurs que le catalogue jeux.json (348 unités, plafond 150 000, bonus 50 000)");
+assert.deepEqual(C, { plafond: 150000, reference: 350, croissance: 100, bonus: 50000 }, "mêmes valeurs que le catalogue jeux.json (350 unités, plafond 150 000, bonus 50 000)");
 
 const ctx = { bosses: IDLE_SCUMMVM_BOSS_V1 + 5 };
 const t0 = Date.parse("2026-11-29T10:00:00.000Z");
@@ -29,7 +29,7 @@ const ancienne = (n) => { const r = Math.pow(100, 1 / 399); return Math.floor(15
   const j = e.systems.scummvm.data.jeux.dott;
   assert.equal(j.apCredite, F(200), "l'AP crédité est celui de la courbe actuelle pour 200 unités");
   assert.ok(F(200) > avant, "sur une courbe plus courte, les mêmes unités rapportent plus : " + F(200) + " > " + avant);
-  assert.equal(j.courbe, 348, "repère de la courbe posé");
+  assert.equal(j.courbe, 350, "repère de la courbe posé");
   assert.equal(j.unites, 200);
   assert.equal(e.currencies.ap, 1000 + F(200), "l'écart est ajouté à l'AP du joueur (le reste de son AP ne bouge pas)");
   const e2 = syncIdleNguState(e, ctx, t0 + 2000);
@@ -46,14 +46,14 @@ const ancienne = (n) => { const r = Math.pow(100, 1 / 399); return Math.floor(15
 }
 /* partie complète : le plafond et le bonus de fin, une seule fois */
 {
-  const e = syncIdleNguState(joueur(348, ancienne(348)), ctx, t0 + 1000);
+  const e = syncIdleNguState(joueur(350, ancienne(350)), ctx, t0 + 1000);
   const j = e.systems.scummvm.data.jeux.dott;
   assert.equal(j.apCredite, 150000);
   assert.equal(j.bonus, 50000, "bonus de fin offert à la partie complète");
   assert.equal(e.currencies.ap, 1000 + 150000 + 50000);
   assert.equal(syncIdleNguState(e, ctx, t0 + 2000).currencies.ap, e.currencies.ap, "le bonus n'est offert qu'une fois");
   /* bonus déjà reçu : jamais deux fois */
-  const f = syncIdleNguState(joueur(348, 150000, { bonus: 50000 }), ctx, t0 + 1000);
+  const f = syncIdleNguState(joueur(350, 150000, { bonus: 50000 }), ctx, t0 + 1000);
   assert.equal(f.currencies.ap, 1000 + 150000, "bonus déjà reçu : pas de second bonus");
 }
 /* sans enregistrement (partie remise à zéro, joueur qui n'a pas joué) ou en mode trophées : rien ne change */
@@ -66,10 +66,10 @@ const ancienne = (n) => { const r = Math.pow(100, 1 / 399); return Math.floor(15
 }
 /* un crédit fait ensuite par le client (catalogue à jour) porte le repère et n'est plus recalé (un crédit tagué par une autre courbe est respecté tel quel) */
 {
-  const P = { action: "scummvmProgres", jeu: "dott", plafond: 150000, reference: 348, croissance: 100, bonus: 50000 };
+  const P = { action: "scummvmProgres", jeu: "dott", plafond: 150000, reference: 350, croissance: 100, bonus: 50000 };
   let e = syncIdleNguState({}, ctx, t0);
   e = applyIdleNguAction(e, Object.assign({ unites: 120 }, P), ctx, t0 + 1000).state;
-  assert.equal(e.systems.scummvm.data.jeux.dott.courbe, 348, "un crédit pose le repère de la courbe");
+  assert.equal(e.systems.scummvm.data.jeux.dott.courbe, 350, "un crédit pose le repère de la courbe");
   assert.equal(e.systems.scummvm.data.jeux.dott.apCredite, F(120), "même courbe que le recalage");
   const ap = e.currencies.ap;
   assert.equal(syncIdleNguState(e, ctx, t0 + 2000).currencies.ap, ap, "déjà sur la courbe actuelle : rien à recaler");
@@ -81,6 +81,16 @@ const ancienne = (n) => { const r = Math.pow(100, 1 / 399); return Math.floor(15
   assert.equal(r.systems.scummvm.data.jeux.dott.apCredite, v.systems.scummvm.data.jeux.dott.apCredite);
 }
 console.log("idle-scummvm-courbe-recalee-v1: OK");
+/* repère abandonné (348, avant que l'offre d'emploi et le prospectus comptent) : recalé une fois sur la courbe à 350, puis plus jamais */
+{
+  const rr348 = Math.pow(100, 1 / 347);
+  const a348 = Math.floor(150000 * (Math.pow(rr348, 133) - 1) / (Math.pow(rr348, 348) - 1));
+  const e = syncIdleNguState(joueur(133, a348, { courbe: 348 }), ctx, t0 + 1000);
+  assert.equal(e.systems.scummvm.data.jeux.dott.courbe, 350, "repère 348 abandonné : recalé");
+  assert.equal(e.systems.scummvm.data.jeux.dott.apCredite, F(133));
+  assert.equal(e.currencies.ap, 1000 + F(133), "l'écart entre les deux courbes est appliqué à l'AP");
+  assert.equal(syncIdleNguState(e, ctx, t0 + 2000).currencies.ap, e.currencies.ap, "idempotent");
+}
 /* lecture admin des sauvegardes : le résumé d'Énigmes (unités, AP crédité, repère, bonus, AP du joueur) sort de la cellule d'état, rien d'autre */
 {
   const { resumeScummvmLigneV1 } = await import("../src/idle-local-sync-v1.js");

@@ -85,23 +85,25 @@ function faux(opts = {}) {
   f.P.demarrer(JEU);
   assert.equal(await f.P.verifier(), -1, "pas encore de fichier d'autosave");
   f.idb.fichiers[CLE_FICHIER] = f.fichier(debut, "2026-11-22T17:52:56.000Z");
-  assert.equal(await f.P.verifier(), 0);
-  assert.equal(f.actions.length, 0, "aucune unité : aucun appel");
+  /* 2026-11-29 (Norman : « l'offre d'emploi et le prospectus, ça devrait compter ») : les deux objets 300 et 301 comptent dès le début de partie */
+  assert.equal(await f.P.verifier(), 2);
+  assert.equal(f.actions.length, 1, "deux unités au départ (offre d'emploi, prospectus) : un appel");
+  assert.equal(f.actions[0].unites, 2);
   f.idb.fichiers[CLE_FICHIER] = f.fichier(apres, "2026-11-22T18:00:56.000Z");
-  assert.equal(await f.P.verifier(), 1);
-  assert.equal(f.actions.length, 1);
-  assert.deepEqual(JSON.parse(JSON.stringify(f.actions[0])), { action: "scummvmProgres", jeu: "dott", unites: 1, plafond: 150000, parUnite: 53 });
-  assert.equal(await f.P.verifier(), 1, "même sauvegarde : rien à relire");
-  assert.equal(f.actions.length, 1, "aucun nouvel envoi");
+  assert.equal(await f.P.verifier(), 3);
+  assert.equal(f.actions.length, 2);
+  assert.deepEqual(JSON.parse(JSON.stringify(f.actions[1])), { action: "scummvmProgres", jeu: "dott", unites: 3, plafond: 150000, parUnite: 53 });
+  assert.equal(await f.P.verifier(), 3, "même sauvegarde : rien à relire");
+  assert.equal(f.actions.length, 2, "aucun nouvel envoi");
   /* une sauvegarde plus ancienne (autre horodatage) : l'ensemble « déjà vu » ne redescend jamais, donc aucun envoi */
   f.idb.fichiers[CLE_FICHIER] = f.fichier(debut, "2026-11-22T18:05:00.000Z");
-  assert.equal(await f.P.verifier(), 1, "jamais redescendant");
-  assert.equal(f.actions.length, 1);
+  assert.equal(await f.P.verifier(), 3, "jamais redescendant");
+  assert.equal(f.actions.length, 2);
   const m = JSON.parse(f.stock.soreal_idle_scummvm_progres_v1);
-  assert.equal(m.dott.envoye, 1);
+  assert.equal(m.dott.envoye, 3);
   assert.equal(typeof m.dott.vu, "string");
   assert.ok(f.stock.soreal_idle_scummvm_progres_v1.length < 8000, "valeur de préférence bornée (règle n°6)");
-  assert.equal(f.P.compter(f.P.depuisBase64(m.dott.vu, 356)), 1, "ensemble mémorisé : 1 unité");
+  assert.equal(f.P.compter(f.P.depuisBase64(m.dott.vu, 356)), 3, "ensemble mémorisé : 3 unités");
 }
 
 /* 4. nouvel appareil / page rechargée : la mémoire du compte (localStorage) évite tout double envoi du même état */
@@ -115,7 +117,7 @@ function faux(opts = {}) {
   function b0(buf, ts) { return { contents: new Uint8Array(buf), timestamp: new Date(ts) }; }
   b.stock.soreal_idle_scummvm_progres_v1 = a.stock.soreal_idle_scummvm_progres_v1;
   b.P.demarrer(JEU);
-  assert.equal(await b.P.verifier(), 1);
+  assert.equal(await b.P.verifier(), 3);
   assert.equal(b.actions.length, 0, "déjà envoyé : rien");
   /* mémoire absente (nouvel appareil sans mémoire) : le nombre est renvoyé, le moteur ignore ce qui est déjà crédité */
   const c = faux({ fichiers: { [CLE_FICHIER]: b0(apres, "2026-11-22T18:00:56.000Z") } });
@@ -174,7 +176,8 @@ function faux(opts = {}) {
   const nu = srcPage.replace(/\/\*[\s\S]*?\*\//g, "");
   const bloc = nu.slice(nu.indexOf("function apGagnes"), nu.indexOf("function page"));
   assert.ok(bloc.includes("AP obtenus :") && bloc.includes("apCredites("), "texte : AP obtenus / plafond (exception du 2026-11-23, AGENTS.md)");
-  assert.ok(!/parUnite|unites|possibles/.test(bloc.replace("if(!jeuCourant||!jeuCourant.ap)return '';", "")), "le compteur montre le plafond d'AP (exception) mais jamais les unités");
+  /* septième exception (2026-11-29) : « Découvertes : x / total » lit le total dans le catalogue (ap.unitesReference), seule mention des unités permise */
+  assert.ok(!/parUnite|unites|possibles/.test(bloc.replace("if(!jeuCourant||!jeuCourant.ap)return '';", "").replace("jeuCourant.ap.unitesReference", "")), "le compteur montre le plafond d'AP et le total de découvertes (exceptions), jamais le détail des unités");
   assert.ok(!/parUnite/.test(nu), "la page ne manipule pas les AP par unité");
 }
 

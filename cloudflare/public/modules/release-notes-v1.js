@@ -30,7 +30,9 @@
         date:'2026-11-29',
         groupes:[
           {menu:'scummvm', titre:'Énigmes', points:[
-            'Énigmes : le barème d’AP de Day of the Tentacle est corrigé pour qu’une partie menée jusqu’au bout atteigne bien le maximum ; l’AP déjà gagné est recalculé une fois sur ce barème.'
+            'Énigmes : le barème d’AP de Day of the Tentacle est corrigé pour qu’une partie menée jusqu’au bout atteigne bien le maximum ; l’AP déjà gagné est recalculé une fois sur ce barème.',
+            'Énigmes : les deux premiers objets de Day of the Tentacle (l’offre d’emploi et le prospectus) comptent maintenant comme des découvertes et rapportent de l’AP.',
+            'Énigmes : le compteur « Découvertes » indique maintenant aussi le nombre à trouver (par exemple 4 / 350).'
           ]}
         ]
       },

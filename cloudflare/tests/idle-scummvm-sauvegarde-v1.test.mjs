@@ -58,8 +58,8 @@ assert.equal(b.vars[4], 37);
 assert.ok(b.vars[11] > a.vars[11], "minuteur du moteur (variable 11) : il avance, c'est pourquoi les variables < 100 ne comptent pas");
 
 /* 3. unités de progrès : au départ aucune (profil.depart) ; après le clic, un indicateur (800 + 151) ; jamais de retrait */
-assert.deepEqual(JSON.parse(JSON.stringify(S.unites(a, P))), [], "début de partie : aucun AP gratuit");
-assert.deepEqual(JSON.parse(JSON.stringify(S.unites(b, P))), [951], "un indicateur de plus (bit 151)");
+assert.deepEqual(JSON.parse(JSON.stringify(S.unites(a, P))), [300, 301], "début de partie : seuls l'offre d'emploi et le prospectus comptent (Norman, 2026-11-29)");
+assert.deepEqual(JSON.parse(JSON.stringify(S.unites(b, P))), [300, 301, 951], "un indicateur de plus (bit 151)");
 assert.equal(S.unitesPossibles(P), 2848, "800 objets + 2 048 indicateurs");
 assert.equal(Math.round(150000 / S.unitesPossibles(P)), 53, "parUnite du catalogue = plafond / unités possibles");
 /* sans le départ : les 5 objets et 6 indicateurs de départ comptent bien comme unités du lecteur */
