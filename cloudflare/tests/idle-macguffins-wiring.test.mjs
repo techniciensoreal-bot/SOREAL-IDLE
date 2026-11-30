@@ -381,7 +381,8 @@ function fragment(s, type, level, equipped) {
   const snap = idleNguSnapshot(s, ctx, T0 + 1800 * 1000).macguffins;
   assert.equal(snap.unlocked, true);
   assert.equal(snap.slots, 1);
-  assert.equal(snap.types.length, 22);
+  assert.equal(snap.types.length, 1, "audit 2026-11-30 (MAC-01) : seul le type déjà possédé est envoyé, pas les 22");
+  assert.equal(snap.types[0].id, "energyPower");
   assert.equal(snap.zoneCounter.required, 1000);
   assert.equal(snap.itopod.required, 5000);
   proche(snap.equipped[0].nextGainPct, 0.001, 1e-12, "Aperçu du gain au prochain Rebirth (30 min)");

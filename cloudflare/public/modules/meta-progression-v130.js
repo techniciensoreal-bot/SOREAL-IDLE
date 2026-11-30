@@ -136,7 +136,21 @@
         if(/LOADOUT_VERROUILLE/.test(t))return 'Cet emplacement de configuration n’est pas encore disponible.';
         if(/DAYCARE_OBJET_DEJA_PRESENT/.test(t))return 'Cet objet est déjà à la garderie.';
         if(/CASE_DEJA_OCCUPEE/.test(t))return 'Cette case du coffre est déjà occupée.';
+        /* Refus d'achat (audit 2026-11-30, META-01) : jusque-là muets (le bandeau #sorealIdleToastV5 n'existe pas). Textes génériques : jamais le nom d'une ressource ni d'un palier non découvert (règle n°2). */
+        if(/(^|[^A-Z])(EXP|AP|OR|SANG|GRAINES|MONNAIE|RESSOURCE_YGG|POOP|MAYO|GPS)_INSUFFISANT/.test(t))return 'Pas assez de ressources pour cet achat.';
+        if(/(PERK|QUIRK|OBJET|ACHAT)_AU_MAXIMUM/.test(t))return 'Déjà au niveau maximum.';
+        if(/DIFFICULTE_REQUISE/.test(t))return 'Ta difficulté actuelle ne permet pas cette action.';
         return t;
+      }
+
+      /* Affiche un refus du moteur SEULEMENT s'il a un vrai texte (jamais un code brut ni « Action impossible. » : Norman, 2026-10-07, ces messages revenaient en permanence). Renvoie vrai si un message a été montré. */
+      function afficherRefusV1_(brut){
+        let m=messageRefusJeuV1_(brut);
+        try{if(window.__SOREAL_IDLE_DEFIS_V1__&&typeof m==='string')m=window.__SOREAL_IDLE_DEFIS_V1__.traduire(m);}catch(_e){}
+        try{if(window.__SOREAL_IDLE_TITANS_V1__&&typeof m==='string')m=window.__SOREAL_IDLE_TITANS_V1__.traduire(m);}catch(_e){}
+        if(typeof m!=='string'||!m||/^[A-Z0-9_:. ]+$/.test(m)||m==='Action impossible.')return false;
+        window.__SOREAL_IDLE_META_HOST_V130__.messageFlottantIdleV32_(m);
+        return true;
       }
 
       function messageRefusLaboV1_(payload,brut){
@@ -151,7 +165,7 @@
 
       /* Refus d'une copie de Wandoos : un message clair à la place du code d'erreur du serveur. */
       function messageCopieWandoosV1_(code){
-        const m=String(code||'').match(/^NIVEAU_COPIE_INSUFFISANT(?::(d+))?/);
+        const m=String(code||'').match(/^NIVEAU_COPIE_INSUFFISANT(?::([0-9]+))?/);
         if(m)return '⚠️ Pas assez de niveaux sur cette copie'+(m[1]?' : il faut qu’elle soit au niveau '+m[1]+' ou plus pour passer l’OS au niveau '+m[1]:'')+'. Fusionne d’autres copies pour la monter.';
         if(code==='OS_NIVEAU_MAX')return '⚠️ Le niveau d’OS de cette source est déjà au maximum.';
         if(code==='COPIE_WANDOOS_INVALIDE')return '⚠️ Cet objet ne peut pas être installé.';
@@ -597,6 +611,7 @@
             try{if(payload&&payload.action==='buyExpShop'&&res&&/CAP_RESSOURCE_INSUFFISANT/.test(String(res.message||''))&&window.__SOREAL_IDLE_POPUP_EFFET_V1__&&window.__SOREAL_IDLE_POPUP_EFFET_V1__.refusCap(window.__SOREAL_IDLE_CAP_AUTO_YGG__))return;}catch(_e){}
             /* Labos (Norman, 2026-11-14 : « j'active un labo et rien ne se passe ») : un refus du moteur (pas assez d'or par seconde, plus de place, labo non ouvert) n'affichait RIEN, la page de toast n'existant pas : maintenant un message visible dit pourquoi. */
             try{const mL=messageRefusLaboV1_(payload,res&&res.message);if(mL){window.__SOREAL_IDLE_META_HOST_V130__.messageFlottantIdleV32_(mL);return;}}catch(_e){}
+            try{if(!(payload&&payload.action==='consumeWandoosCopy')&&!(payload&&payload.action==='castBloodSpell')&&res&&res.message&&afficherRefusV1_(res.message))return;}catch(_e){}
             window.__SOREAL_IDLE_META_HOST_V130__.toastIdleV5_(
               payload&&payload.action==='consumeWandoosCopy'&&res&&res.message
                 ?messageCopieWandoosV1_(res.message)
@@ -614,6 +629,7 @@
             libererDemarrageCombatEnEchecV1_(payload);
             if(payload&&payload.action==='collect'&&payload.system==='dailySpin'&&window.__SOREAL_IDLE_ROUE_V1__)window.__SOREAL_IDLE_ROUE_V1__.echec();
 
+            try{if(e&&e.message&&afficherRefusV1_(e.message))return;}catch(_e){}
             window.__SOREAL_IDLE_META_HOST_V130__.toastIdleV5_(
               e&&e.message
                 ?messageRefusJeuV1_(e.message)
@@ -976,6 +992,7 @@
       }
 
 
+      /* Audit 2026-11-30 (BAR-01, règle n°2) : le bandeau ne montre QUE les monnaies déjà possédées (valeur > 0), jamais « Sang », « Graines » ou « Difficulté » à un joueur qui n'a rien découvert de tout cela. Aucune ligne si rien n'est possédé. */
       function bandeauMetaIdleV130_(j){
         const m=
           j&&j.systemes
@@ -983,20 +1000,15 @@
             :{};
 
         const c=m.currencies||{};
+        const F=window.__SOREAL_IDLE_META_HOST_V130__.formatGrandNombreIdleV70_;
+        const lignes=[
+          ['✨ EXP',c.experience],['⭐ PP',c.pp],['📋 QP',c.qp],['🪙 Or',c.gold],['🩸 Sang',c.blood],['🌱 Graines',c.seeds]
+        ].filter(function(l){return Number(l[1])>0;}).map(function(l){return l[0]+' '+F(l[1]);});
+        if(!lignes.length)return '';
 
         return '<div class="soreal-idle-section-v8">'+
           '<div class="soreal-idle-window-title-v31 gold">🧭 Progression permanente</div>'+
-          '<div class="soreal-idle-note-v4">'+
-            '✨ EXP '+window.__SOREAL_IDLE_META_HOST_V130__.formatGrandNombreIdleV70_(c.experience||0)+
-            ' · ⭐ PP '+window.__SOREAL_IDLE_META_HOST_V130__.formatGrandNombreIdleV70_(c.pp||0)+
-            ' · 📋 QP '+window.__SOREAL_IDLE_META_HOST_V130__.formatGrandNombreIdleV70_(c.qp||0)+
-            ' · 🪙 Or '+window.__SOREAL_IDLE_META_HOST_V130__.formatGrandNombreIdleV70_(c.gold||0)+
-            ' · 🩸 Sang '+window.__SOREAL_IDLE_META_HOST_V130__.formatGrandNombreIdleV70_(c.blood||0)+
-            ' · 🌱 Graines '+window.__SOREAL_IDLE_META_HOST_V130__.formatGrandNombreIdleV70_(c.seeds||0)+
-          '</div>'+
-          '<div class="soreal-idle-note-v4" style="margin-top:6px">'+
-            'Difficulté : <strong>'+window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(m.difficulty||'normal')+'</strong>'+
-          '</div>'+
+          '<div class="soreal-idle-note-v4">'+lignes.join(' · ')+'</div>'+
         '</div>';
       }
 

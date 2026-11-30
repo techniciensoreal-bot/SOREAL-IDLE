@@ -18,7 +18,7 @@ console.log("idle-scummvm-demarrage-v1: OK");
 // remise à zéro unique par compte (Norman, 2026-11-24) : repère lié au compte, partie effacée une seule fois, introduction rejouée ; crédits version 3 retirés par le moteur
 {
   const s2 = src;
-  assert.ok(s2.includes("soreal_idle_scummvm_reinit_v3") && s2.includes("window.setTimeout(recommencer,0)"), "remise à zéro unique au premier affichage");
+  assert.ok(!s2.includes("getItem('soreal_idle_scummvm_reinit_v3')") && !s2.includes("window.setTimeout(recommencer,0)"), "plus de remise à zéro universelle (audit 2026-11-30, ENI-01)");
   const m = readFileSync("cloudflare/src/idle-scummvm-progres-v1.js", "utf8");
   assert.ok(m.includes("IDLE_SCUMMVM_VERSION_CREDITS_V1 = 3"), "crédits version 3");
 }

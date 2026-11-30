@@ -808,6 +808,14 @@ export function macguffinSnapshotV1(state, now = Date.now()) {
   const withGain = f => ({ ...f, nextGainPct: macguffinRebirthGainPctV1(f.type, f.level, ratio) * (muffin ? 2 * idleHeartsConsumableFactorV1(state) : 1) });
   const blood = Math.floor(N(state?.currencies?.blood, 0));
   const zoneType = macguffinZoneTypeV1(state, data.zoneCounter?.zone);
+  /* Audit 2026-11-30 (MAC-01, règle n°2) : seuls les types DÉJÀ DÉCOUVERTS partent au client (bonus acquis, équipé, en réserve, déjà lâché, dernier drop, fragment de la zone en cours) : la taille de la liste ne révèle plus le total des 22. */
+  const decouverts = new Set();
+  for (const f of [...data.equipped, ...data.inventory, ...(data.lastDrops || [])]) if (f?.type) decouverts.add(f.type);
+  for (const t of IDLE_MACGUFFIN_TYPES_V1) if (N(data.permanent?.[t.id], 0) > 0 || data.sourceDropped?.[t.id]) decouverts.add(t.id);
+  if (zoneType) decouverts.add(zoneType.id);
+  const debloque = macguffinUnlockedV1(state);
+  const alphaOuvert = perkLevel(state, 72) > 0;
+  const betaOuvert = perkLevel(state, 73) > 0;
   return {
     unlocked: macguffinUnlockedV1(state),
     slots: macguffinSlotCountV1(state),
@@ -815,10 +823,10 @@ export function macguffinSnapshotV1(state, now = Date.now()) {
     equipped: data.equipped.map(withGain),
     inventory: data.inventory.map(withGain),
     /* Anti-spoil : ni types, ni réserve de tirage, ni compteurs par type tant que les MacGuffins ne sont pas découverts. */
-    permanent: !macguffinUnlockedV1(state) ? {} : Object.fromEntries(IDLE_MACGUFFIN_TYPES_V1.map(t => [t.id, Math.max(0, N(data.permanent?.[t.id], 0))])),
+    permanent: !debloque ? {} : Object.fromEntries(IDLE_MACGUFFIN_TYPES_V1.filter(t => decouverts.has(t.id)).map(t => [t.id, Math.max(0, N(data.permanent?.[t.id], 0))])),
     multipliers: macguffinEffectMultipliersV1(state),
-    types: !macguffinUnlockedV1(state) ? [] : IDLE_MACGUFFIN_TYPES_V1.map(t => ({ ...t, sourceDropped: Boolean(data.sourceDropped?.[t.id]) })),
-    randomPool: !macguffinUnlockedV1(state) ? [] : macguffinRandomPoolV1(state),
+    types: !debloque ? [] : IDLE_MACGUFFIN_TYPES_V1.filter(t => decouverts.has(t.id)).map(t => ({ ...t, sourceDropped: Boolean(data.sourceDropped?.[t.id]) })),
+    randomPool: !debloque ? [] : macguffinRandomPoolV1(state).filter(id => decouverts.has(id)),
     dropLevel: macguffinDropLevelV1(state),
     runSeconds,
     timeRatio: ratio,
@@ -836,8 +844,8 @@ export function macguffinSnapshotV1(state, now = Date.now()) {
       required: macguffinItopodKillsRequiredV1(state)
     },
     bloodSpells: {
-      alpha: { unlocked: perkLevel(state, 72) > 0, readyAt: N(data.bloodAlphaReadyAt, 0), levelsPreview: macguffinBloodSpellLevelsV1("alpha", blood), minimum: IDLE_MACGUFFIN_BLOOD_SPELLS_V1.alpha.minimum, firstSlot: wishLevel(state, 24) > 0 },
-      beta: { unlocked: perkLevel(state, 73) > 0, readyAt: N(data.bloodBetaReadyAt, 0), levelsPreview: macguffinBloodSpellLevelsV1("beta", blood), minimum: IDLE_MACGUFFIN_BLOOD_SPELLS_V1.beta.minimum }
+      alpha: { unlocked: perkLevel(state, 72) > 0, readyAt: N(data.bloodAlphaReadyAt, 0), levelsPreview: macguffinBloodSpellLevelsV1("alpha", blood), minimum: alphaOuvert ? IDLE_MACGUFFIN_BLOOD_SPELLS_V1.alpha.minimum : 0, firstSlot: wishLevel(state, 24) > 0 },
+      beta: { unlocked: perkLevel(state, 73) > 0, readyAt: N(data.bloodBetaReadyAt, 0), levelsPreview: macguffinBloodSpellLevelsV1("beta", blood), minimum: betaOuvert ? IDLE_MACGUFFIN_BLOOD_SPELLS_V1.beta.minimum : 0 }
     },
     lastRebirth: data.lastRebirth ? JSON.parse(JSON.stringify(data.lastRebirth)) : null,
     lastDrops: (data.lastDrops || []).map(f => ({ ...f }))

@@ -159,7 +159,7 @@
           window.setTimeout(tenter,2500);
         }
       }catch(_e){}
-      try{if(window.localStorage.getItem('soreal_idle_scummvm_reinit_v3')!=='1'){window.localStorage.setItem('soreal_idle_scummvm_reinit_v3','1');window.setTimeout(recommencer,0);}}catch(_e){}
+      /* La remise à zéro « une fois par compte » du 2026-11-24 (repère soreal_idle_scummvm_reinit_v3) est RETIRÉE (audit 2026-11-30, ENI-01) : elle effaçait la partie de tout compte sans le repère, donc celle d'un joueur sur un appareil neuf avant l'arrivée de ses préférences. */
       try{synchroniser();}catch(_e){}   /* le jeu est connu : la reprise directe (afficher) peut se faire sans attendre un redessin de la page */
       demarrerPrechargeSiBesoin();
       chargerTropheesDuJeu();

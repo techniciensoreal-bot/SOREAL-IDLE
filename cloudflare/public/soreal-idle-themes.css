@@ -1530,7 +1530,6 @@ body.soreal-idle-active-v47 .soreal-idle-nav-v28 .alimente-v1[data-effet-v1="chr
 
 /* Chat : trois points de saisie qui s'animent. */
 @keyframes sorealAlPointsV1{0%{content:"·"}33%{content:"··"}66%{content:"···"}100%{content:"·"}}
-body.soreal-idle-active-v47 .soreal-idle-nav-v28 .alimente-v1[data-effet-v1="chat"] .soreal-idle-nav-emoji-v2{animation:sorealAlPodiumV1 1.4s ease-in-out infinite}
 body.soreal-idle-active-v47 .soreal-idle-nav-v28 .alimente-v1[data-effet-v1="chat"] .soreal-idle-nav-cadre-v2::after{content:"···";position:absolute;right:-6px;top:-6px;font-size:16px;font-weight:900;line-height:1;color:#fff;text-shadow:0 0 5px var(--nav-color);pointer-events:none;animation:sorealAlPointsV1 1.2s steps(1) infinite}
 
 /* Réglages : l'engrenage tourne. */

@@ -113,13 +113,18 @@
        * « Special Prize » — dans le jeu il vit dans « Info 'n Stuff » (Tips N' Tricks) : 50 000 AP, ou A PRETTY KITTY (qui donne aussi les AP) ;
        * une seule fois, hors bonus d'AP. Le second clic répond « Nice try, greedypants ».
        */
+      /* Audit 2026-11-30 (REG-01, règle n°2) : la Garderie n'est nommée que si elle est débloquée (même condition que son onglet). */
+      function garderieDispoV1_(){
+        try{const G=window.__SOREAL_IDLE_DAYCARE_PAGE_V1__;return Boolean(G&&typeof G.disponible==='function'&&REG.idleEtat&&G.disponible(REG.idleEtat));}catch(_e){return false;}
+      }
+
       function carteSpecialPrizeIdleV1_(){
         const portraits=REG.idleEtat&&REG.idleEtat.systemes&&REG.idleEtat.systemes.portraits;
         const prix=portraits&&portraits.specialPrize;
         if(!prix)return '';
         const ap=idleEntier_(prix.ap).toLocaleString('fr-FR');
         const corps=prix.claimed
-          ?'<div class="soreal-idle-note-v4">Déjà récupéré ('+(prix.choice==='kitty'?'le joli chaton et ':'')+ap+' AP). Bien essayé, gourmand !'+(prix.choice==='kitty'?' Ton chaton t’attend dans la Garderie.':'')+'</div>'
+          ?'<div class="soreal-idle-note-v4">Déjà récupéré ('+(prix.choice==='kitty'?'le joli chaton et ':'')+ap+' AP). Bien essayé, gourmand !'+(prix.choice==='kitty'&&garderieDispoV1_()?' Ton chaton t’attend dans la Garderie.':'')+'</div>'
           :'<div class="soreal-idle-note-v4">Une seule fois, au choix (sans bonus d’AP) :</div>'+
             '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px">'+
               '<button type="button" class="soreal-idle-offre-bouton-v1" onclick="window.__actionMetaIdleV130__({action:\'specialPrize\',choice:\'ap\'})"><b>Offre unique</b><small>💠 '+ap+' AP</small></button>'+

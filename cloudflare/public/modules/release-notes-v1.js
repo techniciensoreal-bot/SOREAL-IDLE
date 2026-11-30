@@ -20,10 +20,34 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'7.4',
+    courante:'7.5',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'7.5',
+        nom:'Grand ménage',
+        date:'2026-11-30',
+        groupes:[
+          {menu:'general', titre:'Général', points:[
+            'Quand un achat ou une action est refusé (ressources insuffisantes, déjà au maximum, difficulté insuffisante), un message le dit maintenant : jusque-là, rien ne s’affichait.',
+            'Les pages qui récapitulent tes ressources n’affichent plus que celles que tu possèdes déjà.'
+          ]},
+          {menu:'renaissance', titre:'Renaissance', points:[
+            'Renaissance en anglais : le Nombre annoncé et la Variation se mettent de nouveau à jour en direct (ils restaient figés).'
+          ]},
+          {menu:'aventure', titre:'Aventure', points:[
+            'Le détail des bonus d’un des onglets de l’Aventure ne liste plus que les sources déjà actives.',
+            'Infos : le Special Prize ne cite plus un système qui n’est pas encore débloqué.'
+          ]},
+          {menu:'wandoos', titre:'Wandoos', points:[
+            'Le message d’une copie trop faible indique de nouveau le niveau requis.'
+          ]},
+          {menu:'scummvm', titre:'Énigmes', points:[
+            'Énigmes : une partie en cours n’est plus jamais effacée par une remise à zéro automatique sur un nouvel appareil.'
+          ]}
+        ]
+      },
       {
         version:'7.4',
         nom:'Barème d’Énigmes',

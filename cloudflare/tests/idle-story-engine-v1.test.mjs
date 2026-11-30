@@ -279,7 +279,7 @@ const HISTOIRE = {
   await attendre();
   api.considerer({ bossSelection: 5 });
   await attendre();
-  assert.equal(n, 2, "après un échec, la question est reposée au rendu suivant");
+  assert.equal(n, 1, "après un échec, pas de nouvelle question avant 30 s (audit 2026-11-30, CHR-03)");
 }
 
 // 8. Câblage : déclenchement à chaque rendu d'état, chargé avant le jeu, plus aucune trace des anciens modules figés.

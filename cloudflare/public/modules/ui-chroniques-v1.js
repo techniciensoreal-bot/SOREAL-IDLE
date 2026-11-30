@@ -563,7 +563,15 @@
       const IDLE_CLASSEMENT_ONGLET_DEFIS_V1={id:'defis',nom:'⚔️ Défis'};
       function ongletsClassementIdleV1_(d){
         const visibles=d&&d.defis&&Array.isArray(d.defis.visibles)?d.defis.visibles:[];
-        return visibles.length?IDLE_CLASSEMENT_ONGLETS_V1.concat([IDLE_CLASSEMENT_ONGLET_DEFIS_V1]):IDLE_CLASSEMENT_ONGLETS_V1;
+        /* Audit 2026-11-30 (CHR-02, règle n°2) : le Classement reste public pour tous, mais ses onglets « Rebirths », « Nombre » et « Succès » n'existent qu'une fois le menu correspondant débloqué (jamais un nom de système qu'on n'a pas découvert). */
+        const j=REG.idleEtat;
+        let base=IDLE_CLASSEMENT_ONGLETS_V1;
+        try{
+          const renais=Boolean(j&&REG.menuDisponibleIdleV28_('renaissance',j));
+          const succes=Boolean(j&&menuSuccesVisibleIdleV1_(j));
+          base=base.filter(function(o){return (o.id!=='rebirths'&&o.id!=='number'||renais)&&(o.id!=='achievements'||succes);});
+        }catch(_e){}
+        return visibles.length?base.concat([IDLE_CLASSEMENT_ONGLET_DEFIS_V1]):base;
       }
       let idleClassementDefiV1='';
 
@@ -598,6 +606,8 @@
       function chargerClassementIdleV1_(force){
         if(idleClassementV1.chargement||!SOREAL_SESSION)return;
         if(!force&&idleClassementV1.donnees&&Date.now()-idleClassementV1.dernier<30000)return;
+        /* Audit 2026-11-30 (CHR-01) : après un échec, pas de nouvel essai avant 30 s (chaque échec redessinait la page, qui relançait aussitôt la requête). Le bouton « Actualiser » (force) reste immédiat. */
+        if(!force&&idleClassementV1.dernierEchec&&Date.now()-idleClassementV1.dernierEchec<30000)return;
         idleClassementV1.chargement=true;
         function rafraichirPage(){
           const root=document.querySelector('.soreal-idle-page-root-v28');
@@ -613,18 +623,21 @@
                 idleClassementV1.dernier=Date.now();
               }else{
                 idleClassementV1.erreur=(res&&res.message)||'Classement indisponible.';
+                idleClassementV1.dernierEchec=Date.now();
               }
               rafraichirPage();
             })
             .withFailureHandler(function(e){
               idleClassementV1.chargement=false;
               idleClassementV1.erreur=(e&&e.message)||'Classement indisponible.';
+              idleClassementV1.dernierEchec=Date.now();
               rafraichirPage();
             })
             .obtenirClassementSorealIdle(SOREAL_SESSION);
         }catch(e){
           idleClassementV1.chargement=false;
           idleClassementV1.erreur='Classement indisponible.';
+          idleClassementV1.dernierEchec=Date.now();
         }
       }
 

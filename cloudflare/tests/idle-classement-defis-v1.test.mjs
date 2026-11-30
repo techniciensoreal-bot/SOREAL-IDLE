@@ -113,7 +113,7 @@ assert.equal(cache.entrees.every((e) => !("defis" in e) && !("metaBrut" in e)), 
 // client : onglet « Défis » seulement s'il y a des défis visibles, sous-menus, temps lisible, rien du combat le plus long
 import { readFileSync } from "node:fs";
 const ui = readFileSync("cloudflare/public/modules/ui-chroniques-v1.js", "utf8");
-assert.ok(ui.includes("{id:'defis',nom:'⚔️ Défis'}") && ui.includes("return visibles.length?IDLE_CLASSEMENT_ONGLETS_V1.concat([IDLE_CLASSEMENT_ONGLET_DEFIS_V1]):IDLE_CLASSEMENT_ONGLETS_V1;"), "l'onglet Défis n'existe que s'il y a un défi visible");
+assert.ok(ui.includes("{id:'defis',nom:'⚔️ Défis'}") && ui.includes("return visibles.length?base.concat([IDLE_CLASSEMENT_ONGLET_DEFIS_V1]):base;"), "l'onglet Défis n'existe que s'il y a un défi visible");
 assert.ok(ui.includes("window.__changerDefiClassementIdleV1__=changerDefiClassementIdleV1_;") && ui.includes("soreal-idle-classement-defis-v1"), "sous-menus : un par défi");
 assert.ok(ui.includes("if(onglet==='defis')return tete+onglets+pageClassementDefisIdleV1_(d);"));
 assert.ok(ui.includes("function formaterTempsDefiIdleV1_(ms)") && ui.includes("' min '+dd(sec)+' s'"), "temps lisible");

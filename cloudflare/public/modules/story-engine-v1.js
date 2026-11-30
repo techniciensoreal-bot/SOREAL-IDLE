@@ -333,12 +333,14 @@ function terminer_(overlay,histoire,options){
  * par boss et par chargement de page ; il ne renvoie que l'histoire de ce boss (ou rien).
  */
 var dejaVerifie={};
+var echecA={};   /* audit 2026-11-30 (CHR-03) : instant du dernier échec réseau par boss ; pas de nouvel essai avant 30 s */
 function considerer_(j){
   if(enCours)return;
   var selection=Math.floor(Number(j&&j.bossSelection));
   if(!(selection>=2))return;
   var boss=selection-1;
   if(dejaVerifie[boss])return;
+  if(echecA[boss]&&Date.now()-echecA[boss]<30000)return;
   /*
    * Norman (2026-10-02) : en défi (ou après un Rebirth) on retue des boss déjà rencontrés : leur histoire ne se rejoue pas, même si elle n'avait jamais été
    * marquée vue (histoire ajoutée après coup). Seul un boss au-delà du record permanent (records.highestBoss) est « nouveau » ; au premier kill le record
@@ -355,7 +357,8 @@ function considerer_(j){
     if(dejaVu_(j,histoire.vuId))return;
     jouer_(histoire,{marquerVu:true});
   }).catch(function(){
-    /* Échec réseau : on retentera au prochain chargement (jamais marqué vu). */
+    /* Échec réseau : on retentera dans 30 s (jamais marqué vu). */
+    echecA[boss]=Date.now();
     delete dejaVerifie[boss];
   });
 }

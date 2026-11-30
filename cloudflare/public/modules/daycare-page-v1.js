@@ -254,12 +254,13 @@
         '<div class="soreal-idle-summary-v28">Vitesse<b>×'+pct(d.speedMultiplier)+'</b></div>'+
       '</div>';
     const tp=d.timeParts||{},sp=d.speedParts||{},ss=d.slotSources||{};
-    const detail=
-      '<details class="soreal-idle-section-v8" style="margin:0 0 10px"><summary><b>Détail des bonus</b></summary>'+
-        '<div style="font-size:14px;color:#aeb5c8;margin-top:6px">Réductions de temps (rétroactives) : Blind Normal ×'+pct(tp.blindNormal==null?1:tp.blindNormal)+' · Daycare Kitty\'s Blessing ×'+pct(tp.perks==null?1:tp.perks)+' · Daycare Speed Boost ×'+pct(tp.selloutSpeedBoost==null?1:tp.selloutSpeedBoost)+'</div>'+
-        '<div style="font-size:14px;color:#aeb5c8;margin-top:4px">Vitesse (non rétroactive) : équipement ×'+pct(sp.gear||1)+' · Fibonacci ×'+pct(sp.fibonacci||1)+' · souhait ×'+pct(sp.wish||1)+' · Blind Evil ×'+pct(sp.blindEvil||1)+' · Blind Sadistic ×'+pct(sp.blindSadistic||1)+' · Digger ×'+pct(sp.digger||1)+' · Hack ×'+pct(sp.hack||1)+'</div>'+
-        '<div style="font-size:14px;color:#aeb5c8;margin-top:4px">Emplacements : boutique EXP '+H.idleEntier_(ss.expShop||0)+' · Blind Normal '+H.idleEntier_(ss.blindNormal||0)+' · Troll Evil '+H.idleEntier_(ss.trollEvil||0)+' · perk '+H.idleEntier_(ss.perk||0)+'</div>'+
-      '</details>';
+    /* Audit 2026-11-30 (GAR-01, règle n°2) : « Détail des bonus » ne liste que les sources DÉJÀ ACTIVES (facteur différent de ×100 %, emplacements > 0) ; les autres (Blind, Troll, Digger, Hack, perk...) ne sont jamais nommées avant d'agir. */
+    const ligne=function(titre,paires,neutre){const l=paires.filter(function(x){return neutre?(Number(x[1]==null?1:x[1])!==1):(H.idleEntier_(x[1]||0)>0);}).map(function(x){return x[0]+(neutre?' ×'+pct(x[1]):' '+H.idleEntier_(x[1]||0));});return l.length?'<div style="font-size:14px;color:#aeb5c8;margin-top:4px">'+titre+' : '+l.join(' · ')+'</div>':'';};
+    const lignesDetail=
+      ligne('Réductions de temps (rétroactives)',[['Blind Normal',tp.blindNormal],["Daycare Kitty's Blessing",tp.perks],['Daycare Speed Boost',tp.selloutSpeedBoost]],true)+
+      ligne('Vitesse (non rétroactive)',[['équipement',sp.gear],['Fibonacci',sp.fibonacci],['souhait',sp.wish],['Blind Evil',sp.blindEvil],['Blind Sadistic',sp.blindSadistic],['Digger',sp.digger],['Hack',sp.hack]],true)+
+      ligne('Emplacements',[['boutique EXP',ss.expShop],['Blind Normal',ss.blindNormal],['Troll Evil',ss.trollEvil],['perk',ss.perk]],false);
+    const detail=lignesDetail?'<details class="soreal-idle-section-v8" style="margin:0 0 10px"><summary><b>Détail des bonus</b></summary>'+lignesDetail+'</details>':'';
     /* Reprendre / choisir un objet : popup au-dessus de la page (Norman, 2026-10-31), plus de panneau sous le cadre. */
     derniereD=d;derniereDAt=Date.now();derniersTotaux={libres:libres};
     if(repriseId!=null&&!objets.some(function(x){return x&&x.item&&String(x.item.id)===String(repriseId);}))repriseId=null;

@@ -52,7 +52,9 @@ assert.ok(d5.yggFruits.some((x) => x.id === "numbers") && Object.keys(d5.yggExtr
 neuf.challenge.completions.troll = 0;
 assert.ok(d.perkDefinitions.length > 0, "atouts découverts");
 assert.ok(d.quirkDefinitions.length > 0, "manies découvertes");
-assert.ok(d.macguffins.types.length > 0, "MacGuffins découverts");
+assert.equal(d.macguffins.unlocked, true, "MacGuffins ouverts");
+assert.equal(d.macguffins.types.length, 0, "audit 2026-11-30 (MAC-01) : aucun type révélé tant qu'aucun fragment n'est découvert (la taille de la liste ne donne pas le total)");
+assert.equal(Object.keys(d.macguffins.permanent).length, 0, "bonus permanents : aucune clé tant que rien n'est découvert");
 assert.ok(d.cards.types.length > 0, "cartes découvertes");
 assert.ok(d.ngus.tiers.normal.length > 0, "NGU découverts");
 assert.equal(d.ngus.tiers.evil, undefined, "difficulté normale : jamais de palier Evil");

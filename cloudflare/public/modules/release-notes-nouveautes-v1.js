@@ -4,6 +4,12 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Titans : un titan débloqué se lance toujours en combat manuel, même sans l’équipement de protection que le jeu n’exige pas pour l’affronter (un titan restait impossible à lancer)."
+    "Quand un achat ou une action est refusé (ressources insuffisantes, déjà au maximum, difficulté insuffisante), un message le dit maintenant : jusque-là, rien ne s’affichait.",
+    "Les pages qui récapitulent tes ressources n’affichent plus que celles que tu possèdes déjà.",
+    "Renaissance en anglais : le Nombre annoncé et la Variation se mettent de nouveau à jour en direct (ils restaient figés).",
+    "Le détail des bonus d’un des onglets de l’Aventure ne liste plus que les sources déjà actives.",
+    "Infos : le Special Prize ne cite plus un système qui n’est pas encore débloqué.",
+    "Le message d’une copie trop faible indique de nouveau le niveau requis.",
+    "Énigmes : une partie en cours n’est plus jamais effacée par une remise à zéro automatique sur un nouvel appareil."
   ] };
 })();

@@ -272,8 +272,8 @@
   "sha": "399a2a0e6645d7732d0811df4a7b5a8a10c37877"
  },
  "/modules/daycare-page-v1.js": {
-  "pin": 59,
-  "sha": "ec9a28773b2bc672cf6f4ce154c1c5b85d43868e"
+  "pin": 60,
+  "sha": "783f40a4a5cb751f8f55a0ddcb54c8eac4f376b8"
  },
  "/modules/daycare-skin-popup-v1.js": {
   "pin": 4,
@@ -576,8 +576,8 @@
   "sha": "a5688fb34e5b915f8804f5ecf9859ca24923f0d9"
  },
  "/modules/meta-progression-v130.js": {
-  "pin": 202610187,
-  "sha": "0ec393216901593ac484cdba6a0c9b3f57fd2dd0"
+  "pin": 202610188,
+  "sha": "85fe48c8bafa27589a68d58d17ecc2a1327d9bd1"
  },
  "/modules/mobs-types-v1.js": {
   "pin": 9,
@@ -612,8 +612,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 390,
-  "sha": "1fad079a22a5526bf6daada8b1289e832cfe9541"
+  "pin": 392,
+  "sha": "95464343c938a9fce230d9812be758f80b71d998"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -708,8 +708,8 @@
   "sha": "54a255e14267565bae830a4cf3fb315e104c61c6"
  },
  "/modules/rebirth-live-v1.js": {
-  "pin": 10,
-  "sha": "18c4b89ee97ba69488856db66f0f872233d42f38"
+  "pin": 11,
+  "sha": "633f76a9a14276c2798e94a2b9c72a8ef209949f"
  },
  "/modules/records-perso-v1.js": {
   "pin": 2,
@@ -732,12 +732,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 481,
-  "sha": "4db99c2efe4184dce62e99364973cedd583bfe15"
+  "pin": 482,
+  "sha": "bf925bee53828fcadb20f347554af6fed19f6196"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1127,
-  "sha": "37b3c0e1986009c25167fa57b55b52e4ff03c107"
+  "pin": 1128,
+  "sha": "a6f31ae7b1a7392f0d2680c8264d15cea9ae591f"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 2,
@@ -760,8 +760,8 @@
   "sha": "7b4d6094b02b443fcc8b4dae48704cdbbbfd0037"
  },
  "/modules/scummvm-page-v1.js": {
-  "pin": 67,
-  "sha": "b757e67377addea7b70fa0c09154a3999bfb707e"
+  "pin": 68,
+  "sha": "87280b0a208ca42e2c05ba1a5e2bb1ea267730c0"
  },
  "/modules/scummvm-progres-v1.js": {
   "pin": 17,
@@ -792,8 +792,8 @@
   "sha": "84c640042e966567cf7cdd67091869dc81063fd6"
  },
  "/modules/story-engine-v1.js": {
-  "pin": 11,
-  "sha": "c2df141d2daa0034890fcd52f542f53b986dfb4f"
+  "pin": 12,
+  "sha": "66046025253bece688016c29b2f4c63569aa7221"
  },
  "/modules/studio-pilote-v1.js": {
   "pin": 5,
@@ -848,12 +848,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1185,
-  "sha": "70a0ea724227367cd6dee419c1f8ee5141352de3"
+  "pin": 1186,
+  "sha": "4f958b9134f35e9c9bb682f9ac1ed359f2f77b65"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1005,
-  "sha": "e1664e9d300552e459ece095443d9de8f703fb51"
+  "pin": 1006,
+  "sha": "21eec5597a7eba3f4d7859204f4f3cdd1a3dc85f"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -916,8 +916,8 @@
   "sha": "171fd63ff4cbbc3e263f9f41bcbd2fda179ba4b9"
  },
  "/modules/ui-chroniques-v1.js": {
-  "pin": 14,
-  "sha": "ffadce6f8734d3dcfab60d5b880c644bbc8010ba"
+  "pin": 15,
+  "sha": "1d214679206a36d201885daa76365486d6ab1831"
  },
  "/modules/ui-combat-1-v1.js": {
   "pin": 42,
@@ -964,8 +964,8 @@
   "sha": "e72753f4bb2478369408c7ef13d9f85fb31ae510"
  },
  "/modules/ui-reglages-v1.js": {
-  "pin": 26,
-  "sha": "67297d7712b3eb5ce1b6f09b2ffae26497029a4c"
+  "pin": 27,
+  "sha": "21b9481c467594e85cbb85d715cc8b96c87d9a63"
  },
  "/modules/ui-renaissance-v1.js": {
   "pin": 16,
@@ -1192,8 +1192,8 @@
   "sha": "9248c3cf238f1e1951cd94f777c404869605a490"
  },
  "/soreal-idle-themes.css": {
-  "pin": 174,
-  "sha": "c49c33753cd8a35b024bec44b91216eb5e226aab"
+  "pin": 175,
+  "sha": "105a0f23260b145b27c44060578b60b83d217fb5"
  },
  "/soreal-idle-ui.css": {
   "pin": 86,

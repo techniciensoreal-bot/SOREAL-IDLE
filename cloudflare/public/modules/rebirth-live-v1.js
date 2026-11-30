@@ -79,7 +79,7 @@ function maj(){
   var prochain=prochainNombre(meta,nouveau,actuel,etat);
   var calc=window.__SOREAL_IDLE_RENAISSANCE_CALCULS_V1__;
   var a=valeurDe(bloc,['Facteur de temps de Renaissance','Rebirth Time Factor']);ecrire(a,'×'+(calc&&calc.facteurTempsAffiche?calc.facteurTempsAffiche(nouveau):grand(nouveau,4)));
-  var b=valeurDe(bloc,['Nombre si tu renais maintenant','Nombre à la Renaissance','NUMBER au Rebirth']);
+  var b=valeurDe(bloc,['Nombre si tu renais maintenant','Nombre à la Renaissance','NUMBER au Rebirth','Number if you Rebirth now','Number at Rebirth']);
   if(b){
     ecrire(b,grand(prochain));
     /* Norman (2026-10-01) : vert quand le NUMBER au Rebirth dépasse le NUMBER actuel, rouge quand il est plus petit. */
@@ -89,7 +89,7 @@ function maj(){
   /* La phrase « Ton Nombre sera … fois plus grand » suit aussi l'horloge (elle restait figée sur la dernière synchro et se contredisait avec la Variation). */
   var ph=typeof bloc.querySelector==='function'?bloc.querySelector('.rb2-phrase-nombre'):null;
   if(ph&&calc&&calc.phraseNombre){var t=calc.phraseNombre(actuel,prochain,Math.floor(nb(etat.bossVaincus)));/* règle n°4 : comparer avec la DERNIÈRE VALEUR ÉCRITE par ce module (en anglais, le texte affiché est traduit et ne se compare jamais au français) */if(t&&ph.__rbPhrase!==t){ph.__rbPhrase=t;ecrire(ph,t);}}
-  var c=valeurDe(bloc,'Variation');ecrire(c,'×'+((prochain/actuel)>=1000?grand(prochain/actuel,3):(prochain/actuel).toFixed(3)));
+  var c=valeurDe(bloc,['Variation','Change']);ecrire(c,'×'+((prochain/actuel)>=1000?grand(prochain/actuel,3):(prochain/actuel).toFixed(3)));
 }
 
 setInterval(function(){if(!document.hidden)maj();},1000);

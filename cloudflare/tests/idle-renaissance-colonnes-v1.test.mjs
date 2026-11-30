@@ -10,7 +10,7 @@ for (const l of ["'🩸','Sang dépensé dans le rituel Boost du nombre par le s
 assert.ok(ui.includes("sysSang.state.unlocked") && ui.includes("(sangDebloque?ligne('🩸'"), "anti-spoil : le sang seulement si Blood Magic est débloquée (règle n°2)");
 assert.ok(ui.includes('id="sorealIdleRebirthTotalV1"') && ui.includes("sorealIdleRebirthRunV1"), "ids mis à jour par la synchro conservés");
 assert.ok(ui.indexOf("rb2-colonnes") < ui.indexOf("Comment c’est calculé") && ui.indexOf("Comment c’est calculé") < ui.indexOf("Renaissances effectuées"), "les calculs restent tout en bas");
-assert.ok(ui.includes("Nombre si tu renais maintenant") && ui.includes(">Variation<") && live.includes("'Nombre si tu renais maintenant'") && live.includes("valeurDe(bloc,'Variation')"), "libellés repris par le module de mise à jour en direct");
+assert.ok(ui.includes("Nombre si tu renais maintenant") && ui.includes(">Variation<") && live.includes("'Nombre si tu renais maintenant'") && live.includes("valeurDe(bloc,['Variation','Change'])"), "libellés repris par le module de mise à jour en direct");
 assert.ok(css.includes(".rb2-colonnes{display:grid;grid-template-columns:1fr 1fr") && css.includes("@media (max-width:480px)"), "style des colonnes (téléphone compris)");
 /* Serveur : sang dépensé dans le sort Number mémorisé au Rebirth */
 assert.ok(ngu.includes("const sangDepenseRun=Math.max(0,num(state.systems.bloodMagic?.data?.spells?.numberBoost,1)-1);") && ngu.includes("rb.lastBlood=sangDepenseRun;") && ngu.includes("out.lastBlood = Math.max(0, num(out.lastBlood, 0));"), "sang de la partie précédente gardé au Rebirth");
