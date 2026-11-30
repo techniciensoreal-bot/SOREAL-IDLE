@@ -90,7 +90,7 @@ const createResponse = await coordinator.internal(createRequest, new URL(createR
 assert.equal(createResponse.status, 200);
 const created = await createResponse.json();
 assert.equal(created.ok, true);
-assert.equal(created.protocolVersion, 1);
+assert.equal(created.protocolVersion, 2);
 assert.match(created.ticket, /^ilt_[a-f0-9]{64}$/);
 assert.equal(sql.tickets.size, 1);
 

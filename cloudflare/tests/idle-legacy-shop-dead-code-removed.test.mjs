@@ -15,19 +15,9 @@ import { readFileSync } from "node:fs";
 const source = lireSrc("idle-sqlite-runtime.js");
 
 for (const fn of ["acheterAmeliorationSorealIdle", "acheterAmeliorationsSorealIdle"]) {
-  const start = source.indexOf("function " + fn + "(");
-  assert.ok(start >= 0, fn + " introuvable.");
-  const end = source.indexOf("\n}", start);
-  const body = source.slice(start, end);
-  assert.ok(
-    body.includes("SOREAL_IDLE_V53_LEGACY_SHOP_DISABLED"),
-    fn + " doit rester désactivée."
-  );
-  assert.ok(
-    !body.includes("LockService.getScriptLock()") &&
-    !body.includes("SpreadsheetApp.flush()"),
-    fn + " ne doit plus contenir de code mort après son return (plus de verrou, plus d'écriture spreadsheet inatteignable)."
-  );
+  /* Depuis le 2026-11-30 : plus de fonction ; le dispatch répond le même code et le même message (idle-operations-retirees-v1). */
+  assert.ok(!source.includes("function " + fn + "("), fn + " n'est plus une fonction (aucun code mort).");
+  assert.ok(source.includes('"' + fn + '"') && source.includes("SOREAL_IDLE_V53_LEGACY_SHOP_DISABLED"), fn + " doit rester désactivée.");
 }
 
 // Les helpers de calcul (ameliorationsSorealIdle_, coutAmeliorationSorealIdle_,

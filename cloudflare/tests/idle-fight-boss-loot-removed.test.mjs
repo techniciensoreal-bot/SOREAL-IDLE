@@ -34,14 +34,9 @@ const source = lireSrc("idle-sqlite-runtime.js");
 
 // --- Les 2 mutateurs live (équiper/fusionner) sont désactivés, même patron que les 7 autres ---
 for (const fn of ["equiperObjetsSorealIdle", "fusionnerObjetsSorealIdle"]) {
-  const start = source.indexOf("function " + fn + "(");
-  assert.ok(start >= 0, fn + " introuvable.");
-  const end = source.indexOf("\n}", start);
-  const body = source.slice(start, end);
-  assert.ok(
-    body.includes("SOREAL_IDLE_V47_LEGACY_DISABLED"),
-    fn + " doit être désactivé avec le même code que les autres mécaniques de loot déjà retirées."
-  );
+  /* Depuis le 2026-11-30 : plus de fonction, le nom est dans IDLE_OPERATIONS_RETIREES_V1 et le dispatch répond SOREAL_IDLE_V47_LEGACY_DISABLED (idle-operations-retirees-v1). */
+  assert.ok(!source.includes("function " + fn + "("), fn + " n'est plus une fonction.");
+  assert.ok(source.includes('"' + fn + '"') && source.includes("SOREAL_IDLE_V47_LEGACY_DISABLED"), fn + " reste répondue comme désactivée (liste des opérations retirées).");
 }
 
 // --- Les 3 sites de génération de loot sont coupés à la source ---

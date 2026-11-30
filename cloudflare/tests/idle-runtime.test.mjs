@@ -467,14 +467,20 @@ console.log("SOREAL IDLE runtime calculations: OK");
  */
 
 
+/* combattreAventureSorealIdle n'est plus une fonction (2026-11-30) : l'ancien point d'entrée est la liste des opérations retirées + sa réponse « désactivée » dans le dispatch. */
+function blocCombatAventureRetireV1(source){const d=source.indexOf("export const IDLE_OPERATIONS_RETIREES_V1")>=0?source.indexOf("export const IDLE_OPERATIONS_RETIREES_V1"):source.indexOf("const IDLE_OPERATIONS_RETIREES_V1");const e=source.indexOf("function runSorealIdleOperation");return source.slice(d,d+900)+source.slice(e,e+1500);}
+
 // Aventure V118 : la puissance globale ne doit plus permettre de raser
 // instantanément une zone sans équipement d'Aventure adapté.
 {
   const source=lireSrc("idle-sqlite-runtime.js");
   const profilStart=
     source.indexOf("function profilStuffAventureSorealIdle_(");
-  const combatStart=
-    source.indexOf("function combattreAventureSorealIdle(");
+  /* combattreAventureSorealIdle n'est plus une fonction depuis le 2026-11-30 (liste des opérations retirées) : le bloc de combat est alors vide et le test vérifie la redirection. */
+  const combatRetire=source.indexOf("function combattreAventureSorealIdle(")<0;
+  const combatStart=combatRetire
+    ?source.indexOf("/**\n * ============================================================\n * SOREAL IDLE — DATA ACCESS")
+    :source.indexOf("function combattreAventureSorealIdle(");
   const aventureBalance=
     source.slice(profilStart,combatStart);
 
@@ -497,7 +503,7 @@ console.log("SOREAL IDLE runtime calculations: OK");
   const combatBlock=
     source.slice(combatStart,combatEnd);
 
-  if (!combatBlock.includes("SOREAL_IDLE_V47_LEGACY_DISABLED")) {
+  if (!combatRetire && !combatBlock.includes("SOREAL_IDLE_V47_LEGACY_DISABLED")) {
     assert.ok(
       combatBlock.includes("const puissanceBrute =") &&
       combatBlock.includes("puissanceEffectiveAventureSorealIdle_(") &&
@@ -513,7 +519,7 @@ console.log("SOREAL IDLE runtime calculations: OK");
     );
   } else {
     assert.ok(
-      combatBlock.includes("moteur NGU V47"),
+      combatRetire ? source.includes('"combattreAventureSorealIdle"') && source.includes("moteur NGU V47") : combatBlock.includes("moteur NGU V47"),
       "Le point d’entrée Adventure legacy neutralisé doit rediriger explicitement vers le moteur NGU V47."
     );
   }
@@ -983,8 +989,9 @@ console.log("SOREAL IDLE runtime calculations: OK");
     source.indexOf("function combattreAventureSorealIdle(");
   const fightEnd=
     source.indexOf("function ",fightStart+40);
-  const fight=
-    source.slice(fightStart,fightEnd>fightStart?fightEnd:source.length);
+  const fight=fightStart<0
+    ?blocCombatAventureRetireV1(source)
+    :source.slice(fightStart,fightEnd>fightStart?fightEnd:source.length);
 
   if (!fight.includes("SOREAL_IDLE_V47_LEGACY_DISABLED")) {
     assert.ok(
@@ -1171,7 +1178,7 @@ console.log("SOREAL IDLE runtime calculations: OK");
   const source=lireSrc("idle-sqlite-runtime.js");
   const fightStart=source.indexOf("function combattreAventureSorealIdle(");
   const fightEnd=source.indexOf("\n}",fightStart);
-  const fight=source.slice(fightStart,fightEnd);
+  const fight=fightStart<0?blocCombatAventureRetireV1(source):source.slice(fightStart,fightEnd);
 
   assert.ok(
     !source.includes("function simulerCoupsAventureSorealIdleV43_(") &&
@@ -1192,7 +1199,7 @@ console.log("SOREAL IDLE runtime calculations: OK");
   const adventure=lireSrc("idle-adventure-v47.js");
   const fightStart=runtime.indexOf("function combattreAventureSorealIdle(");
   const fightEnd=runtime.indexOf("function ",fightStart+20);
-  const fight=runtime.slice(fightStart,fightEnd>fightStart?fightEnd:runtime.length);
+  const fight=fightStart<0?blocCombatAventureRetireV1(runtime):runtime.slice(fightStart,fightEnd>fightStart?fightEnd:runtime.length);
   if (fight.includes("SOREAL_IDLE_V47_LEGACY_DISABLED")) {
     assert.ok(fight.includes("moteur NGU V47"));
     assert.ok(!adventure.includes("energy -=")&&!adventure.includes("coutEnergie"),"Le moteur Adventure V47 ne doit pas dépenser l'énergie Basic Training.");

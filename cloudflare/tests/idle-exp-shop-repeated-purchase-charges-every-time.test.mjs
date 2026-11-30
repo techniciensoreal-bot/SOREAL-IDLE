@@ -153,7 +153,7 @@ for (const resource of ["energy", "magic", "r3"]) {
   );
 
   const actionStart=runtime.indexOf("function agirProgressionSorealIdle(");
-  const actionEnd=runtime.indexOf("\nfunction acheterAmeliorationSorealIdle(",actionStart);
+  const actionEnd=runtime.indexOf("\nfunction ",actionStart+30);   /* fonction suivante : les anciens stubs d'achat n'existent plus depuis le 2026-11-30 */
   assert.ok(actionStart>=0&&actionEnd>actionStart,"agirProgressionSorealIdle introuvable.");
   const action=runtime.slice(actionStart,actionEnd);
   assert.ok(

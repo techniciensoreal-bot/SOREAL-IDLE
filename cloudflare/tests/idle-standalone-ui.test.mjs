@@ -37,7 +37,7 @@ assert.doesNotMatch(bridge,/soreal_session_v6b/);
 assert.doesNotMatch(bridge,/postMessage\(/);
 assert.doesNotMatch(bridge,/soreal-app\.technicien-soreal/);
 
-assert.match(ui,/IDLE_CLIENT_PROTOCOL_VERSION=1/);
+assert.match(ui,/IDLE_CLIENT_PROTOCOL_VERSION=2/);
 assert.match(ui,/window\.__ouvrirSorealIdleModuleV1__/);
 assert.match(ui,/\/api\/idle\/media\/player/);
 assert.match(ui,/\/api\/idle\/media\/mob/);

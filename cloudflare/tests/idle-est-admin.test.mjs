@@ -49,7 +49,7 @@ assert.ok(
 
 // --- Enregistrement dans la table de dispatch des opérations IDLE ---
 assert.ok(
-  new RegExp("estAdminSorealIdle,\\s*\\n\\s*equiperObjetsSorealIdle,").test(source),
+  new RegExp("estAdminSorealIdle,\\s*\\n\\s*(equiperObjetsSorealIdle|fusionnerObjetSorealIdle|[a-zA-Z]+SorealIdle),").test(source) && !/const IDLE_OPERATIONS=\{[\s\S]*?\n\};/.exec(source)[0].includes("equiperObjetsSorealIdle"),
   "estAdminSorealIdle doit être enregistré dans la table de dispatch IDLE_OPERATIONS pour être appelable depuis le client."
 );
 

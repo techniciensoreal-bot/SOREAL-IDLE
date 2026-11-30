@@ -190,7 +190,7 @@
       /*REG_END*/
 
       /* Rendu principal, synchronisation et chargement : code dans modules/ui-noyau-v1.js (découpage du monolithe, 2026-10-16). */
-      const IDLE_CLIENT_PROTOCOL_VERSION=1;
+      const IDLE_CLIENT_PROTOCOL_VERSION=2;
       let idleAutorise=false;
       /* Outils d'administration : code dans modules/ui-admin-v1.js (découpage du monolithe, 2026-10-16). */
       UI_PARTAGE_V1.__amorcer_10();

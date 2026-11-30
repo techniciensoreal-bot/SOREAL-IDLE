@@ -125,6 +125,7 @@ Le joueur ne voit **que ce qu'il a déjà débloqué**. Il doit être surpris à
   la liste JSON et `IDLE_OPERATIONS`. SOREAL-APP maintient son snapshot
   consommateur dans `cloudflare/features/idle/protocol.json` et le vérifie
   contre `IDLE_CLIENT_PROTOCOL_VERSION` et son bridge.
+  Protocole 2 (2026-11-30, Norman : « le plus propre, le joueur ne doit se rendre compte de rien ») : 18 anciennes opérations désactivées (équipement, fusion, boutique V53, forge, sacs, recyclage, sorts, entraînements, auto-aventure) ont quitté le contrat et `IDLE_OPERATIONS`, ainsi que le pont et le snapshot de SOREAL-APP. Elles restent listées dans `IDLE_OPERATIONS_RETIREES_V1` (`idle-sqlite-runtime.js`) : un ancien client (exe, APK, page APP en cache) qui les appelle reçoit EXACTEMENT la réponse d'avant (`SOREAL_IDLE_V47_LEGACY_DISABLED`, ou `…V53_LEGACY_SHOP_DISABLED` pour les deux boutiques). Test : `idle-operations-retirees-v1`. Ne les retirer pour de bon qu'une fois plus aucun client ancien en circulation.
   Un changement cassant reste interdit sans mise à jour coordonnée :
   - renommer/supprimer une opération appelée par le client ;
   - retirer/renommer un champ de réponse ;

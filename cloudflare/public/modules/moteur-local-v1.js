@@ -10,12 +10,12 @@
   const CLE="soreal_idle_moteur_local_v1";
   const LOCALES={
     obtenirEtatSorealIdle:1,synchroniserSorealIdle:1,obtenirEtatBoutiqueSorealIdle:1,agirProgressionSorealIdle:1,definirAllocationsEntrainementSorealIdle:1,
-    acheterAmeliorationSorealIdle:1,acheterAmeliorationsSorealIdle:1,acheterEntrainementSorealIdle:1,acheterEntrainementsSorealIdle:1,acheterSortSorealIdle:1,acheterSortsSorealIdle:1,
-    agrandirInventairePlusieursSorealIdle:1,agrandirInventaireSorealIdle:1,ameliorerEquipementForgeSorealIdle:1,ameliorerEquipementsForgeSorealIdle:1,combattreAventureSorealIdle:1,
-    definirAutoBossSuivantSorealIdle:1,definirCombatAutoAventureSorealIdle:1,definirCombatBossSorealIdle:1,equiperObjetsSorealIdle:1,fusionnerObjetSorealIdle:1,fusionnerObjetsSorealIdle:1,
-    lancerSortSorealIdle:1,marquerVusSorealIdle:1,demarrerPartieSorealIdle:1,definirOrdreMenusSorealIdle:1,recyclerObjetSorealIdle:1,recyclerObjetsSorealIdle:1,renaitreSorealIdle:1,
+    definirAutoBossSuivantSorealIdle:1,definirCombatBossSorealIdle:1,marquerVusSorealIdle:1,demarrerPartieSorealIdle:1,definirOrdreMenusSorealIdle:1,renaitreSorealIdle:1,
     sauvegarderDispositionInventaireSorealIdle:1,selectionnerBossSorealIdle:1,enregistrerClicsSorealIdle:1,definirClassementVisibleSorealIdle:1,nukerBossSorealIdle:1
   };
+  /* Anciennes opérations retirées du protocole le 2026-11-30 (protocole 2, audit des 18 stubs) : le moteur local répond comme avant (« ancienne mécanique désactivée », idle-sqlite-runtime.js, IDLE_OPERATIONS_RETIREES_V1) sans aller jusqu'au serveur : un appel venu d'un vieux morceau de page ne change rien pour le joueur. */
+  ["acheterAmelioration","acheterAmeliorations","acheterEntrainement","acheterEntrainements","acheterSort","acheterSorts","agrandirInventaire","agrandirInventairePlusieurs","ameliorerEquipementForge","ameliorerEquipementsForge","combattreAventure","definirCombatAutoAventure","equiperObjets","fusionnerObjet","fusionnerObjets","lancerSort","recyclerObjet","recyclerObjets"].forEach(function(n){LOCALES[n+"SorealIdle"]=1;});
+
   /* Opérations qui restent au serveur mais MODIFIENT la ligne du joueur (administration, partie d'essai, changement de pseudo : le profil copié dans la page doit être rechargé) : avant, on envoie ce que la page a de neuf ; après, on recharge la page pour repartir de l'état du serveur. */
   const MODIFIENT_LE_JOUEUR={annulerVictoireTitanAdminSorealIdle:1,crediterExpAdminSorealIdle:1,retirerRecordCombatLongAdminSorealIdle:1,reinitialiserCompteCompletSorealIdle:1,preparerPartieTestSorealIdle:1,copierPartieASurBSorealIdle:1,definirPartieDevSorealIdle:1,definirPseudoSorealIdle:1};
   /* Application Android hors ligne (2026-11-01) : l'envoi passe par le service worker du téléphone, qui relit le classeur et réexporte toute sa base dans IndexedDB à chaque fois. 30 s au lieu de 10 s ; la fermeture, le passage en arrière-plan et le bouton « Envoyer ma partie » envoient toujours tout de suite. */
@@ -266,7 +266,7 @@
         else copieEnAttente=true;   /* mise de côté non confirmée : la copie d'origine reste en place */
       }
     }
-    worker=new Worker("/moteur-local-worker-v1.js?v=e32bb87fa0");
+    worker=new Worker("/moteur-local-worker-v1.js?v=cc2611a532");
     worker.onmessage=function(ev){
       const m=ev.data||{},a=attentes.get(m.id);
       if(!a)return;

@@ -53,8 +53,8 @@ for(const name of [
   'recyclerObjetSorealIdle','recyclerObjetsSorealIdle','fusionnerObjetSorealIdle',
   'definirCombatAutoAventureSorealIdle','combattreAventureSorealIdle'
 ]){
-  const b=block(name);
-  assert.ok(b.includes('SOREAL_IDLE_V47_LEGACY_DISABLED'),`${name} doit être neutralisé`);
+  /* Depuis le 2026-11-30 : plus de fonction, le nom est dans IDLE_OPERATIONS_RETIREES_V1 et le dispatch répond « désactivée » (idle-operations-retirees-v1). */
+  assert.ok(!source.includes(`function ${name}(`)&&source.includes(`"${name}"`)&&source.includes('SOREAL_IDLE_V47_LEGACY_DISABLED'),`${name} doit être neutralisé`);
 }
 
 /*

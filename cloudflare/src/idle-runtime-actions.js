@@ -152,6 +152,11 @@ export function synchroniserSorealIdle(
   );
 }
 
+/*
+ * Audit 2026-11-30 : les 18 anciennes opérations désactivées (équipement, fusion, boutique V53, forge, sacs, recyclage, sorts,
+ * entraînements, auto-aventure) ne sont plus des fonctions : leur nom est dans IDLE_OPERATIONS_RETIREES_V1
+ * (idle-sqlite-runtime.js) et runSorealIdleOperation répond comme avant (SOREAL_IDLE_V47_LEGACY_DISABLED). Voir design/audit-2026-11-30.
+ */
 function reponseOccupeeSorealIdleV60_() {
   return {
     ok: false,
@@ -162,37 +167,7 @@ function reponseOccupeeSorealIdleV60_() {
   };
 }
 
-/*
- * Audit 2026-09-16 : dans le vrai NGU Idle, l'équipement/loot n'existe
- * QUE dans Adventure Mode -- le combat de boss numéroté (Fight Boss/
- * Basic Training) n'a AUCUN objet équipé dans le vrai jeu. Désactivée
- * pour une fidélité NGU totale (décision de Norman, 2026-09-16), même
- * patron que les 7 autres mécaniques de loot déjà désactivées ici. Les
- * objets déjà équipés/l'inventaire existant restent en l'état (gel
- * propre, aucune donnée supprimée), simplement plus modifiables ni
- * lus par le calcul de combat (voir statsCombatPrincipalSorealIdleV413_).
- */
-export function equiperObjetsSorealIdle(...args) {
-  void args;
-  return {
-    ok:false,
-    code:'SOREAL_IDLE_V47_LEGACY_DISABLED',
-    message:'Cette ancienne mécanique est désactivée. SOREAL NGU IDLE utilise maintenant le moteur NGU V47.'
-  };
-}
 
-/*
- * Audit 2026-09-16 : même décision que equiperObjetsSorealIdle ci-dessus
- * -- pas déquivalent NGU pour la fusion d’équipement Fight Boss.
- */
-export function fusionnerObjetsSorealIdle(...args) {
-  void args;
-  return {
-    ok:false,
-    code:'SOREAL_IDLE_V47_LEGACY_DISABLED',
-    message:'Cette ancienne mécanique est désactivée. SOREAL NGU IDLE utilise maintenant le moteur NGU V47.'
-  };
-}
 
 export function obtenirEtatBoutiqueSorealIdle(
   sessionToken
@@ -309,36 +284,8 @@ export function obtenirEtatBoutiqueSorealIdle(
   };
 }
 
-export function acheterAmeliorationsSorealIdle(
-  sessionToken,
-  demandes
-) {
-  void sessionToken;
-  void demandes;
-  return {
-    ok:false,
-    code:'SOREAL_IDLE_V53_LEGACY_SHOP_DISABLED',
-    message:'Cette ancienne boutique est désactivée. Utilise Spend EXP du moteur NGU.'
-  };
-}
 
-export function ameliorerEquipementsForgeSorealIdle(...args) {
-  void args;
-  return {
-    ok:false,
-    code:'SOREAL_IDLE_V47_LEGACY_DISABLED',
-    message:'Cette ancienne mécanique est désactivée. SOREAL NGU IDLE utilise maintenant le moteur NGU V47.'
-  };
-}
 
-export function agrandirInventairePlusieursSorealIdle(...args) {
-  void args;
-  return {
-    ok:false,
-    code:'SOREAL_IDLE_V47_LEGACY_DISABLED',
-    message:'Cette ancienne mécanique est désactivée. SOREAL NGU IDLE utilise maintenant le moteur NGU V47.'
-  };
-}
 
 /**
  * Sauvegarde la disposition visuelle du sac.
@@ -779,23 +726,7 @@ export function definirAllocationsEntrainementSorealIdle(
   }
 }
 
-export function acheterEntrainementsSorealIdle(...args) {
-  void args;
-  return {
-    ok:false,
-    code:'SOREAL_IDLE_V47_LEGACY_DISABLED',
-    message:'Cette ancienne mécanique est désactivée. SOREAL NGU IDLE utilise maintenant le moteur NGU V47.'
-  };
-}
 
-export function acheterEntrainementSorealIdle(...args) {
-  void args;
-  return {
-    ok:false,
-    code:'SOREAL_IDLE_V47_LEGACY_DISABLED',
-    message:'Cette ancienne mécanique est désactivée. SOREAL NGU IDLE utilise maintenant le moteur NGU V47.'
-  };
-}
 
 /**
  * Action générique pour la métaprogression V42.
@@ -1015,45 +946,9 @@ export function agirProgressionSorealIdle(
   }
 }
 
-export function acheterAmeliorationSorealIdle(
-  sessionToken,
-  type
-) {
-  void sessionToken;
-  void type;
-  return {
-    ok:false,
-    code:'SOREAL_IDLE_V53_LEGACY_SHOP_DISABLED',
-    message:'Cette ancienne boutique est désactivée. Utilise Spend EXP du moteur NGU.'
-  };
-}
 
-export function acheterSortsSorealIdle(...args) {
-  void args;
-  return {
-    ok:false,
-    code:'SOREAL_IDLE_V47_LEGACY_DISABLED',
-    message:'Cette ancienne mécanique est désactivée. SOREAL NGU IDLE utilise maintenant le moteur NGU V47.'
-  };
-}
 
-export function acheterSortSorealIdle(...args) {
-  void args;
-  return {
-    ok:false,
-    code:'SOREAL_IDLE_V47_LEGACY_DISABLED',
-    message:'Cette ancienne mécanique est désactivée. SOREAL NGU IDLE utilise maintenant le moteur NGU V47.'
-  };
-}
 
-export function lancerSortSorealIdle(...args) {
-  void args;
-  return {
-    ok:false,
-    code:'SOREAL_IDLE_V47_LEGACY_DISABLED',
-    message:'Cette ancienne mécanique est désactivée. SOREAL NGU IDLE utilise maintenant le moteur NGU V47.'
-  };
-}
 
 /*
  * Norman (2026-09-18) : "il faut tout faire" (fidélité Evil/Sadistic).
@@ -1278,68 +1173,11 @@ export function renaitreSorealIdle(
   }
 }
 
-export function recyclerObjetSorealIdle(...args) {
-  void args;
-  return {
-    ok:false,
-    code:'SOREAL_IDLE_V47_LEGACY_DISABLED',
-    message:'Cette ancienne mécanique est désactivée. SOREAL NGU IDLE utilise maintenant le moteur NGU V47.'
-  };
-}
 
-export function recyclerObjetsSorealIdle(...args) {
-  void args;
-  return {
-    ok:false,
-    code:'SOREAL_IDLE_V47_LEGACY_DISABLED',
-    message:'Cette ancienne mécanique est désactivée. SOREAL NGU IDLE utilise maintenant le moteur NGU V47.'
-  };
-}
 
-export function fusionnerObjetSorealIdle(...args) {
-  void args;
-  return {
-    ok:false,
-    code:'SOREAL_IDLE_V47_LEGACY_DISABLED',
-    message:'Cette ancienne mécanique est désactivée. SOREAL NGU IDLE utilise maintenant le moteur NGU V47.'
-  };
-}
 
-export function ameliorerEquipementForgeSorealIdle(...args) {
-  void args;
-  return {
-    ok:false,
-    code:'SOREAL_IDLE_V47_LEGACY_DISABLED',
-    message:'Cette ancienne mécanique est désactivée. SOREAL NGU IDLE utilise maintenant le moteur NGU V47.'
-  };
-}
 
-export function agrandirInventaireSorealIdle(...args) {
-  void args;
-  return {
-    ok:false,
-    code:'SOREAL_IDLE_V47_LEGACY_DISABLED',
-    message:'Cette ancienne mécanique est désactivée. SOREAL NGU IDLE utilise maintenant le moteur NGU V47.'
-  };
-}
 
-export function definirCombatAutoAventureSorealIdle(...args) {
-  void args;
-  return {
-    ok:false,
-    code:'SOREAL_IDLE_V47_LEGACY_DISABLED',
-    message:'Cette ancienne mécanique est désactivée. SOREAL NGU IDLE utilise maintenant le moteur NGU V47.'
-  };
-}
-
-export function combattreAventureSorealIdle(...args) {
-  void args;
-  return {
-    ok:false,
-    code:'SOREAL_IDLE_V47_LEGACY_DISABLED',
-    message:'Cette ancienne mécanique est désactivée. SOREAL NGU IDLE utilise maintenant le moteur NGU V47.'
-  };
-}
 
 /*
  * Insta Training Cap (Boutique AP ; Norman, 2026-10-12) : « This upgrade will assign 6 energy, 1 for each training, almost immediately into each rebirth. » (wiki NGU Idle, 4G's Sellout Shop). À CHAQUE début de run : 6 d'énergie sont placées sur Attaque passive

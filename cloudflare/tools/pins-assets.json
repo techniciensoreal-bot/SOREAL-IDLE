@@ -612,8 +612,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 394,
-  "sha": "db470646fc4d007f4685c03e9f45423fef3981ac"
+  "pin": 395,
+  "sha": "a3ea6c40cfe6815be86a506fde67d32509c92685"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -732,8 +732,8 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 485,
-  "sha": "c0067dd62754c6e873501b89952e2e7fd0c95c6f"
+  "pin": 486,
+  "sha": "caf10c85dc2bdc5d6f93e7322770a7372e30fc2f"
  },
  "/modules/release-notes-v1.js": {
   "pin": 1131,
@@ -1200,8 +1200,8 @@
   "sha": "641afef7c8f970f61f7c11d896d95dfe32146496"
  },
  "/soreal-idle-ui.js": {
-  "pin": 669,
-  "sha": "8148ff89e877912cc662b2f9dfdb3a68be03db58"
+  "pin": 670,
+  "sha": "675b98069877e3d91df6497fa858ec26798d0746"
  },
  "/standalone-bridge.js": {
   "pin": 29,

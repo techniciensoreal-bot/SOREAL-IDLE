@@ -233,11 +233,8 @@ export function definirLocalActifV1(coord, actif) {
  * ailleurs » à son prochain envoi et se recharge sur l'état du serveur. Les simples lectures (état, synchro) ne revendiquent rien.
  */
 export const OPERATIONS_DE_JEU_V1 = new Set([
-  "agirProgressionSorealIdle", "definirAllocationsEntrainementSorealIdle", "acheterAmeliorationSorealIdle", "acheterAmeliorationsSorealIdle", "acheterEntrainementSorealIdle",
-  "acheterEntrainementsSorealIdle", "acheterSortSorealIdle", "acheterSortsSorealIdle", "agrandirInventairePlusieursSorealIdle", "agrandirInventaireSorealIdle",
-  "ameliorerEquipementForgeSorealIdle", "ameliorerEquipementsForgeSorealIdle", "combattreAventureSorealIdle", "definirAutoBossSuivantSorealIdle", "definirCombatAutoAventureSorealIdle",
-  "definirCombatBossSorealIdle", "equiperObjetsSorealIdle", "fusionnerObjetSorealIdle", "fusionnerObjetsSorealIdle", "lancerSortSorealIdle", "recyclerObjetSorealIdle",
-  "recyclerObjetsSorealIdle", "renaitreSorealIdle", "sauvegarderDispositionInventaireSorealIdle", "selectionnerBossSorealIdle", "definirClassementVisibleSorealIdle", "nukerBossSorealIdle", "demarrerPartieSorealIdle",
+  "agirProgressionSorealIdle", "definirAllocationsEntrainementSorealIdle", "definirAutoBossSuivantSorealIdle", "definirCombatBossSorealIdle",
+  "renaitreSorealIdle", "sauvegarderDispositionInventaireSorealIdle", "selectionnerBossSorealIdle", "definirClassementVisibleSorealIdle", "nukerBossSorealIdle", "demarrerPartieSorealIdle",
   /* Ajoutées (vague 0) : elles écrivent la ligne du joueur et sont locales (LOCALES, moteur-local-v1.js) ; ici seulement pour un appareil resté en mode serveur : sans effet sur le mode local. */
   "marquerVusSorealIdle", "definirOrdreMenusSorealIdle", "enregistrerClicsSorealIdle",
 ]);

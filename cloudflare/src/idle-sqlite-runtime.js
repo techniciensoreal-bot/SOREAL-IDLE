@@ -43,7 +43,7 @@ import { ADMIN_SOREAL_IDLE_EMAIL, cleJoueurSorealIdle_, demarrerPartieSorealIdle
 import { CONFIG_SOREAL_IDLE, dateSorealIdle_, nombreSorealIdle_ } from "./idle-runtime-config.js";
 import { statsJoueurSorealIdle_ } from "./idle-runtime-collection.js";
 import { annulerVictoireTitanAdminSorealIdle, copierPartieASurBSorealIdle, crediterExpAdminSorealIdle, retirerRecordCombatLongAdminSorealIdle, enregistrerHistoireAdminSorealIdle, enregistrerTexteAdminSorealIdle, enregistrerTutorielAdminSorealIdle, lireBugsSorealIdle, lireGainsExpAdminSorealIdle, listerHistoiresAdminSorealIdle, listerTextesAdminSorealIdle, listerTutorielAdminSorealIdle, obtenirHistoireBossSorealIdle, obtenirIntroSorealIdle, obtenirTextesSurchargesSorealIdle, obtenirTutorielSorealIdle, preparerPartieTestSorealIdle, reglerAncienTutorielAdminSorealIdle, signalerBugSorealIdle, supprimerBugSorealIdle, supprimerHistoireAdminSorealIdle, supprimerTexteAdminSorealIdle, definirValidationVoixAdminSorealIdle, definirChroniqueDefinitiveAdminSorealIdle, marquerChroniqueEntiereAdminSorealIdle, supprimerTutorielAdminSorealIdle } from "./idle-runtime-admin.js";
-import { acheterAmeliorationSorealIdle, acheterAmeliorationsSorealIdle, acheterEntrainementSorealIdle, acheterEntrainementsSorealIdle, acheterSortSorealIdle, acheterSortsSorealIdle, agirProgressionSorealIdle, agrandirInventairePlusieursSorealIdle, agrandirInventaireSorealIdle, ameliorerEquipementForgeSorealIdle, ameliorerEquipementsForgeSorealIdle, combattreAventureSorealIdle, definirAllocationsEntrainementSorealIdle, definirCombatAutoAventureSorealIdle, equiperObjetsSorealIdle, fusionnerObjetSorealIdle, fusionnerObjetsSorealIdle, lancerSortSorealIdle, obtenirEtatBoutiqueSorealIdle, obtenirEtatSorealIdle, recyclerObjetSorealIdle, recyclerObjetsSorealIdle, renaitreSorealIdle, sauvegarderDispositionInventaireSorealIdle, synchroniserSorealIdle, testerAccesSorealIdle } from "./idle-runtime-actions.js";
+import { agirProgressionSorealIdle, definirAllocationsEntrainementSorealIdle, obtenirEtatBoutiqueSorealIdle, obtenirEtatSorealIdle, renaitreSorealIdle, sauvegarderDispositionInventaireSorealIdle, synchroniserSorealIdle, testerAccesSorealIdle } from "./idle-runtime-actions.js";
 import { definirAutoBossSuivantSorealIdle, definirClassementVisibleSorealIdle, definirCombatBossSorealIdle, enregistrerClicsSorealIdle, marquerVusSorealIdle, nukerBossSorealIdle } from "./idle-runtime-combat.js";
 import { attaqueBossSorealIdle_, defenseBossSorealIdle_, definitionBossSorealIdle_, degatsRecusSecondeSorealIdle_, enregistrerBossJamaisVaincuSorealIdle_, equilibrerBossPrincipalSorealIdleV413_, highestBossJamaisAtteintSorealIdle_, pvMaxBossSorealIdle_, statsCombatPrincipalSorealIdleV413_, xpBonusPremiereFoisSorealIdle_, xpBossSorealIdle_ } from "./idle-runtime-boss.js";
 import { calculerTicksEnergieSorealIdle_, contexteMetaNguSorealIdle_, creerSimulateurEnergieHorsLigneSorealIdle_, metaTickEnergieSorealIdle_, regenPvAvecMultiplicateursSorealIdle_, regenPvIntegreeBasicTrainingSorealIdleV176_ } from "./idle-runtime-progression.js";
@@ -92,7 +92,7 @@ import { calculerTicksEnergieSorealIdle_, contexteMetaNguSorealIdle_, creerSimul
  * dans Soreal_Idle_UI.html) dans le même effort de travail que le
  * changement cassant lui-même — jamais après coup.
  */
-export const IDLE_PROTOCOL_VERSION=1;
+export const IDLE_PROTOCOL_VERSION=2;
 
 export const NGU_BOSS_NAMES_FR_V1 = new Map(
   NGU_BOSS_NAMES_FR_V1_SOURCE.boss.map((entry) => [
@@ -1023,6 +1023,13 @@ function lireFluxSorealIdle(sessionToken, options) {
   return { ok: true, items: lireFluxV1(__idleCtx.__idleSql, { apresId: o.apresId, limite: o.limite, email: cleJoueurSorealIdle_(acces) }), dernierFluxId: dernierIdFluxV1(__idleCtx.__idleSql) };
 }
 
+/*
+ * Opérations RETIRÉES le 2026-11-30 (audit : 18 stubs désactivés, jamais de mécanique réelle depuis le 2026-09-16 / V53). Elles ne sont plus dans IDLE_OPERATIONS
+ * ni dans le contrat (cloudflare/contracts/idle-protocol.json, IDLE_PROTOCOL_VERSION 2), mais un ancien client (exe, APK, SOREAL-APP) qui les appelle encore reçoit
+ * EXACTEMENT la réponse d'avant : le joueur ne voit aucune différence. À retirer pour de bon quand plus aucun client ancien ne circule.
+ */
+export const IDLE_OPERATIONS_RETIREES_V1=Object.freeze(["acheterAmeliorationSorealIdle","acheterAmeliorationsSorealIdle","acheterEntrainementSorealIdle","acheterEntrainementsSorealIdle","acheterSortSorealIdle","acheterSortsSorealIdle","agrandirInventaireSorealIdle","agrandirInventairePlusieursSorealIdle","ameliorerEquipementForgeSorealIdle","ameliorerEquipementsForgeSorealIdle","combattreAventureSorealIdle","definirCombatAutoAventureSorealIdle","equiperObjetsSorealIdle","fusionnerObjetSorealIdle","fusionnerObjetsSorealIdle","lancerSortSorealIdle","recyclerObjetSorealIdle","recyclerObjetsSorealIdle"]);
+const IDLE_OPERATIONS_RETIREES_SET_V1=new Set(IDLE_OPERATIONS_RETIREES_V1);
 const IDLE_OPERATIONS={
   annulerVictoireTitanAdminSorealIdle,
   crediterExpAdminSorealIdle,
@@ -1052,25 +1059,9 @@ const IDLE_OPERATIONS={
   marquerChroniqueEntiereAdminSorealIdle,
   agirProgressionSorealIdle,
   definirAllocationsEntrainementSorealIdle,
-  acheterAmeliorationSorealIdle,
-  acheterAmeliorationsSorealIdle,
-  acheterEntrainementSorealIdle,
-  acheterEntrainementsSorealIdle,
-  acheterSortSorealIdle,
-  acheterSortsSorealIdle,
-  agrandirInventairePlusieursSorealIdle,
-  agrandirInventaireSorealIdle,
-  ameliorerEquipementForgeSorealIdle,
-  ameliorerEquipementsForgeSorealIdle,
-  combattreAventureSorealIdle,
   definirAutoBossSuivantSorealIdle,
-  definirCombatAutoAventureSorealIdle,
   definirCombatBossSorealIdle,
   estAdminSorealIdle,
-  equiperObjetsSorealIdle,
-  fusionnerObjetSorealIdle,
-  fusionnerObjetsSorealIdle,
-  lancerSortSorealIdle,
   marquerVusSorealIdle,
   definirOrdreMenusSorealIdle,
   definirAccesOuvertSorealIdle,
@@ -1084,8 +1075,6 @@ const IDLE_OPERATIONS={
   obtenirAccesSorealIdle,
   obtenirEtatBoutiqueSorealIdle,
   obtenirEtatSorealIdle,
-  recyclerObjetSorealIdle,
-  recyclerObjetsSorealIdle,
   reinitialiserCompteCompletSorealIdle,
   demarrerPartieSorealIdle,
   renaitreSorealIdle,
@@ -1167,6 +1156,11 @@ export const idleRuntimeTestHooks=Object.freeze({
 export function runSorealIdleOperation(sql,operation,args,user){
   const op=String(operation||"");
   const fn=Object.hasOwn(IDLE_OPERATIONS,op)?IDLE_OPERATIONS[op]:undefined;
+  if(typeof fn!=="function"&&IDLE_OPERATIONS_RETIREES_SET_V1.has(op)){
+    /* Les deux anciennes boutiques (V53) avaient leur propre code et leur propre message : conservés mot pour mot. */
+    if(op==="acheterAmeliorationSorealIdle"||op==="acheterAmeliorationsSorealIdle")return {ok:false,code:'SOREAL_IDLE_V53_LEGACY_SHOP_DISABLED',message:'Cette ancienne boutique est désactivée. Utilise Spend EXP du moteur NGU.'};
+    return {ok:false,code:'SOREAL_IDLE_V47_LEGACY_DISABLED',message:'Cette ancienne mécanique est désactivée. SOREAL NGU IDLE utilise maintenant le moteur NGU V47.'};
+  }
   if(typeof fn!=="function")throw new Error("SOREAL_IDLE_OPERATION_INCONNUE");
 
   /*
