@@ -181,12 +181,23 @@
       }
 
       /* Voyage dans le temps d'un lancement de défi (defis-page-v1.js) : réussi = l'éclair s'ouvre sur la borne, sinon il s'efface (refus du moteur, erreur, action jamais envoyée). Un seul voyage à la fois. */
-      function voyageDefiResoudreV1_(payload,reussi){
+      function voyageDefiResoudreV1_(payload,reussi,reussiTitan){
+        titanAnnonceResoudreV1_(payload,reussiTitan===undefined?reussi:reussiTitan);
         if(!(payload&&payload.action==='challenge'&&payload.mode==='start'))return;
         const v=window.__SOREAL_IDLE_VOYAGE_DEFI_V1__;
         window.__SOREAL_IDLE_VOYAGE_DEFI_V1__=null;
         if(!v)return;
         try{if(reussi)v.fin();else v.annuler();}catch(_e){}
+      }
+
+      /* Lancement d'un combat de titan (audit 2026-11-30, TIT-02) : l'écran « Un Titan approche » ne reste que si le moteur accepte ; sur un refus, une erreur ou une action jamais envoyée il disparaît tout de suite, et le titan n'est « vu » (image révélée) qu'une fois le combat accepté. */
+      function titanAnnonceResoudreV1_(payload,reussi){
+        if(!(payload&&payload.action==='adventure'&&payload.adventure&&payload.adventure.action==='startTitanFight'))return;
+        try{
+          const e=window.__SOREAL_IDLE_TITAN_ECRAN_V1__;
+          if(reussi){const T=window.__SOREAL_IDLE_TITANS_V1__;if(T&&typeof T.marquerVu==='function')T.marquerVu(String(payload.adventure.titan||''));}
+          else if(e&&typeof e.annulerAnnonce==='function')e.annulerAnnonce();
+        }catch(_e){}
       }
 
       function actionMetaNoyauIdleV130_(payload){
@@ -207,7 +218,7 @@
           function(res){
             idleMetaBusyV130=false;
             finCombatLocaleRecueV1_(payload);
-            voyageDefiResoudreV1_(payload,Boolean(res&&res.ok&&res.joueur&&res.resultat&&res.resultat.started));
+            voyageDefiResoudreV1_(payload,Boolean(res&&res.ok&&res.joueur&&res.resultat&&res.resultat.started),Boolean(res&&res.ok&&res.joueur));
 
             if(
               res &&

@@ -39,7 +39,6 @@ export const IDLE_BADAVATAR_BORNES_V1 = Object.freeze({
 });
 /* Visage personnalisé : au plus 100 000 caractères d'image en base 64 (environ 75 Ko, 384 px de côté), webp ou png. */
 export const IDLE_BADAVATAR_PHOTO_MAX_V1 = 100000;
-export const IDLE_BADAVATAR_CORPS_MAX_V1 = 120000;
 
 const nombre = (v, [min, max], defaut) => {
   const n = typeof v === "number" ? v : Number.NaN;

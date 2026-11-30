@@ -972,16 +972,11 @@ export function applyRebirthResetV56_(state,context,t,options={}) {
  * nommés "Rich Perks" -- exactement perkBonusesV1(...).statMultiplier
  * (idle-perks-v1.js), déjà agrégé sur tout le catalogue (ids 4/5/54).
  */
-function idleNguItopodStatBonusPctV1(state) {
-  const levels = state?.systems?.perks?.data?.levels;
-  return Math.max(0, perkBonusesV1(levels).statMultiplier - 1) * 100;
-}
-
 /*
  * "Attack Boost for Rich Jerks (EXP)" (wiki, page "Evil difficulty") :
  * voir state.bonuses.richJerksAttackLevel ci-dessus (baseState) pour la
  * source wiki complète. Exprimé en % (10 par niveau), comme
- * idleNguItopodStatBonusPctV1 ci-dessus, pour reproduire littéralement le
+ * la formule du bonus de stat de l'ITOPOD (atouts), pour reproduire littéralement le
  * "X% x Y%" du wiki.
  */
 export function idleNguRichJerksAttackPctV1(state) {

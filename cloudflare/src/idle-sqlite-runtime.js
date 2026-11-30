@@ -1,11 +1,7 @@
-import { sqlRows, safeJson, jsonText } from "./core/sqlite-core.js";
+import { sqlRows } from "./core/sqlite-core.js";
 import { span, spansActiver, spansPrelever } from "./idle-spans-v1.js";
 import {
-  idleDevSlotForUserV1,
-  idleDevUserForSlotV1,
-  idleDevAliasEmailV1,
-  idleDevSlotsAvailableV1,
-  idleDevNormalizeSlotV1
+  idleDevSlotForUserV1
 } from "./idle-dev-save-slots-v1.js";
 import {
   BASIC_TRAINING_V411,
@@ -14,8 +10,6 @@ import {
   advanceBasicTrainingStateV411,
   rebirthBasicTrainingStateV411,
   nextBasicTrainingCapV411,
-  totalBasicTrainingAllocationV411,
-  isBasicTrainingSkillUnlockedV411,
   deriveBasicTrainingStatsV411,
   applyBasicTrainingAllocationsV411,
   basicTrainingSnapshotV411
@@ -27,35 +21,22 @@ import {
   idleNguBonuses,
   idleNguMemoNouvelleRequeteV1,
   IDLE_NGU_EXP_SHOP_V1,
-  idleNguEffectiveResourceStat,
   idleNguSnapshot,
-  idleNguResourceBudget,
-  idleNguResourceGenerationPerSecond,
   applyIdleNguAction,
-  rebirthIdleNguState,
-  REBIRTH_UNLOCK_BOSS_V1
+  rebirthIdleNguState
 } from "./idle-ngu-progression.js";
-import { histoireBossFrAligneeV1 } from "./idle-traductions-v1.js";
-import { nguBossStatsV1, nguBossFtbeBonusXpV1 } from "./idle-ngu-boss-reference-v1.js";
+import "./idle-traductions-v1.js";
+import "./idle-ngu-boss-reference-v1.js";
 import { IDLE_SELLOUT_SHOP_CATALOG_V1 } from "./idle-sellout-shop-v1.js";
-import { lireHistoiresV1, enregistrerHistoireV1, supprimerHistoireV1, histoireDuBossV1 } from "./idle-histoires-v1.js";
-import { lireGuidesV1, enregistrerGuideV1, supprimerGuideV1, guidesPourJoueurV1, ancienTutorielActifV1, reglerAncienTutorielV1, ancienMenusActifV1, reglerAncienMenusV1 } from "./idle-tutoriel-v1.js";
-import { lireTextesV1, enregistrerTexteV1, supprimerTexteV1, texteBossSurchargeV1, nomBossSurchargeV1, texteBossParleV1, nomBossParleV1, invaliderCacheTextesBossV1, surchargesPourJoueurV1 } from "./idle-textes-v1.js";
+import "./idle-histoires-v1.js";
+import "./idle-tutoriel-v1.js";
+import "./idle-textes-v1.js";
 import { instantaneJoueurV1, enregistrerJalonsV1, enregistrerConnexionFluxV1, lireFluxV1, dernierIdFluxV1 } from "./idle-flux-v1.js";
-import { enregistrerGainExpV1, lireGainsExpV1, creditDejaFaitV1 } from "./idle-gains-v1.js";
+import "./idle-gains-v1.js";
 import { battementV1, normaliserActiviteV1, lireChatV1, envoyerChatV1, supprimerMessageChatV1, dernierIdChatV1 } from "./idle-chat-v1.js";
-import {
-  definirPseudoProfilIdleV1, libelleJoueurIdleV1, listerJoueursExternesIdleV1, lireProfilIdleV1, nomJeuJoueurIdleV1, noterPassageProfilIdleV1, profilsParEmailIdleV1
-} from "./idle-profile-v1.js";
+import "./idle-profile-v1.js";
 import NGU_BOSS_NAMES_FR_V1_SOURCE from "../../design/catalogue/boss.json" with { type: "json" };
-import {
-  IDLE_ADVENTURE_ZONES,
-  IDLE_ADVENTURE_MOB_CATALOG_V1,
-  IDLE_ADVENTURE_MOB_BESTIARY_V1,
-  normalizeIdleAdventureStateV47,
-  idleAdventureMobBestiaryEntryV1,
-  annulerVictoireTitanV1
-} from "./idle-adventure-v47.js";
+import "./idle-adventure-v47.js";
 import { __idleBuildWorkbook, __idleCanonicalSheetNameV1, __idleCommit, __idleRepairCatalogSheetNamesV1, __idleRestoreCatalogFromLegacyV2, __idleVerrouPerimeV1_ } from "./idle-runtime-classeur.js";
 import { assurerDonneesJeuSorealIdle_, emailsAutorisesSorealIdle_, exigerAccesSorealIdle_, obtenirAccesSorealIdle, obtenirFeuilleJoueursSorealIdle_, trouverLigneJoueurSorealIdle_ } from "./idle-runtime-acces.js";
 import { ADMIN_SOREAL_IDLE_EMAIL, cleJoueurSorealIdle_, demarrerPartieSorealIdle, definirAccesOuvertSorealIdle, definirAccesPublicSorealIdle, definirOrdreMenusSorealIdle, definirPartieDevSorealIdle, definirPseudoSorealIdle, estAdminSorealIdle, identiteJoueurSorealIdle_, listerJoueursExternesSorealIdle, obtenirClassementSorealIdle, obtenirMesRangsSorealIdle, obtenirIdentiteSorealIdle, obtenirPartieDevSorealIdle, reinitialiserCompteCompletSorealIdle, selectionnerBossSorealIdle } from "./idle-runtime-joueurs.js";

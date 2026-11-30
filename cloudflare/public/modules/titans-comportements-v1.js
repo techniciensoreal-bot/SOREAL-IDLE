@@ -313,6 +313,13 @@
     }
   };
 
+  /* SKELETON GUARDIAN (audit 2026-11-30, TIT-04 ; IL EnemyAI::Update type 12 -> guardianAI) : à chaque attaque growCount monte de 1 puis il frappe 1 x (1 + growCount/100) : croissance additive de 1 %, aucune attaque puissante, et pas de premier coup x1,5 (le dispatch précède firstStrike). */
+  TITANS.skeleton={
+    note:'Simulée dans le combat : sa puissance croît de 1 % à chaque attaque.',
+    tirer:function(){return 'base';},
+    multPuissante:1
+  };
+
   function neuf(id,niveau){
     return {anneau:null,depuisSauterelles:0,chemises:0,saignements:0,affaibliJusqua:0,draineJusqua:0,attaques:0,depuisParalysie:0,paralyseJusqua:0,paralysieDebut:0,paralysieAttaquesRestantes:0,
       gc:0,file:[],niveau:Math.max(1,Math.min(4,Number(niveau)||1)),cadenceMs:2000,aura:0,boucle:false,dit:false,consigne:0,nerdHacks:0,genou:false,glopCount:0,glopStock:0,glopsUtilises:0,invincible:false,

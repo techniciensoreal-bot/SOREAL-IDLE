@@ -180,15 +180,6 @@
         };
       }
 
-      function gainParTickEnergieIdleV34_(){
-        return Math.max(
-          1,
-          idleEntier_(
-            metaTickEnergieIdleV114_()
-              .gain
-          )
-        );
-      }
 
       function energieDisponibleIdleV9_(){
         if(!REG.idleEtat){

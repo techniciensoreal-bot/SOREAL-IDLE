@@ -49,7 +49,7 @@ const entrainement = 100 + Math.pow(1000, 1.3) * 150;
   assert.equal(etat.puissance, 100 + Math.round((entrainement - 100) * 1067), "Attaque affichée = 100 naturel + entraînement x produit serveur");
   assert.equal(etat.force, etat.puissance);
   assert.equal(etat.defense, 100 + Math.round((entrainement - 100) * 500), "Défense affichée = 100 naturel + entraînement x produit serveur");
-  assert.equal(etat.pvJoueurMax, etat.puissance * 10, "PV = 10 x Attaque (wiki Boss Fights)");
+  assert.equal(etat.pvJoueurMax, etat.puissance * 10 + 10, "PV = 10 + 10 x Attaque (Character::updateCharacter du jeu, comme le moteur)");
   assert.equal(etat.combatPrincipal.attaqueEntrainement, entrainement, "l'entraînement brut reste disponible");
 }
 {

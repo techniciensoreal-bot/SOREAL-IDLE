@@ -302,25 +302,6 @@ function ligneRecue(r,fait,max){
   if(r.q==='chaque')return fait>=1;
   return fait>=r.q;
 }
-function etiquetteQuand(r,max){
-  if(r.q==='premiere')return '1re complétion';
-  if(r.q==='finale')return 'Dernière complétion';
-  if(r.q==='chaque')return 'Chaque complétion';
-  return 'Complétion '+r.q;
-}
-function ligneRecompense(r,def,fait){
-  var recu=ligneRecue(r,fait,ent(def.max));
-  var texte=(recu||!r.s)?r.t:'Récompense surprise';
-  if(r.s&&!recu)texte='🎁 '+texte;
-  var extra='';
-  if(typeof r.q==='number'&&def.id==='troll'){
-    var boss=69+(r.q-1)*15;
-    var intervalles=[120,110,100,90,85,80,75];
-    extra=' <small>(boss '+boss+', trolls toutes les '+intervalles[r.q-1]+' s)</small>';
-  }
-  return '<li class="dfi-rec'+(recu?' recu':'')+'"><span class="dfi-coche">'+(recu?'✅':'▫️')+'</span>'+
-    '<span><b>'+h(etiquetteQuand(r,ent(def.max)))+'</b> '+h(texte)+extra+'</span></li>';
-}
 
 /* ---------- Page ---------- */
 

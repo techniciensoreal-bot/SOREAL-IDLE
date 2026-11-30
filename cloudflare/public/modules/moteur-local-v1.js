@@ -143,9 +143,26 @@
   function parler(msg){
     return new Promise(function(ok,ko){
       const id=++numero;
-      attentes.set(id,{ok:ok,ko:ko,op:msg.operation||msg.type,envoi:performance.timeOrigin+performance.now()});
+      const a={ok:ok,ko:ko,op:msg.operation||msg.type,envoi:performance.timeOrigin+performance.now()};
+      /* Garde-fou (audit 2026-11-30, TRV-07) : une opération de jeu qui ne revient pas en 20 s (Worker figé ou tué sans erreur) ne bloque plus la file pour toujours : le moteur est déclaré arrêté, un bandeau le dit et la page se recharge pour reprendre la dernière copie de l'appareil. */
+      if(msg.type==="appel"){const t=setTimeout(function(){if(attentes.has(id))moteurArrete();},20000);a.ok=function(v){clearTimeout(t);ok(v);};a.ko=function(e){clearTimeout(t);ko(e);};}
+      attentes.set(id,a);
       worker.postMessage(Object.assign({id:id},msg));
     });
+  }
+  let arretSignale=false;
+  /* Le moteur local est perdu en cours de partie : plus de bascule silencieuse sur un état plus ancien du serveur. La dernière copie écrite sur l'appareil (IndexedDB) est reprise au rechargement ; un seul rechargement automatique par minute (jamais de boucle). */
+  function moteurArrete(){
+    if(arretSignale)return;
+    arretSignale=true;
+    echec=true;vivant=false;
+    attentes.forEach(function(a){a.ko(new Error("MOTEUR_LOCAL_ARRETE"));});attentes.clear();
+    try{if(worker)worker.terminate();}catch(_){}
+    afficherBandeauSauvegarde("moteurArrete");
+    try{
+      const k="soreal_idle_moteur_relance_v1",d=Number(sessionStorage.getItem(k)||0);
+      if(!d||Date.now()-d>60000){sessionStorage.setItem(k,String(Date.now()));setTimeout(function(){location.reload();},2500);}
+    }catch(_){}
   }
 
   /* Où va le temps d'un appel ? file = attente avant le début du calcul (le Worker traite un appel à la fois), calcul = le moteur, retour = copie du résultat vers la page. Lu par le journal de fluidité ; la durée des synchros règle aussi leur cadence. */
@@ -249,7 +266,7 @@
         else copieEnAttente=true;   /* mise de côté non confirmée : la copie d'origine reste en place */
       }
     }
-    worker=new Worker("/moteur-local-worker-v1.js?v=91688a4442");
+    worker=new Worker("/moteur-local-worker-v1.js?v=e32bb87fa0");
     worker.onmessage=function(ev){
       const m=ev.data||{},a=attentes.get(m.id);
       if(!a)return;
@@ -259,8 +276,8 @@
       if(m.ok&&a.op==="synchroniserSorealIdle")mesurerRendu(performance.now());
     };
     worker.onerror=function(){
-      echec=true;vivant=false;
-      attentes.forEach(function(a){a.ko(new Error("MOTEUR_LOCAL_ARRETE"));});attentes.clear();
+      if(!vivant){echec=true;attentes.forEach(function(a){a.ko(new Error("MOTEUR_LOCAL_ARRETE"));});attentes.clear();return;}   /* au démarrage : repli sur le serveur comme avant */
+      moteurArrete();
     };
     try{if(window.__SOREAL_IDLE_CHARGEMENT_ETAPE_V1__)window.__SOREAL_IDLE_CHARGEMENT_ETAPE_V1__(65);}catch(_e){}
     try{
@@ -307,6 +324,7 @@
   /* Partie PAS enregistrée sur le serveur (Norman, 2026-11-27 : la session d'un lanceur tombait après 8 h, le jeu local continuait sans rien pouvoir envoyer, et la partie jouée ensuite était perdue au changement d'appareil ; ou le jeu démarrait sur la copie de l'appareil sans le dire). Bandeau permanent, ajouté à <body> (hors de la page redessinée, règle n°4), retiré dès qu'un envoi est accepté. */
   const TEXTES_BANDEAU_SAUVEGARDE={
     session:"⚠️ Ta partie n’est PAS envoyée au serveur : ta connexion a expiré. Ferme puis relance le jeu depuis SOREAL TV (ou reconnecte ton compte) avant de changer d’appareil.",
+    moteurArrete:"⚠️ Le moteur du jeu s’est arrêté. Ta partie est gardée sur cet appareil : la page se recharge pour la reprendre.",
     horsligne:"⚠️ Partie ouverte hors ligne : ce n’est peut-être pas ta dernière partie du serveur. Ferme puis relance le jeu avant de continuer à jouer."
   };
   function afficherBandeauSauvegarde(cle){
@@ -328,6 +346,14 @@
   }
   function retirerBandeauSauvegarde(){try{const d=document.getElementById("sorealIdleBandeauSauvegardeV1");if(d&&d.parentNode)d.parentNode.removeChild(d);}catch(_){}}
   function retirerRefusDurable(){const d=document.getElementById("sorealIdleRefusDurableV1");if(d&&d.parentNode)d.parentNode.removeChild(d);}
+  let compressionPermise=typeof CompressionStream==="function"&&typeof Blob==="function"&&typeof Response==="function";
+  async function compresserEnvoi(texte){
+    if(!compressionPermise||texte.length<20000)return{corps:texte,compresse:false};
+    try{
+      const flux=new Blob([texte]).stream().pipeThrough(new CompressionStream("gzip"));
+      return{corps:await new Response(flux).blob(),compresse:true};
+    }catch(_){compressionPermise=false;return{corps:texte,compresse:false};}
+  }
   async function envoyer(fin,forcer){
     /* Une synchro sans action (le joueur laisse tourner) fait avancer la ligne : envoyée au plus une fois par minute, pour les classements. */
     const passifDu=passif&&Date.now()-dernierEnvoi>60000;
@@ -348,8 +374,14 @@
       /* Délai : un envoi qui ne répond jamais bloquait tous les suivants (enVol restait vrai) ; abandonné, la progression repart à l'envoi suivant (audit anti-rollback S7, 2026-10-21). */
       const ctl=typeof AbortController==="function"?new AbortController():null;
       delaiEnvoi=ctl?setTimeout(function(){try{ctl.abort();}catch(_){}},DELAI_ENVOI_MS):0;
-      const rep=await fetch("/api/v1/local/push",{signal:ctl?ctl.signal:undefined,method:"POST",keepalive:Boolean(fin)&&JSON.stringify(sortant).length<60000,headers:{"content-type":"application/json",authorization:"Bearer "+session},body:JSON.stringify(sortant)});
+      /* Envoi compressé (audit 2026-11-30, TRV-05) : 54 Ko de JSON deviennent environ 8 Ko. Le serveur reconnaît le gzip à ses octets de tête ; si un envoi compressé est refusé sans raison de session, la compression est coupée pour le reste de la page (l'envoi clair repart tout de suite). */
+      const texteEnvoi=JSON.stringify(sortant);
+      const corpsEnvoi=await compresserEnvoi(texteEnvoi);
+      const enteteEnvoi={"content-type":"application/json",authorization:"Bearer "+session};
+      if(corpsEnvoi.compresse)enteteEnvoi["content-encoding"]="gzip";
+      const rep=await fetch("/api/v1/local/push",{signal:ctl?ctl.signal:undefined,method:"POST",keepalive:Boolean(fin)&&texteEnvoi.length<60000,headers:enteteEnvoi,body:corpsEnvoi.corps});
       const reponse=await rep.json().catch(function(){return null;});
+      if(corpsEnvoi.compresse&&(!reponse||reponse.ok===false&&!reponse.conflit&&rep.status>=400&&rep.status!==401&&rep.status!==403&&rep.status!==429))compressionPermise=false;
       /* Session refusée (expirée ou révoquée) : rien ne part tant qu'elle n'est pas renouvelée ; le signaler tout de suite et en continu. */
       if(rep.status===401||rep.status===403)afficherBandeauSauvegarde("session");
       /* Reçus par le serveur (même si la LIGNE est refusée) : les événements quittent la file du Worker. */

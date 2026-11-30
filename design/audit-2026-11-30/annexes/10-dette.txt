@@ -1,0 +1,267 @@
+
+## marqueurs (2)
+modules/scummvm-sauvegarde-v1.js:19 *   NON RETENUES (TODO documenté, rien d'inventé) : les variables globales (_scummVars, 800 x i32). Les mesure
+cloudflare/src/idle-wishes-v1.js:130 { id: 78, name: "I wish the HACK HACK had more milestones I", effect: "Each level of this Wish reduces the num
+
+## consoleLog (0)
+
+## ifFalse (0)
+
+## codeCommente (0)
+
+## catchVideSrc (52)
+cloudflare/src/idle-chat-v1.js (catch vide #1)
+cloudflare/src/idle-flux-v1.js (catch vide #1)
+cloudflare/src/idle-graine-contenu-v1.js (catch vide #1)
+cloudflare/src/idle-inventory-auto-v1.js (catch vide #1)
+cloudflare/src/idle-inventory-auto-v1.js (catch vide #2)
+cloudflare/src/idle-inventory-auto-v1.js (catch vide #3)
+cloudflare/src/idle-inventory-auto-v1.js (catch vide #4)
+cloudflare/src/idle-inventory-auto-v1.js (catch vide #5)
+cloudflare/src/idle-inventory-auto-v1.js (catch vide #6)
+cloudflare/src/idle-itopod-roster-v1.js (catch vide #1)
+cloudflare/src/idle-itopod-roster-v1.js (catch vide #2)
+cloudflare/src/idle-itopod-roster-v1.js (catch vide #3)
+cloudflare/src/idle-itopod-roster-v1.js (catch vide #4)
+cloudflare/src/idle-local-sync-v1.js (catch vide #1) [chemin critique]
+cloudflare/src/idle-local-sync-v1.js (catch vide #2) [chemin critique]
+cloudflare/src/idle-local-sync-v1.js (catch vide #3) [chemin critique]
+cloudflare/src/idle-local-sync-v1.js (catch vide #4) [chemin critique]
+cloudflare/src/idle-media-v1.js (catch vide #1)
+cloudflare/src/idle-media-v1.js (catch vide #2)
+cloudflare/src/idle-media-v1.js (catch vide #3)
+cloudflare/src/idle-media-v1.js (catch vide #4)
+cloudflare/src/idle-media-v1.js (catch vide #5)
+cloudflare/src/idle-ngu-snapshot.js (catch vide #1)
+cloudflare/src/idle-ngu-systemes.js (catch vide #1)
+cloudflare/src/idle-partie-fichier-v1.js (catch vide #1) [chemin critique]
+cloudflare/src/idle-partie-fichier-v1.js (catch vide #2) [chemin critique]
+cloudflare/src/idle-profil-badavatar-v1.js (catch vide #1)
+cloudflare/src/idle-profile-v1.js (catch vide #1)
+cloudflare/src/idle-runtime-acces.js (catch vide #1) [chemin critique]
+cloudflare/src/idle-runtime-actions.js (catch vide #1) [chemin critique]
+cloudflare/src/idle-runtime-catalogue.js (catch vide #1) [chemin critique]
+cloudflare/src/idle-runtime-catalogue.js (catch vide #2) [chemin critique]
+cloudflare/src/idle-runtime-catalogue.js (catch vide #3) [chemin critique]
+cloudflare/src/idle-runtime-catalogue.js (catch vide #4) [chemin critique]
+cloudflare/src/idle-runtime-catalogue.js (catch vide #5) [chemin critique]
+cloudflare/src/idle-runtime-classeur.js (catch vide #1) [chemin critique]
+cloudflare/src/idle-runtime-classeur.js (catch vide #2) [chemin critique]
+cloudflare/src/idle-runtime-etat.js (catch vide #1) [chemin critique]
+cloudflare/src/idle-runtime-joueurs.js (catch vide #1) [chemin critique]
+cloudflare/src/idle-runtime-joueurs.js (catch vide #2) [chemin critique]
+cloudflare/src/idle-runtime-joueurs.js (catch vide #3) [chemin critique]
+cloudflare/src/idle-runtime-joueurs.js (catch vide #4) [chemin critique]
+cloudflare/src/idle-runtime-joueurs.js (catch vide #5) [chemin critique]
+cloudflare/src/idle-sqlite-runtime.js (catch vide #1) [chemin critique]
+cloudflare/src/idle-sqlite-runtime.js (catch vide #2) [chemin critique]
+cloudflare/src/idle-textes-v1.js (catch vide #1)
+cloudflare/src/idle-worker-entry-v1.js (catch vide #1)
+cloudflare/src/index-idle-coordinator-v1.js (catch vide #1)
+cloudflare/src/index-idle-coordinator-v1.js (catch vide #2)
+cloudflare/src/index-idle-coordinator-v1.js (catch vide #3)
+cloudflare/src/index-idle-coordinator-v1.js (catch vide #4)
+cloudflare/src/index-idle-coordinator-v1.js (catch vide #5)
+
+## catchVideFront (197)
+(autre) android/construire-hors-ligne.mjs : 1
+(autre) cloudflare/bench/banc-rendu-machine-v1.mjs : 4
+(autre) cloudflare/bench/banc-telephone-emule-v1.mjs : 5
+(autre) cloudflare/bench/bench-moteur-partie-v1.mjs : 1
+(autre) cloudflare/local/sw-android.js : 6
+(autre) modules/achievement-notice-v1.js : 2
+(autre) modules/admin-histoires-v1.js : 11
+(autre) modules/admin-tutoriel-v1.js : 2
+(autre) modules/adventure-scene-v79.js : 2
+(autre) modules/album-cartes-v1.js : 27
+(autre) modules/album-titans-v1.js : 4
+(autre) modules/ambient-audio-v1.js : 12
+(autre) modules/animations-hors-ecran-v1.js : 1
+(autre) modules/anti-copie-v1.js : 1
+(autre) modules/apk-connexion-v1.js : 5
+modules/apk-synchro-v1.js : 3 catch vides
+(autre) modules/apparition-boss-v1.js : 10
+(autre) modules/at-hauteur-stable-v1.js : 1
+(autre) modules/audio-effects-v199.js : 11
+(autre) modules/audio-volume-v1.js : 4
+(autre) modules/aug-led-barres-v1.js : 5
+(autre) modules/augmentations-page-v1.js : 20
+(autre) modules/augmentations-vdom-v1.js : 2
+(autre) modules/blood-magic-v1.js : 10
+(autre) modules/borne-bandes-sync-v1.js : 1
+(autre) modules/borne-joueur-v1.js : 1
+(autre) modules/borne-led-v1.js : 13
+(autre) modules/borne-nuke-auto-v1.js : 1
+(autre) modules/borne-yeux-v1.js : 1
+(autre) modules/boss-reveal-v1.js : 6
+(autre) modules/boutique-exp-page-v1.js : 2
+(autre) modules/boutique-info-i-v1.js : 1
+(autre) modules/boutique-nouveautes-v1.js : 1
+(autre) modules/bt-lumieres-v1.js : 2
+(autre) modules/bt-neon-v1.js : 4
+(autre) modules/bug-report-v1.js : 1
+(autre) modules/bulles-sang-v1.js : 1
+(autre) modules/carte-boss-magic-v1.js : 6
+(autre) modules/challenges-v1.js : 8
+(autre) modules/chargeur-v1.js : 1
+(autre) modules/chat-v1.js : 10
+(autre) modules/chronique-notes-notice-v1.js : 4
+(autre) modules/coffre-accident-v1.js : 5
+(autre) modules/coffre-digestion-v1.js : 4
+(autre) modules/coffre-sommeil-v1.js : 2
+(autre) modules/combat-effets-v1.js : 1
+(autre) modules/combat-vie-modele-v1.js : 1
+(autre) modules/competence-debloquee-v1.js : 1
+(autre) modules/connexion-recompense-v1.js : 1
+(autre) modules/credit-exp-admin-v1.js : 1
+(autre) modules/cthulhu-scene-v1.js : 5
+(autre) modules/cube-aura-v1.js : 2
+(autre) modules/cube-palier-v1.js : 6
+(autre) modules/daycare-page-v1.js : 8
+(autre) modules/daycare-skin-popup-v1.js : 3
+(autre) modules/defis-page-v1.js : 2
+(autre) modules/diag-coffre-v1.js : 6
+(autre) modules/diag-fluidite-v1.js : 36
+(autre) modules/dialogue-site-v1.js : 4
+(autre) modules/effets-legers-v1.js : 1
+(autre) modules/entete-menu-v1.js : 4
+(autre) modules/etagere-sommeil-regard-v1.js : 3
+(autre) modules/etat-monotone-v1.js : 1
+(autre) modules/feu-v1.js : 4
+(autre) modules/flux-v1.js : 1
+(autre) modules/foudre-borne-v1.js : 2
+(autre) modules/garderie-zoom-v1.js : 4
+(autre) modules/hud-haut-v2.js : 2
+(autre) modules/images-retentes-v1.js : 2
+(autre) modules/interaction-repair-v79.js : 2
+(autre) modules/intro-diaporama-v1.js : 15
+(autre) modules/inventaire-volet-v1.js : 1
+(autre) modules/inventory-auto-v1.js : 7
+(autre) modules/inventory-configs-v1.js : 1
+(autre) modules/item-difficulte-v1.js : 1
+(autre) modules/item-extra-r2-v77.js : 1
+(autre) modules/item-images-r2-v74.js : 1
+(autre) modules/item-specials-early-v75.js : 1
+(autre) modules/itopod-perks-page-v1.js : 4
+(autre) modules/itopod-scene-v1.js : 2
+(autre) modules/journal-attaques-v1.js : 1
+(autre) modules/journal-fleches-v1.js : 1
+(autre) modules/journal-jeu-v1.js : 2
+(autre) modules/lecteur-chroniques-v1.js : 16
+(autre) modules/lhu-voix-v1.js : 2
+(autre) modules/limiteur-audio-v1.js : 3
+(autre) modules/local-neural-piper-v1.js : 4
+(autre) modules/macguffins-v1.js : 1
+(autre) modules/machine-dessin-v1.js : 1
+(autre) modules/maj-v1.js : 1
+(autre) modules/menu-drapeaux-v1.js : 2
+(autre) modules/mesure-reference-v1.js : 4
+(autre) modules/meta-progression-v130.js : 18
+(autre) modules/money-pit-page-v1.js : 5
+(autre) modules/money-pit-vdom-v1.js : 3
+(autre) modules/moqueurs-fuite-v1.js : 1
+(autre) modules/morph-v1.js : 1
+(autre) modules/mort-joueur-v1.js : 7
+(autre) modules/morts-boss-nouvelles-v1.js : 8
+(autre) modules/morts-joueur-nouvelles-v1.js : 2
+modules/moteur-local-v1.js : 25 catch vides
+(autre) modules/musique-titan-v1.js : 2
+(autre) modules/nettoyage-ap-v1.js : 2
+(autre) modules/ngu-labo-v1.js : 1
+(autre) modules/nouvelle-version-v1.js : 1
+(autre) modules/nuke-blindage-v1.js : 2
+(autre) modules/orage-v1.js : 5
+(autre) modules/perf-texte-v1.js : 1
+(autre) modules/perso-boutons-v1.js : 6
+(autre) modules/phrases-coffre-valise-v1.js : 1
+(autre) modules/plein-ecran-v1.js : 3
+(autre) modules/popup-effet-objet-v1.js : 1
+modules/prefs-compte-v1.js : 9 catch vides
+(autre) modules/profil-badavatar-editeur-v1.js : 8
+(autre) modules/profil-badavatar-v1.js : 4
+(autre) modules/profil-visage-v1.js : 1
+(autre) modules/purchase-sound-v1.js : 6
+(autre) modules/reapparitions-v1.js : 7
+(autre) modules/records-perso-v1.js : 3
+(autre) modules/roue-journaliere-v1.js : 4
+(autre) modules/runtime.js : 1
+(autre) modules/sang-rituel-decor-v1.js : 5
+(autre) modules/sans-bulles-v1.js : 1
+(autre) modules/scummvm-page-v1.js : 45
+(autre) modules/scummvm-progres-v1.js : 7
+modules/scummvm-sauvegarde-v1.js : 1 catch vides
+modules/scummvm-sync-v1.js : 19 catch vides
+(autre) modules/sets-zoom-v1.js : 2
+(autre) modules/shop-music-v1.js : 7
+(autre) modules/story-engine-v1.js : 8
+(autre) modules/temps-rebirth-v1.js : 1
+(autre) modules/textes-admin-v1.js : 25
+(autre) modules/theme-images-v1.js : 4
+(autre) modules/titans-combat-ecran-v1.js : 4
+(autre) modules/titans-v1.js : 6
+(autre) modules/tm-bulles-canvas-v1.js : 1
+(autre) modules/trou-meteo-v1.js : 4
+(autre) modules/trou-nuit-v1.js : 2
+(autre) modules/tutorial-tts-v202.js : 29
+(autre) modules/tutoriel-v1.js : 17
+(autre) modules/ui-actions-rapides-v1.js : 10
+(autre) modules/ui-admin-v1.js : 3
+(autre) modules/ui-amorcage-v1.js : 30
+(autre) modules/ui-aventure-1-v1.js : 6
+(autre) modules/ui-aventure-2-v1.js : 10
+(autre) modules/ui-boucle-v1.js : 5
+(autre) modules/ui-boutique-v1.js : 2
+(autre) modules/ui-chroniques-v1.js : 4
+(autre) modules/ui-combat-1-v1.js : 15
+(autre) modules/ui-combat-2-v1.js : 15
+(autre) modules/ui-divers-v1.js : 1
+(autre) modules/ui-entrainement-v1.js : 3
+(autre) modules/ui-inventaire-v1.js : 6
+(autre) modules/ui-machine-temporelle-v1.js : 3
+(autre) modules/ui-menus-v1.js : 26
+(autre) modules/ui-navigation-v1.js : 7
+(autre) modules/ui-noyau-v1.js : 10
+(autre) modules/ui-popups-v1.js : 8
+(autre) modules/ui-reglages-v1.js : 10
+(autre) modules/ui-renaissance-v1.js : 6
+(autre) modules/ui-tutoriel-v1.js : 2
+(autre) modules/ui.js : 1
+(autre) modules/valise-accident-v1.js : 9
+(autre) modules/valise-v1.js : 12
+(autre) modules/vdom-pont-v1.js : 3
+(autre) modules/victoire-boss-arcade-v1.js : 3
+(autre) modules/voix-ui-v1.js : 2
+(autre) modules/walderp-cachette-v1.js : 6
+(autre) modules/wandoos-retro-v1.js : 16
+(autre) modules/yggdrasil-elfes-v1.js : 10
+(autre) modules/yggdrasil-sons-v1.js : 2
+(autre) soreal-idle-ui.js : 4
+standalone-bridge.js : 30 catch vides
+(autre) sw-idle-v1.js : 2
+(autre) cloudflare/tools/apercu-morts/serveur.mjs : 2
+(autre) cloudflare/tools/badavatars/telecharger-r2.mjs : 2
+(autre) cloudflare/tools/banc-barres-hud-v1.js : 1
+(autre) cloudflare/tools/banc-vrai-jeu/banc.mjs : 1
+(autre) cloudflare/tools/banc-vrai-jeu/scene/ilgrep.mjs : 1
+(autre) cloudflare/tools/decouper-machine-v3.mjs : 3
+(autre) cloudflare/tools/detourer-machine-v2.mjs : 3
+(autre) cloudflare/tools/fusionner-chroniques-definitives.mjs : 1
+(autre) cloudflare/tools/local-dev-server.mjs : 3
+(autre) cloudflare/tools/manifeste-medias-v1.mjs : 1
+(autre) cloudflare/tools/voice-generate.mjs : 1
+(autre) cloudflare/tools/voice-publish.mjs : 5
+(autre) desktop/coeur.js : 29
+(autre) desktop/main.js : 5
+(autre) desktop/publier-maj.mjs : 3
+(autre) desktop/purger-voix-obsoletes.mjs : 1
+(autre) desktop/recolter.mjs : 3
+(autre) desktop/src/coffre-medias.mjs : 2
+(autre) desktop/src/env-local.mjs : 19
+(autre) desktop/src/liaison.mjs : 2
+(autre) desktop/src/maj.mjs : 4
+(autre) desktop/src/steam.mjs : 2
+(autre) desktop/src/voix-utiles.mjs : 4
+
+## grandesFonctions (0)
+
+## grandsFichiers (0)

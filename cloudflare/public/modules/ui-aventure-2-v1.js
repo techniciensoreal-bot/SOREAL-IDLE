@@ -165,65 +165,6 @@
           .join('');
       }
 
-      function rendreSlotEquipeIdleV10_(
-        titre,
-        objet
-      ){
-        return `
-          <div class="soreal-idle-equip-slot-v10 ${objet?idleHtml_(objet.rarete||'commun'):'commun'}">
-            ${
-              objet
-                ?'<div class="soreal-idle-equipped-icon-v50">'+
-                  emojiObjetIdleV50_(objet)+
-                  '</div>'
-                :''
-            }
-            <div class="soreal-idle-equip-slot-title-v10">
-              ${idleHtml_(titre)}
-            </div>
-            <div class="soreal-idle-equip-slot-name-v10">
-              ${
-                objet
-                  ?idleHtml_(objet.nom)+
-                    (
-                      idleEntier_(objet.fusion)>0
-                        ?' <span class="soreal-idle-equipped-level-v31">+'+
-                          idleEntier_(objet.fusion)+
-                          '</span>'
-                        :''
-                    )
-                  :'Aucun objet'
-              }
-            </div>
-            <div class="soreal-idle-equip-slot-bonus-v10">
-              ${
-                objet
-                  ?'+'+
-                    idleEntier_(objet.bonusPuissance)+
-                    ' puissance · Forge +'+
-                    idleEntier_(objet.forge)+
-                    (
-                      objet.setNom
-                        ?' · 🧩 '+idleHtml_(objet.setNom)
-                        :''
-                    )
-                  :'—'
-              }
-            </div>
-            ${
-              objet
-                ?'<button type="button" class="soreal-idle-forge-button-v25" onclick="window.__forgerEquipementIdleV25__(\''+
-                  idleHtml_(objet.slot)+
-                  '\')">🔥 Améliorer · '+
-                  idleEntier_(
-                    REG.idleEtat&&REG.idleEtat.forge&&REG.idleEtat.forge[objet.slot]&&REG.idleEtat.forge[objet.slot].cout
-                  )+
-                  ' matériaux</button>'
-                :''
-            }
-          </div>
-        `;
-      }
 
       /* L'objet du sac sert-il à débloquer son système (système encore verrouillé) ? Renvoie la fiche de déblocage, sinon null. */
       function deblocageParObjetIdleV1_(a,item){
@@ -1255,26 +1196,6 @@
         if(popupDetailsObjetAdventureIdleOuvertV207_())fermerDetailsObjetAdventureIdleV1_();
       }
 
-      function ouvrirSurvolIdleV1_(element,id){
-        if(survolOccupeIdleV1_()||!element||!element.isConnected)return;
-        if(!ouvrirDetailsObjetParGesteAdventureIdleV196_(id))return;
-        REG.idleSurvolIdV1=id;
-        REG.idleAdventureIgnorerClicJusquaV165=0; /* le survol ne doit pas avaler le premier clic */
-        const root=document.getElementById('soreal-idle-v138-details');
-        if(!root)return;
-        /* À côté de l'objet (à droite, sinon à gauche), sans le recouvrir : la souris peut passer de l'objet au popup. */
-        const r=element.getBoundingClientRect();
-        const largeur=root.offsetWidth||320;
-        const hauteur=root.offsetHeight||160;
-        const marge=8;
-        let left=r.right+4;
-        if(left+largeur>window.innerWidth-marge)left=r.left-largeur-4;
-        left=Math.min(Math.max(marge,left),Math.max(marge,window.innerWidth-largeur-marge));
-        const top=Math.min(Math.max(marge,r.top-6),Math.max(marge,window.innerHeight-hauteur-marge));
-        REG.idleItemPopupPositionV1_={left:Math.round(left),top:Math.round(top)};
-        root.style.left=REG.idleItemPopupPositionV1_.left+'px';
-        root.style.top=REG.idleItemPopupPositionV1_.top+'px';
-      }
 
       function idSourceAdventureIdleV138_(event){
         return String(
@@ -2171,7 +2092,6 @@
         const slotsPage=pagesCoffre[REG.idlePageCoffreV1-1]||[];
 
         /* Norman (2026-10-01) : cases regroupées (zones, titans, cœurs, Looty, pendentifs...) avec un titre de section ; seules les cases déjà découvertes sont listées, donc jamais de titre de groupe encore inconnu. */
-        let groupePrecedent=null;
         /*
          * Mannequins (Norman, 2026-10-03 : « chaque item de set comme s'il était équipé : tête, torse, jambes, bottes, comme si l'armure était posée sur un mannequin ; les sets côte à côte, et en
          * dessous quand la ligne est occupée »). Les pièces d'un même set se rangent comme sur le personnage : colonne de gauche = tête, torse, jambes, bottes ; colonne de droite = arme puis

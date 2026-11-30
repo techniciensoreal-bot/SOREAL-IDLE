@@ -33,9 +33,9 @@ const source = lireSrc("idle-sqlite-runtime.js");
 
 // --- Verrous structurels ---
 assert.ok(
-  source.includes(
-    'import {\n  IDLE_ADVENTURE_ZONES,\n  IDLE_ADVENTURE_MOB_CATALOG_V1,\n  IDLE_ADVENTURE_MOB_BESTIARY_V1,\n  normalizeIdleAdventureStateV47,\n  idleAdventureMobBestiaryEntryV1,\n  annulerVictoireTitanV1\n} from "./idle-adventure-v47.js";'
-  ),
+  /* Les imports devenus inutiles ont quitté idle-sqlite-runtime.js (audit 2026-11-30) : les catalogues restent importés là où le bestiaire est construit. */
+  /import[^;]*IDLE_ADVENTURE_ZONES[^;]*idle-adventure-v47\.js/.test(readFileSync("cloudflare/src/idle-runtime-collection.js", "utf8")) &&
+  /import[^;]*IDLE_ADVENTURE_MOB_CATALOG_V1[^;]*idle-adventure-v47\.js/.test(readFileSync("cloudflare/src/idle-runtime-collection.js", "utf8")),
   "Le vrai catalogue de zones ET le catalogue d'images V1 doivent être importés, pas reconstruits séparément."
 );
 assert.ok(

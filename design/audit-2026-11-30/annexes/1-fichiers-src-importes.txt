@@ -1,0 +1,113 @@
+ cloudflare/src/core/sqlite-core.js src: 15 tests: 0 autres: 
+ cloudflare/src/idle-achievements-v1.js src: 7 tests: 8 autres: AGENTS.md,cloudflare/public/modules/profile-v1.js
+ cloudflare/src/idle-adventure-base.js src: 7 tests: 1 autres: cloudflare/public/modules/plafond-niveau-v1.js
+ cloudflare/src/idle-adventure-boss-requis-v1.js src: 5 tests: 2 autres: 
+ cloudflare/src/idle-adventure-butin.js src: 4 tests: 5 autres: 
+ cloudflare/src/idle-adventure-combat.js src: 7 tests: 17 autres: docs/UI-MONOLITH-HISTORY.md,docs/WORKLOG.md
+ cloudflare/src/idle-adventure-descriptions-v1.js src: 3 tests: 2 autres: 
+ cloudflare/src/idle-adventure-inventaire.js src: 12 tests: 10 autres: 
+ cloudflare/src/idle-adventure-objets.js src: 11 tests: 5 autres: cloudflare/tools/jeu/generer-groupes-speciaux-v1.mjs
+ cloudflare/src/idle-adventure-set-specials-v1.js src: 5 tests: 4 autres: docs/WORKLOG.md
+ cloudflare/src/idle-adventure-sets.js src: 8 tests: 9 autres: cloudflare/tools/jeu/generer-groupes-speciaux-v1.mjs
+ cloudflare/src/idle-adventure-special-groupes-v1.js src: 1 tests: 0 autres: cloudflare/tools/jeu/generer-groupes-speciaux-v1.mjs
+ cloudflare/src/idle-adventure-special-points-v1.js src: 3 tests: 4 autres: cloudflare/tools/jeu/generer-groupes-speciaux-v1.mjs,docs/WORKLOG.md
+ cloudflare/src/idle-adventure-v47.js src: 37 tests: 178 autres: AGENTS.md,README.md,cloudflare/public/modules/adventure-scene-v79.js
+ cloudflare/src/idle-adventure-zones.js src: 8 tests: 12 autres: 
+ cloudflare/src/idle-alea-v1.js src: 5 tests: 1 autres: 
+ cloudflare/src/idle-antlers-v1.js src: 8 tests: 3 autres: 
+ cloudflare/src/idle-basic-training.js src: 11 tests: 15 autres: README.md,docs/HORS-LIGNE.md,docs/WORKLOG.md
+ cloudflare/src/idle-bete-secret-v1.js src: 6 tests: 2 autres: 
+ cloudflare/src/idle-big-number-v1.js src: 2 tests: 1 autres: 
+ cloudflare/src/idle-boss-cles-v1.js src: 1 tests: 2 autres: 
+ cloudflare/src/idle-boss-monde-v1.js src: 1 tests: 1 autres: 
+ cloudflare/src/idle-cards-v1.js src: 18 tests: 11 autres: cloudflare/public/modules/cards-page-v1.js,docs/WORKLOG.md
+ cloudflare/src/idle-catalogues-v1.js src: 2 tests: 3 autres: AGENTS.md,cloudflare/bench/bench-flux-v1.mjs,cloudflare/bench/bench-reponse-v1.mjs
+ cloudflare/src/idle-chat-v1.js src: 1 tests: 11 autres: cloudflare/public/modules/chat-v1.js,docs/WORKLOG.md
+ cloudflare/src/idle-cooking-noms-v1.js src: 1 tests: 1 autres: 
+ cloudflare/src/idle-cooking-v1.js src: 6 tests: 2 autres: cloudflare/public/modules/cooking-v1.js,docs/WORKLOG.md
+ cloudflare/src/idle-copie-json-v1.js src: 4 tests: 1 autres: 
+ cloudflare/src/idle-daycare-skins-v1.js src: 8 tests: 2 autres: cloudflare/public/modules/daycare-page-v1.js,cloudflare/public/modules/daycare-skin-popup-v1.js
+ cloudflare/src/idle-daycare-v1.js src: 8 tests: 9 autres: cloudflare/public/modules/daycare-page-v1.js,docs/WORKLOG.md
+ cloudflare/src/idle-dev-save-slots-v1.js src: 8 tests: 2 autres: cloudflare/public/soreal-idle-ui.js,docs/AUDIT-ANDROID-ADMIN-2026-11-01.md,docs/WORKLOG.md
+ cloudflare/src/idle-difficulty-gates-v1.js src: 15 tests: 2 autres: docs/WORKLOG.md
+ cloudflare/src/idle-flux-muet-v1.js src: 2 tests: 1 autres: 
+ cloudflare/src/idle-flux-v1.js src: 7 tests: 22 autres: cloudflare/public/modules/flux-v1.js
+ cloudflare/src/idle-gains-v1.js src: 4 tests: 2 autres: 
+ cloudflare/src/idle-glop-v1.js src: 6 tests: 1 autres: 
+ cloudflare/src/idle-google-auth-v1.js src: 2 tests: 3 autres: docs/WORKLOG.md
+ cloudflare/src/idle-graine-contenu-v1.js src: 1 tests: 3 autres: cloudflare/tools/preparer-push.mjs,desktop/recolter.mjs,desktop/src/env-local.mjs
+ cloudflare/src/idle-hearts-v1.js src: 13 tests: 1 autres: 
+ cloudflare/src/idle-histoires-v1.js src: 6 tests: 8 autres: cloudflare/public/modules/story-engine-v1.js
+ cloudflare/src/idle-hors-ligne-v1.js src: 4 tests: 1 autres: 
+ cloudflare/src/idle-infobulles-aventure-v1.js src: 1 tests: 3 autres: cloudflare/public/modules/infobulles-aventure-v1.js
+ cloudflare/src/idle-instant-clic-v1.js src: 2 tests: 1 autres: 
+ cloudflare/src/idle-inventory-auto-v1.js src: 10 tests: 12 autres: cloudflare/public/modules/inventory-auto-v1.js,cloudflare/public/modules/inventory-configs-v1.js,cloudflare/public/modules/meta-progression-v130.js
+ cloudflare/src/idle-itopod-combat-v1.js src: 1 tests: 3 autres: 
+ cloudflare/src/idle-itopod-roster-v1.js src: 2 tests: 10 autres: cloudflare/public/modules/itopod-scene-v1.js,docs/WORKLOG.md
+ cloudflare/src/idle-jour-bruxelles-v1.js src: 2 tests: 1 autres: 
+ cloudflare/src/idle-local-sync-v1.js src: 3 tests: 24 autres: AGENTS.md,cloudflare/public/modules/apk-synchro-v1.js,cloudflare/public/modules/moteur-local-v1.js
+ cloudflare/src/idle-login-calendar-v1.js src: 7 tests: 2 autres: cloudflare/public/modules/money-pit-page-v1.js
+ cloudflare/src/idle-macguffins-v1.js src: 15 tests: 10 autres: cloudflare/public/modules/macguffins-v1.js,docs/AUDIT-CHIFFRES.md,docs/WORKLOG.md
+ cloudflare/src/idle-marraine-secrete-v1.js src: 4 tests: 1 autres: 
+ cloudflare/src/idle-media-v1.js src: 4 tests: 43 autres: cloudflare/public/modules/ambient-audio-v1.js,cloudflare/public/modules/shop-music-v1.js,cloudflare/public/modules/yggdrasil-elfes-v1.js
+ cloudflare/src/idle-meteo-v1.js src: 1 tests: 1 autres: cloudflare/public/modules/trou-meteo-v1.js
+ cloudflare/src/idle-migrations-v1.js src: 5 tests: 8 autres: cloudflare/public/modules/moteur-local-v1.js
+ cloudflare/src/idle-nerd-secret-v1.js src: 5 tests: 1 autres: cloudflare/public/modules/cadenas-nerd-v1.js
+ cloudflare/src/idle-ngu-actions.js src: 9 tests: 20 autres: cloudflare/public/modules/boutique-info-i-v1.js,cloudflare/public/modules/nettoyage-ap-v1.js,cloudflare/public/modules/ui-aventure-1-v1.js
+ cloudflare/src/idle-ngu-bonus.js src: 11 tests: 21 autres: AGENTS.md,cloudflare/public/modules/ui-aventure-1-v1.js
+ cloudflare/src/idle-ngu-boss-reference-v1.js src: 3 tests: 14 autres: docs/AUDIT-CHIFFRES.md
+ cloudflare/src/idle-ngu-catalog-v1.js src: 5 tests: 4 autres: docs/WORKLOG.md
+ cloudflare/src/idle-ngu-catalogues.js src: 11 tests: 17 autres: 
+ cloudflare/src/idle-ngu-etat.js src: 13 tests: 10 autres: 
+ cloudflare/src/idle-ngu-pistes.js src: 8 tests: 11 autres: cloudflare/public/modules/augmentations-page-v1.js,cloudflare/public/modules/tm-projection-v1.js
+ cloudflare/src/idle-ngu-progression.js src: 35 tests: 320 autres: AGENTS.md,README.md,cloudflare/public/modules/augmentations-page-v1.js
+ cloudflare/src/idle-ngu-ressources.js src: 10 tests: 7 autres: cloudflare/public/modules/augmentations-page-v1.js,cloudflare/public/modules/wandoos-retro-v1.js
+ cloudflare/src/idle-ngu-snapshot.js src: 10 tests: 18 autres: cloudflare/public/modules/ngu-labo-v1.js,cloudflare/public/modules/roue-journaliere-v1.js,cloudflare/public/modules/trou-recompenses-v1.js
+ cloudflare/src/idle-ngu-systemes.js src: 11 tests: 30 autres: AGENTS.md,cloudflare/public/modules/blood-magic-v1.js,cloudflare/public/modules/labos-page-v1.js
+ cloudflare/src/idle-noms-fr-v1.js src: 3 tests: 4 autres: 
+ cloudflare/src/idle-outils-v1.js src: 14 tests: 0 autres: 
+ cloudflare/src/idle-partie-fichier-v1.js src: 1 tests: 3 autres: AGENTS.md,cloudflare/public/modules/moteur-local-v1.js,docs/AUDIT-ANDROID-ADMIN-2026-11-01.md
+ cloudflare/src/idle-perks-systemes-v1.js src: 1 tests: 1 autres: 
+ cloudflare/src/idle-perks-v1.js src: 12 tests: 25 autres: docs/WORKLOG.md
+ cloudflare/src/idle-portraits-v1.js src: 9 tests: 5 autres: cloudflare/public/modules/borne-joueur-v1.js,cloudflare/public/modules/profile-v1.js,docs/PORTRAITS-NOMS-FICHIERS.md
+ cloudflare/src/idle-profil-badavatar-v1.js src: 4 tests: 5 autres: AGENTS.md,cloudflare/public/modules/itopod-badavatars-v1.js,cloudflare/public/modules/profil-badavatar-editeur-v1.js
+ cloudflare/src/idle-profile-v1.js src: 6 tests: 4 autres: docs/WORKLOG.md
+ cloudflare/src/idle-questing-v1.js src: 10 tests: 10 autres: cloudflare/public/modules/questing-v1.js,docs/WORKLOG.md
+ cloudflare/src/idle-quirks-v1.js src: 11 tests: 14 autres: docs/WORKLOG.md
+ cloudflare/src/idle-r3-names-v1.js src: 3 tests: 1 autres: 
+ cloudflare/src/idle-relais-apk-v1.js src: 2 tests: 2 autres: cloudflare/public/modules/apk-connexion-v1.js
+ cloudflare/src/idle-runtime-acces.js src: 7 tests: 1 autres: 
+ cloudflare/src/idle-runtime-actions.js src: 2 tests: 7 autres: 
+ cloudflare/src/idle-runtime-admin.js src: 1 tests: 4 autres: docs/AUDIT-ANDROID-ADMIN-2026-11-01.md
+ cloudflare/src/idle-runtime-aventure.js src: 5 tests: 3 autres: docs/WORKLOG.md
+ cloudflare/src/idle-runtime-boss.js src: 11 tests: 7 autres: cloudflare/public/modules/borne-led-v1.js,cloudflare/public/modules/stats-detail-v1.js,docs/WORKLOG.md
+ cloudflare/src/idle-runtime-catalogue.js src: 9 tests: 4 autres: 
+ cloudflare/src/idle-runtime-classeur.js src: 3 tests: 2 autres: 
+ cloudflare/src/idle-runtime-collection.js src: 10 tests: 7 autres: 
+ cloudflare/src/idle-runtime-combat.js src: 3 tests: 10 autres: 
+ cloudflare/src/idle-runtime-config.js src: 13 tests: 3 autres: 
+ cloudflare/src/idle-runtime-etat.js src: 9 tests: 10 autres: AGENTS.md,docs/AUDIT-ANDROID-ADMIN-2026-11-01.md,docs/WORKLOG.md
+ cloudflare/src/idle-runtime-joueurs.js src: 5 tests: 2 autres: docs/AUDIT-ANDROID-ADMIN-2026-11-01.md
+ cloudflare/src/idle-runtime-progression.js src: 5 tests: 7 autres: cloudflare/public/modules/borne-led-v1.js,cloudflare/public/modules/ui-combat-1-v1.js,docs/WORKLOG.md
+ cloudflare/src/idle-scummvm-acces-v1.js src: 3 tests: 5 autres: cloudflare/tools/local-dev-server.mjs,cloudflare/tools/scummvm-envoyer.mjs
+ cloudflare/src/idle-scummvm-progres-v1.js src: 2 tests: 7 autres: cloudflare/public/modules/scummvm-progres-v1.js
+ cloudflare/src/idle-scummvm-sauvegardes-v1.js src: 2 tests: 4 autres: cloudflare/public/modules/scummvm-sync-v1.js
+ cloudflare/src/idle-scummvm-v1.js src: 2 tests: 8 autres: cloudflare/tools/local-dev-server.mjs,cloudflare/tools/pins-assets.json,cloudflare/tools/scummvm-envoyer.mjs
+ cloudflare/src/idle-sellout-shop-v1.js src: 11 tests: 21 autres: docs/AUDIT-CHIFFRES.md,docs/UI-MONOLITH-HISTORY.md
+ cloudflare/src/idle-spans-v1.js src: 7 tests: 2 autres: 
+ cloudflare/src/idle-sqlite-runtime.js src: 24 tests: 146 autres: AGENTS.md,README.md,cloudflare/bench/bench-moteur.mjs
+ cloudflare/src/idle-stats-breakdown-v1.js src: 1 tests: 1 autres: cloudflare/public/modules/stats-detail-v1.js
+ cloudflare/src/idle-textes-v1.js src: 11 tests: 13 autres: cloudflare/public/modules/phrases-coffre-valise-v1.js,cloudflare/public/modules/textes-admin-v1.js,cloudflare/tools/fusionner-chroniques-definitives.mjs
+ cloudflare/src/idle-the-end-v1.js src: 8 tests: 2 autres: cloudflare/public/modules/the-end-ui-v1.js,docs/WORKLOG.md
+ cloudflare/src/idle-tick-v1.js src: 5 tests: 2 autres: cloudflare/public/modules/augmentations-page-v1.js,cloudflare/public/modules/ngu-labo-v1.js,cloudflare/public/modules/tm-projection-v1.js
+ cloudflare/src/idle-titans-combat-v1.js src: 2 tests: 6 autres: 
+ cloudflare/src/idle-traductions-v1.js src: 5 tests: 10 autres: cloudflare/public/modules/traduction-anglais-v1.js
+ cloudflare/src/idle-tutoriel-v1.js src: 2 tests: 7 autres: cloudflare/public/modules/tutoriel-v1.js
+ cloudflare/src/idle-ui-prefs-v1.js src: 3 tests: 3 autres: AGENTS.md,cloudflare/public/modules/prefs-compte-v1.js,docs/WORKLOG.md
+ cloudflare/src/idle-victoires-boss-v1.js src: 3 tests: 1 autres: 
+ cloudflare/src/idle-voix-purge-v1.js src: 1 tests: 3 autres: desktop/src/voix-utiles.mjs
+ cloudflare/src/idle-wandoos-os-v1.js src: 5 tests: 1 autres: 
+ cloudflare/src/idle-wishes-v1.js src: 8 tests: 8 autres: docs/WORKLOG.md
+ cloudflare/src/idle-worker-entry-v1.js src: 7 tests: 32 autres: AGENTS.md,README.md,desktop/src/env-local.mjs
+ cloudflare/src/idle-yggdrasil-extra-v1.js src: 10 tests: 6 autres: cloudflare/public/modules/yggdrasil-diggers-page-v1.js
+ cloudflare/src/index-idle-coordinator-v1.js src: 8 tests: 66 autres: README.md,cloudflare/tools/local-dev-server.mjs,desktop/src/env-local.mjs

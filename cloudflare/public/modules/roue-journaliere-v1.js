@@ -17,7 +17,6 @@
   const DUREE_MS=4200;
   const TOURS=5;
   const PALETTE=['#e63946','#ffd24a','#3ddc84','#2a9df4','#b266ff','#ff8a3d','#19c3b1','#ff6fb1'];
-  const CLAIRES={'#ffd24a':1};
   const CX=220,CY=220,RS=190;
 
   /* Noms affichés (le moteur donne des identifiants) et icônes ; « Beast Butter » et « MacGuffin Muffin » ont un vrai effet depuis le 2026-09-23. */

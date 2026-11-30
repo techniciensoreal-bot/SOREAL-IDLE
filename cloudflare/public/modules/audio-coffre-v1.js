@@ -326,11 +326,6 @@
   /*
    * Vomis (Norman, 2026-10-23) : trois variantes, tirées au hasard sans répétition ; la valise en utilise une à chaque accident. Chacune finit par la flaque.
    */
-  function splotch(c,s,t){
-    ton(c,s,t,{type:'sine',f0:220,f1:55,d:.3,v:.34,a:.005});
-    souffle(c,s,t,{type:'lowpass',f0:1500,f1:180,d:.32,v:.32,q:2,a:.004});
-    clapotis(c,s,t+.25,5);
-  }
   /* flaque d'un vomi plus aigu : « splotch » vers 400-500 Hz, éclaboussure claire, gouttes qui retombent */
   function splotchAigu(c,s,t){
     ton(c,s,t,{type:'sine',f0:460,f1:120,d:.26,v:.3,a:.004});

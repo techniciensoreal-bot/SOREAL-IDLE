@@ -344,7 +344,6 @@
    * acheté : un fruit monte à 4 h seulement n'avance que dans les premières images ; la dernière (19) n'apparait que fruit au tier maximum ET entièrement poussé.
    */
   /* Fruits qui ont des images de croissance : l'or, et les trois Fruits de Puissance (dossier idle/yggdrasil/puissance/, voir idle-media-v1.js). */
-  var ETAPES_FRUITS_={};   /* les anciennes images à 20 étapes (or, Puissance) sont remplacées : tous les fruits ont maintenant 24 images, voir FRUITS_24_ */
   /*
    * Tous les fruits (Norman, 2026-10-25 : l'or et les trois fruits de Puissance sont passés au nouveau style, anciennes images de l'or sauvegardées dans idle/ygg-anciens/) : 24 images de pousse, une par heure du tier maximum de 24 h, posées sur un décor peint en rapport avec leur bonus (route ygg ?decor=1).
    * Mêmes règles que ci-dessus avec 24 images au lieu de 20 : la dernière n'apparait que fruit au tier maximum ET entièrement poussé.

@@ -1,0 +1,32 @@
+## chemins cités (commentaires/code) vers un fichier inexistant (10)
+cloudflare/features/idle/protocol.json <- AGENTS.md, README.md
+cloudflare/public/cloudflare-bridge.js <- AGENTS.md, cloudflare/src/idle-sqlite-runtime.js
+modules/story-popup-v1.js <- cloudflare/public/modules/ui-amorcage-v1.js, cloudflare/tools/voice-generate.mjs
+cloudflare/reference/ngu-boss-reference-v1.json <- cloudflare/src/idle-ngu-boss-reference-v1.js, cloudflare/tests/idle-boss-defense-stat.test.mjs
+cloudflare/reference/README.md <- cloudflare/src/idle-ngu-boss-reference-v1.js, cloudflare/src/idle-runtime-boss.js, cloudflare/tests/idle-runtime.test.mjs
+design/ngu-boss-names-fr.json <- cloudflare/src/idle-runtime-catalogue.js
+cloudflare/src/a.js <- cloudflare/tests/idle-desktop-maj-v1.test.mjs, desktop/src/zip.mjs
+cloudflare/src/domains/trophies/badavatar-editeur-rules.js <- cloudflare/tests/idle-itopod-badavatars-v1.test.mjs
+modules/story-popup-2-v1.js <- cloudflare/tools/voice-generate.mjs
+docs/WIKI-NUMBER-COVERAGE.md <- design/wiki-number-coverage.mjs
+
+## noms de fichiers versionnés (xxx-vN.ext) cités mais absents du dépôt (13)
+index-global-read-coordinator-v55.js <- AGENTS.md, cloudflare/tests/idle-coordinator-migration.test.mjs, cloudflare/tests/idle-runtime.test.mjs
+story-popup-v1.js <- cloudflare/public/modules/story-engine-v1.js, cloudflare/public/modules/tutorial-tts-v202.js
+story-popup-2-v1.js <- cloudflare/public/modules/story-engine-v1.js
+names-v1.mjs <- cloudflare/src/idle-adventure-sets.js
+planning-trophy-alarm-entry-v1.js <- cloudflare/src/idle-runtime-config.js
+release-notes-anciennes-N-v1.js <- cloudflare/tests/_notes.mjs
+traduction-anglais-dict-v1.js <- cloudflare/tests/idle-audit-traduction-v1.test.mjs, cloudflare/tests/idle-fluidite-morph-traduction-v1.test.mjs, cloudflare/tests/idle-traduction-anglais-v1.test.mjs
+graine-contenu-v1.js <- cloudflare/tests/idle-graine-contenu-v1.test.mjs
+long-press-v197.js <- cloudflare/tests/inventory-mobile-item-popup-v194.test.mjs
+audio-effects-v197.js <- cloudflare/tests/inventory-mobile-item-popup-v194.test.mjs
+objets-jeu-v1.js <- cloudflare/tools/jeu/extraire-objets-jeu-v1.mjs, cloudflare/tools/jeu/generer-groupes-speciaux-v1.mjs
+idle-zones-full-v2.js <- design/build-idle-boss-extension-21-46.mjs, design/build-idle-monstres-extension-7-46.mjs, design/push-idle-zones.mjs
+idle-sets-full-v1.js <- design/build-idle-loots-sets-full-v1.mjs
+
+UI-MONOLITH-HISTORY.md existe: true taille 195477 ancres présentes: 0 ancres citées dans soreal-idle-ui.js: 38 ; citées mais absentes: 1,2,6,79,88,100,106,111,120,121,122,132,133,143,157,158,159,164,179,189,190,191,194,195,208,234,241,272,273,274,275,276,277,281,306,322,346,348
+
+## familles de modules partageant un même radical (>=3 fichiers)
+
+## modules dont le suffixe de version n'est pas v1 : adventure-scene-v79.js audio-effects-v199.js basic-training-stability-v121.js hud-haut-v2.js interaction-repair-v79.js item-extra-r2-v77.js item-images-r2-v74.js item-infinity-cubes-r2-v78.js item-specials-early-v75.js long-press-v200.js meta-progression-v130.js tutorial-tts-v202.js

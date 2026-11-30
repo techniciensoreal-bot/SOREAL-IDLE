@@ -324,12 +324,6 @@
 
   /* ---------- hôte, iframe, couverture ---------- */
   /* Relance le moteur dans le même iframe (changement de réglage du son) : la partie reprend à la dernière sauvegarde automatique. */
-  function relancerMoteur(){
-    if(!iframe||!jeuCourant)return;
-    const u=urlLancement(jeuCourant),ifr=iframe;
-    try{ifr.src='about:blank';}catch(_e){}
-    window.setTimeout(function(){if(iframe===ifr){iframeSrcLe=Date.now();ifr.src=u;}},400);
-  }
   function creerHote(){
     if(host)return;
     host=document.createElement('div');host.id='scvHoteV1';host.className='scv-cache';host.setAttribute('data-morph-garder','');

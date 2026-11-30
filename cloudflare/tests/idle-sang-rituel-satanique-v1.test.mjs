@@ -213,7 +213,6 @@ console.log("idle-sang-rituel-satanique-v1: OK");
 {
   // Texture sur le ventre ; les boules s'arrêtent pile au point noir de l'anus (rien ne dépasse dessous).
   const decor = readFileSync("cloudflare/public/modules/sang-rituel-decor-v1.js", "utf8");
-  assert.ok(true);
   assert.ok(decor.includes("Lc=(L+3)*K/(K+1)") && decor.includes("var Lp=L+ext,fk=Lc/Lp;") && decor.includes("'--bm-fk'"), "course de la boule limitée : son avant s'arrête sur la ligne de l'anus à la fin du niveau");
 }
 {

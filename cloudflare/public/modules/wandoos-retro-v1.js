@@ -461,7 +461,6 @@
   function bloc_(titre,res,e,libreCle,vitesseCle,niveau,progression){
     var placee=nb_(e.al[res]),libre=nb_(e.vue[libreCle]),vit=nb_(e.vue[vitesseCle]);
     var prog=Math.max(0,Math.min(1,nb_(progression)));
-    var vitTexte=vit>=50?'50 (MAXIMUM)':format_(vit);
     return '<div class="wd-bloc">'+
       '<div class="wd-ligne"><span>'+titre+'</span><span>NIVEAU <b data-wd-niveau>'+html_(grand_(niveau))+'</b></span></div>'+
       '<div class="wd-ligne"><span class="wd-lib">PLACÉE</span><b>'+html_(grand_(placee))+'</b></div>'+   /* « Libre » retiré (Norman, 2026-10-22 : déjà dans la barre du haut) */

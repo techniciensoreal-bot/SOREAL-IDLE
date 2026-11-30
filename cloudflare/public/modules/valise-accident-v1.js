@@ -39,9 +39,6 @@
 
   /* ---------- dessin ---------- */
   var VERT='#9fb83a',VERT_FONCE='#6d8a22',JAUNE='#d6c94e',ROSE='#e29a8c',ORANGE='#e3a45c';
-  function tache(x,y,rx,ry,c){return 'radial-gradient(ellipse '+rx+'% '+ry+'% at '+x+'% '+y+'%,'+c+' 0 66%,transparent 70%)';}
-  function goutte(x,larg,haut,c,depuis){return 'linear-gradient('+c+','+c+') '+x+'% '+(depuis||'0')+'/'+larg+'px '+haut+'% no-repeat';}
-  var COULURES=[goutte(30,7,46,VERT,'-1px'),goutte(48,5,34,JAUNE,'-1px'),goutte(66,8,52,VERT_FONCE,'-1px'),tache(22,60,10,12,VERT),tache(78,50,12,14,JAUNE),tache(50,72,14,10,VERT_FONCE)].join(',');
   var EPONGE='<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 34 34"><rect x="3" y="9" width="28" height="18" rx="6" fill="#f2cf4a" stroke="#6b4e0a" stroke-width="2"/><rect x="3" y="21" width="28" height="6" rx="3" fill="#d9a92a"/><circle cx="11" cy="15" r="2" fill="#b98a1c"/><circle cx="20" cy="14" r="2.4" fill="#b98a1c"/><circle cx="25" cy="19" r="1.8" fill="#b98a1c"/></svg>';
   var CURSEUR='url("data:image/svg+xml;utf8,'+encodeURIComponent(EPONGE)+'") 17 17,grab';
 

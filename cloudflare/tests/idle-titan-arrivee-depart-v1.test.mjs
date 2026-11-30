@@ -8,7 +8,7 @@ const t=lire("public/modules/titans-v1.js");
 const ui=lireUiComplet();
 /* écran d'annonce */
 assert.ok(e.includes("function annoncer(")&&e.includes("ttnAnnonceV1")&&e.includes("Un Titan approche"));
-assert.ok(t.includes("ecran.annoncer(")&&t.indexOf("ecran.annoncer(")<t.indexOf("marquerVu(id);",t.indexOf("function lancerCombatTitan_")),"l'annonce capture 'vu' avant marquerVu");
+assert.ok(t.includes("ecran.annoncer(")&&!t.slice(t.indexOf("function lancerCombatTitan_"),t.indexOf("function lancerCombatTitan_")+1500).includes("marquerVu(id);"),"l'annonce capture 'vu' ; le titan n'est révélé qu'après acceptation du combat (audit 2026-11-30, TIT-02)");
 assert.ok(e.includes("finirAnnonce()"));
 /* plein écran : alignement à chaque passage, html verrouillé */
 assert.ok(e.includes("html.tcv-actif{overflow:hidden")&&e.includes("dernierDefil"));

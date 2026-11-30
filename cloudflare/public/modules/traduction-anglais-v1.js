@@ -14,7 +14,7 @@
   if(window.__SOREAL_IDLE_TRADUCTION_ANGLAIS_V1__)return;
 
   var CLE_LANGUE='soreal_idle_langue_v1';
-  var URL_DICO='/modules/traduction-anglais-dict-v1.json?v=1186';
+  var URL_DICO='/modules/traduction-anglais-dict-v1.json?v=1190';
   var ATTRIBUTS=['title','placeholder','aria-label','alt'];
 
   function langue_(){
@@ -41,6 +41,19 @@
     return m?m[0].toLowerCase():'';
   }
 
+  /* Clés du dictionnaire qui ne valent QUE pour un nœud entier (audit 2026-11-30, TRA-02) : mots courts ou ambigus (« Boss » est déjà un mot anglais, « Tu » donnait « You as gagné »,
+     « Plus », « Fin », « Sort » sont des mots de phrase) ; ils ne servent jamais au remplacement par morceaux. */
+  var EXACT_SEULEMENT={'Boss':1,'Tu':1,'Plus':1,'Fin':1,'Sort':1,'Toc':1,'Épé':1,'Cassque':1,'Botes':1};
+  /* Mots-outils français (TRA-01) : un texte d'au moins 4 mots dont la traduction par morceaux en garde 2 ou plus resterait un mélange des deux langues ; il est alors laissé en français. */
+  var MOTS_OUTILS=/(?<![\p{L}\p{N}'’-])(?:le|la|les|des|du|un|une|et|ou|avec|dans|sur|ton|ta|tes|ce|cette|ces|est|sont|tu|vous|qui|que|au|aux|par|chaque|ne|pas|sans|mais|donc|puis|aussi|comme|quand|si|déjà|encore|très|ici|où|nous|il|elle|ils|elles|leur|leurs)(?![\p{L}\p{N}'’-])/giu;
+  function nbMotsOutils_(t){
+    var n=0,m;
+    MOTS_OUTILS.lastIndex=0;
+    while((m=MOTS_OUTILS.exec(t))){if(m[0]!=='EST')n++;}
+    return n;
+  }
+  function nbMots_(t){var m=t.match(/[\p{L}\p{N}]+/gu);return m?m.length:0;}
+
   function compiler_(dico){
     exact=new Map();
     table=new Map();
@@ -51,8 +64,9 @@
     for(var i=0;i<cles.length;i++){
       var fr=norme_(cles[i]),en=dico[cles[i]];
       if(!fr||typeof en!=='string'||en===cles[i])continue;
-      if(!table.has(fr))table.set(fr,en);
+      if(!EXACT_SEULEMENT[cles[i]]&&!table.has(fr))table.set(fr,en);
       exact.set(fr,en);
+      if(EXACT_SEULEMENT[cles[i]])continue;
       amorces.add(premierMot_(fr));
       var debut=/^[\p{L}\p{N}]/u.test(fr)?'(?<![\\p{L}\\p{N}])':'';
       var fin=/[\p{L}\p{N}]$/u.test(fr)?'(?![\\p{L}\\p{N}])':'';
@@ -80,7 +94,7 @@
       if(utile){
         regle.lastIndex=0;
         res=n.replace(regle,function(trouve){var t=table.get(trouve);return t===undefined?trouve:t;});
-        if(res===n)res=texte;
+        if(res===n||(nbMots_(n)>=4&&nbMotsOutils_(res)>=2))res=texte;
       }
     }
     if(cache.size>4000)cache.clear();

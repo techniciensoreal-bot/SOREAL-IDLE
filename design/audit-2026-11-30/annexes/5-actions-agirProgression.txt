@@ -1,0 +1,50 @@
+actions comparées côté moteur (toutes variables action confondues): 88 | action:"x" côté client: 117
+
+## envoyées par le client sans traitement évident côté moteur (37) [bruit possible : action: pour autre chose que le protocole]
+assembleExile <- modules/exile-glop-v1.js
+makeGlop <- modules/exile-glop-v1.js
+loot <- modules/meta-progression-v130.js
+questStart <- modules/questing-v1.js
+questHandIn <- modules/questing-v1.js
+questComplete <- modules/questing-v1.js
+questSkip <- modules/questing-v1.js
+questIdle <- modules/questing-v1.js
+questButter <- modules/questing-v1.js
+questPrefs <- modules/questing-v1.js
+questMerge <- modules/questing-v1.js
+selectZone <- modules/questing-v1.js,modules/ui-aventure-1-v1.js
+theEndPlay <- modules/the-end-ui-v1.js
+setAutoKillTitan <- modules/titans-v1.js
+startTitanFight <- modules/titans-v1.js
+reconcile-v208 <- modules/ui-aventure-1-v1.js,modules/ui-noyau-v1.js
+startZoneFight <- modules/ui-aventure-1-v1.js
+setBeastMode <- modules/ui-aventure-1-v1.js
+useMove69 <- modules/ui-aventure-1-v1.js
+titanFound <- modules/ui-aventure-1-v1.js
+useUnlockItem <- modules/ui-aventure-1-v1.js
+consumeUnlock <- modules/ui-aventure-1-v1.js
+consumeSkillItem <- modules/ui-aventure-1-v1.js
+transformAdventureItem <- modules/ui-aventure-1-v1.js
+equip <- modules/ui-aventure-1-v1.js
+unequip <- modules/ui-aventure-1-v1.js
+merge <- modules/ui-aventure-1-v1.js
+boost <- modules/ui-aventure-1-v1.js,modules/ui-aventure-2-v1.js
+reorderInventory <- modules/ui-aventure-2-v1.js
+coffreDeposer <- modules/ui-aventure-2-v1.js
+deferred <- modules/ui-aventure-2-v1.js
+trashPut <- modules/ui-aventure-2-v1.js
+trashRecover <- modules/ui-aventure-2-v1.js
+setLock <- modules/ui-aventure-2-v1.js
+coffreRetirer <- modules/ui-aventure-2-v1.js
+page <- modules/ui-inventaire-v1.js
+deny <- desktop/coeur.js
+
+## traitées par le moteur sans envoi action:"x" dans ce dépôt (8)
+selectAugment | moteur: idle-ngu-actions.js | nom brut dans le client: 0 
+difficulty | moteur: idle-ngu-actions.js | nom brut dans le client: 1 modules/adventure-scene-v79.js
+daycarePlace | moteur: idle-ngu-actions.js | nom brut dans le client: 1 modules/daycare-page-v1.js
+daycareRemove | moteur: idle-ngu-actions.js | nom brut dans le client: 1 modules/daycare-page-v1.js
+allocateHack | moteur: idle-ngu-pistes.js | nom brut dans le client: 0 
+object | moteur: idle-runtime-actions.js | nom brut dans le client: 67 cloudflare/local/moteur-local-worker.js,cloudflare/local/sw-android.js,modules/adventure-scene-v79.js
+resolveZoneFight | moteur: idle-sqlite-runtime.js | nom brut dans le client: 2 modules/meta-progression-v130.js,modules/ui-aventure-1-v1.js
+admin-reinitialiser | moteur: idle-worker-entry-v1.js | nom brut dans le client: 0 

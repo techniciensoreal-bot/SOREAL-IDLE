@@ -2,7 +2,6 @@
  * La Vie est écrite par soreal-idle-ui.js (toujours celle de Fight Boss, à chaque tick). Rien n'est écrit si la valeur n'a pas changé. */
 (function(){
   'use strict';
-  var dernier={pv:null,r3:null};
   function nombre(v){v=Number(v);return isFinite(v)?v:0;}
   function formater(n){
     var f=window.__SOREAL_IDLE_FORMAT_NOMBRE_V2__;

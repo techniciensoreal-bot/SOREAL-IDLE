@@ -72,39 +72,6 @@
 
       let idleTimerJeuArrierePlanV1=0;
 
-      function coupsDusIdleV116_(
-        maintenant,
-        prochain,
-        intervalle
-      ){
-        if(!prochain||maintenant<prochain){
-          return {
-            nombre:0,
-            prochain:prochain
-          };
-        }
-
-        /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-9 */
-        const nombre=
-          Math.max(
-            1,
-            Math.min(
-              4,
-              1+
-              Math.floor(
-                (maintenant-prochain)/
-                intervalle
-              )
-            )
-          );
-
-        return {
-          nombre:nombre,
-          prochain:
-            prochain+
-            nombre*intervalle
-        };
-      }
 
       const idleRepereVisuelsV1_={};
 
@@ -1607,14 +1574,6 @@
               totalAllocationBasicTrainingIdleV120_()-
               allocationMetaEnergieIdleV1_()+
               1e-9
-            )
-          );
-
-        const prod=
-          Math.max(
-            0,
-            idleNombre_(
-              REG.idleEtat.productionSeconde
             )
           );
 

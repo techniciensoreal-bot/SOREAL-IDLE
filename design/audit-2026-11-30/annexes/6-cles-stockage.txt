@@ -1,0 +1,372 @@
+clés trouvées: 372 | accès à clé calculée (non résolue): 61 | IndexedDB open: 2
+IndexedDB: modules/moteur-local-v1.js open soreal_idle_moteur_local_v1 ; modules/scummvm-page-v1.js open /home/web_user
+
+## ecritNeLuJamais (3)
+soreal_idle_diag_v1_reculs_tm  écrit: modules/ui-machine-temporelle-v1.js
+soreal_idle_theme_v1  écrit: modules/theme-images-v1.js
+soreal_idle_theme_vus_v1  écrit: modules/theme-images-v1.js
+
+## luNecritJamais (7)
+horsligne_soreal_jeton_v1  lu: modules/profil-badavatar-v1.js,modules/scummvm-page-v1.js,modules/scummvm-sync-v1.js
+soreal_idle_diag_suspects_v1  lu: modules/diag-fluidite-v1.js  (défini dans modules/diag-fluidite-v1.js)
+soreal_idle_effet_feu_v1  lu: modules/feu-v1.js  (défini dans modules/feu-v1.js,soreal-idle-ui.js)
+soreal_idle_effet_meteo_v1  lu: modules/trou-meteo-v1.js  (défini dans modules/trou-meteo-v1.js,soreal-idle-ui.js)
+soreal_idle_effet_orage_v1  lu: modules/orage-v1.js  (défini dans modules/orage-v1.js,soreal-idle-ui.js)
+soreal_idle_moteur_local_v1  lu: modules/moteur-local-v1.js  (défini dans modules/moteur-local-v1.js)
+soreal_idle_volume_musique_v1  lu: modules/audio-volume-v1.js  (défini dans modules/audio-volume-v1.js)
+
+## defSansAcces (281)
+sorealIdle  défini: desktop/src/coffre-medias.mjs
+sorealIdleAccueilBoutonV1  défini: modules/ui-popups-v1.js
+sorealIdleAccueilChampV1  défini: modules/ui-popups-v1.js
+sorealIdleAccueilErrV1  défini: modules/ui-popups-v1.js
+sorealIdleAccueilStyleV1  défini: modules/ui-popups-v1.js
+sorealIdleAccueilV1  défini: modules/tutoriel-v1.js,modules/ui-popups-v1.js
+sorealIdleAdminBtnVoixV1  défini: modules/admin-histoires-v1.js
+sorealIdleAdminEditeurV1  défini: modules/admin-histoires-v1.js
+sorealIdleAdminEtapesV1  défini: modules/admin-histoires-v1.js
+sorealIdleAdminEtatV1  défini: modules/admin-histoires-v1.js
+sorealIdleAdminFichierV1  défini: modules/admin-histoires-v1.js
+sorealIdleAdminFichiersV1  défini: modules/admin-histoires-v1.js
+sorealIdleAdminListeV1  défini: modules/admin-histoires-v1.js
+sorealIdleAdminMiniEtatV1  défini: modules/admin-histoires-v1.js
+sorealIdleAdminMiniStopV1  défini: modules/admin-histoires-v1.js
+sorealIdleAdminMiniTitreV1  défini: modules/admin-histoires-v1.js
+sorealIdleAdminMiniV1  défini: modules/admin-histoires-v1.js
+sorealIdleAdminPronBlocV1  défini: modules/admin-histoires-v1.js
+sorealIdleAdminPronDitV1  défini: modules/admin-histoires-v1.js
+sorealIdleAdminPronListeV1  défini: modules/admin-histoires-v1.js
+sorealIdleAdminPronMotV1  défini: modules/admin-histoires-v1.js
+sorealIdleAdminPurgeV1  défini: modules/admin-histoires-v1.js
+sorealIdleAdminStyleV1  défini: modules/admin-histoires-v1.js
+sorealIdleAdminToutesV1  défini: modules/admin-histoires-v1.js
+sorealIdleAdminTutoEditeurV1  défini: modules/admin-tutoriel-v1.js
+sorealIdleAdminTutoListeV1  défini: modules/admin-tutoriel-v1.js
+sorealIdleAdminTutoStyleV1  défini: modules/admin-tutoriel-v1.js
+sorealIdleAdventureCooldown_  défini: modules/ui-aventure-1-v1.js
+sorealIdleAdventureFightBarV1  défini: modules/adventure-scene-v79.js,modules/titans-combat-ecran-v1.js,modules/ui-boucle-v1.js
+sorealIdleAdventureFightPvV1  défini: modules/adventure-scene-v79.js,modules/titans-combat-ecran-v1.js,modules/ui-boucle-v1.js
+sorealIdleAdventureJoueurBarV1  défini: modules/adventure-scene-v79.js,modules/combat-effets-v1.js,modules/titans-combat-ecran-v1.js,modules/ui-boucle-v1.js
+sorealIdleAdventureJoueurPvLabelV1  défini: modules/adventure-scene-v79.js
+sorealIdleAdventureLogV1  défini: modules/titans-combat-ecran-v1.js,modules/ui-aventure-1-v1.js
+sorealIdleAdventureManualV3  défini: modules/ui-aventure-1-v1.js
+sorealIdleAdventureSceneMobV1  défini: modules/adventure-scene-v79.js,modules/combat-effets-v1.js,modules/titans-combat-ecran-v1.js,modules/ui-aventure-1-v1.js
+sorealIdleApkBoutonV1  défini: modules/apk-connexion-v1.js
+sorealIdleApkConflitV1  défini: modules/apk-synchro-v1.js
+sorealIdleApkConnexionStyleV1  défini: modules/apk-connexion-v1.js
+sorealIdleApkConnexionV1  défini: modules/apk-connexion-v1.js
+sorealIdleApkEtatV1  défini: modules/apk-connexion-v1.js
+sorealIdleApkMessageV1  défini: modules/apk-synchro-v1.js
+sorealIdleApkReconEtatV1  défini: modules/apk-connexion-v1.js
+sorealIdleApkReconOuiV1  défini: modules/apk-connexion-v1.js
+sorealIdleApkReconPlusTardV1  défini: modules/apk-connexion-v1.js
+sorealIdleApkReconStyleV1  défini: modules/apk-connexion-v1.js
+sorealIdleApkReconV1  défini: modules/apk-connexion-v1.js
+sorealIdleAtAideV1  défini: modules/augmentations-page-v1.js
+sorealIdleAtAlloc_  défini: modules/augmentations-page-v1.js,modules/barres-actives-v1.js
+sorealIdleAtNiveau_  défini: modules/augmentations-page-v1.js
+sorealIdleAugAllocV1_  défini: modules/augmentations-page-v1.js,modules/augmentations-vdom-v1.js
+sorealIdleAugEnergieLibreV1  défini: modules/augmentations-page-v1.js,modules/augmentations-vdom-v1.js
+sorealIdleAugInputV1  défini: modules/augmentations-page-v1.js,modules/augmentations-vdom-v1.js,modules/barre-allocation-v1.js,modules/ngu-labo-v1.js,modules/perso-boutons-v1.js,modules/ui-boucle-v1.js
+sorealIdleAugMultV1  défini: modules/augmentations-page-v1.js,modules/augmentations-vdom-v1.js,modules/ui-combat-1-v1.js
+sorealIdleAutoCountdownV62  défini: modules/ui-combat-1-v1.js
+sorealIdleBandeauSauvegardeV1  défini: modules/moteur-local-v1.js
+sorealIdleBarresActivesStyleV1  défini: modules/barres-actives-v1.js
+sorealIdleBlocRenaissanceV27  défini: modules/rebirth-live-v1.js,modules/ui-renaissance-v1.js
+sorealIdleBloodAllocV1  défini: modules/blood-magic-v1.js,modules/blood-magic-vdom-v1.js
+sorealIdleBloodCibleV1_  défini: modules/blood-magic-vdom-v1.js
+sorealIdleBloodConfirmV1  défini: modules/blood-magic-v1.js
+sorealIdleBloodCountV1_  défini: modules/blood-magic-v1.js,modules/blood-magic-vdom-v1.js,modules/sang-rituel-decor-v1.js,modules/ui-boucle-v1.js
+sorealIdleBloodEtaLineV1_  défini: modules/blood-magic-v1.js,modules/blood-magic-vdom-v1.js,modules/sang-rituel-decor-v1.js,modules/ui-amorcage-v1.js,modules/ui-boucle-v1.js
+sorealIdleBloodInputV1  défini: modules/barre-allocation-v1.js,modules/blood-magic-v1.js,modules/blood-magic-vdom-v1.js,modules/perso-boutons-v1.js
+sorealIdleBloodLibreV1  défini: modules/blood-magic-v1.js,modules/blood-magic-vdom-v1.js
+sorealIdleBloodMarkerV1_  défini: modules/blood-magic-v1.js,modules/blood-magic-vdom-v1.js
+sorealIdleBloodOrV1  défini: modules/blood-magic-v1.js,modules/blood-magic-vdom-v1.js
+sorealIdleBloodRitualAllocV1_  défini: modules/barres-actives-v1.js,modules/blood-magic-v1.js,modules/blood-magic-vdom-v1.js
+sorealIdleBloodRitualV1_  défini: modules/blood-magic-v1.js,modules/blood-magic-vdom-v1.js
+sorealIdleBloodSortInfosV1_  défini: modules/blood-magic-v1.js,modules/blood-magic-vdom-v1.js
+sorealIdleBloodTotalV1  défini: modules/blood-magic-v1.js,modules/blood-magic-vdom-v1.js
+sorealIdleBossBarV7  défini: modules/bulles-sang-v1.js,modules/diag-fluidite-v1.js,modules/ui-amorcage-v1.js,modules/ui-boucle-v1.js,modules/ui-combat-1-v1.js,modules/ui-combat-2-v1.js
+sorealIdleBossCardModalV91  défini: modules/ui-combat-2-v1.js
+sorealIdleBossChroniqueV206  défini: modules/borne-led-v1.js,modules/tutorial-tts-v202.js,modules/tutoriel-v1.js,modules/ui-amorcage-v1.js,modules/ui-chroniques-v1.js,modules/ui-combat-1-v1.js,modules/ui-combat-2-v1.js,modules/ui-popups-v1.js
+sorealIdleBossCollectionModalV1  défini: modules/ui-combat-2-v1.js
+sorealIdleBossCollectionModalV1-sortie  défini: modules/album-cartes-v1.js
+sorealIdleBossImageHostV36  défini: modules/apparition-boss-v1.js,modules/boss-reveal-v1.js,modules/cthulhu-scene-v1.js,modules/ui-amorcage-v1.js,modules/ui-boucle-v1.js,modules/ui-combat-1-v1.js,modules/ui-combat-2-v1.js,modules/victoire-boss-arcade-v1.js
+sorealIdleBossModalStoryV206_  défini: modules/ui-combat-2-v1.js
+sorealIdleBossNomTexteV65  défini: modules/borne-led-v1.js,modules/ui-combat-2-v1.js
+sorealIdleBossNomV61  défini: modules/ui-combat-2-v1.js
+sorealIdleBossNukeV1  défini: modules/cthulhu-scene-v1.js,modules/nuke-blindage-v1.js,modules/ui-combat-1-v1.js,modules/ui-combat-2-v1.js
+sorealIdleBossPvV7  défini: modules/ui-boucle-v1.js,modules/ui-combat-2-v1.js
+sorealIdleBossRespawnV100  défini: modules/ui-combat-1-v1.js,modules/ui-combat-2-v1.js
+sorealIdleBossStartV100  défini: modules/interaction-repair-v79.js,modules/ui-combat-1-v1.js,modules/ui-combat-2-v1.js,modules/ui-noyau-v1.js
+sorealIdleBtAllocationV120_  défini: modules/basic-training-stability-v121.js,modules/ui-entrainement-v1.js
+sorealIdleBtBarV120_  défini: modules/ui-entrainement-v1.js
+sorealIdleBtCapV120_  défini: modules/ui-entrainement-v1.js
+sorealIdleBtEtaV120_  défini: modules/ui-entrainement-v1.js
+sorealIdleBtIdleV120  défini: modules/basic-training-stability-v121.js
+sorealIdleBtLevelV120_  défini: modules/ui-entrainement-v1.js
+sorealIdleBtNeonStyleV1  défini: modules/bt-neon-v1.js
+sorealIdleBtNextCapV120_  défini: modules/ui-entrainement-v1.js
+sorealIdleBtSpeedV120_  défini: modules/ui-entrainement-v1.js
+sorealIdleChatPageV1  défini: modules/chat-v1.js
+sorealIdleChatStyleV1  défini: modules/chat-v1.js
+sorealIdleChatV1  défini: modules/chat-v1.js
+sorealIdleCoffreGrilleV1  défini: modules/ui-amorcage-v1.js,modules/ui-aventure-2-v1.js
+sorealIdleCoffreRechercheV1  défini: modules/ui-aventure-2-v1.js
+sorealIdleCollectionBossStoryV206_  défini: modules/ui-chroniques-v1.js,modules/ui-combat-2-v1.js
+sorealIdleCollectionCreatureDescV206_  défini: modules/ui-chroniques-v1.js
+sorealIdleCombatLogBodyV70  défini: modules/ui-combat-1-v1.js
+sorealIdleConflitLocalV1  défini: modules/moteur-local-v1.js
+sorealIdleDepenseEnergieV2  défini: modules/hud-haut-v2.js,modules/ui-magie-energie-v1.js
+sorealIdleDepenseMagieV2  défini: modules/hud-haut-v2.js,modules/ui-magie-energie-v1.js
+sorealIdleEnergieInfobulleV1  défini: modules/ui-magie-energie-v1.js
+sorealIdleEnergieValeurV4  défini: modules/ui-boucle-v1.js,modules/ui-magie-energie-v1.js
+sorealIdleEnergyBarV11  défini: modules/ui-boucle-v1.js,modules/ui-magie-energie-v1.js
+sorealIdleEnergyOverlayV1  défini: modules/ui-boucle-v1.js,modules/ui-magie-energie-v1.js
+sorealIdleEnergySpeedV34  défini: modules/ui-boucle-v1.js,modules/ui-magie-energie-v1.js
+sorealIdleFluxStyleV1  défini: modules/flux-v1.js
+sorealIdleFluxV1  défini: modules/flux-v1.js
+sorealIdleForcerPartieEtatV1  défini: modules/ui-reglages-v1.js
+sorealIdleForcerPartieV1  défini: modules/ui-reglages-v1.js
+sorealIdleFvStyleV1  défini: modules/admin-histoires-v1.js
+sorealIdleGenInputV1  défini: modules/barre-allocation-v1.js,modules/meta-progression-v130.js,modules/perso-boutons-v1.js,modules/wishes-page-v1.js
+sorealIdleHistoirePopupStyleV1  défini: modules/story-engine-v1.js
+sorealIdleHistoirePopupV1  défini: modules/story-engine-v1.js,modules/tutorial-tts-v202.js,modules/tutoriel-v1.js
+sorealIdleHudDEnergieV2  défini: modules/hud-haut-v2.js,modules/ui-magie-energie-v1.js
+sorealIdleHudDMagieV2  défini: modules/hud-haut-v2.js,modules/ui-magie-energie-v1.js
+sorealIdleHudDPvV2  défini: modules/ui-magie-energie-v1.js,modules/ui-menus-v1.js
+sorealIdleHudDR3V2  défini: modules/ui-magie-energie-v1.js
+sorealIdleHudGEnergieV2  défini: modules/hud-haut-v2.js,modules/ui-magie-energie-v1.js
+sorealIdleHudGMagieV2  défini: modules/hud-haut-v2.js,modules/ui-magie-energie-v1.js
+sorealIdleHudGPvV2  défini: modules/entete-menu-v1.js,modules/ui-magie-energie-v1.js,modules/ui-menus-v1.js
+sorealIdleHudGR3V2  défini: modules/ui-magie-energie-v1.js
+sorealIdleHudPvBarV2  défini: modules/diag-fluidite-v1.js,modules/ui-magie-energie-v1.js,modules/ui-menus-v1.js
+sorealIdleHudPvTexteV2  défini: modules/ui-magie-energie-v1.js,modules/ui-menus-v1.js
+sorealIdleHudPvV2  défini: modules/ui-magie-energie-v1.js,modules/ui-menus-v1.js
+sorealIdleHudR3BarV2  défini: modules/hud-haut-v2.js,modules/ui-magie-energie-v1.js
+sorealIdleHudR3TexteV2  défini: modules/hud-haut-v2.js,modules/ui-magie-energie-v1.js
+sorealIdleHudV2  défini: modules/entete-menu-v1.js,modules/hud-haut-v2.js,modules/ui-magie-energie-v1.js
+sorealIdleInfoRecapV203_  défini: modules/ui-reglages-v1.js
+sorealIdleIntroCadreV1  défini: modules/intro-diaporama-v1.js
+sorealIdleIntroDiapoV1  défini: modules/intro-diaporama-v1.js,modules/tutoriel-v1.js
+sorealIdleIntroSonV1  défini: modules/intro-diaporama-v1.js
+sorealIdleIntroTexteV1  défini: modules/intro-diaporama-v1.js
+sorealIdleJoueurBarV15  défini: modules/ui-boucle-v1.js
+sorealIdleJoueurPvV15  défini: modules/ui-boucle-v1.js
+sorealIdleJoueursGoogleV1  défini: modules/ui-aventure-2-v1.js
+sorealIdleLecteurChroniquesV1  défini: modules/lecteur-chroniques-v1.js
+sorealIdleLiaisonEtatV1  défini: modules/liaison-v1.js
+sorealIdleLiaisonV1  défini: modules/liaison-v1.js
+sorealIdleMagicBarV1  défini: modules/ui-boucle-v1.js,modules/ui-magie-energie-v1.js
+sorealIdleMagicOverlayV1  défini: modules/ui-boucle-v1.js,modules/ui-magie-energie-v1.js
+sorealIdleMagicSpeedV1  défini: modules/ui-magie-energie-v1.js
+sorealIdleMagicValeurV1  défini: modules/ui-boucle-v1.js,modules/ui-magie-energie-v1.js
+sorealIdleMajEtatV1  défini: modules/maj-v1.js,modules/ui-reglages-v1.js
+sorealIdleMajV1  défini: modules/maj-v1.js
+sorealIdleManaFillV90  défini: modules/ui-magie-energie-v1.js
+sorealIdleManaTextV90  défini: modules/ui-magie-energie-v1.js
+sorealIdleMoneyPitImageV209  défini: modules/money-pit-page-v1.js,modules/money-pit-vdom-v1.js,modules/ui-noyau-v1.js
+sorealIdleNarrateursV203_  défini: modules/ui-reglages-v1.js
+sorealIdleNguAideV1  défini: modules/ngu-labo-v1.js
+sorealIdleNguLibreV1  défini: modules/ngu-labo-v1.js
+sorealIdleNouveauteModalV75  défini: modules/interaction-repair-v79.js,modules/ui-popups-v1.js
+sorealIdleNouvelleVersionStyleV1  défini: modules/nouvelle-version-v1.js
+sorealIdleNouvelleVersionV1  défini: modules/nouvelle-version-v1.js
+sorealIdleNukeCascadeV1  défini: modules/ui-combat-2-v1.js
+sorealIdlePartieFichierChoixV1  défini: modules/moteur-local-v1.js,modules/ui-reglages-v1.js
+sorealIdlePartieFichierEtatV1  défini: modules/moteur-local-v1.js,modules/ui-reglages-v1.js
+sorealIdlePartieServeurEtatV1  défini: modules/moteur-local-v1.js,modules/ui-reglages-v1.js
+sorealIdlePartieServeurV1  défini: modules/ui-reglages-v1.js
+sorealIdlePendingV7_  défini: modules/ui-aventure-1-v1.js
+sorealIdlePersoModalV1  défini: modules/perso-boutons-v1.js
+sorealIdlePhrasesAdminV1  défini: modules/phrases-coffre-valise-v1.js
+sorealIdlePlayerImageHostV43  défini: modules/ui-boucle-v1.js,modules/ui-combat-2-v1.js,modules/ui-noyau-v1.js
+sorealIdlePlayerStatusBadgesV112  défini: modules/ui-boucle-v1.js,modules/ui-combat-1-v1.js,modules/ui-combat-2-v1.js
+sorealIdlePlayerStatusFxV112  défini: modules/ui-boucle-v1.js,modules/ui-combat-1-v1.js,modules/ui-combat-2-v1.js
+sorealIdleProfilPseudoV1  défini: modules/ui-chroniques-v1.js
+sorealIdlePseudoChampV1  défini: modules/ui-aventure-2-v1.js,modules/ui-chroniques-v1.js
+sorealIdleR3NomReglageV1  défini: modules/perso-boutons-v1.js
+sorealIdleRebirthRunV1  défini: modules/ui-popups-v1.js,modules/ui-renaissance-v1.js
+sorealIdleRebirthTotalV1  défini: modules/ui-popups-v1.js,modules/ui-renaissance-v1.js
+sorealIdleReconnexionEtatV1  défini: modules/apk-connexion-v1.js,modules/ui-reglages-v1.js
+sorealIdleReconnexionV1  défini: modules/ui-reglages-v1.js
+sorealIdleRefusCapV1  défini: modules/ui-inventaire-v1.js
+sorealIdleRefusDurableV1  défini: modules/moteur-local-v1.js
+sorealIdleRenaissanceModalV63  défini: modules/ui-aventure-1-v1.js,modules/ui-renaissance-v1.js
+sorealIdleRenaissanceStyleV2  défini: modules/renaissance-fenetre-v1.js
+sorealIdleResetTotalConfirmV67  défini: modules/ui-renaissance-v1.js
+sorealIdleResetTotalModalV67  défini: modules/ui-renaissance-v1.js
+sorealIdleResetTotalSaisieV67  défini: modules/ui-renaissance-v1.js
+sorealIdleResetTotalStatusV67  défini: modules/ui-renaissance-v1.js
+sorealIdleResumeHorsLigneModalV64  défini: modules/ui-popups-v1.js
+sorealIdleSangDecorV1  défini: modules/sang-rituel-decor-v1.js
+sorealIdleSpecialPrizeV1  défini: modules/ui-reglages-v1.js
+sorealIdleStatDetailV1  défini: modules/adventure-scene-v79.js
+sorealIdleSteamEtatV1  défini: modules/steam-v1.js
+sorealIdleSteamV1  défini: modules/steam-v1.js
+sorealIdleSummaryApV210  défini: modules/ui-aventure-1-v1.js,modules/ui-popups-v1.js
+sorealIdleSummaryAttackV50  défini: modules/tutorial-hint-v1.js,modules/ui-aventure-1-v1.js,modules/ui-popups-v1.js
+sorealIdleSummaryDefenseV50  défini: modules/tutorial-hint-v1.js,modules/ui-aventure-1-v1.js,modules/ui-popups-v1.js
+sorealIdleSummaryEnergieV50  défini: modules/ui-boucle-v1.js,modules/ui-magie-energie-v1.js
+sorealIdleSummaryExpV50  défini: modules/ui-aventure-1-v1.js,modules/ui-popups-v1.js
+sorealIdleSummaryGoldV50  défini: modules/ui-aventure-1-v1.js,modules/ui-popups-v1.js
+sorealIdleSummaryRebirthTempsV1  défini: modules/temps-rebirth-v1.js,modules/ui-aventure-1-v1.js,modules/ui-popups-v1.js
+sorealIdleTexteBarreV1  défini: modules/textes-admin-v1.js
+sorealIdleTexteEcouterV1  défini: modules/textes-admin-v1.js
+sorealIdleTexteEditeurV1  défini: modules/textes-admin-v1.js,modules/ui-amorcage-v1.js
+sorealIdleTexteEtatV1  défini: modules/textes-admin-v1.js
+sorealIdleTexteGenererSelV1  défini: modules/textes-admin-v1.js
+sorealIdleTexteGenererV1  défini: modules/textes-admin-v1.js
+sorealIdleTexteMiniEtatV1  défini: modules/textes-admin-v1.js
+sorealIdleTexteMiniStopV1  défini: modules/textes-admin-v1.js
+sorealIdleTexteMiniTitreV1  défini: modules/textes-admin-v1.js
+sorealIdleTexteProgBarV1  défini: modules/textes-admin-v1.js
+sorealIdleTexteProgTxtV1  défini: modules/textes-admin-v1.js
+sorealIdleTextePronBlocV1  défini: modules/textes-admin-v1.js
+sorealIdleTextePronDitV1  défini: modules/textes-admin-v1.js
+sorealIdleTextePronMotV1  défini: modules/textes-admin-v1.js
+sorealIdleTexteStopV1  défini: modules/textes-admin-v1.js
+sorealIdleTexteStudioOffV1  défini: modules/textes-admin-v1.js
+sorealIdleTexteStudioOnV1  défini: modules/textes-admin-v1.js
+sorealIdleTexteStudioV1  défini: modules/textes-admin-v1.js
+sorealIdleTexteStyleV1  défini: modules/textes-admin-v1.js
+sorealIdleTexteToutesV1  défini: modules/textes-admin-v1.js
+sorealIdleTextesAdminV1  défini: modules/textes-admin-v1.js
+sorealIdleTextesBossListeV1  défini: modules/textes-admin-v1.js
+sorealIdleTextesFiltreV1  défini: modules/textes-admin-v1.js
+sorealIdleTextesPopupsListeV1  défini: modules/textes-admin-v1.js
+sorealIdleTitanCollectionModalV1  défini: modules/album-titans-v1.js
+sorealIdleTitansStyleV1  défini: modules/titans-v1.js
+sorealIdleTmAllocV1_  défini: modules/augmentations-page-v1.js,modules/barres-actives-v1.js,modules/machine-page-vdom-v1.js
+sorealIdleTmInputV1  défini: modules/augmentations-page-v1.js,modules/barre-allocation-v1.js,modules/perso-boutons-v1.js
+sorealIdleToastV32  défini: modules/ui-magie-energie-v1.js
+sorealIdleToastV5  défini: modules/ui-aventure-2-v1.js
+sorealIdleTrainingInputV120  défini: modules/barre-allocation-v1.js,modules/basic-training-stability-v121.js,modules/perso-boutons-v1.js,modules/tutoriel-v1.js,modules/ui-entrainement-v1.js
+sorealIdleTransformationV1  défini: modules/ui-aventure-1-v1.js
+sorealIdleTutoFlottantV1  défini: modules/ui-tutoriel-v1.js
+sorealIdleTutoIndiceStyleV1  défini: modules/tutorial-hint-v1.js
+sorealIdleTutoVoixV1  défini: modules/admin-tutoriel-v1.js
+sorealIdleTutorielCadreV1  défini: modules/tutoriel-v1.js
+sorealIdleTutorielFlottantV1  défini: modules/tutorial-hint-v1.js,modules/tutorial-tts-v202.js,modules/ui-tutoriel-v1.js
+sorealIdleTutorielPagesModalV1  défini: modules/intro-diaporama-v1.js,modules/tutoriel-v1.js,modules/ui-tutoriel-v1.js
+sorealIdleTutorielPickerV1  défini: modules/tutoriel-v1.js
+sorealIdleTutorielStyleV1  défini: modules/tutoriel-v1.js
+sorealIdleTutorielV1  défini: modules/tutoriel-v1.js
+sorealIdleVoixUiStyleV1  défini: modules/voix-ui-v1.js
+sorealIdleVoletTiroirV1  défini: modules/inventaire-volet-v1.js
+sorealIdleVolumeCurseurV1_  défini: modules/ui-amorcage-v1.js,modules/ui-reglages-v1.js
+sorealIdleVolumeLigneV1_  défini: modules/ui-amorcage-v1.js,modules/ui-reglages-v1.js
+sorealIdleVolumeValeurV1_  défini: modules/ui-amorcage-v1.js,modules/ui-reglages-v1.js
+sorealIdleVoyageSourceDefiV1  défini: modules/ui-renaissance-v1.js
+sorealIdleVoyageTempsStyleV1  défini: modules/ui-renaissance-v1.js
+sorealIdleVoyageTempsV1  défini: modules/ui-renaissance-v1.js
+sorealIdleXpFillV70  défini: modules/ui-boucle-v1.js
+sorealIdleXpNiveauV70  défini: modules/ui-boucle-v1.js
+sorealIdleXpTexteV70  défini: modules/ui-boucle-v1.js
+soreal_idle_accueil_v1_  défini: modules/ui-popups-v1.js
+soreal_idle_coffre_prochain_accident_v1  défini: modules/coffre-digestion-v1.js
+soreal_idle_cube_palier_v1:  défini: modules/cube-palier-v1.js
+soreal_idle_effet_decor_v1  défini: modules/effets-legers-v1.js,soreal-idle-ui.js
+soreal_idle_effet_nav_v1  défini: modules/effets-legers-v1.js,soreal-idle-ui.js
+soreal_idle_garderie_places_v1  défini: modules/daycare-page-v1.js
+soreal_idle_menu_ordre_  défini: modules/ui-renaissance-v1.js
+soreal_idle_menu_ordre_v3_  défini: modules/ui-menus-v1.js
+soreal_idle_menu_rangees_v1  défini: soreal-idle-ui.js
+soreal_idle_menus_ack_v1_  défini: modules/ui-menus-v1.js,modules/ui-renaissance-v1.js
+soreal_idle_mp_cadre_  défini: modules/money-pit-page-v1.js
+soreal_idle_prefs_init_v1:  défini: modules/prefs-compte-v1.js
+soreal_idle_prefs_journal_v1  défini: modules/prefs-compte-v1.js
+soreal_idle_prix_couleur_roue_v1  défini: modules/money-pit-page-v1.js,modules/money-pit-vdom-v1.js
+soreal_idle_prix_couleur_v1  défini: modules/money-pit-page-v1.js,modules/money-pit-vdom-v1.js
+soreal_idle_profil_badavatar_brouillon_v1  défini: modules/profil-badavatar-editeur-v1.js
+soreal_idle_records_perso_v1_  défini: modules/ui-noyau-v1.js
+soreal_idle_rejeu_intro_v1  défini: modules/ui-tutoriel-v1.js
+soreal_idle_sac_onglet_v1  défini: modules/daycare-page-v1.js
+soreal_idle_succes_annonces_v1_  défini: modules/ui-noyau-v1.js
+soreal_idle_titan_vu_v1:  défini: modules/titans-v1.js
+soreal_idle_troll_boites_v1  défini: modules/challenges-v1.js
+soreal_idle_troll_chaton_v1  défini: modules/challenges-v1.js
+soreal_idle_tutoriel_  défini: modules/ui-renaissance-v1.js
+soreal_idle_tutoriel_aventure_v1_  défini: modules/ui-popups-v1.js
+soreal_idle_tutoriel_debut_v1_  défini: modules/ui-popups-v1.js
+soreal_idle_tutoriel_debut_v1_soreal_idle_bienvenue_v75_  défini: modules/ui-popups-v1.js
+soreal_idle_tutoriel_premier_boss_v1_  défini: modules/ui-combat-1-v1.js,modules/ui-popups-v1.js
+soreal_idle_valise_brille_v1  défini: modules/valise-accident-v1.js
+soreal_idle_valise_prochain_vomi_v1  défini: modules/valise-accident-v1.js
+soreal_idle_volume_ambiance_v3  défini: modules/audio-volume-v1.js
+soreal_idle_volume_interface_v3  défini: modules/audio-volume-v1.js
+soreal_idle_volume_voix_v3  défini: modules/audio-volume-v1.js
+soreal_idle_vomi_doigt_vu_v1  défini: modules/valise-accident-v1.js
+
+## exclusSuspects (0)
+
+## nonExclusAppareil (6)
+sorealIdleAdminBtnVoixV1  (modules/admin-histoires-v1.js)
+sorealIdleTutoVoixV1  (modules/admin-tutoriel-v1.js)
+sorealIdleVoixUiStyleV1  (modules/voix-ui-v1.js)
+sorealIdleVolumeCurseurV1_  (modules/ui-amorcage-v1.js,modules/ui-reglages-v1.js)
+sorealIdleVolumeLigneV1_  (modules/ui-amorcage-v1.js,modules/ui-reglages-v1.js)
+sorealIdleVolumeValeurV1_  (modules/ui-amorcage-v1.js,modules/ui-reglages-v1.js)
+
+## accès à clé calculée (61)
+modules/achievement-notice-v1.js getItem(cle)
+modules/achievement-notice-v1.js setItem(cle)
+modules/apk-connexion-v1.js getItem(cle)
+modules/apk-connexion-v1.js setItem(cle)
+modules/apk-connexion-v1.js removeItem(cle)
+modules/apk-synchro-v1.js getItem(cle)
+modules/apk-synchro-v1.js setItem(cle)
+modules/apk-synchro-v1.js removeItem(CLE_MESSAGE)
+modules/audio-volume-v1.js getItem(cle)
+modules/audio-volume-v1.js setItem(cle)
+modules/challenges-v1.js removeItem(cle)
+modules/challenges-v1.js setItem(cle)
+modules/challenges-v1.js getItem(cle)
+modules/coffre-digestion-v1.js getItem(CLE_PROCHAIN_ACCIDENT)
+modules/coffre-digestion-v1.js setItem(CLE_PROCHAIN_ACCIDENT)
+modules/cube-palier-v1.js getItem(cle)
+modules/cube-palier-v1.js setItem(cle)
+modules/cube-palier-v1.js setItem(cle)
+modules/cube-palier-v1.js setItem(cle)
+modules/daycare-page-v1.js getItem(cle)
+modules/daycare-page-v1.js setItem(cle)
+modules/effets-legers-v1.js getItem(cle)
+modules/money-pit-page-v1.js getItem(cleOuvertureCadreMoneyPitIdleV1_)
+modules/money-pit-page-v1.js setItem(cleOuvertureCadreMoneyPitIdleV1_)
+modules/money-pit-page-v1.js getItem(stockage)
+modules/money-pit-page-v1.js setItem(stockage)
+modules/profil-badavatar-editeur-v1.js setItem(CLE_BROUILLON)
+modules/profil-badavatar-editeur-v1.js removeItem(CLE_BROUILLON)
+modules/profil-badavatar-editeur-v1.js getItem(CLE_BROUILLON)
+modules/records-perso-v1.js getItem(cle)
+modules/records-perso-v1.js setItem(cle)
+modules/scummvm-progres-v1.js getItem(cle)
+modules/theme-images-v1.js getItem(cle)
+modules/titans-v1.js getItem(cleVu)
+modules/titans-v1.js setItem(cleVu)
+modules/ui-amorcage-v1.js setItem(REG.CLE_RANGEES_MENU_IDLE_V1)
+modules/ui-amorcage-v1.js setItem(e.cle)
+modules/ui-amorcage-v1.js setItem(typeof)
+modules/ui-menus-v1.js getItem(idleMenusAckCleV1_)
+modules/ui-menus-v1.js setItem(idleMenusAckCleV1_)
+modules/ui-menus-v1.js setItem(idleMenuOrdreCleV1_)
+modules/ui-menus-v1.js getItem(idleMenuOrdreCleV1_)
+modules/ui-menus-v1.js getItem(REG.CLE_RANGEES_MENU_IDLE_V1)
+modules/ui-menus-v1.js setItem(idleMenuOrdreCleV1_)
+modules/ui-navigation-v1.js removeItem(k)
+modules/ui-reglages-v1.js getItem(e.cle)
+modules/ui-renaissance-v1.js removeItem(cle)
+modules/ui-tutoriel-v1.js getItem(cle)
+modules/ui-tutoriel-v1.js setItem(cle)
+modules/valise-accident-v1.js getItem(CLE_BRILLE)
+modules/valise-accident-v1.js setItem(CLE_BRILLE)
+modules/valise-accident-v1.js getItem(CLE_DOIGT)
+modules/valise-accident-v1.js setItem(CLE_DOIGT)
+modules/valise-accident-v1.js getItem(CLE_PROCHAIN)
+modules/valise-accident-v1.js setItem(CLE_PROCHAIN)
+standalone-bridge.js getItem(DERNIER_JETON_KEY)
+standalone-bridge.js setItem(DERNIER_JETON_KEY)
+standalone-bridge.js removeItem(DERNIER_JETON_KEY)
+standalone-bridge.js removeItem(ACCES_OK_KEY)
+standalone-bridge.js setItem(ACCES_OK_KEY)
+standalone-bridge.js getItem(ACCES_OK_KEY)

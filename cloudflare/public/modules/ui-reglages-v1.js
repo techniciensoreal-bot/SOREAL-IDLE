@@ -245,20 +245,6 @@
         '</div>';
       }
 
-      function htmlReglagesDiarrheesIdleV1_(){
-        const A=window.__SOREAL_IDLE_AUDIO_V199__;
-        if(!REG.idlePartieDevV1||!REG.idlePartieDevV1.actif||!A||!A.diarrheeList)return '';
-        const liste=A.diarrheeList();
-        if(!liste.length)return '';
-        return '<div class="soreal-idle-section-v8">'+
-          '<div class="soreal-idle-window-title-v31">💩 Bruits de diarrhée (développement)</div>'+
-          '<div style="font-size:14px;color:#8b93ab;margin-bottom:10px">Section visible seulement en développement : propositions pour l’accident du Coffre. ▶ pour écouter ; dis lesquels garder.</div>'+
-          liste.map(function(x,i){
-            return '<div style="display:flex;align-items:center;gap:10px;font-size:14px;color:#dce5f3;margin-bottom:8px"><span style="flex:1;min-width:0">'+(i+1)+'. '+idleHtml_(x.libelle)+'</span>'+
-              '<button type="button" class="soreal-idle-expand-button-v25" aria-label="Écouter" title="Écouter ce son" onclick="window.__ecouterDiarrheeIdleV1__(\''+x.nom+'\')">▶</button></div>';
-          }).join('')+
-        '</div>';
-      }
 
       function htmlReglagesSonsDefaiteIdleV1_(){
         const A=window.__SOREAL_IDLE_AUDIO_V199__;

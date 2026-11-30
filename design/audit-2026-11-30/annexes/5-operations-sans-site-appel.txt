@@ -1,0 +1,63 @@
+0 | annulerVictoireTitanAdminSorealIdle | 1 | 
+0 | lireFluxSorealIdle | 3 | 
+0 | marquerChroniqueEntiereAdminSorealIdle | 2 | 
+0 | acheterAmeliorationSorealIdle | 3 | 
+0 | acheterEntrainementSorealIdle | 3 | 
+0 | acheterSortSorealIdle | 1 | 
+0 | agrandirInventaireSorealIdle | 1 | 
+0 | ameliorerEquipementForgeSorealIdle | 1 | 
+0 | combattreAventureSorealIdle | 2 | 
+0 | fusionnerObjetSorealIdle | 1 | 
+0 | obtenirIdentiteSorealIdle | 2 | 
+0 | recyclerObjetSorealIdle | 2 | 
+0 | sauvegarderDispositionInventaireSorealIdle | 0 | 
+0 | testerAccesSorealIdle | 3 | 
+1 | retirerRecordCombatLongAdminSorealIdle | 1 | modules/credit-exp-admin-v1.jsx1
+1 | lireGainsExpAdminSorealIdle | 3 | modules/credit-exp-admin-v1.jsx1
+1 | lireChatSorealIdle | 4 | modules/chat-v1.jsx1
+1 | envoyerChatSorealIdle | 6 | modules/chat-v1.jsx1
+1 | supprimerMessageChatSorealIdle | 3 | modules/chat-v1.jsx1
+1 | obtenirHistoireBossSorealIdle | 4 | modules/story-engine-v1.jsx1
+1 | obtenirIntroSorealIdle | 2 | modules/intro-diaporama-v1.jsx1
+1 | listerHistoiresAdminSorealIdle | 5 | modules/admin-histoires-v1.jsx1
+1 | enregistrerHistoireAdminSorealIdle | 3 | modules/admin-histoires-v1.jsx1
+1 | supprimerHistoireAdminSorealIdle | 3 | modules/admin-histoires-v1.jsx1
+1 | listerTutorielAdminSorealIdle | 2 | modules/admin-tutoriel-v1.jsx1
+1 | supprimerTutorielAdminSorealIdle | 2 | modules/admin-tutoriel-v1.jsx1
+1 | reglerAncienTutorielAdminSorealIdle | 2 | modules/admin-tutoriel-v1.jsx1
+1 | obtenirTextesSurchargesSorealIdle | 4 | modules/textes-admin-v1.jsx1
+1 | listerTextesAdminSorealIdle | 5 | modules/textes-admin-v1.jsx1
+1 | definirValidationVoixAdminSorealIdle | 2 | modules/textes-admin-v1.jsx1
+1 | definirChroniqueDefinitiveAdminSorealIdle | 2 | modules/textes-admin-v1.jsx1
+1 | acheterAmeliorationsSorealIdle | 2 | modules/ui-actions-rapides-v1.jsx1
+1 | acheterEntrainementsSorealIdle | 2 | modules/ui-boutique-v1.jsx1
+1 | acheterSortsSorealIdle | 1 | modules/ui-magie-energie-v1.jsx1
+1 | agrandirInventairePlusieursSorealIdle | 1 | modules/ui-actions-rapides-v1.jsx1
+1 | ameliorerEquipementsForgeSorealIdle | 1 | modules/ui-actions-rapides-v1.jsx1
+1 | definirAutoBossSuivantSorealIdle | 6 | modules/ui-actions-rapides-v1.jsx1
+1 | definirCombatAutoAventureSorealIdle | 1 | modules/ui-actions-rapides-v1.jsx1
+1 | definirCombatBossSorealIdle | 11 | modules/ui-actions-rapides-v1.jsx1
+1 | equiperObjetsSorealIdle | 2 | modules/ui-actions-rapides-v1.jsx1
+1 | fusionnerObjetsSorealIdle | 1 | modules/ui-actions-rapides-v1.jsx1
+1 | lancerSortSorealIdle | 1 | modules/ui-magie-energie-v1.jsx1
+1 | marquerVusSorealIdle | 3 | modules/ui-popups-v1.jsx1
+1 | definirAccesOuvertSorealIdle | 6 | modules/ui-aventure-2-v1.jsx1
+1 | definirAccesPublicSorealIdle | 2 | modules/ui-aventure-2-v1.jsx1
+1 | listerJoueursExternesSorealIdle | 3 | modules/ui-aventure-2-v1.jsx1
+1 | obtenirClassementSorealIdle | 10 | modules/ui-chroniques-v1.jsx1
+1 | obtenirMesRangsSorealIdle | 3 | modules/records-perso-v1.jsx1
+1 | nukerBossSorealIdle | 9 | modules/ui-combat-2-v1.jsx1
+1 | obtenirEtatBoutiqueSorealIdle | 2 | modules/ui-boutique-v1.jsx1
+1 | recyclerObjetsSorealIdle | 1 | modules/ui-inventaire-v1.jsx1
+1 | reinitialiserCompteCompletSorealIdle | 5 | modules/ui-renaissance-v1.jsx1
+1 | demarrerPartieSorealIdle | 2 | modules/intro-diaporama-v1.jsx1
+1 | renaitreSorealIdle | 10 | modules/ui-renaissance-v1.jsx1
+1 | signalerBugSorealIdle | 2 | modules/bug-report-v1.jsx1
+1 | supprimerBugSorealIdle | 2 | modules/bug-report-v1.jsx1
+1 | selectionnerBossSorealIdle | 2 | modules/ui-actions-rapides-v1.jsx1
+1 | obtenirPartieDevSorealIdle | 3 | modules/ui-noyau-v1.jsx1
+1 | preparerPartieTestSorealIdle | 7 | cloudflare/tools/local-dev-server.mjsx1
+1 | copierPartieASurBSorealIdle | 1 | modules/ui-aventure-2-v1.jsx1
+1 | enregistrerClicsSorealIdle | 7 | modules/ui-divers-v1.jsx1
+1 | definirClassementVisibleSorealIdle | 2 | modules/ui-chroniques-v1.jsx1
+total ops 78 sans site 14

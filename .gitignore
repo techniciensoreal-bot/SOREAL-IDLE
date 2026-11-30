@@ -11,3 +11,4 @@ __pycache__/
 
 # miroir local de R2 (moteur et jeux ScummVM, voir cloudflare/tools/scummvm-envoyer.mjs)
 /.scummvm-miroir/
+cache.json

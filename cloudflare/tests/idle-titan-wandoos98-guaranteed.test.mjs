@@ -58,7 +58,6 @@ const copies = (r) => r.result.drops.filter((d) => d.definitionId === "wandoos98
   const haut = combat(etat2, "t2", ctx, PLUS_RIEN);
   assert.equal(copies(haut).length, 1);
   assert.equal(copies(haut)[0].level, 7, "borne haute 7");
-  assert.ok(true);
 }
 
 console.log("idle-titan-wandoos98-guaranteed OK");

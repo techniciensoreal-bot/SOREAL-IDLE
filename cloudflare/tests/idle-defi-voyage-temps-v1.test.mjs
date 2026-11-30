@@ -20,8 +20,8 @@ assert.ok(f.includes("if(window.__SOREAL_IDLE_VOYAGE_DEFI_V1__)return;"), "un se
 assert.ok(f.indexOf("voyageTempsDefiIdleV1_()") < f.indexOf("jouerEffetAudioIdleV199_('timeMachine')") && f.indexOf("jouerEffetAudioIdleV199_('timeMachine')") < f.indexOf("actionMetaIdleV130_("), "voyage créé, bruit de machine, puis l'ordre");
 
 const meta = lire("public/modules/meta-progression-v130.js");
-assert.ok(meta.includes("function voyageDefiResoudreV1_(payload,reussi)") && meta.includes("if(reussi)v.fin();else v.annuler();"), "résolution du voyage");
-assert.ok(meta.includes("voyageDefiResoudreV1_(payload,Boolean(res&&res.ok&&res.joueur&&res.resultat&&res.resultat.started));"), "réponse du moteur : réussi seulement si le défi a démarré");
+assert.ok(meta.includes("function voyageDefiResoudreV1_(payload,reussi,reussiTitan)") && meta.includes("if(reussi)v.fin();else v.annuler();"), "résolution du voyage");
+assert.ok(meta.includes("voyageDefiResoudreV1_(payload,Boolean(res&&res.ok&&res.joueur&&res.resultat&&res.resultat.started),Boolean(res&&res.ok&&res.joueur));"), "réponse du moteur : réussi seulement si le défi a démarré");
 assert.equal((meta.match(/voyageDefiResoudreV1_\(payload,false\)/g) || []).length, 2, "action non envoyée et erreur : le voyage s'efface");
 assert.ok(/if\(!\(payload&&payload\.action==='challenge'&&payload\.mode==='start'\)\)return;/.test(meta), "seul le lancement d'un défi est concerné (arrêt, validation : aucun voyage)");
 console.log("idle-defi-voyage-temps-v1: OK");

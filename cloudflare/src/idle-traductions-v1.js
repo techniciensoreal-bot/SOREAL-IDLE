@@ -108,7 +108,6 @@ function histoiresBossEn_(v) {
   return rempl;
 }
 
-export const IDLE_LANGUES_V1 = Object.freeze(["fr", "en"]);
 /* Opérations dont la réponse porte des textes écrits par l'administrateur : jamais traduits (voir index-idle-coordinator-v1.js). */
 export const OPERATIONS_SANS_TRADUCTION_V1 = new Set(["listerTextesAdminSorealIdle", "enregistrerTexteAdminSorealIdle", "obtenirTextesSurchargesSorealIdle"]);
 export const idleLangueValideV1 = (l) => (l === "en" ? "en" : "fr");

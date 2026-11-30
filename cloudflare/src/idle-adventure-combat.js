@@ -1049,21 +1049,23 @@ export function setAutoKillTitansV1(s,enabled){
  */
 export function titanAutoKillPossibleV1(s,d,stats){
   const st=(s&&s.titans&&s.titans[d.id])||{kills:0,nextAt:0};
-  const puissance=N(stats&&stats.power),robustesse=N(stats&&stats.toughness);
+  const puissance=N(stats&&stats.power),robustesse=N(stats&&stats.toughness),regen=N(stats&&stats.regen);
+  /* Mêmes conditions que advanceTitanAutoKillV1 (audit 2026-11-30, TIT-01) : la Régénération (autoKillR) et le drapeau du titan (UUG : Anneau d'Apathie au maximum) comptent aussi, sinon la case se cochait sans jamais tuer le titan. */
+  if(d.flag&&!(s.unlockFlags&&s.unlockFlags[d.flag]))return false;
   if(d.forms){
     if(I(st.kills)<titanFormesKillsAutoKillV1(d)||!(s.unlockFlags&&s.unlockFlags.walderpFinalDefeated))return false;
     const f=d.forms[d.forms.length-1];
-    return N(f.autoKillP)>0&&puissance>=f.autoKillP&&robustesse>=f.autoKillT;
+    return N(f.autoKillP)>0&&puissance>=f.autoKillP&&robustesse>=f.autoKillT&&regen>=N(f.autoKillR);
   }
   if(d.difficulties){
     return Object.keys(d.difficulties).some(cle=>{
       const e=d.difficulties[cle];
       if(!e||!(N(e.autoKillP)>0))return false;
       const kills=Math.max(0,I((st.difficultyKills||{})[cle],0));
-      return (puissance>=e.autoKillP&&robustesse>=e.autoKillT)||Boolean(e.autoKillKills&&kills>=e.autoKillKills);
+      return (puissance>=e.autoKillP&&robustesse>=e.autoKillT&&regen>=N(e.autoKillR))||Boolean(e.autoKillKills&&kills>=e.autoKillKills);
     });
   }
-  return N(d.autoKillP)>0&&puissance>=d.autoKillP&&robustesse>=d.autoKillT;
+  return N(d.autoKillP)>0&&puissance>=d.autoKillP&&robustesse>=d.autoKillT&&regen>=N(d.autoKillR);
 }
 
 export function setAutoKillTitanV1(s,id,enabled,ctx){

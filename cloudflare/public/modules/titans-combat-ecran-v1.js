@@ -119,7 +119,6 @@ var DUREE_ADIEU_MS=5200,ANNONCE_MIN_MS=1700,ANNONCE_MAX_MS=12000;
 
 function hote(){return window.__SOREAL_IDLE_META_HOST_V130__||{};}
 function h(x){var f=hote().idleHtml_;return typeof f==='function'?f(x):String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function gn(x,d){var f=hote().formatGrandNombreIdleV70_;return typeof f==='function'?f(x,d):String(Math.round(Number(x)||0));}
 
 /* Le combat de titan en cours (même condition que le tick d'Aventure pour écrire les barres), ou null. */
 var faux=null;   /* combat factice posé par les tests / la maquette (jamais en jeu) */
@@ -496,5 +495,5 @@ function quitter(){
 
 if(typeof setInterval==='function')verrou=setInterval(suivre,250);
 
-window.__SOREAL_IDLE_TITAN_ECRAN_V1__={annoncer:annoncer,finirAnnonce:finirAnnonce,jouerAdieu:jouerAdieu,echelleTitan:echelleTitan,suivre:suivre,actif:function(){var el=document.getElementById(ID);return Boolean(el&&!el.hidden);},quitter:quitter,journal:basculerJournal,combat:combat,simuler:function(f){faux=f||null;suivre();},etats:etats,construire:construire};
+window.__SOREAL_IDLE_TITAN_ECRAN_V1__={annoncer:annoncer,annulerAnnonce:function(){retirerAnnonce(true);},finirAnnonce:finirAnnonce,jouerAdieu:jouerAdieu,echelleTitan:echelleTitan,suivre:suivre,actif:function(){var el=document.getElementById(ID);return Boolean(el&&!el.hidden);},quitter:quitter,journal:basculerJournal,combat:combat,simuler:function(f){faux=f||null;suivre();},etats:etats,construire:construire};
 })();

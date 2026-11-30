@@ -509,9 +509,6 @@ function optionsBoss_(){
   return html;
 }
 
-function parleurOptions_(courant){
-  return parleurs_().map(function(p){return '<option value="'+p[0]+'"'+(parleurUi_(courant)===p[0]?' selected':'')+'>'+p[1]+'</option>';}).join('');
-}
 
 function ligneHtml_(e,i,k){
   var l=e.lignes[k];

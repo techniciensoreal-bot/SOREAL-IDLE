@@ -31,7 +31,19 @@
         groupes:[
           {menu:'general', titre:'Général', points:[
             'Quand un achat ou une action est refusé (ressources insuffisantes, déjà au maximum, difficulté insuffisante), un message le dit maintenant : jusque-là, rien ne s’affichait.',
-            'Les pages qui récapitulent tes ressources n’affichent plus que celles que tu possèdes déjà.'
+            'Les pages qui récapitulent tes ressources n’affichent plus que celles que tu possèdes déjà.',
+            'Version anglaise : plus de phrases à moitié traduites, et une centaine de textes manquants ajoutés (écran de partie reprise, confirmations des réglages…).',
+            'L’envoi de ta partie au serveur est compressé : environ sept fois moins de données envoyées.',
+            'Si le moteur du jeu s’arrête en pleine partie, un message le dit et la page reprend la dernière partie gardée sur ton appareil, au lieu de revenir sans prévenir à une ancienne sauvegarde.'
+          ]},
+          {menu:'entrainement', titre:'Entraînement', points:[
+            'Tes PV maximum ne clignotent plus entre 1 000 et 1 010 : la page calcule maintenant le même total que le jeu.'
+          ]},
+          {menu:'titans', titre:'Titans', points:[
+            'Titans : l’Auto-kill ne peut plus être coché, ni annoncé comme actif, sans la Régénération que le jeu exige (le titan n’était jamais vaincu).',
+            'Titans : l’écran « Un Titan approche » disparaît tout de suite quand le combat est refusé, et l’image du titan n’est révélée qu’une fois le combat accepté.',
+            'Titans : la difficulté choisie pour chaque titan est gardée avec ton compte.',
+            'Titans : le Squelette gardien devient plus fort de 1 % à chaque attaque, comme dans le jeu, et ne frappe plus d’un premier coup surpuissant.'
           ]},
           {menu:'renaissance', titre:'Renaissance', points:[
             'Renaissance en anglais : le Nombre annoncé et la Variation se mettent de nouveau à jour en direct (ils restaient figés).'

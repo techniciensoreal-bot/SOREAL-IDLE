@@ -129,7 +129,31 @@ export function idleReinitialiserLimitesV1() {
 async function idleLireJsonBorneV1(request, maxOctets = IDLE_CORPS_MAX_OCTETS_V1) {
   const annonce = Number(request.headers.get("content-length"));
   if (Number.isFinite(annonce) && annonce > maxOctets) return { corps: null, tropGros: true };
-  const texte = await request.text().catch(() => "");
+  /* Corps compressé en gzip (envoi de sauvegarde du moteur local, audit 2026-11-30 TRV-05) : reconnu à ses octets de tête (0x1f 0x8b), décompressé avec la MÊME borne que le texte clair (pas de bombe de décompression). Un corps clair passe comme avant. */
+  let texte = "";
+  try {
+    const octets = new Uint8Array(await request.arrayBuffer());
+    if (octets.length >= 2 && octets[0] === 0x1f && octets[1] === 0x8b) {
+      const lecteur = new Blob([octets]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
+      const morceaux = [];
+      let total = 0;
+      for (;;) {
+        const { done, value } = await lecteur.read();
+        if (done) break;
+        total += value.length;
+        if (total > maxOctets) { try { await lecteur.cancel(); } catch (_e) {} return { corps: null, tropGros: true }; }
+        morceaux.push(value);
+      }
+      const tout = new Uint8Array(total);
+      let pos = 0;
+      for (const m of morceaux) { tout.set(m, pos); pos += m.length; }
+      texte = new TextDecoder().decode(tout);
+    } else {
+      texte = new TextDecoder().decode(octets);
+    }
+  } catch (_e) {
+    texte = "";
+  }
   if (texte.length > maxOctets) return { corps: null, tropGros: true };
   try {
     return { corps: JSON.parse(texte), tropGros: false };

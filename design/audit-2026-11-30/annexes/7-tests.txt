@@ -1,0 +1,112 @@
+tests: 1439 helpers: 26
+
+## sansAssertion (0)
+
+## assertionTriviale (2)
+cloudflare/tests/idle-sang-rituel-satanique-v1.test.mjs  assert.ok(true)
+cloudflare/tests/idle-titan-wandoos98-guaranteed.test.mjs  assert.ok(true)
+
+## seulementNegatif (2)
+cloudflare/tests/idle-aucune-mention-wiki-v1.test.mjs  (assertions négatives: 2)
+cloudflare/tests/idle-combat-sans-phrases-anciennes-v1.test.mjs  (assertions négatives: 2)
+
+## doublonsExacts (0)
+
+## quasiDoublons (0)
+
+## lisentFichierInexistant (5)
+cloudflare/tests/idle-augment-emplacement-vide-v1.test.mjs -> cloudflare/public/fonts/roboto-condensed-700-latin.woff2
+cloudflare/tests/idle-augment-emplacement-vide-v1.test.mjs -> cloudflare/public/fonts/barlow-semi-condensed-600-latin.woff2
+cloudflare/tests/idle-borne-redroom-visage-v1.test.mjs -> new URL(../../design/apercu-redroom-visage/_tmp-visage/photo.png) => design/apercu-redroom-visage/_tmp-visage/photo.png
+cloudflare/tests/idle-dos-cartes-normal-v1.test.mjs -> cloudflare/public/dos-cartes/normal/boss-10.webp
+cloudflare/tests/idle-dos-cartes-normal-v1.test.mjs -> cloudflare/public/dos-cartes/normal/titan-10.webp
+
+## importInexistant (0)
+
+## petitsTests (46)
+cloudflare/tests/idle-apk-retour-ferme-v1.test.mjs (9 lignes)
+cloudflare/tests/idle-audit-architecture-v1.test.mjs (10 lignes)
+cloudflare/tests/idle-barres-actives-sans-particules-bt-v1.test.mjs (11 lignes)
+cloudflare/tests/idle-barres-avance-fluides-v1.test.mjs (11 lignes)
+cloudflare/tests/idle-cadre-menus-immobile-v1.test.mjs (10 lignes)
+cloudflare/tests/idle-chroniques-tout-lire-lecteur-v1.test.mjs (11 lignes)
+cloudflare/tests/idle-client-skill-tweaks.test.mjs (11 lignes)
+cloudflare/tests/idle-coffre-cadre-largeur-v1.test.mjs (8 lignes)
+cloudflare/tests/idle-cube-tier1-bonus-sans-mot-v1.test.mjs (10 lignes)
+cloudflare/tests/idle-desktop-icone-raccourcis-v1.test.mjs (9 lignes)
+cloudflare/tests/idle-desktop-liaison-echue-v1.test.mjs (8 lignes)
+cloudflare/tests/idle-desktop-maj-media-ecarte-v1.test.mjs (10 lignes)
+cloudflare/tests/idle-eboulement-fissures-v1.test.mjs (9 lignes)
+cloudflare/tests/idle-editeur-cadres-auto-v1.test.mjs (11 lignes)
+cloudflare/tests/idle-fight-zero-pv-v1.test.mjs (11 lignes)
+cloudflare/tests/idle-fond-combat-v1.test.mjs (8 lignes)
+cloudflare/tests/idle-inventaire-images-immediates-v1.test.mjs (11 lignes)
+cloudflare/tests/idle-inventory-presentation-module.test.mjs (5 lignes)
+cloudflare/tests/idle-labos-plus-grise-v1.test.mjs (11 lignes)
+cloudflare/tests/idle-langue-recharge-page-v1.test.mjs (11 lignes)
+cloudflare/tests/idle-magie-plafond-local-v1.test.mjs (11 lignes)
+cloudflare/tests/idle-menu-gauche-centre-et-ap-v1.test.mjs (9 lignes)
+cloudflare/tests/idle-menu-pc-barre-immobile-v1.test.mjs (10 lignes)
+cloudflare/tests/idle-mort-boss-106-one-shot-v1.test.mjs (8 lignes)
+cloudflare/tests/idle-mort-son-unique-v1.test.mjs (11 lignes)
+cloudflare/tests/idle-multiplicateur-drop-v1.test.mjs (11 lignes)
+cloudflare/tests/idle-refus-durable-v1.test.mjs (11 lignes)
+cloudflare/tests/idle-renaissance-arrete-fight-boss-v1.test.mjs (10 lignes)
+cloudflare/tests/idle-renaissance-bouton-defi-norebirth-v1.test.mjs (10 lignes)
+cloudflare/tests/idle-sangsue-boule-sans-animation-v1.test.mjs (9 lignes)
+cloudflare/tests/idle-sangsue-repli-sans-webgl-v1.test.mjs (10 lignes)
+cloudflare/tests/idle-scummvm-decor-redessin-v1.test.mjs (10 lignes)
+cloudflare/tests/idle-stats-100-naturel-post-v1.test.mjs (11 lignes)
+cloudflare/tests/idle-steam-renommage-auto-v1.test.mjs (8 lignes)
+cloudflare/tests/idle-succes-bp-total-v1.test.mjs (10 lignes)
+cloudflare/tests/idle-temps-rebirth-toujours-v1.test.mjs (10 lignes)
+cloudflare/tests/idle-text-helpers-module.test.mjs (10 lignes)
+cloudflare/tests/idle-text-transforms-module.test.mjs (2 lignes)
+cloudflare/tests/idle-titan-autokill-etat-v1.test.mjs (10 lignes)
+cloudflare/tests/idle-tm-barre-or-tique-jusqu-a-50-v1.test.mjs (11 lignes)
+cloudflare/tests/idle-tm-bulles-sans-allocation-v1.test.mjs (10 lignes)
+cloudflare/tests/idle-tuto-bulles-enchainent-voix-v1.test.mjs (10 lignes)
+cloudflare/tests/idle-voix-contexte-playback-v1.test.mjs (11 lignes)
+cloudflare/tests/idle-wandoos-allumage-stable-v1.test.mjs (8 lignes)
+cloudflare/tests/idle-wandoos-son-maj-v1.test.mjs (11 lignes)
+cloudflare/tests/idle-yggdrasil-banc-supprime-v1.test.mjs (11 lignes)
+
+## refsOrphelines (2)
+cloudflare/tests/references/partie-reference-1.attendu.json
+cloudflare/tests/references/partie-reference-2.attendu.json
+
+## ecritDansDepot (2)
+cloudflare/tests/idle-migrations-v1.test.mjs
+cloudflare/tests/idle-synchro-appels-v1.test.mjs
+
+## helpersOrphelins (3)
+cloudflare/tests/_src-ordre-idle-adventure-v47.json
+cloudflare/tests/_src-ordre-idle-ngu-progression.json
+cloudflare/tests/_src-ordre-idle-sqlite-runtime.json
+
+## cov.modulesNonCites (4)
+console-propre-v1.js icones-v1.js the-end-ui-v1.js ui-divers-v1.js
+
+## cov.srcNonCites (2)
+idle-adventure-special-groupes-v1.js idle-outils-v1.js
+
+## cov.toolsNonCites (0)
+
+
+## noms évoquant un comportement retiré (16)
+cloudflare/tests/idle-combat-sans-phrases-anciennes-v1.test.mjs
+cloudflare/tests/idle-histoire-2-supprimee-v1.test.mjs
+cloudflare/tests/idle-legacy-item-names-resync.test.mjs
+cloudflare/tests/idle-legacy-names-inventory-cleanup-v1.test.mjs
+cloudflare/tests/idle-legacy-repair-skip-cache.test.mjs
+cloudflare/tests/idle-legacy-shop-dead-code-removed.test.mjs
+cloudflare/tests/idle-piper-model-proxy.test.mjs
+cloudflare/tests/idle-purge-voix-obsoletes-v1.test.mjs
+cloudflare/tests/idle-record-combat-retire-v1.test.mjs
+cloudflare/tests/idle-special-bonus-floor-legacy-items.test.mjs
+cloudflare/tests/idle-textes-blocs-supprimables-v1.test.mjs
+cloudflare/tests/idle-tm-lcd-tout-retirer-v1.test.mjs
+cloudflare/tests/idle-voix-de-secours-supprimee-v1.test.mjs
+cloudflare/tests/idle-voix-sans-texte-supprimables-v1.test.mjs
+cloudflare/tests/idle-yggdrasil-banc-supprime-v1.test.mjs
+cloudflare/tests/legacy-basic-training-modal-removed-v193.test.mjs

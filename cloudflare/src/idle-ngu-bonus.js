@@ -273,13 +273,6 @@ export function nguNormalLevelSumsV1(state) {
   return sums;
 }
 
-export function nguTotalLevelsV1(state) {
-  const map = nguLevelsMapV1(state);
-  let total = 0;
-  for (const tier of IDLE_NGU_TIERS_V1) for (const id of Object.keys(map[tier])) total += map[tier][id];
-  return total;
-}
-
 /*
  * Vitesse (multiplicateur) des NGU alimentés par `resource` : défis, Beard
  * Cage, Digger Energy/Magic NGU, set Meta/Back To School, objets, perks

@@ -339,7 +339,7 @@ Test de garde : `cloudflare/tests/idle-barres-boucles-parfaites-v1.test.mjs` (à
 Demande de Norman (2026-10-15 : « quand je vais dans la page NGU, elle se redessine à intervalle régulier… fais en sorte que ça ne s'installe plus jamais ») : une page mise à jour en direct ne doit JAMAIS montrer de
 clignotement, de saut ni de disparition-réapparition, à aucun intervalle.
 
-Contexte : tant qu'un des menus de `IDLE_MENUS_VIVANTS_V1` (soreal-idle-ui.js : ngu, wandoos, yggdrasil, diggers, beards, wishes, hacks, daycare) est ouvert, une synchro part toutes les 4 s et la page est redessinée par le
+Contexte : tant qu'un des menus de `IDLE_MENUS_VIVANTS_V1` (soreal-idle-ui.js : ngu, wandoos, yggdrasil, diggers, beards, wishes, hacks ; la synchro rapide s'applique en plus à tower et machine, ui-boucle-v1.js ; liste corrigée le 2026-11-30, daycare n'en fait pas partie) est ouvert, une synchro part toutes les 4 s et la page est redessinée par le
 morph (`modules/morph-v1.js`), qui compare le HTML neuf à la page et RETIRE tout ce que le HTML neuf ne contient pas. Or plusieurs modules AJOUTENT des choses à la page après le rendu : un redessin les retirait, puis le
 module les remettait 80 à 400 ms plus tard — d'où un clignotement à intervalle régulier (couche de particules et cadre lumineux des barres actives, boutons de pourcentage personnalisés, tuyaux de NGU, scène du Blood Magic).
 Règles pour tout module qui modifie la page après le rendu :

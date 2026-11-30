@@ -1,0 +1,299 @@
+FALLBACK files: 0 | fichiers à accès dynamique REG[...]: 
+assignés window: 645 REG écrits: 777 REG lus: 771
+
+## fnMortes (23)
+modules/admin-histoires-v1.js:512 parleurOptions_
+modules/audio-coffre-v1.js:329 splotch
+modules/augmentations-page-v1.js:511 recalculerPisteAllocIdleV1_
+modules/borne-led-v1.js:1787 megaNuke
+modules/challenges-v1.js:311 ligneRecompense
+modules/inventory-auto-v1.js:63 prochainAuto
+modules/inventory-auto-v1.js:342 acheterEnPlace
+modules/scummvm-page-v1.js:327 relancerMoteur
+modules/textes-admin-v1.js:515 voixFinale_
+modules/textes-admin-v1.js:558 listeDepuisLignes_
+modules/textes-admin-v1.js:664 parleurOptions_
+modules/textes-admin-v1.js:1081 fichiersVoixEditeurHtml_
+modules/titans-combat-ecran-v1.js:122 gn
+modules/tutorial-tts-v202.js:892 requestLocalNeuralAudio_
+modules/ui-aventure-1-v1.js:104 formaterDecimalesFixesIdleV1_
+modules/ui-aventure-2-v1.js:168 rendreSlotEquipeIdleV10_
+modules/ui-aventure-2-v1.js:859 estDoubleTapGesteAdventureIdleV196_
+modules/ui-aventure-2-v1.js:1258 ouvrirSurvolIdleV1_
+modules/ui-boucle-v1.js:75 coupsDusIdleV116_
+modules/ui-inventaire-v1.js:285 casesInventaireIdleV78_
+modules/ui-magie-energie-v1.js:183 gainParTickEnergieIdleV34_
+modules/ui-reglages-v1.js:243 htmlReglagesDiarrheesIdleV1_
+modules/ui-reglages-v1.js:258 htmlReglagesSonsDefaiteIdleV1_
+
+## cales (1)
+modules/meta-progression-v130.js:1089 exclamationOrIdleV1_
+
+## varMortes (18)
+modules/blood-magic-v1.js:335 emojiNomIdleV1_ (indent 4)
+modules/borne-led-v1.js:1099 EG_CRAWL_A (indent 2)
+modules/borne-led-v1.js:1100 EG_CRAWL_B (indent 2)
+modules/hud-haut-v2.js:5 dernier (indent 2)
+modules/machine-dessin-v1.js:92 ZONE_MOB (indent 2)
+modules/machine-dessin-v1.js:93 CHUTE_PX (indent 2)
+modules/machine-dessin-v1.js:273 anneaux (indent 2)
+modules/machine-dessin-v1.js:320 CHUTE_PIECE (indent 2)
+modules/ngu-labo-v1.js:64 ETOILES (indent 2)
+modules/roue-journaliere-v1.js:20 CLAIRES (indent 2)
+modules/ui-aventure-1-v1.js:2401 pvMax (indent 4)
+modules/ui-aventure-2-v1.js:2174 groupePrecedent (indent 4)
+modules/ui-boucle-v1.js:1613 prod (indent 4)
+modules/valise-accident-v1.js:44 COULURES (indent 2)
+modules/wandoos-retro-v1.js:464 vitTexte (indent 4)
+modules/yggdrasil-elfes-v1.js:347 ETAPES_FRUITS_ (indent 2)
+soreal-idle-ui.js:193 IDLE_CLIENT_PROTOCOL_VERSION (indent 2)
+soreal-idle-ui.js:1805 idleCubeDetailsTimerV1 (indent 2)
+
+## pontsSansLecteur (197)
+VERIFIER __SOREAL_SQL_WASM_URL__ assigné dans cloudflare/local/moteur-local-worker.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_ADVENTURE_SCENE_V79__ assigné dans modules/adventure-scene-v79.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+CERTAIN __SOREAL_IDLE_ADVENTURE_SCENE_V79_TEST__ assigné dans modules/adventure-scene-v79.js ; aucune lecture ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_ALLOC_POP_V1__ assigné dans modules/alloc-pop-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_ANTI_COPIE_V1__ assigné dans modules/anti-copie-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __coffrePetForceIdleV1__ assigné dans modules/audio-coffre-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_AUG_LED_BARRES_V1__ assigné dans modules/aug-led-barres-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __allocRapideEtatIdleV1__ assigné dans modules/augmentations-page-v1.js ; aucune lecture ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_AT_TICK_V1__ assigné dans modules/augmentations-page-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __cacaCoinIdleV1__ assigné dans modules/augmentations-page-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __basculerAideAdvancedTrainingIdleV1__ assigné dans modules/augmentations-page-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __basculerAdvanceAdvancedTrainingIdleV1__ assigné dans modules/augmentations-page-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __cibleAdvancedTrainingIdleV1__ assigné dans modules/augmentations-page-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __viderAdvancedTrainingIdleV1__ assigné dans modules/augmentations-page-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __SOREAL_IDLE_BARRES_ACTIVES_V1__ assigné dans modules/barres-actives-v1.js ; aucune lecture ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_BASIC_TRAINING_STABILITY_V121__ assigné dans modules/basic-training-stability-v121.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __SOREAL_IDLE_BASIC_TRAINING_STABILITY_V121_TEST__ assigné dans modules/basic-training-stability-v121.js ; aucune lecture ; cité par des tests: non
+VERIFIER __sangPendantV1__ assigné dans modules/blood-magic-v1.js ; lu seulement dans le même fichier (2x) ; cité par des tests: oui
+CERTAIN __sangAfficheV1__ assigné dans modules/blood-magic-v1.js ; aucune lecture ; cité par des tests: oui
+CERTAIN __ajusterBloodMagicIdleV1__ assigné dans modules/blood-magic-v1.js ; aucune lecture ; cité par des tests: oui
+CERTAIN __bloodAvanceBorneeV1__ assigné dans modules/blood-magic-v1.js ; aucune lecture ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_BORNE_BANDES_SYNC_V1__ assigné dans modules/borne-bandes-sync-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __borneChoisirPortraitIdleV1__ assigné dans modules/borne-joueur-v1.js ; aucune lecture ; cité par des tests: oui
+VERIFIER __borneJoueurOuvrirV1__ assigné dans modules/borne-joueur-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __borneNukeAutoBasculerV1__ assigné dans modules/borne-nuke-auto-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_BOSS_REVEAL_V1__ assigné dans modules/boss-reveal-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __idleExpShopApercuLotPersonnalise__ assigné dans modules/boutique-exp-page-v1.js ; lu seulement dans le même fichier (2x) ; cité par des tests: non
+VERIFIER __acheterRichJerksIdleV1__ assigné dans modules/boutique-exp-page-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __boutiqueInfoIV1__ assigné dans modules/boutique-info-i-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_BT_NEON_V1__ assigné dans modules/bt-neon-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __bugReportOuvrirV1__ assigné dans modules/bug-report-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __bugReportVoirV1__ assigné dans modules/bug-report-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_BULLES_SANG_V1__ assigné dans modules/bulles-sang-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_CADENAS_NERD_V1__ assigné dans modules/cadenas-nerd-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __ouvrirDefiIdleV1__ assigné dans modules/challenges-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __fermerDefiIdleV1__ assigné dans modules/challenges-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_DEFIS_ECHAP_V1__ assigné dans modules/challenges-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_DEFIS_ATTENTE_V1__ assigné dans modules/challenges-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_DEFIS_TEMPS_V1__ assigné dans modules/challenges-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_CHRONIQUE_NOTES_V1__ assigné dans modules/chronique-notes-notice-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __coffreAccidentIdleV1__ assigné dans modules/coffre-digestion-v1.js ; aucune lecture ; cité par des tests: non
+CERTAIN __coffreVerifierAccidentIdleV1__ assigné dans modules/coffre-digestion-v1.js ; aucune lecture ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_COFFRE_SOMMEIL_V1__ assigné dans modules/coffre-sommeil-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __connexionRecompenseAutoV1__ assigné dans modules/connexion-recompense-v1.js,modules/meta-progression-v130.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_CONSOLE_PROPRE_V1__ assigné dans modules/console-propre-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __cuisineMangerIdleV1__ assigné dans modules/cooking-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_CUBE_AURA_V1__ assigné dans modules/cube-aura-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_CUBE_PALIER_V1__ assigné dans modules/cube-palier-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __bagageAvaleIdleV1 assigné dans modules/daycare-page-v1.js,modules/ui-aventure-2-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __daycareIdleV1__ assigné dans modules/daycare-page-v1.js ; lu seulement dans le même fichier (2x) ; cité par des tests: oui
+VERIFIER __garderieConfirmerV1__ assigné dans modules/daycare-page-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __garderieChoisirV1__ assigné dans modules/daycare-page-v1.js ; lu seulement dans le même fichier (2x) ; cité par des tests: non
+VERIFIER __garderieSkinV1__ assigné dans modules/daycare-page-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_DAYCARE_SKIN_POPUP_V1__ assigné dans modules/daycare-skin-popup-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_DEFILEMENT_V1__ assigné dans modules/defilement-theme-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_VOYAGE_DEFI_V1__ assigné dans modules/defis-page-v1.js,modules/meta-progression-v130.js ; lu seulement dans le même fichier (2x) ; cité par des tests: oui
+VERIFIER __validerDefiIdleV1__ assigné dans modules/defis-page-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_DESSINS_V1__ assigné dans modules/dessins-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_DIAG_COFFRE_V1__ assigné dans modules/diag-coffre-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __auditerRedessinIdleV1__ assigné dans modules/diag-fluidite-v1.js ; aucune lecture ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_ENTETE_MENU_V1__ assigné dans modules/entete-menu-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_ETAGERE_SOMMEIL_V1__ assigné dans modules/etagere-sommeil-regard-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __utiliserPieceExileIdleV1__ assigné dans modules/exile-glop-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __fabriquerGlopIdleV1__ assigné dans modules/exile-glop-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_FEU_V1__ assigné dans modules/feu-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_FOND_COMBAT_V1__ assigné dans modules/fond-combat-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_FOUDRE_BORNE_V1__ assigné dans modules/foudre-borne-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_GARDERIE_ZOOM_V1__ assigné dans modules/garderie-zoom-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_IMAGES_RETENTES_V1__ assigné dans modules/images-retentes-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_INTERACTION_REPAIR_V79__ assigné dans modules/interaction-repair-v79.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __SOREAL_IDLE_INTERACTION_REPAIR_V79_TEST__ assigné dans modules/interaction-repair-v79.js ; aucune lecture ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_INVENTAIRE_VOLET_V1__ assigné dans modules/inventaire-volet-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __inventaireAutoZoneV1__ assigné dans modules/inventory-auto-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __inventaireAutoModeClicV1__ assigné dans modules/inventory-auto-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __inventaireAutoFiltreTypeV1__ assigné dans modules/inventory-auto-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __inventaireAutoBasculerV1__ assigné dans modules/inventory-auto-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_ITEM_EXTRA_IMAGES_R2_V77__ assigné dans modules/item-extra-r2-v77.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __SOREAL_IDLE_ITEM_EXTRA_IMAGES_R2_V77_TEST__ assigné dans modules/item-extra-r2-v77.js ; aucune lecture ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_ITEM_IMAGES_R2_V74__ assigné dans modules/item-images-r2-v74.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __SOREAL_IDLE_ITEM_IMAGES_R2_V74_TEST__ assigné dans modules/item-images-r2-v74.js ; aucune lecture ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_INFINITY_CUBES_IMAGES_V78__ assigné dans modules/item-infinity-cubes-r2-v78.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __SOREAL_IDLE_INFINITY_CUBES_IMAGES_V78_TEST__ assigné dans modules/item-infinity-cubes-r2-v78.js ; aucune lecture ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_SPECIAL_EARLY_IMAGES_V75__ assigné dans modules/item-specials-early-v75.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __SOREAL_IDLE_SPECIAL_EARLY_IMAGES_V75_TEST__ assigné dans modules/item-specials-early-v75.js ; aucune lecture ; cité par des tests: oui
+VERIFIER __perkFiltreIdleV1__ assigné dans modules/itopod-perks-page-v1.js ; lu seulement dans le même fichier (2x) ; cité par des tests: non
+VERIFIER __quirkFiltreIdleV1__ assigné dans modules/itopod-perks-page-v1.js ; lu seulement dans le même fichier (2x) ; cité par des tests: non
+VERIFIER __itopodVueIdleV1__ assigné dans modules/itopod-perks-page-v1.js,modules/ui-navigation-v1.js ; lu seulement dans le même fichier (2x) ; cité par des tests: oui
+VERIFIER __relierCompteIdleV1__ assigné dans modules/liaison-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_LIGNE_UNIQUE_V1__ assigné dans modules/ligne-unique-items-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __SOREAL_LONG_PRESS_V200__ assigné dans modules/long-press-v200.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __macguffinEquiperV1__ assigné dans modules/macguffins-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __macguffinRetirerV1__ assigné dans modules/macguffins-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __macguffinFusionnerTypeV1__ assigné dans modules/macguffins-v1.js ; lu seulement dans le même fichier (2x) ; cité par des tests: non
+VERIFIER __macguffinJeterV1__ assigné dans modules/macguffins-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __macguffinSortV1__ assigné dans modules/macguffins-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_MENU_DRAPEAUX_V1__ assigné dans modules/menu-drapeaux-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_MESURE_REF_V1__ assigné dans modules/mesure-reference-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __roueSonneeIdleV1__ assigné dans modules/meta-progression-v130.js,modules/roue-journaliere-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+CERTAIN __ajusterAllocationMetaIdleV130__ assigné dans modules/meta-progression-v130.js ; aucune lecture ; cité par des tests: oui
+VERIFIER __toggleSystemeMetaIdleV130__ assigné dans modules/meta-progression-v130.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __selectionnerPisteMetaIdleV131__ assigné dans modules/meta-progression-v130.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __pageCadreMoneyPitIdleV1__ assigné dans modules/money-pit-page-v1.js ; lu seulement dans le même fichier (2x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_MORT_DERRIERE_V1__ assigné dans modules/morts-boss-nouvelles-v1.js,modules/ui-combat-1-v1.js,modules/victoire-boss-arcade-v1.js ; lu seulement dans le même fichier (2x) ; cité par des tests: oui
+CERTAIN __SOREAL_IDLE_HORS_LIGNE_V1__ assigné dans modules/moteur-local-v1.js ; aucune lecture ; cité par des tests: non
+VERIFIER __annulerChargementPartieIdleV1__ assigné dans modules/moteur-local-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __chargerPartieIdleV1__ assigné dans modules/moteur-local-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_NOMBRES_COULEUR_V1__ assigné dans modules/nombres-couleur-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+CERTAIN __SOREAL_IDLE_NOUVELLE_VERSION_V1__ assigné dans modules/nouvelle-version-v1.js ; aucune lecture ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_NUKE_BLINDAGE_V1__ assigné dans modules/nuke-blindage-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+CERTAIN __SOREAL_IDLE_SUCCES_OBJECTIF_V1__ assigné dans modules/profile-v1.js ; aucune lecture ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_PURCHASE_SOUND_V1__ assigné dans modules/purchase-sound-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_REBIRTH_LIVE_V1__ assigné dans modules/rebirth-live-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __bmPersoErr assigné dans modules/sang-rituel-decor-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __sgErr assigné dans modules/sang-rituel-decor-v1.js ; aucune lecture ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_SANS_BULLES_V1__ assigné dans modules/sans-bulles-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __scvTouche__ assigné dans modules/scummvm-page-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __scvPleinEcran__ assigné dans modules/scummvm-page-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __SOREAL_IDLE_SCUMMVM_JOURNAL_V1__ assigné dans modules/scummvm-progres-v1.js ; aucune lecture ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_SHOP_MUSIC_V1__ assigné dans modules/shop-music-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __SOREAL_IDLE_MUSIQUES_MENU_V1__ assigné dans modules/shop-music-v1.js ; aucune lecture ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_STATS_DETAIL_V1__ assigné dans modules/stats-detail-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __ajouterSteamIdleV1__ assigné dans modules/steam-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_TEMPS_REBIRTH_V1__ assigné dans modules/temps-rebirth-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __theEndPlayIdleV1__ assigné dans modules/the-end-ui-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __ouvrirTitanV1__ assigné dans modules/titans-v1.js ; lu seulement dans le même fichier (2x) ; cité par des tests: oui
+VERIFIER __changerPalierTitanV1__ assigné dans modules/titans-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __autoKillTitanV1__ assigné dans modules/titans-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __affronterTitanV1__ assigné dans modules/titans-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_TM_BULLES_V1__ assigné dans modules/tm-bulles-canvas-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_TRADUCTION_INTERFACE_V1__ assigné dans modules/traduction-interface-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __traduireInterfaceIdleV1__ assigné dans modules/traduction-interface-v1.js ; aucune lecture ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_TROU_METEO_V1__ assigné dans modules/trou-meteo-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+CERTAIN __SOREAL_IDLE_TUTORIAL_TTS_V208__ assigné dans modules/tutorial-tts-v202.js ; aucune lecture ; cité par des tests: oui
+CERTAIN __SOREAL_IDLE_UI_PARTAGE_V1__ assigné dans modules/ui-amorcage-v1.js,soreal-idle-ui.js ; aucune lecture ; cité par des tests: oui
+CERTAIN __heureServeurIdleV1__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: non
+CERTAIN __SOREAL_IDLE_COPIER_STYLE_PV_V1__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: oui
+CERTAIN __SOREAL_IDLE_REGEN_PV_V2__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: non
+VERIFIER __presseBorneIdleV1Installe assigné dans modules/ui-amorcage-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __clicDomeBorneIdleV1__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: oui
+CERTAIN __ajusterMenuHauteurIdleV1__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_EVENEMENTS_AVENTURE_V1__ assigné dans modules/ui-amorcage-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __recyclerObjetsOptimisteIdleV32__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: non
+CERTAIN __allerDepuisPopupNouveauteIdleV106__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: oui
+CERTAIN __sorealVoiceTextesIdleV1__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: oui
+CERTAIN __sorealVoiceTextesSystemesIdleV1__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: oui
+CERTAIN __SOREAL_IDLE_TUTO_REJOUER_V1__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: oui
+CERTAIN __annoncerNouveauxMenusIdleV1__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: oui
+CERTAIN __SOREAL_IDLE_SUCCES_NOUVEAUX_V1__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: oui
+CERTAIN __ajouterLogAventureIdleV1__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: non
+CERTAIN __consommerDeblocageAdventureIdleV47__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: oui
+VERIFIER __SOREAL_IDLE_ZONE_SELECT_DOCUMENT_V1__ assigné dans modules/ui-amorcage-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __fermerComparaisonObjetAdventureIdleV183__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: non
+CERTAIN __ouvrirNotesMajIdleV1__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: oui
+CERTAIN __basculerAccesPublicIdleV1__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: non
+CERTAIN __chargerJoueursGoogleIdleV1__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: non
+CERTAIN __basculerAccesOuvertIdleV1__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: non
+CERTAIN __jouerSonMenuIdleV1__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: non
+CERTAIN __ouvrirSorealIdleAvecEtatV108__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: non
+VERIFIER __ouvrirSorealIdleModuleV26__ assigné dans modules/ui-amorcage-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __equiperObjetIdleV10__ assigné dans modules/ui-amorcage-v1.js ; aucune lecture ; cité par des tests: non
+VERIFIER __sorealIdleRaccourcisReprendreV1 assigné dans modules/ui-aventure-2-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __coffreBasculeIdleV1 assigné dans modules/ui-aventure-2-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __coffreHFermeV1 assigné dans modules/ui-aventure-2-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __coffreAnimOuvreIdleV1 assigné dans modules/ui-aventure-2-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+CERTAIN __jouerCroqueCoffreIdleV1__ assigné dans modules/ui-aventure-2-v1.js ; aucune lecture ; cité par des tests: non
+VERIFIER __accesPublicConfirmeV1__ assigné dans modules/ui-aventure-2-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __accesOuvertConfirmeV1__ assigné dans modules/ui-aventure-2-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __idleAugElsV1__ assigné dans modules/ui-boucle-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __SOREAL_IDLE_TICK_ECRAN_V1__ assigné dans modules/ui-boucle-v1.js ; aucune lecture ; cité par des tests: non
+VERIFIER __sorealIdleRetourOngletV1 assigné dans modules/ui-boucle-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __sorealIdleSyncTimerV7 assigné dans modules/ui-boucle-v1.js ; lu seulement dans le même fichier (2x) ; cité par des tests: non
+VERIFIER __sorealIdleSyncCombatV1 assigné dans modules/ui-boucle-v1.js ; lu seulement dans le même fichier (2x) ; cité par des tests: oui
+VERIFIER __rejouerCinematiqueIdleV1__ assigné dans modules/ui-chroniques-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __changerDefiClassementIdleV1__ assigné dans modules/ui-chroniques-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __SOREAL_GARDE_STATS_V1__ assigné dans modules/ui-entrainement-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __SOREAL_IDLE_BOITE_NOIRE_TM_V1__ assigné dans modules/ui-machine-temporelle-v1.js ; aucune lecture ; cité par des tests: oui
+VERIFIER __tmDernierPatchV1 assigné dans modules/ui-machine-temporelle-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __sorealIdleInfobulleEnergieV1 assigné dans modules/ui-magie-energie-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __idleRelacherHauteurTimerV1__ assigné dans modules/ui-menus-v1.js,modules/ui-noyau-v1.js ; lu seulement dans le même fichier (2x) ; cité par des tests: oui
+VERIFIER __sorealIdleRangementMenuV1 assigné dans modules/ui-menus-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __menuClicIdleV1__ assigné dans modules/ui-navigation-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __inputMenuInitIdleV1 assigné dans modules/ui-noyau-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __idleOuvertureEnCoursV104__ assigné dans modules/ui-noyau-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __changerThemeIdleV1__ assigné dans modules/ui-reglages-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __forcerPartieApkIdleV1__ assigné dans modules/ui-reglages-v1.js ; lu seulement dans le même fichier (2x) ; cité par des tests: non
+VERIFIER __reglagesOngletIdleV1__ assigné dans modules/ui-reglages-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __verifierSaisieResetIdleV1__ assigné dans modules/ui-renaissance-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+VERIFIER __SOREAL_IDLE_EARLY_UI_V49__ assigné dans modules/ui.js ; lu seulement dans le même fichier (1x) ; cité par des tests: non
+CERTAIN __SOREAL_IDLE_EARLY_UI_V49_TEST__ assigné dans modules/ui.js ; aucune lecture ; cité par des tests: non
+CERTAIN __valiseVomiNumeroIdleV1__ assigné dans modules/valise-accident-v1.js ; aucune lecture ; cité par des tests: non
+CERTAIN __valiseVomirIdleV1__ assigné dans modules/valise-accident-v1.js ; aucune lecture ; cité par des tests: non
+VERIFIER __basculerPoopYggIdleV1__ assigné dans modules/yggdrasil-diggers-page-v1.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+VERIFIER __utiliserFruitYggIdleV1__ assigné dans modules/yggdrasil-diggers-page-v1.js ; lu seulement dans le même fichier (2x) ; cité par des tests: oui
+CERTAIN __SOREAL_IDLE_YGG_ETAPE_V1__ assigné dans modules/yggdrasil-elfes-v1.js ; aucune lecture ; cité par des tests: non
+VERIFIER escapeAttr assigné dans standalone-bridge.js ; lu seulement dans le même fichier (1x) ; cité par des tests: oui
+CERTAIN __SOREAL_IDLE_ETAT_HEURE_V1__ assigné dans standalone-bridge.js ; aucune lecture ; cité par des tests: non
+CERTAIN __SOREAL_IDLE_GARDE_RETOUR_V1__ assigné dans standalone-bridge.js ; aucune lecture ; cité par des tests: oui
+
+## pontsLusSansDef (17)
+AndroidSoreal lu dans android/hors-ligne/demarrage.html,modules/apk-connexion-v1.js,modules/apk-synchro-v1.js,modules/chat-v1.js
+DeviceOrientationEvent lu dans modules/album-titans-v1.js
+__SOREAL_IDLE_BORNE_ANIM_FORCEE__ lu dans modules/borne-led-v1.js
+__SOREAL_IDLE_CHAT_MAJ_MENU__ lu dans modules/chat-v1.js
+HTMLImageElement lu dans modules/item-difficulte-v1.js
+sorealDesktop lu dans modules/liaison-v1.js,modules/maj-v1.js,modules/moteur-local-v1.js,modules/plein-ecran-v1.js
+createPiperPhonemize lu dans modules/local-neural-piper-v1.js
+OfflineAudioContext lu dans modules/musique-titan-v1.js
+webkitOfflineAudioContext lu dans modules/musique-titan-v1.js
+__SOREAL_IDLE_SCUMMVM_SAVE_V1__ lu dans modules/scummvm-progres-v1.js
+IDBKeyRange lu dans modules/scummvm-sync-v1.js
+__SOREAL_IDLE_FORCER_SYNCHRO_V1__ lu dans modules/textes-admin-v1.js
+SorealTitanComportementsV1 lu dans modules/titans-combat-ecran-v1.js,modules/titans-v1.js,modules/ui-aventure-1-v1.js,modules/ui-combat-2-v1.js
+__SOREAL_IDLE_NARRATION_AUDIO_MANIFEST__ lu dans modules/tutorial-tts-v202.js
+__SOREAL_IDLE_TM_PROJECTION_V1__ lu dans modules/ui-machine-temporelle-v1.js
+__jouerSonClicSorealV1__ lu dans modules/ui-menus-v1.js
+mesurerInterfaceMobileV31 lu dans modules/ui-noyau-v1.js
+
+## regSansLecteur (16)
+idleProchainCoupJoueurV116 écrit dans modules/ui-combat-1-v1.js,modules/ui-combat-2-v1.js,soreal-idle-ui.js
+idleProchainCoupBossV116 écrit dans modules/ui-combat-1-v1.js,modules/ui-combat-2-v1.js,soreal-idle-ui.js
+exploserBossNukeIdleV1_ écrit dans modules/ui-combat-2-v1.js
+htmlReglagesMusiqueTitanIdleV1_ écrit dans modules/ui-combat-2-v1.js
+idleSurvolEnAttenteIdV1 écrit dans modules/ui-divers-v1.js,soreal-idle-ui.js
+idleInventoryConfirmedTexteV160 écrit dans modules/ui-inventaire-v1.js,soreal-idle-ui.js
+refuserEquipementDefiIdleV1_ écrit dans modules/ui-inventaire-v1.js
+htmlReglagesOrageSortsIdleV1_ écrit dans modules/ui-magie-energie-v1.js
+anciennesFenetresMenusPermisesIdleV1_ écrit dans modules/ui-menus-v1.js
+idleMenuAlimenteV1_ écrit dans modules/ui-menus-v1.js
+basculerMenuMasqueIdleV1_ écrit dans modules/ui-menus-v1.js
+afficherAccueilPseudoIdleV1_ écrit dans modules/ui-popups-v1.js
+afficherResumeHorsLigneIdleV64_ écrit dans modules/ui-popups-v1.js
+voyageTempsRenaissanceIdleV1_ écrit dans modules/ui-renaissance-v1.js
+voyageTempsDefiIdleV1_ écrit dans modules/ui-renaissance-v1.js
+ancienTutorielPermisIdleV1_ écrit dans modules/ui-tutoriel-v1.js
+
+## regLusSansDef (11)
+q lu dans modules/challenges-v1.js
+s lu dans modules/challenges-v1.js
+t lu dans modules/challenges-v1.js
+width lu dans modules/challenges-v1.js
+height lu dans modules/challenges-v1.js
+ok lu dans modules/challenges-v1.js
+json lu dans modules/challenges-v1.js
+type lu dans modules/challenges-v1.js
+target lu dans modules/challenges-v1.js
+addedNodes lu dans modules/challenges-v1.js
+UI_PARTAGE_V1 lu dans modules/ui-amorcage-v1.js

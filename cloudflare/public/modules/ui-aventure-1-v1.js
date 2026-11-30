@@ -2398,7 +2398,6 @@
         }
         /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-219 */
         /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-220 */
-        const pvMax=fight&&fight.active?idleEntier_(fight.playerHpMax):idleEntier_(pvMaxRepos);
         /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-221 */
         /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-222 */
         const zoneCourante=String((a&&a.selectedZone)||'safe');

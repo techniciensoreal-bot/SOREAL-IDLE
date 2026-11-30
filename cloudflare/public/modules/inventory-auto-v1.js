@@ -60,13 +60,6 @@
       });
     },500);
   }
-  function prochainAuto(j,s,secondes){
-    var rtt=typeof window.__SOREAL_IDLE_RTT_V1__==='function'?window.__SOREAL_IDLE_RTT_V1__():0;
-    var recu=j&&Number(j.__recuPerfV1);
-    var ancre=(recu>0?recu:performance.now())-rtt/2;
-    minuteurAuto();
-    return ' · prochain dans <span data-idle-auto-v1="1" data-rest="'+Number(secondes)+'" data-at="'+ancre+'" data-cycle="'+Math.max(1,Number(s.intervalSeconds)||1)+'">'+duree(secondes)+'</span>';
-  }
   function aventure(j){return j&&j.systemes&&j.systemes.adventure||null;}
   /*
    * Barre « Auto Merge / Auto Boost » au-dessus du cadre du sac (Norman, 2026-11-12 : « auto merge et auto boost au-dessus du cadre du sac, cochables » ; puis « à cocher séparément »).

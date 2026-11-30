@@ -89,8 +89,7 @@
   }
 
   /* ---------- le centre : les éléments qui bougent, posés dans les emplacements vides de l'image centre.webp (zones en px de la viewBox 762 x 753 ; mesures : public/machine-v3/zones.json) ---------- */
-  var ZONE_MOB=[69,57,228,192],ZONE_INFO=[283,57,700,192],ZONE_LCD_G=[108,283,292,326],ZONE_LCD_D=[479,283,662,327],CADRAN=[386,293],ZONE_FENETRE=[89,382,679,495];
-  var CHUTE_PX=64;   /* distance de chute d'une pièce (px de la viewBox d'origine du tas, avant réduction à 70 %), du haut de la sortie jusqu'au tas */
+  var ZONE_INFO=[283,57,700,192],ZONE_LCD_G=[108,283,292,326],ZONE_LCD_D=[479,283,662,327],CADRAN=[386,293],ZONE_FENETRE=[89,382,679,495];
   /* le tas et les pièces gardent leur dessin d'origine (viewBox 1122 x 1402) : un groupe les réduit à 70 % et les pose dans la sortie du bas (x 255 à 512, y 567 à 675) */
   var TRANSFORME_CHUTE='translate(-8.75 -216.6) scale(.7)';
   /*
@@ -270,7 +269,6 @@
 
   /* ---------- animation : la vitesse change, la phase ne saute jamais ---------- */
   var cible=1,vue=1,derniere=0,boucle=0;
-  var anneaux=new WeakSet();
   function tourDeReference(t){return .06+.86*Math.pow((Math.max(1,Math.min(50,t))-1)/49,.75);}   /* tours par seconde de la roue de 16 dents : 1 tique = très lente, 50 = vitesse maximale encore lisible */
   /*
    * Roues des tours (Norman, 2026-10-26) : « quand aucune énergie ni magie n'est allouée, les roues liées à ce cadre ne doivent plus tourner ; celles de la machine continuent ; elles tournent plus ou moins vite selon la somme attribuée, au maximum tant que la

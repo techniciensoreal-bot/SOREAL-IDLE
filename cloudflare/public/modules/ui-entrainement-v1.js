@@ -1267,11 +1267,12 @@
             )
           );
 
+        /* Character::updateCharacter (jeu, build 1260) : maxHP = 10 + 10 x attaque, comme le moteur (statsCombatPrincipalSorealIdleV413_, idle-runtime-boss.js). Avant le 2026-11-30 la page calculait 10 x attaque : le PV max affiché retombait à 1000 alors que le moteur donnait 1010 (audit TRV-03). */
         const pvMaxCalcule=
           Math.max(
             1,
             attaqueArrondie*
-            10
+            10+10
           );
 
         REG.idleEtat.force=

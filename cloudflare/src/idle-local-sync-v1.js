@@ -113,7 +113,6 @@ const SAUVEGARDE_QUOTIDIENNES_MS = 30 * 24 * 3600 * 1000;
  *  - « appareil-ecrase » : la partie de l'appareil, envoyée au serveur comme SAUVEGARDE SEULE (jamais appliquée) quand le joueur prend celle du serveur.
  * Ni la limite des 48 copies récentes ni la purge des quotidiennes ne les touchent ; elles ne partent qu'après 30 jours (purge à chaque nouvelle copie).
  */
-export const MOTIFS_CHOIX_APPAREIL_V1 = ["avant-choix-appareil", "appareil-ecrase"];
 export const SAUVEGARDE_CHOIX_APPAREIL_MS = 30 * 24 * 3600 * 1000;
 const MOTIFS_A_PART_SQL = "'quotidienne','initiale','avant-choix-appareil','appareil-ecrase'";
 

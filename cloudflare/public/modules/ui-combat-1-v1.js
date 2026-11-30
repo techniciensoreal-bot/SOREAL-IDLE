@@ -1409,16 +1409,7 @@
           };
         }
 
-        if(SOREAL_SESSION){
-          ajouterActionRapideIdleV60_(
-            'autoAdventure',
-            {
-              actif:false,
-              zoneId:REG.idleAutoZoneV30
-            }
-          );
-        }
-
+        /* Plus de lot « autoAdventure » : l'opération du moteur est désactivée (ancienne mécanique) et répondait par un message d'erreur flottant (audit 2026-11-30, TRV-08). L'arrêt reste local. */
         if(
           message
         ){

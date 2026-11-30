@@ -87,8 +87,9 @@ function statsJoueur(){
     var etat=typeof window.__SOREAL_IDLE_LIRE_ETAT_V1__==='function'?window.__SOREAL_IDLE_LIRE_ETAT_V1__():null;
     var st=etat&&etat.systemes&&etat.systemes.adventure&&etat.systemes.adventure.stats;
     if(!st)return null;
-    var p=Number(st.power),to=Number(st.toughness);
-    return {power:Number.isFinite(p)?p:0,toughness:Number.isFinite(to)?to:0};
+    var p=Number(st.power),to=Number(st.toughness),rg=Number(st.regen);
+    /* Régénération et drapeaux du compte : l'Auto-kill du moteur les exige aussi (audit 2026-11-30, TIT-01). */
+    return {power:Number.isFinite(p)?p:0,toughness:Number.isFinite(to)?to:0,regen:Number.isFinite(rg)?rg:0,flags:etat.systemes.adventure.unlockFlags||{}};
   }catch(e){return null;}
 }
 /* Un chiffre actuel : vert s'il atteint la stat conseillée, rouge sinon. */
@@ -164,10 +165,12 @@ function ligneAutoKill(t,enAttente,retour,maintenant){
     return '<div class="ttn-auto-etat oui">🤖 Auto-kill actif : '+(enAttente?'il sera vaincu tout seul à sa réapparition, dans <b data-ttn-cd="'+retour+'">'+duree(retour-maintenant)+'</b>':'il sera vaincu tout seul à la prochaine mise à jour')+'</div>';
   }
   var sa=seuilAutoKill(t),moi=statsJoueur();
+  if(drapeauManque(t))return '<div class="ttn-auto-etat non">🤖 Auto-kill coché, pas encore applicable à ce Titan.</div>';
   if(!sa||!moi)return '<div class="ttn-auto-etat non">🤖 Auto-kill coché, pas encore applicable à ce Titan.</div>';
   var manque=[];
   if(moi.power<Number(sa.autoKillP))manque.push('⚔️ '+gn(Number(sa.autoKillP)-moi.power,2));
   if(moi.toughness<Number(sa.autoKillT))manque.push('🛡️ '+gn(Number(sa.autoKillT)-moi.toughness,2));
+  if(moi.regen<Number(sa.autoKillR||0))manque.push('💚 '+gn(Number(sa.autoKillR)-moi.regen,2));
   return '<div class="ttn-auto-etat non">🤖 Auto-kill coché, mais il te manque '+(manque.join(' et ')||'des stats')+' pour que ça s’applique.</div>';
 }
 
@@ -184,7 +187,10 @@ function titanVu(t){
 function marquerVu(id){try{localStorage.setItem(cleVu(id),'1');}catch(_e){}}
 
 /* Difficulté choisie par titan (audit 2026-10-13) : un redessin ne remet plus le sélecteur sur la première difficulté (le joueur pouvait lancer une autre difficulté que celle affichée). */
-var choixPalier={};
+/* Réglage lié au compte (règle n°6, audit 2026-11-30 TIT-06) : la difficulté choisie par titan survit au rechargement et suit le joueur d'un appareil à l'autre. */
+var CLE_PALIER='soreal_idle_titan_palier_v1';
+function lirePaliers(){try{var o=JSON.parse(localStorage.getItem(CLE_PALIER)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(_e){return {};}}
+var choixPalier=lirePaliers();
 var signatureRendue={};
 /* Ce qui change quand un titan est vaincu : nombre de victoires et heure de retour. */
 function infobulles(){return window.__SOREAL_IDLE_INFOBULLES_AVENTURE_V1__||null;}
@@ -416,6 +422,7 @@ window.__changerPalierTitanV1__=function(id,palier){
   var t=registre[id];
   if(!t)return;
   choixPalier[id]=String(palier);
+  try{localStorage.setItem(CLE_PALIER,JSON.stringify(choixPalier));}catch(_e){}
   var v=variante(t,palier);
   var el=document.getElementById('ttnStats_'+id);
   if(el)el.innerHTML=htmlStats(v);
@@ -471,7 +478,7 @@ function lancerCombatTitan_(id){
     var ecran=window.__SOREAL_IDLE_TITAN_ECRAN_V1__;
     if(ecran&&typeof ecran.annoncer==='function')ecran.annoncer({id:String(id),nom:String(t.nomComplet||t.name||id),imageVisible:titanVu(t)});
   }catch(_e){}
-  marquerVu(id);
+  /* L'image n'est révélée (marquerVu) qu'une fois le combat accepté par le moteur : meta-progression-v130.js, titanAnnonceResoudreV1_ (audit 2026-11-30, TIT-02). */
   var sel=document.getElementById('ttnPalier_'+id);
   var etat=typeof window.__SOREAL_IDLE_LIRE_ETAT_V1__==='function'?window.__SOREAL_IDLE_LIRE_ETAT_V1__():null;
   var charge={action:'startTitanFight',titan:String(id)};
@@ -526,7 +533,8 @@ function autoKillCochable(t){
   if(t.state&&t.state.autoKill===true)return true;
   var moi=statsJoueur();
   if(!moi)return true;
-  function ok(s){return s&&Number(s.autoKillP)>0&&moi.power>=Number(s.autoKillP)&&moi.toughness>=Number(s.autoKillT);}
+  if(drapeauManque(t))return false;
+  function ok(s){return s&&Number(s.autoKillP)>0&&moi.power>=Number(s.autoKillP)&&moi.toughness>=Number(s.autoKillT)&&moi.regen>=Number(s.autoKillR||0);}
   var kills=ent(t.state&&t.state.kills);
   if(Array.isArray(t.forms)&&t.forms.length)return kills>=killsFormesAutoKill(t)&&ok(t.forms[t.forms.length-1]);
   if(t.difficulties&&typeof t.difficulties==='object'){
@@ -537,13 +545,16 @@ function autoKillCochable(t){
   }
   return ok(t);
 }
+/* Drapeau exigé par le titan (UUG : Anneau d'Apathie au maximum) : le moteur ne le laisse pas cocher sans lui. */
+function drapeauManque(t){var moi=statsJoueur();return !!(t.flag&&moi&&!moi.flags[t.flag]);}
 
 /* Ce titan sera-t-il vaincu tout seul (case Auto-kill cochée ET stats Auto-kill atteintes) ? Alors il n'y a rien à faire : ni bouton qui brille, ni icône. */
 function seTueTout(t){
   if(!(t.state&&t.state.autoKill===true))return false;
   var moi=statsJoueur();
   if(!moi)return false;
-  function ok(s){return s&&Number(s.autoKillP)>0&&moi.power>=Number(s.autoKillP)&&moi.toughness>=Number(s.autoKillT);}
+  if(drapeauManque(t))return false;
+  function ok(s){return s&&Number(s.autoKillP)>0&&moi.power>=Number(s.autoKillP)&&moi.toughness>=Number(s.autoKillT)&&moi.regen>=Number(s.autoKillR||0);}
   var kills=ent(t.state&&t.state.kills);
   if(Array.isArray(t.forms)&&t.forms.length)return kills>=killsFormesAutoKill(t)&&ok(t.forms[t.forms.length-1]);
   if(t.difficulties&&typeof t.difficulties==='object'){

@@ -1802,7 +1802,6 @@ let idleVueAventureV1='zones';
       UI_PARTAGE_V1.__amorcer_944();
 
 
-      let idleCubeDetailsTimerV1=0;
       UI_PARTAGE_V1.__amorcer_954();
 
       UI_PARTAGE_V1.__amorcer_961();

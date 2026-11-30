@@ -332,7 +332,6 @@ function creer(hote){
   }
   const carteAideMenuIdleV1_=hote.carteAide;
   const legendeAllocationIdleV1_=hote.legendeAllocation;
-  const emojiNomIdleV1_=hote.emojiNom;
 
       /*
        * Norman (2026-09-29) : « Dans Blood magic, la manière dont tu l'as reproduit, ça n'est pas

@@ -1,0 +1,27 @@
+IDLE_OPERATIONS: 78 (déclarées 78 ) contrat: 78 protocolVersion 1
+dans IDLE_OPERATIONS pas dans le contrat: []
+dans le contrat pas dans IDLE_OPERATIONS: []
+LOCALES 34 MODIFIENT 8 OPERATIONS_DE_JEU_V1 31
+LOCALES inconnues du moteur: []
+MODIFIENT inconnues: []
+OPERATIONS_DE_JEU_V1 inconnues: []
+LOCALES (modif joueur) absentes de OPERATIONS_DE_JEU_V1: [
+  'obtenirEtatSorealIdle',
+  'synchroniserSorealIdle',
+  'obtenirEtatBoutiqueSorealIdle'
+]
+OPERATIONS_DE_JEU_V1 absentes de LOCALES: []
+chevauchement LOCALES/MODIFIENT: []
+
+op avec appelant client dans ce dépôt: 74
+
+## sans appelant client mais cités par des tests (4)
+lireFluxSorealIdle (prod hors client:  ; tests:3)
+marquerChroniqueEntiereAdminSorealIdle (prod hors client:  ; tests:2)
+obtenirIdentiteSorealIdle (prod hors client:  ; tests:2)
+testerAccesSorealIdle (prod hors client:  ; tests:3)
+
+## sans appelant client ni test (0)
+
+## appels/chaînes *SorealIdle vers des opérations inexistantes (1)
+navButtonSorealIdle cloudflare/public/modules/ui-noyau-v1.js

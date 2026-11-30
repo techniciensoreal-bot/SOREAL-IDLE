@@ -1,0 +1,107 @@
+corpus consommateur: 24.2 Mo, 2186 fichiers
+fichiers de public/ (hors js/css/html): 867
+
+## orphelins non référencés, sans dossier cité (0, 0.00 Mo)
+
+## non référencés par nom mais dans un dossier référencé dynamiquement (probable : générés par id) 
+magic/boss | fichiers sans citation de leur nom: 229 | taille 9.76 Mo | ex: 101.webp,102.webp,103.webp
+magic/fonds | fichiers sans citation de leur nom: 30 | taille 2.18 Mo | ex: 2d.webp,aethereansea.webp,ancient.webp
+magic/safe | fichiers sans citation de leur nom: 30 | taille 1.97 Mo | ex: 2d.webp,aethereansea.webp,ancient.webp
+dos-cartes/normal | fichiers sans citation de leur nom: 15 | taille 1.07 Mo | ex: boss-2.webp,boss-4.webp,boss-5.webp
+intro | fichiers sans citation de leur nom: 7 | taille 0.88 Mo | ex: 02.webp,04.webp,05.webp
+cthulhu | fichiers sans citation de leur nom: 28 | taille 0.32 Mo | ex: aile_droite.webp,aile_droite_dos.webp,aile_gauche.webp
+voice-en | fichiers sans citation de leur nom: 14 | taille 0.24 Mo | ex: intro-03.m4a,intro-04.m4a,intro-05.m4a
+shop | fichiers sans citation de leur nom: 3 | taille 0.11 Mo | ex: exp-basic-training.png,exp-inventaire.png,exp-menus.png
+perks | fichiers sans citation de leur nom: 114 | taille 0.04 Mo | ex: 101.webp,102.webp,103.webp
+
+## js/css racine de public non référencés (48 examinés)
+
+## outils (cloudflare/tools, desktop/*.mjs, bench) jamais cités ailleurs
+AUCUNE CITATION cloudflare/tools/banc-vrai-jeu/mesurer.mjs 2384
+AUCUNE CITATION cloudflare/tools/sons-ia/comparer.py 1128
+AUCUNE CITATION cloudflare/tools/sons-ia/generer.py 2039
+AUCUNE CITATION cloudflare/tools/voice-studio/creer_voix_cthulhu.py 1579
+AUCUNE CITATION cloudflare/tools/voice-studio/essayer_voix_nommees.py 4590
+
+## outils cités seulement par des docs/design (aucun test, workflow, package.json, autre outil)
+cloudflare/bench/banc-rendu-machine-v1.mjs <- design/audit-2026-11-22/css-statique.md
+cloudflare/bench/banc-telephone-emule-v1.mjs <- design/PLAN-COMPLET-2026-11-06.md
+cloudflare/bench/bench-copie-aventure-v1.mjs <- design/audit-2026-11-22/css-statique.md
+cloudflare/bench/bench-flux-v1.mjs <- design/ARCHITECTURE-CIBLE.md
+cloudflare/bench/bench-moteur-partie-v1.mjs <- design/ARCHITECTURE-CIBLE.md,design/PLAN-COMPLET-2026-11-06.md,design/SUIVI-OPTIM-2026-11-12.md
+cloudflare/bench/bench-reponse-v1.mjs <- design/audit-2026-11-22/css-statique.md
+cloudflare/tools/balayer-animations-lourdes.mjs <- design/audit-2026-11-22/css-statique.md
+cloudflare/tools/banc-barres-v1.js <- design/SUIVI-OPTIM-2026-11-12.md
+cloudflare/tools/banc-vrai-jeu/serie.mjs <- cloudflare/tools/banc-vrai-jeu/LISEZMOI.md
+cloudflare/tools/decouper-machine-v3.mjs <- design/audit-2026-11-22/css-statique.md
+cloudflare/tools/deployer-local.mjs <- design/audit-2026-11-22/css-statique.md
+cloudflare/tools/detourer-machine-v2.mjs <- design/audit-2026-11-22/css-statique.md
+cloudflare/tools/figer-partie-reference.mjs <- design/SUIVI-OPTIM-2026-11-12.md
+cloudflare/tools/gabarits-machine-v2.mjs <- design/audit-2026-11-22/css-statique.md
+cloudflare/tools/lancer-jeu-local.bat <- design/SUIVI-OPTIM-2026-11-12.md
+cloudflare/tools/preparer-portes-ygg-v1.py <- design/audit-2026-11-22/css-statique.md
+cloudflare/tools/preparer-push.mjs <- design/AUDIT-COHERENCE-2026-11-09.md,design/SUIVI-OPTIM-2026-11-12.md
+cloudflare/tools/scumm-texte/comparer-scumm.mjs <- cloudflare/tools/scumm-texte/LISEZMOI.md
+cloudflare/tools/scumm-texte/patcher-texte.mjs <- cloudflare/tools/scumm-texte/LISEZMOI.md
+cloudflare/tools/scumm-texte/verifier-scumm.mjs <- cloudflare/tools/scumm-texte/LISEZMOI.md
+cloudflare/tools/voix-en-statiques-node-v1.mjs <- design/audit-2026-11-22/css-statique.md
+
+## 40 plus gros fichiers versionnés
+14.47 Mo cloudflare/public/modules/mediapipe-1.2.0/wasm/vision_wasm_internal.wasm
+9.89 Mo cache.json
+3.45 Mo desktop/art/steam/hero-1920x620.png
+2.42 Mo design/apercu-dents-ram/comparatif.png
+1.85 Mo design/apercu-entetes/comparatif-entetes.png
+1.85 Mo cloudflare/public/moteur-local-worker-v1.js
+1.81 Mo design/apercu-augm-led/pc-barres-niveaux-p4.png
+1.74 Mo design/apercu-augm-led/pc-led-lisible-p3.png
+1.61 Mo design/apercu-augm-led/pc-led-lisible-p6.png
+1.56 Mo desktop/art/steam/affiche-600x900.png
+1.52 Mo design/apercu-augm-led/pc-led-lisible-p8.png
+1.52 Mo design/apercu-augm-led/pc-barres-niveaux-p7.png
+1.51 Mo design/apercu-augm-led/pc-led-lisible-p2.png
+1.50 Mo desktop/art/steam/logo-1280x720.png
+1.36 Mo design/apercu-borne-duel/comparatif.png
+1.30 Mo design/apercu-dents-ram/avant/tel-p2.png
+1.29 Mo design/apercu-dents-ram/apres/tel-p2.png
+1.28 Mo design/apercu-dents-ram/avant/tel-p1.png
+1.28 Mo design/apercu-dents-ram/apres/tel-p1.png
+1.23 Mo design/apercu-dents-ram/avant/tel-p0.png
+1.22 Mo design/apercu-dents-ram/apres/tel-p0.png
+1.14 Mo design/apercu-nuke-paliers/p4-v18.png
+1.11 Mo design/apercu-nuke-paliers/ange-final-pc.png
+1.09 Mo desktop/art/steam/grille-920x430.png
+1.06 Mo cloudflare/public/modules/traduction-anglais-dict-v1.json
+1.06 Mo design/apercu-entetes/comparatif-entetes-2.png
+1.01 Mo design/apercu-nuke-paliers/p4-v19.png
+0.97 Mo design/apercu-redroom-visage/pc.png
+0.92 Mo design/apercu-dents-ram/apres/pc1400-p2.png
+0.91 Mo design/apercu-dents-ram/avant/pc1400-p2.png
+0.91 Mo design/apercu-borne-duel/pc-avant.png
+0.91 Mo design/apercu-dents-ram/apres/pc1400-p1.png
+0.91 Mo design/apercu-dents-ram/avant/pc1400-p1.png
+0.90 Mo design/apercu-borne-duel/mg-pc-avant.png
+0.90 Mo design/apercu-nuke-paliers/finale-b.png
+0.90 Mo design/apercu-borne-duel/mg-pc-apres.png
+0.88 Mo design/apercu-borne-duel/pc-apres.png
+0.88 Mo design/apercu-dents-ram/apres/pc1400-p0.png
+0.87 Mo design/apercu-dents-ram/avant/pc1400-p0.png
+0.81 Mo design/apercu-nuke-paliers/p3-v15.png
+
+## taille cumulée par dossier (2 niveaux), >1 Mo
+54.4 Mo cloudflare/public
+18.2 Mo design/apercu-dents-ram
+16.9 Mo design/apercu-nuke-paliers
+14.7 Mo design/apercu-entetes
+12.9 Mo design/apercu-pupilles
+11.3 Mo design/apercu-augm-led
+9.9 Mo cache.json
+8.5 Mo design/apercu-chats
+7.8 Mo desktop/art
+7.7 Mo cloudflare/tests
+7.2 Mo design/apercu-borne-duel
+6.7 Mo design/apercu-lune-ngu
+5.5 Mo design/apercu-redroom-visage
+3.6 Mo design/mineurs-cavernes-a-agrandir
+3.2 Mo cloudflare/src
+1.1 Mo cloudflare/tools

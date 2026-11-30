@@ -282,63 +282,6 @@
 
       let idleRecycleTimerV38=null;
 
-      function casesInventaireIdleV78_(j){
-        const capacite=
-          Math.max(
-            1,
-            idleEntier_(j&&j.inventaireCapacite)
-          );
-
-        const slots=
-          new Array(capacite).fill(null);
-
-        const inventaire=
-          (
-            Array.isArray(j&&j.inventaire)
-              ?j.inventaire
-              :[]
-          )
-          .filter(function(objet){
-            return !objetEquipeIdleV10_(j,objet);
-          });
-
-        const aPlacer=[];
-
-        inventaire.forEach(function(objet){
-          const position=
-            idleEntier_(objet&&objet.positionSac);
-
-          if(
-            position>=1 &&
-            position<=capacite &&
-            !slots[position-1]
-          ){
-            slots[position-1]=objet;
-          }else{
-            aPlacer.push(objet);
-          }
-        });
-
-        aPlacer.forEach(function(objet){
-          const index=
-            slots.findIndex(function(valeur){
-              return !valeur;
-            });
-
-          if(index<0)return;
-
-          objet.positionSac=index+1;
-          slots[index]=objet;
-        });
-
-        slots.forEach(function(objet,index){
-          if(objet){
-            objet.positionSac=index+1;
-          }
-        });
-
-        return slots;
-      }
 
       function objetsEncoreEnAttenteRecycleV38_(){
         return REG.idleRecycleQueueV38.concat(
