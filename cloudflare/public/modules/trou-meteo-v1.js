@@ -19,7 +19,7 @@
   'use strict';
   if(typeof window==='undefined'||window.__SOREAL_IDLE_TROU_METEO_V1__)return;
   var CATEGORIES=['clair','nuageux','couvert','brouillard','bruine','pluie','forte-pluie','neige','forte-neige','orage'];
-  var cat='clair',forcee=null,charge=false,enCours=false,derniereLecture=0,observateur=null;
+  var cat='clair',ventFort=false,forcee=null,charge=false,enCours=false,derniereLecture=0,observateur=null;
   var RAFRAICHIR_MS=15*60*1000;
 
   function autorise_(){try{return localStorage.getItem('soreal_idle_effet_meteo_v1')!=='0';}catch(_e){return true;}}
@@ -89,6 +89,24 @@
     }
   }
 
+  /* Avec le canvas (modules/trou-meteo-canvas-v1.js, 2026-11-30) : seules restent en HTML les teintes du ciel, le sol enneigé et les éclairs ; gouttes, flocons, nuages, brume, vent et bestioles sont dessinés. */
+  var VOILES={nuageux:[.08,.02,'120,130,150'],couvert:[.3,.1,'70,78,95'],brouillard:[.2,.28,'200,208,218'],bruine:[.16,.06,'80,90,110'],pluie:[.26,.1,'60,70,92'],'forte-pluie':[.38,.16,'45,54,76'],orage:[.5,.24,'30,36,58'],neige:[.2,.08,'150,170,200'],'forte-neige':[.24,.12,'170,186,210']};
+  function couchesCanvas(c){
+    var v=VOILES[c];if(!v)return '';
+    return voile_(v[0],v[1],v[2])+((c==='neige'||c==='forte-neige')?SOL_NEIGE:'')+(c==='orage'?eclairs_():'');
+  }
+  var EXTRAS=['vent','beau'];
+  function jour_(){try{var N=window.__SOREAL_IDLE_TROU_NUIT_V1__;return !(N&&N.estNuit&&N.estNuit());}catch(_e){return true;}}
+  function canvasOk_(){var C=window.__SOREAL_IDLE_TROU_METEO_CANVAS_V1__;return Boolean(C&&C.disponible());}
+  /* Effets dessinés du moment : { mode, vent }. « vent » et « beau » sont aussi des essais forcés (forcer('vent'), forcer('beau')). Beau temps de jour : papillons et oiseaux (ciel clair ou peu nuageux, sans vent fort). */
+  function effets_(c,vent){
+    var mode=c,v=vent;
+    if(c==='vent'){mode='';v=true;}
+    else if(c==='beau'){mode='beau';v=false;}
+    else if(c==='clair')mode=(!v&&(forcee||(charge&&jour_())))?'beau':'';
+    return {mode:mode,vent:v};
+  }
+
   /* Les règles CSS de la météo vivent dans trou-meteo-v1.css. */
 
   /* ---------- lecture du temps ---------- */
@@ -100,7 +118,7 @@
     var ctl=typeof AbortController==='function'?new AbortController():null,minuteur=setTimeout(function(){try{if(ctl)ctl.abort();}catch(_e){}},8000);
     fetch('/api/idle/media/meteo?lat='+encodeURIComponent(pos[0])+'&lon='+encodeURIComponent(pos[1]),ctl?{signal:ctl.signal}:undefined)
       .then(function(r){return r.ok?r.json():null;})
-      .then(function(j){if(j&&j.ok&&CATEGORIES.indexOf(j.categorie)>=0){cat=j.categorie;charge=true;}})
+      .then(function(j){if(j&&j.ok&&CATEGORIES.indexOf(j.categorie)>=0){cat=j.categorie;ventFort=j.vent===true;charge=true;}})
       .catch(function(){})
       .then(function(){clearTimeout(minuteur);enCours=false;derniereLecture=Date.now();appliquer();});
   }
@@ -115,20 +133,32 @@
     var scene=document.querySelector('.soreal-idle-money-scene-v206');
     if(!scene)return;
     if(!enCours&&Date.now()-derniereLecture>RAFRAICHIR_MS)charger_();
-    var c=autorise_()?(forcee||(charge?cat:'clair')):'clair';
+    var c=autorise_()?(forcee||(charge?cat:'clair')):'clair',canvas=window.__SOREAL_IDLE_TROU_METEO_CANVAS_V1__;
+    /* effets dessinés (canvas) sauf « réduire les animations » ou navigateur sans canvas : alors les tuiles fixes d'avant */
+    var fx=autorise_()&&canvasOk_()?effets_(c,forcee?false:ventFort):null;
     var couche=scene.querySelector(':scope > .mp-meteo');
-    if(c==='clair'){if(couche&&couche.parentNode)couche.parentNode.removeChild(couche);return;}
+    /* rien à montrer : ciel clair sans papillons (nuit ou désactivé) ni vent */
+    if(fx?(!fx.mode&&!fx.vent):c==='clair'){
+      if(couche){try{if(canvas)canvas.arreter(couche);}catch(_e){}if(couche.parentNode)couche.parentNode.removeChild(couche);}
+      return;
+    }
     if(!couche){
       couche=document.createElement('div');couche.className='mp-meteo';couche.setAttribute('aria-hidden','true');
       couche.setAttribute('data-morph-garder','');couche.setAttribute('data-morph-vivant','');
       var calques=scene.querySelector(':scope > .mp3-calques');
       scene.insertBefore(couche,calques||null);
     }
-    if(couche.getAttribute('data-cat')!==c){couche.setAttribute('data-cat',c);couche.innerHTML=couches(c);}
+    var cle=fx?(c+'|'+fx.mode+'|'+(fx.vent?'v':'')):c;
+    if(couche.getAttribute('data-cat')!==cle){
+      try{if(canvas)canvas.arreter(couche);}catch(_e){}
+      couche.setAttribute('data-cat',cle);
+      couche.innerHTML=fx?couchesCanvas(c):couches(c);
+    }
+    if(fx){try{canvas.demarrer(couche,fx);}catch(_e){}}
     surveiller_(scene,couche);
   }
-  function forcer(c){forcee=(c&&CATEGORIES.indexOf(c)>=0)?c:null;appliquer();return forcee;}
+  function forcer(c){forcee=(c&&(CATEGORIES.indexOf(c)>=0||EXTRAS.indexOf(c)>=0))?c:null;appliquer();return forcee;}
 
   try{(window.__SOREAL_IDLE_APRES_REDESSIN_V1__=window.__SOREAL_IDLE_APRES_REDESSIN_V1__||[]).push(function(){try{appliquer();}catch(_e){}});}catch(_e){}
-  window.__SOREAL_IDLE_TROU_METEO_V1__={categorie:function(){return forcee||(charge?cat:'clair');},forcer:forcer,appliquer:appliquer,couches:couches,CATEGORIES:CATEGORIES};
+  window.__SOREAL_IDLE_TROU_METEO_V1__={categorie:function(){return forcee||(charge?cat:'clair');},forcer:forcer,appliquer:appliquer,couches:couches,couchesCanvas:couchesCanvas,effets:effets_,CATEGORIES:CATEGORIES};
 })();

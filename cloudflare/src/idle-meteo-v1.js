@@ -2,10 +2,13 @@
  * SOREAL IDLE — météo de l'endroit où le joueur joue, pour le Trou sans fond (Norman, 2026-11-20 : « s'il pleut chez lui, il doit pleuvoir sur le Money Pit »).
  * Le client n'envoie QUE la latitude et la longitude APPROXIMATIVES de la grande ville de son fuseau horaire (déduites par modules/trou-nuit-v1.js : aucune position GPS, aucune permission) ;
  * ici elles sont encore arrondies à 0,1° (~11 km) puis la météo actuelle est lue chez Open-Meteo (api.open-meteo.com, sans clé) et gardée 15 minutes par le cache de Cloudflare : un seul appel
- * par case de 0,1° et par quart d'heure, quel que soit le nombre de joueurs. La réponse ne contient qu'une catégorie ; rien n'est stocké, aucune adresse IP n'est transmise à Open-Meteo.
+ * par case de 0,1° et par quart d'heure, quel que soit le nombre de joueurs. La réponse ne contient qu'une catégorie et un drapeau « vent fort » ; rien n'est stocké, aucune adresse IP n'est transmise à Open-Meteo.
  * Codes météo : WMO « weather_code » de l'API (0 ciel clair ; 1-3 de plus en plus nuageux ; 45-48 brouillard ; 51-57 bruine ; 61-67 pluie ; 71-77 neige ; 80-82 averses ; 85-86 averses de neige ; 95-99 orage).
  */
 export const IDLE_METEO_CATEGORIES_V1 = ["clair", "nuageux", "couvert", "brouillard", "bruine", "pluie", "forte-pluie", "neige", "forte-neige", "orage"];
+
+export const IDLE_METEO_VENT_KMH_V1 = 30;
+export const IDLE_METEO_RAFALES_KMH_V1 = 70;
 
 export function idleMeteoCategorieV1(code) {
   const c = Math.round(Number(code));
@@ -30,7 +33,7 @@ export function idleMeteoCoordonneesV1(lat, lon) {
 }
 
 export function idleMeteoUrlAmontV1(co) {
-  return "https://api.open-meteo.com/v1/forecast?latitude=" + co.lat + "&longitude=" + co.lon + "&current=weather_code&timezone=UTC";
+  return "https://api.open-meteo.com/v1/forecast?latitude=" + co.lat + "&longitude=" + co.lon + "&current=weather_code,wind_speed_10m,wind_gusts_10m&timezone=UTC";
 }
 
 /* Répond à GET /api/idle/media/meteo?lat=&lon= ; `lire` (par défaut fetch avec cache Cloudflare de 15 min) est injectable pour les tests. */
@@ -45,7 +48,9 @@ export async function idleMeteoRepondreV1(url, lire) {
     const j = await r.json();
     const code = j && j.current ? j.current.weather_code : null;
     if (code === null || code === undefined) throw new Error("AMONT");
-    return new Response(JSON.stringify({ ok: true, categorie: idleMeteoCategorieV1(code) }), { status: 200, headers: entetes });
+    /* Vent fort (mêmes seuils que l'accueil de SOREAL APP, en km/h) : feuilles et traînées de vent sur la scène. */
+    const vitesse = Number(j.current.wind_speed_10m) || 0, rafales = Number(j.current.wind_gusts_10m) || 0;
+    return new Response(JSON.stringify({ ok: true, categorie: idleMeteoCategorieV1(code), vent: vitesse >= IDLE_METEO_VENT_KMH_V1 || rafales >= IDLE_METEO_RAFALES_KMH_V1 }), { status: 200, headers: entetes });
   } catch (_e) {
     /* Sans météo, la page reste simplement sans effet : jamais une erreur visible. */
     return new Response(JSON.stringify({ ok: false, erreur: "METEO_INDISPONIBLE" }), { status: 503, headers: Object.assign({}, entetes, { "cache-control": "no-store" }) });

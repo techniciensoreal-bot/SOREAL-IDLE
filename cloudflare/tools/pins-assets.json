@@ -732,12 +732,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 486,
-  "sha": "caf10c85dc2bdc5d6f93e7322770a7372e30fc2f"
+  "pin": 487,
+  "sha": "5db93780a2680f49545527c4946f18b9a1e9bddc"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1131,
-  "sha": "5120726231d5517cb79904e6777c8c45831dc414"
+  "pin": 1132,
+  "sha": "a29d77552ba6d2221da33bd4f49686029c3909dc"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 2,
@@ -848,20 +848,24 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1190,
-  "sha": "3148d65af804c997ccce393da53cf950dd7859b5"
+  "pin": 1191,
+  "sha": "ffd1cca9d6c740cef895e17a4bebd8ed8fbc8dec"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1010,
-  "sha": "877686905bfe422cc7d514e124f3ebee7022a181"
+  "pin": 1011,
+  "sha": "a339f568e15539f4db7c39276b78a337dbcee9ae"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
   "sha": "64ac1cd2fca3e8b6ddd06376d5ed429addb1d4dc"
  },
+ "/modules/trou-meteo-canvas-v1.js": {
+  "pin": 4,
+  "sha": "99796761a3c8159626ab0fd044887e12ce6c75b3"
+ },
  "/modules/trou-meteo-v1.js": {
-  "pin": 6,
-  "sha": "2b759c9afe1d1eda7c55c84e4fb49d5bf0f56450"
+  "pin": 7,
+  "sha": "7659d6f8db215d9e48455262811a01f1ee83c29f"
  },
  "/modules/trou-nuit-v1.js": {
   "pin": 1,
@@ -948,8 +952,8 @@
   "sha": "ff29258fbc753af634e3fd29f298a44663be0e18"
  },
  "/modules/ui-menus-v1.js": {
-  "pin": 35,
-  "sha": "09a1fd435234ec29fa5c55cec1b0e2e970a9460b"
+  "pin": 36,
+  "sha": "3da734abeb6b0125d2cb53dc05c8adbf9b21abcf"
  },
  "/modules/ui-navigation-v1.js": {
   "pin": 18,
@@ -1208,8 +1212,8 @@
   "sha": "683494dd1b0db575a7ab897098ae936b69ec3b84"
  },
  "/trou-meteo-v1.css": {
-  "pin": 1,
-  "sha": "941730c51f5e9647083dfa0d2050d9e07e2a270f"
+  "pin": 2,
+  "sha": "92b92d02d9974860114f07e18631bae2fd52f819"
  },
  "/vdom-v1.css": {
   "pin": 2,

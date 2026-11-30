@@ -9,7 +9,7 @@ const bloc = src.slice(i, src.indexOf("['pointerup','pointercancel']", i));
 assert.ok(/if\(!REG\.idleMenuEditionV1\)return;/.test(bloc), "seulement en mode rangement (le reste du jeu garde sa molette)");
 assert.ok(/passive:false,capture:true/.test(bloc) && /ev\.preventDefault\(\)/.test(bloc), "la molette est prise en charge (pas passive)");
 assert.ok(/cont\.scrollTop\+=dy/.test(bloc) && /conteneurDefilant\(nav\)/.test(bloc), "elle fait défiler le conteneur du menu");
-assert.ok(/glisse\.sale=true/.test(bloc) && /defilerPendantGlisse/.test(bloc), "le bouton tenu est replacé sous le pointeur après le défilement");
+assert.ok(/glisse\.sale=true/.test(bloc) && /planifierDefilement\(\)/.test(bloc) && /requestAnimationFrame\(defilerPendantGlisse\)/.test(src), "le bouton tenu est replacé sous le pointeur après le défilement");
 assert.ok(/deltaMode===1/.test(bloc) && /deltaMode===2/.test(bloc), "molettes en lignes et en pages gérées");
 // PC : en rangement la barre reste UNE colonne qui défile verticalement (plus de « wrap » qui rejetait les boutons dans une 2e colonne cachée)
 const css = fs.readFileSync(new URL("../public/soreal-idle-ui.css", import.meta.url), "utf8");

@@ -112,7 +112,7 @@ if (important > PLAFOND_IMPORTANT) problemes.push(`CSS : ${important} « !import
 const PLAFONDS = {
   importantJs: 348,          /* « !important » dans le JS (chaînes CSS comprises) */
   setInterval: 102,          /* setInterval( */
-  requestAnimationFrame: 106,/* requestAnimationFrame( */
+  requestAnimationFrame: 105,/* requestAnimationFrame( */
   mutationObserver: 23,     /* new MutationObserver( */
   styleInjecte: 98,         /* createElement('style') : total */
   formateursDupliques: 11,  /* formateurs de durée/nombre définis hors time-format-v1.js / number-format-v1.js */

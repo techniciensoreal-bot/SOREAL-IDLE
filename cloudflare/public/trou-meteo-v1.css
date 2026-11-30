@@ -2,6 +2,7 @@
 .mp-meteo{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit;contain:layout paint size}
 .mp-meteo>*{position:absolute;pointer-events:none}
 .mp-m-voile{inset:0}
+.mp-m-canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .mp-m-chute{position:absolute;left:-20%;top:-100%;width:140%;height:200%;background-repeat:repeat;background-size:calc(100% / 1.4 / var(--n)) calc(50% / var(--n));will-change:transform;animation:mpMChute var(--dur) linear infinite}
 @keyframes mpMChute{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,calc(50% / var(--n)),0)}}
 .mp-m-balance{inset:0;will-change:transform;animation:mpMBalance var(--bal) ease-in-out infinite;animation-delay:var(--dl)}

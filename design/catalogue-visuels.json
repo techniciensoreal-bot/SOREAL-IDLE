@@ -5,7 +5,7 @@
   "pages": 34,
   "keyframes": 438,
   "fichiersAvecWebAnimations": 21,
-  "fichiersCanvas": 13,
+  "fichiersCanvas": 14,
   "pointsEntreeRejouables": 297,
   "mortsDeBase": 3,
   "retoursJoueur": 8,
@@ -4327,6 +4327,10 @@
   },
   {
    "fichier": "modules/tm-bulles-canvas-v1.js",
+   "contextes": 3
+  },
+  {
+   "fichier": "modules/trou-meteo-canvas-v1.js",
    "contextes": 3
   },
   {

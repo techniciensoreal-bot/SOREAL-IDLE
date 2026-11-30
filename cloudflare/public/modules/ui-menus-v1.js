@@ -1371,6 +1371,8 @@
           }
           return null;
         }
+        /* Unique point d'appel de la boucle de défilement (2026-11-30 : trois appels identiques regroupés). */
+        function planifierDefilement(){if(!boucleDefilement)boucleDefilement=requestAnimationFrame(defilerPendantGlisse);}
         function defilerPendantGlisse(){
           boucleDefilement=0;
           if(!glisse)return;
@@ -1394,7 +1396,7 @@
               nav.insertBefore(glisse.bouton,avant?cible:cible.nextSibling);
             }
           }
-          boucleDefilement=requestAnimationFrame(defilerPendantGlisse);
+          planifierDefilement();
         }
         let pointerX=0;
         function terminerGlisse(){
@@ -1449,7 +1451,7 @@
           ev.preventDefault();
           dernierY=ev.clientY;pointerX=ev.clientX;
           glisse.sale=true;
-          if(!boucleDefilement)boucleDefilement=requestAnimationFrame(defilerPendantGlisse);
+          planifierDefilement();
           /* Menu en colonne (interface PC) : on compare à la hauteur, pas à la largeur (glisse.vertical, mesuré au début). Le reste du travail est fait dans la boucle d'image. */
         },{passive:false});
 
@@ -1466,7 +1468,7 @@
           if(!dy)return;
           ev.preventDefault();
           if(cont)cont.scrollTop+=dy;else window.scrollBy(0,dy);
-          if(glisse){glisse.sale=true;pointerX=ev.clientX;dernierY=ev.clientY;if(!boucleDefilement)boucleDefilement=requestAnimationFrame(defilerPendantGlisse);}
+          if(glisse){glisse.sale=true;pointerX=ev.clientX;dernierY=ev.clientY;planifierDefilement();}
         },{passive:false,capture:true});
 
         ['pointerup','pointercancel'].forEach(function(nom){

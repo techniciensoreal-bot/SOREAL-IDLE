@@ -36,6 +36,10 @@
             'L’envoi de ta partie au serveur est compressé : environ sept fois moins de données envoyées.',
             'Si le moteur du jeu s’arrête en pleine partie, un message le dit et la page reprend la dernière partie gardée sur ton appareil, au lieu de revenir sans prévenir à une ancienne sauvegarde.'
           ]},
+          {menu:'moneyPit', titre:'Trou sans fond', points:[
+            'La météo du Trou sans fond est refaite : pluie qui éclabousse le sol et fait des ronds dans le trou, neige à plusieurs profondeurs, nuages moelleux, brouillard qui respire.',
+            'Nouveau : par grand vent, des feuilles et des traînées de vent traversent la scène ; par beau temps de jour, des papillons et des oiseaux passent.'
+          ]},
           {menu:'entrainement', titre:'Entraînement', points:[
             'Tes PV maximum ne clignotent plus entre 1 000 et 1 010 : la page calcule maintenant le même total que le jeu.'
           ]},
