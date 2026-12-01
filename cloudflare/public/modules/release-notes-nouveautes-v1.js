@@ -4,6 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
+    "Chaque barbe a maintenant son propre dessin, avec les annotations du jeu.",
     "La fenêtre d’une configuration (crayon) montre aussi ce que ton équipement porté apporte et l’écart avec la configuration (en vert ce que tu gagnerais, en rouge ce que tu perdrais) : ça se met à jour dès que tu changes une pièce."
   ] };
 })();

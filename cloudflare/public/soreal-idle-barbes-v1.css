@@ -1,0 +1,7 @@
+/* Menu Barbes (Norman, 2026-12-01) : une carte par barbe, avec son dessin et les annotations du jeu */
+.soreal-idle-shop-grid-v12.barbes-grille-v1{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.barbes-grille-v1 .soreal-idle-expand-button-v25{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left}
+.barbe-dessin-v1{display:block;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}
+.barbe-svg-v1{display:block;width:100%;height:auto}
+.barbe-legendes-v1{display:flex;flex-direction:column;gap:2px;font-size:.74rem;line-height:1.25;opacity:.85}
+.barbe-legendes-v1 span::before{content:"› ";opacity:.6}

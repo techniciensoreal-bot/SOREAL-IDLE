@@ -834,6 +834,16 @@
         return '<br><small>'+l.map(function(t){return H.idleHtml_(t);}).join('<br>')+'</small>';
       }
 
+      /* Dessin et légendes d'une barbe (modules/barbes-dessins-v1.js ; Norman, 2026-12-01). */
+      function dessinBarbeIdleV1_(id){
+        const D=window.__SOREAL_IDLE_BARBES_DESSINS_V1__;
+        if(!D)return '';
+        const svg=D.svg(id);
+        if(!svg)return '';
+        return '<span class="barbe-dessin-v1">'+svg+'</span>'+
+          '<span class="barbe-legendes-v1">'+D.legendes(id).map(function(t){return '<span>'+window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(t)+'</span>';}).join('')+'</span>';
+      }
+
       function rendrePistesSystemeMetaIdleV131_(s){
         /* ANTI-SPOIL (AGENTS.md règle n°2) : une piste encore verrouillée n'apparaît pas du tout (ni cadenas, ni « Verrouillée »). */
         const pistes=
@@ -847,7 +857,7 @@
 
         return '<div class="soreal-idle-section-v8" style="margin-top:10px">'+
           '<div class="soreal-idle-window-title-v31">🎯 Piste active</div>'+
-          '<div class="soreal-idle-shop-grid-v12">'+
+          '<div class="soreal-idle-shop-grid-v12'+(s.id==='beards'?' barbes-grille-v1':'')+'">'+
             pistes.map(function(p){
               const st=p.state||{};
               const niveau=
@@ -864,6 +874,7 @@
                   window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(p.id)+
                   '\')"'+
                 '>'+
+                (s.id==='beards'?dessinBarbeIdleV1_(p.id):'')+
                 (p.active?'▶️ ':'')+
                 window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(emojiNomIdleV1_(s.id,p.id,p.name||p.id))+
                 ' · '+window.__SOREAL_IDLE_META_HOST_V130__.formatGrandNombreIdleV70_(niveau)+

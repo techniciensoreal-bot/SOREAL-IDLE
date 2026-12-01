@@ -29,6 +29,9 @@
         nom:'Tenues à portée',
         date:'2026-12-01',
         groupes:[
+          {menu:'beards', titre:'Barbes', points:[
+            'Chaque barbe a maintenant son propre dessin, avec les annotations du jeu.'
+          ]},
           {menu:'aventure', titre:'Aventure', points:[
             'Les icônes de tes configurations d’équipement sont à droite de l’image du boss : un clic active ou désactive la configuration, celle qui est active est entourée de vert.',
             'La fenêtre d’une configuration (crayon) liste les bonus qu’elle apporte.',
