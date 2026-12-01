@@ -1067,6 +1067,8 @@ export function idleInventoryAutoSnapshotV1(s, env) {
     loadoutSlots: slots,
     loadoutsMax: IDLE_INVENTORY_LOADOUTS_MAX_V1,
     ...(cfg.loadoutActif && cfg.loadoutActif.index < slots ? { loadoutActif: cfg.loadoutActif.index } : {}),   /* set actuellement activé (absent sinon) */
+    /* Totaux de l'équipement PORTÉ en ce moment (Norman, 2026-12-01 : en modifiant une configuration, voir ce que l'équipement apporte et le voir changer quand on change une pièce) : même calcul que `total` d'une configuration. */
+    totalPorte: totalLoadoutV1(normalizeLoadoutV1({ ...(s?.equipment || {}), accessories: Array.isArray(s?.equipment?.accessories) ? s.equipment.accessories : [] }), byId, coffreById),
     loadouts: cfg.loadouts.slice(0, slots).map((lo) => (lo ? {
       name: lo.name || "",
       ...(lo.icon ? { icon: lo.icon } : {}),   /* additif : absent sans dessin (réponses des parties de référence identiques) */

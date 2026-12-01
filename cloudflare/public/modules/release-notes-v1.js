@@ -32,6 +32,7 @@
           {menu:'aventure', titre:'Aventure', points:[
             'Les icônes de tes configurations d’équipement sont à droite de l’image du boss : un clic active ou désactive la configuration, celle qui est active est entourée de vert.',
             'La fenêtre d’une configuration (crayon) liste les bonus qu’elle apporte.',
+            'La fenêtre d’une configuration (crayon) montre aussi ce que ton équipement porté apporte et l’écart avec la configuration (en vert ce que tu gagnerais, en rouge ce que tu perdrais) : ça se met à jour dès que tu changes une pièce.',
             'La carte de statistiques du joueur affiche maintenant tous tes bonus actifs : multiplicateur d’or, d’EXP, délai d’apparition des ennemis, et les autres dès qu’ils dépassent leur valeur de base (en plus du multiplicateur de drop).'
           ]}
         ]

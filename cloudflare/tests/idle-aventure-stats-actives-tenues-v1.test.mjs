@@ -28,4 +28,10 @@ assert.ok(/\.soreal-idle-v79-tenues-v1\{position:absolute;right:/.test(css) && /
 /* fenêtre d'une configuration : les bonus qu'elle apporte */
 assert.ok(/Bonus apportés par cette configuration/.test(configs) && dict["Bonus apportés par cette configuration"], "bonus listés dans l'éditeur, traduits");
 
+/* éditeur : l'équipement porté et l'écart avec la configuration, mis à jour à chaque réponse du moteur (Norman, 2026-12-01) */
+const inv = lire("../src/idle-inventory-auto-v1.js");
+assert.ok(inv.includes("totalPorte: totalLoadoutV1("), "le moteur envoie les totaux de l'équipement porté");
+assert.ok(configs.includes("function differenceHtml(") && configs.includes("s.totalPorte") && configs.includes("ic-gain"), "l'éditeur montre l'équipement porté et l'écart");
+assert.ok(dict["Équipement porté en ce moment"] && dict["Si tu enregistres l’équipement porté ici"] && dict["Aucun changement"], "textes de l'éditeur traduits");
+
 console.log("idle-aventure-stats-actives-tenues-v1: OK");

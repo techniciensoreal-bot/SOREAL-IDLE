@@ -103,3 +103,4 @@
 .ic-tenue:focus-visible{outline:3px solid #fff9;outline-offset:2px}
 .ic-tenue.ic-actif{border-color:#4ade80;box-shadow:0 0 0 2px #4ade8055,0 2px 0 #0008}
 @media (max-width:700px){.soreal-idle-v79-tenues-v1{right:3px;top:6px;gap:4px}.ic-tenue{width:30px;height:30px}}
+.ic-diff .ic-gain{color:#4ade80}.ic-diff .ic-perte{color:#f87171}

@@ -146,6 +146,25 @@
     return p.length?'<div class="ic-total">'+p.join('')+'</div>':'';
   }
 
+  /* Écart « équipement porté − configuration » : ce qu'on gagne (vert) ou perd (rouge) en enregistrant l'équipement porté ici ; se met à jour à chaque changement de pièce (l'éditeur est redessiné à chaque réponse du moteur). */
+  function differenceHtml(porte,conf){
+    if(!porte||!conf)return '';
+    var p=[];
+    function ligne(nom,a,b,dec){
+      var d=(Number(a)||0)-(Number(b)||0);
+      if(Math.abs(d)<1e-9)return;
+      p.push('<span class="'+(d>0?'ic-gain':'ic-perte')+'">'+html(nom)+' <b>'+(d>0?'+':'−')+html(fmt(Math.abs(d),dec))+'</b></span>');
+    }
+    ligne('Puissance',porte.power,conf.power);
+    ligne('Endurance',porte.toughness,conf.toughness);
+    ligne('PV max',porte.hp,conf.hp);
+    ligne('Regen PV',porte.regen,conf.regen,2);
+    var ps=porte.specials||{},cs=conf.specials||{},cles={};
+    Object.keys(ps).forEach(function(k){cles[k]=1;});Object.keys(cs).forEach(function(k){cles[k]=1;});
+    Object.keys(cles).forEach(function(k){ligne(lib(k),ps[k],cs[k],2);});
+    return '<div class="ic-groupe ic-groupe-tete">Si tu enregistres l’équipement porté ici</div>'+(p.length?'<div class="ic-total ic-diff">'+p.join('')+'</div>':'<div class="ic-total"><span>Aucun changement</span></div>');
+  }
+
   /* ---------- bande des configurations (dans le bloc de modules/inventory-auto-v1.js) ---------- */
   function bulle(i,lo,vide,libelle){
     return '<div class="ic-bulle" role="tooltip"><b>'+(i+1)+'. '+html(libelle)+'</b>'+(vide?'vide':html((lo.items||[]).map(function(x){return x.name||'objet absent';}).join(', ')))+totalHtml(lo&&lo.total)+'</div>';
@@ -236,6 +255,7 @@
       '<h2 id="ic-titre">Configuration '+(idx+1)+'</h2>'+
       '<div class="ic-champ"><input type="text" id="ic-nom-champ" maxlength="24" value="'+html(nom)+'" placeholder="Nom (ex. : Boss, Aventure…)" aria-label="Nom de la configuration" onchange="window.__inventaireAutoConfigV1__(\'nom\','+idx+',this.value)"></div>'+
       (vide?'':'<div class="ic-groupe ic-groupe-tete">Bonus apportés par cette configuration</div>'+(totalHtml(lo&&lo.total)||'<div class="ic-total"><span>Aucun bonus</span></div>'))+
+      (s&&s.totalPorte?'<div class="ic-groupe ic-groupe-tete">Équipement porté en ce moment</div>'+(totalHtml(s.totalPorte)||'<div class="ic-total"><span>Aucun bonus</span></div>')+(vide?'':differenceHtml(s.totalPorte,lo&&lo.total)):'')+
       '<div class="ic-groupe ic-groupe-tete">Choisis un dessin</div>'+parGroupe+
       '<div class="ic-actions">'+
         '<button type="button" class="ic-bt" onclick="window.__inventaireAutoConfigV1__(\'sauver\','+idx+')">'+(vide?'Enregistrer mon équipement ici':'Remplacer par mon équipement actuel')+'</button>'+
