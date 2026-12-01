@@ -71,12 +71,30 @@
     },
     /* BEARd : un ours (bear) avec une barbe (beard). */
     adventure:function(){
+      var S='stroke="'+ENCRE+'" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"';
+      var patte=function(d,pied,fond){return '<path d="'+d+'" fill="'+fond+'" '+S+'/><path d="'+pied+'" fill="#6b2f1e" '+S+'/>';};
       return cadre('#c9c9c9',
-        '<path d="M78 98 Q74 74 104 66 Q132 52 176 62 Q226 62 236 100 Q242 128 232 142 L240 164 L212 164 L204 144 L132 144 L124 164 L96 164 L98 140 Q84 126 78 98 Z" fill="#b6694a" stroke="'+ENCRE+'" stroke-width="2.8" stroke-linejoin="round"/>'+
-        '<path d="M96 164 L124 164 M212 164 L240 164" '+T+'/>'+
-        '<path d="M84 90 Q80 98 86 104" '+T+'/>'+
-        '<circle cx="96" cy="86" r="2.6" fill="'+ENCRE+'"/>'+
-        points(5,60,98,112,13,9,['#6b3a22','#8b4f33','#4d2a18'],1.4));
+        '<path d="M20 170 L280 170" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-dasharray="6 6"/>'+
+        /* pattes du fond, plus sombres */
+        patte('M96 130 L120 130 L118 162 L92 162 Z','M90 160 L120 160 L120 169 L88 169 Z','#97502f')+
+        patte('M184 134 L210 134 L208 162 L180 162 Z','M178 160 L210 160 L210 169 L176 169 Z','#97502f')+
+        /* queue */
+        '<path d="M250 98 Q270 92 268 108 Q264 116 252 112 Z" fill="#b6694a" '+S+'/>'+
+        /* oreille */
+        '<path d="M92 70 Q86 48 104 54 Q116 60 112 72 Z" fill="#97502f" '+S+'/>'+
+        /* corps et tête : bosse sur les épaules, museau pointé vers la gauche */
+        '<path d="M58 104 Q54 92 68 88 L78 82 Q82 68 98 66 Q132 52 174 54 Q224 54 248 84 Q264 106 256 132 Q252 148 236 148 L160 148 Q146 150 132 146 Q106 142 90 126 Q66 118 58 104 Z" fill="#b6694a" '+S+'/>'+
+        '<path d="M120 96 Q170 66 232 92 Q244 110 238 128 Q180 146 132 132 Q110 120 120 96 Z" fill="#c98265" opacity=".55"/>'+
+        /* pattes de devant, claires */
+        patte('M132 136 L158 136 L162 162 L132 162 Z','M126 160 L164 160 L164 169 L124 169 Z','#b6694a')+
+        patte('M216 134 L246 134 L250 162 L216 162 Z','M210 160 L252 160 L252 169 L208 169 Z','#b6694a')+
+        /* visage : œil, sourcil, truffe, bouche */
+        '<circle cx="84" cy="88" r="3" fill="'+ENCRE+'"/>'+
+        '<path d="M76 81 Q84 77 92 82" fill="none" stroke="'+ENCRE+'" stroke-width="2.2" stroke-linecap="round"/>'+
+        '<ellipse cx="58" cy="102" rx="5" ry="4" fill="'+ENCRE+'"/>'+
+        '<path d="M62 108 Q76 114 92 110" fill="none" stroke="'+ENCRE+'" stroke-width="2.2" stroke-linecap="round"/>'+
+        /* la barbe sous le museau */
+        points(5,120,80,121,17,10,['#5a2e1a','#7a4128','#3e2011','#8e5334'],1.5));
     },
     /* Golden Beard : une liasse de billets scotchée sur la tête, barbe en poils d'or. */
     gold:function(){
