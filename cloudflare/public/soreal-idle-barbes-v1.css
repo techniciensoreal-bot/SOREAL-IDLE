@@ -1,7 +1,109 @@
-/* Menu Barbes (Norman, 2026-12-01) : une carte par barbe, avec son dessin et les annotations du jeu */
-.soreal-idle-shop-grid-v12.barbes-grille-v1{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-.barbes-grille-v1 .soreal-idle-expand-button-v25{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left}
-.barbe-dessin-v1{display:block;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}
+/* Menu Barbes (Norman, 2026-12-01 : « retravaille le menu pour qu'il soit unique, décore-le, joue avec les couleurs »).
+ * Un salon de barbier : panneau acajou et or, une carte par barbe avec sa couleur, son dessin et les annotations du jeu.
+ * Aucune animation en boucle (règle n°3 : rien à faire boucler) ; les couleurs ne dépendent que de data-barbe, donc elles survivent au redessin (règle n°4). */
+
+.barbes-page-v1{
+  --or:#f2c230;--or-clair:#fff1a8;--or-fonce:#b8860b;--acajou:#2a130c;--acajou-2:#47210f;--creme:#f6ead2;
+  position:relative;
+  color:var(--creme);
+  background:
+    radial-gradient(120% 70% at 50% -10%,rgba(242,194,48,.22),transparent 60%),
+    repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px),
+    linear-gradient(180deg,#3b1b0e 0%,#26110a 55%,#1b0b07 100%);
+  border:2px solid var(--or-fonce);
+  border-radius:16px;
+  box-shadow:0 0 0 3px #1b0b07,0 0 0 5px rgba(242,194,48,.55),0 14px 34px rgba(0,0,0,.55),inset 0 0 40px rgba(0,0,0,.45);
+  padding:16px;
+}
+/* clous dorés aux quatre coins */
+.barbes-page-v1::before,.barbes-page-v1::after{
+  content:"";position:absolute;width:12px;height:12px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,var(--or-clair),var(--or) 45%,var(--or-fonce) 100%);
+  box-shadow:0 1px 2px rgba(0,0,0,.7);top:9px;left:9px;
+}
+.barbes-page-v1::after{left:auto;right:9px}
+
+/* titre : bandeau or avec la moustache de chaque côté */
+.barbes-page-v1 .barbes-titre-v1{
+  font-family:Bangers,"Russo One",Impact,sans-serif;font-weight:400;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  font-size:clamp(1.5rem,5vw,2.3rem);letter-spacing:.06em;text-transform:uppercase;
+  color:#2a130c;
+  background:linear-gradient(180deg,var(--or-clair) 0%,var(--or) 50%,var(--or-fonce) 100%);
+  border:2px solid #6b4a05;border-radius:12px;
+  padding:6px 14px;margin:0 0 10px;
+  text-shadow:0 1px 0 rgba(255,255,255,.55);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 4px 12px rgba(0,0,0,.5);
+}
+.barbes-ornement-v1{flex:0 1 110px;width:110px;max-width:26%;height:auto;filter:drop-shadow(0 1px 0 rgba(0,0,0,.4))}
+
+.barbes-page-v1 .soreal-idle-note-v4{color:#e8d6b2}
+.barbes-page-v1 .soreal-idle-note-v4 strong{color:var(--or-clair)}
+.barbes-page-v1 > .soreal-idle-note-v4{text-align:center}
+
+/* « Piste active » : cadre plus sombre, titre en ruban */
+.barbes-page-v1 .barbes-bloc-v1{
+  padding:12px;
+  background:rgba(0,0,0,.28);border:1px solid rgba(242,194,48,.35);border-radius:12px;
+  box-shadow:inset 0 0 18px rgba(0,0,0,.4);
+}
+.barbes-page-v1 .barbes-sous-titre-v1{
+  font-family:Bangers,"Russo One",Impact,sans-serif;font-weight:400;
+  font-size:1.05rem;color:var(--or-clair);background:none;border:0;box-shadow:none;text-shadow:0 1px 2px #000;
+  justify-content:flex-start;padding:0;margin:0 0 6px;
+}
+
+/* la grille des 7 barbes */
+.soreal-idle-shop-grid-v12.barbes-grille-v1{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+
+/* une carte par barbe : sa couleur (--acc) teinte le cadre, le dessin, le nom et l'éclat */
+.barbes-grille-v1 .barbe-carte-v1{
+  font:inherit;cursor:pointer;width:100%;
+  --acc:#d9a441;
+  display:flex;flex-direction:column;align-items:stretch;gap:7px;text-align:left;
+  color:var(--creme);
+  padding:10px 10px 12px;border-radius:14px;
+  border:2px solid color-mix(in srgb,var(--acc) 70%,#000);
+  background:
+    radial-gradient(90% 55% at 50% 0%,color-mix(in srgb,var(--acc) 38%,transparent),transparent 70%),
+    linear-gradient(180deg,color-mix(in srgb,var(--acc) 22%,#1d0d08),#190a06);
+  box-shadow:0 6px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.barbes-grille-v1 .barbe-carte-v1:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,0,0,.6),0 0 16px color-mix(in srgb,var(--acc) 55%,transparent)}
+.barbes-grille-v1 .barbe-carte-v1[data-actif="1"]{
+  box-shadow:0 0 0 2px var(--acc),0 0 22px color-mix(in srgb,var(--acc) 70%,transparent),0 8px 18px rgba(0,0,0,.55);
+}
+.barbes-grille-v1 .barbe-carte-v1[data-actif="0"] .barbe-dessin-v1{filter:saturate(.7) brightness(.92)}
+
+.barbes-grille-v1 [data-barbe="attack"]{--acc:#e0463c}
+.barbes-grille-v1 [data-barbe="drop"]{--acc:#f08a2e}
+.barbes-grille-v1 [data-barbe="defense"]{--acc:#9a68f5}
+.barbes-grille-v1 [data-barbe="ngu"]{--acc:#2fbfae}
+.barbes-grille-v1 [data-barbe="pp"]{--acc:#ee5da8}
+.barbes-grille-v1 [data-barbe="adventure"]{--acc:#59b85a}
+.barbes-grille-v1 [data-barbe="gold"]{--acc:#f2c230}
+
+.barbe-dessin-v1{
+  display:block;border-radius:10px;overflow:hidden;
+  border:2px solid var(--acc,#d9a441);
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.45),0 3px 8px rgba(0,0,0,.45);
+}
 .barbe-svg-v1{display:block;width:100%;height:auto}
-.barbe-legendes-v1{display:flex;flex-direction:column;gap:2px;font-size:.74rem;line-height:1.25;opacity:.85}
-.barbe-legendes-v1 span::before{content:"› ";opacity:.6}
+.barbe-legendes-v1{display:flex;flex-direction:column;gap:3px;font-size:.75rem;line-height:1.28;color:#eadcc0;font-style:italic}
+.barbe-legendes-v1 span::before{content:"› ";color:var(--acc,#d9a441);font-style:normal;font-weight:700}
+
+/* nom en couleur, sous une fine séparation */
+.barbes-grille-v1 .barbe-carte-v1 > small{display:block}
+.barbes-grille-v1 .barbe-carte-v1 small{color:#f0e2c4;opacity:.95;line-height:1.35}
+.barbes-grille-v1 .barbe-carte-v1[data-actif="1"] small{color:#fff}
+
+@media (max-width:620px){
+  .barbes-page-v1{padding:12px}
+  .soreal-idle-shop-grid-v12.barbes-grille-v1{grid-template-columns:1fr}
+  .barbes-ornement-v1{width:56px;max-width:20%}
+}
+
+/* texte détaillé de la carte : séparé du nom et de l'effet */
+.barbes-grille-v1 .barbe-carte-v1 small:nth-of-type(2){border-top:1px solid color-mix(in srgb,var(--acc) 45%,transparent);padding-top:6px;margin-top:2px}
+.barbes-grille-v1 .barbe-carte-v1 small:first-of-type{color:var(--acc);filter:brightness(1.35);font-weight:700;letter-spacing:.03em}

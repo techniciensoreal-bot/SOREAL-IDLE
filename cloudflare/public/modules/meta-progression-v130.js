@@ -844,6 +844,12 @@
           '<span class="barbe-legendes-v1">'+D.legendes(id).map(function(t){return '<span>'+window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(t)+'</span>';}).join('')+'</span>';
       }
 
+      /* Moustache dorée du titre du menu Barbes (décor, Norman 2026-12-01). */
+      function dessinOrnementBarbesIdleV1_(){
+        const D=window.__SOREAL_IDLE_BARBES_DESSINS_V1__;
+        return D&&D.ornement?D.ornement():'';
+      }
+
       function rendrePistesSystemeMetaIdleV131_(s){
         /* ANTI-SPOIL (AGENTS.md règle n°2) : une piste encore verrouillée n'apparaît pas du tout (ni cadenas, ni « Verrouillée »). */
         const pistes=
@@ -855,8 +861,8 @@
           return '';
         }
 
-        return '<div class="soreal-idle-section-v8" style="margin-top:10px">'+
-          '<div class="soreal-idle-window-title-v31">🎯 Piste active</div>'+
+        return '<div class="'+(s.id==='beards'?'barbes-bloc-v1':'soreal-idle-section-v8')+'" style="margin-top:10px">'+
+          '<div class="'+(s.id==='beards'?'barbes-sous-titre-v1':'soreal-idle-window-title-v31')+'">🎯 Piste active</div>'+
           '<div class="soreal-idle-shop-grid-v12'+(s.id==='beards'?' barbes-grille-v1':'')+'">'+
             pistes.map(function(p){
               const st=p.state||{};
@@ -865,9 +871,11 @@
                 window.__SOREAL_IDLE_META_HOST_V130__.idleNombre_(st.tempLevel)+
                 window.__SOREAL_IDLE_META_HOST_V130__.idleNombre_(st.permanentLevel);
               /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-300 */
-              return '<button type="button" class="soreal-idle-expand-button-v25" style="'+
-                (p.active?'outline:2px solid rgba(255,255,255,.65);':'')+
+              /* menu Barbes : carte à part (classe barbe-carte-v1), pour ne pas subir les styles forcés des boutons du thème */
+              return '<button type="button" class="'+(s.id==='beards'?'barbe-carte-v1':'soreal-idle-expand-button-v25')+'" style="'+
+                (p.active&&s.id!=='beards'?'outline:2px solid rgba(255,255,255,.65);':'')+
                 '" '+
+                (s.id==='beards'?'data-barbe="'+window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(p.id)+'" data-actif="'+(p.active?1:0)+'" ':'')+
                 'onclick="window.__selectionnerPisteMetaIdleV131__(\''+
                   window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(s.id)+
                   '\',\''+
@@ -967,9 +975,9 @@
           'bloodMagic'
         ].indexOf(s.id)!==-1;
 
-        return '<div class="soreal-idle-section-v8">'+
-          '<div class="soreal-idle-window-title-v31">'+
-            window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(s.icon||'⚙️')+' '+
+        return '<div class="'+(s.id==='beards'?'barbes-page-v1':'soreal-idle-section-v8')+'">'+
+          '<div class="'+(s.id==='beards'?'barbes-titre-v1':'soreal-idle-window-title-v31')+'">'+
+            (s.id==='beards'?dessinOrnementBarbesIdleV1_():window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(s.icon||'⚙️')+' ')+
             window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(s.name||s.id)+
           '</div>'+
           '<div class="soreal-idle-note-v4">'+

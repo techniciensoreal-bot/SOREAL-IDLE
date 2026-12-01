@@ -118,8 +118,15 @@
     gold:['Liasse de billets scotchée sur la tête, sans rapport avec la barbe.','Cheveux faits d’or 24 carats.']
   };
 
+  /* Moustache à la Dalí, dorée : décor du titre du menu. */
+  function ornement(){
+    var m='<path d="M60 26 Q44 8 22 14 Q8 20 8 34 Q16 24 28 24 Q42 26 50 36 Q56 42 60 38 Z" fill="url(#bm-or)" stroke="#2a130c" stroke-width="2.2" stroke-linejoin="round"/>';
+    return '<svg class="barbes-ornement-v1" viewBox="0 0 120 46" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bm-or" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4426"/><stop offset=".55" stop-color="#3b1b0e"/><stop offset="1" stop-color="#1b0b07"/></linearGradient></defs>'+m+'<g transform="translate(120 0) scale(-1 1)">'+m+'</g></svg>';
+  }
+
   window.__SOREAL_IDLE_BARBES_DESSINS_V1__={
     svg:function(id){var f=DESSINS[id];return f?f():'';},
-    legendes:function(id){return LEGENDES[id]||[];}
+    legendes:function(id){return LEGENDES[id]||[];},
+    ornement:ornement
   };
 })();

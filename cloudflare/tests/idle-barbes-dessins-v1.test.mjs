@@ -27,4 +27,11 @@ assert.ok(/s\.id==='beards'\?dessinBarbeIdleV1_\(p\.id\)/.test(meta) && /p\.unlo
 const html = lire("../public/index.html");
 assert.ok(html.indexOf("barbes-dessins-v1.js") > 0 && html.indexOf("barbes-dessins-v1.js") < html.indexOf("meta-progression-v130.js"), "module chargé avant la page");
 
+/* décor du menu : cartes et titre à part (les boutons du thème forcent leurs couleurs en !important), une couleur par barbe, aucune animation en boucle */
+const css = lire("../public/soreal-idle-barbes-v1.css");
+for (const id of ids) assert.ok(css.includes('[data-barbe="' + id + '"]{--acc:'), id + " : sa couleur");
+assert.ok(meta.includes("barbe-carte-v1") && meta.includes("barbes-titre-v1") && meta.includes("barbes-page-v1"), "classes propres au menu");
+assert.ok(!/@keyframes|animations*:/.test(css), "aucune animation en boucle (règle n°3)");
+assert.ok(!/!important/.test(css), "aucun !important ajouté");
+assert.ok(html.includes("soreal-idle-barbes-v1.css"), "feuille chargée");
 console.log("idle-barbes-dessins-v1: OK");
