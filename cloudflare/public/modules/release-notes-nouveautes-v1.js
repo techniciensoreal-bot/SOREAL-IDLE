@@ -4,7 +4,8 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "La météo du Trou sans fond est refaite : pluie qui éclabousse le sol et fait des ronds dans le trou, neige à plusieurs profondeurs, nuages moelleux, brouillard qui respire.",
-    "Nouveau : par grand vent, des feuilles et des traînées de vent traversent la scène ; par beau temps de jour, des papillons et des oiseaux passent."
+    "Les icônes de tes configurations d’équipement sont à droite de l’image du boss : un clic active ou désactive la configuration, celle qui est active est entourée de vert.",
+    "La fenêtre d’une configuration (crayon) liste les bonus qu’elle apporte.",
+    "La carte de statistiques du joueur affiche maintenant tous tes bonus actifs : multiplicateur d’or, d’EXP, délai d’apparition des ennemis, et les autres dès qu’ils dépassent leur valeur de base (en plus du multiplicateur de drop)."
   ] };
 })();

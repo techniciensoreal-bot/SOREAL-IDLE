@@ -28,8 +28,8 @@
   "sha": "1cabc2d046be6ca8973992e973fd4d4e94936278"
  },
  "/modules/adventure-scene-v79.js": {
-  "pin": 2056,
-  "sha": "26bb6f5d42dc43ca8694c186b8658bfbc7be6f00"
+  "pin": 2059,
+  "sha": "1e30a2b1ba49388e569cf2b1502d28016426f1d6"
  },
  "/modules/album-cartes-v1.js": {
   "pin": 52,
@@ -440,8 +440,8 @@
   "sha": "f89f39893325edbd6b9c3f51a0e793719715ee0b"
  },
  "/modules/inventory-configs-v1.js": {
-  "pin": 5,
-  "sha": "cdd4e4ad5cf9b520fe144409abd8b84dd419ea98"
+  "pin": 6,
+  "sha": "e4f39e261a72f65d074988c8b6ebd8f6b150fed3"
  },
  "/modules/inventory-presentation-v1.js": {
   "pin": 2,
@@ -612,8 +612,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 395,
-  "sha": "a3ea6c40cfe6815be86a506fde67d32509c92685"
+  "pin": 396,
+  "sha": "7141d2916b81bdac58f7730182c7e442a40fdafc"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -732,12 +732,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 487,
-  "sha": "5db93780a2680f49545527c4946f18b9a1e9bddc"
+  "pin": 488,
+  "sha": "a4ee225859c3f56445983e2c0ec26cadc99eb83b"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1132,
-  "sha": "a29d77552ba6d2221da33bd4f49686029c3909dc"
+  "pin": 1133,
+  "sha": "b3c9a87cfdfedf86868e12e381f3633f070c0aa5"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 2,
@@ -848,12 +848,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1191,
-  "sha": "ffd1cca9d6c740cef895e17a4bebd8ed8fbc8dec"
+  "pin": 1194,
+  "sha": "dca14d530d67492e8cf3ee663f1492cd50ce753e"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1011,
-  "sha": "a339f568e15539f4db7c39276b78a337dbcee9ae"
+  "pin": 1014,
+  "sha": "8c7856afd7559dafde02bd439170fa60a571a8a9"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1132,8 +1132,8 @@
   "sha": "5ef57c6ff8e7d704299802d3c3e4ffb50cf7491e"
  },
  "/soreal-idle-inv-configs-v1.css": {
-  "pin": 9,
-  "sha": "409e74ca0ecf7d7452a3e3641710a8d9ce185733"
+  "pin": 10,
+  "sha": "5a1366584512abe8d94056f3e28b6572963cf426"
  },
  "/soreal-idle-itopod.css": {
   "pin": 371,

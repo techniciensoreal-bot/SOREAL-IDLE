@@ -359,6 +359,24 @@
       if(dropBase&&dropBase.classList)dropBase.classList.toggle('soreal-idle-v79-stat-vert',dropBonus);
       ecrire_(dropLine.querySelector('.soreal-idle-v79-stat-bonus'),'');
     }
+    /* Autres bonus actifs (Norman, 2026-12-01 : « toutes les statistiques actives : % de gold, etc. ») : une ligne par bonus, créée à la première fois qu'il est actif et masquée quand il ne l'est plus (rien d'affiché pour un système qui ne donne rien : règle n°2). Valeurs du serveur : a.statsBonus. */
+    if(dropLine){
+      var sb=a&&a.statsBonus&&typeof a.statsBonus==='object'?a.statsBonus:null;
+      [['gold','Multiplicateur d’or','x'],['xp','Multiplicateur d’EXP','x'],['respawn','Délai d’apparition','p'],['hack','Vitesse des Hacks','x'],['wish','Vitesse des Souhaits','x']].forEach(function(d){
+        var v=sb?number_(sb[d[0]]):(d[2]==='p'?0:1);
+        var actif=d[2]==='p'?v>1e-6:v>1+1e-9;
+        var ligne=player.querySelector('[data-player-stat="'+d[0]+'"]');
+        if(!ligne){
+          if(!actif)return;
+          ligne=document.createElement('div');
+          ligne.setAttribute('data-player-stat',d[0]);
+          ligne.innerHTML='<span class="soreal-idle-v79-stat-label">'+d[1]+'</span><span class="soreal-idle-v79-stat-value"><b class="soreal-idle-v79-stat-base soreal-idle-v79-stat-vert"></b></span>';
+          dropLine.parentNode.appendChild(ligne);
+        }
+        var vu=actif?'':'none';if(ligne.style.display!==vu)ligne.style.display=vu;
+        if(actif)ecrire_(ligne.querySelector('.soreal-idle-v79-stat-base'),d[2]==='p'?'−'+format_(v*100,1)+' %':'×'+format_(v,2));
+      });
+    }
     var regenLine=player.querySelector('[data-player-stat="regen"]');
     if(regenLine){
       var regenValue=regenLine.querySelector('.soreal-idle-v79-stat-base');
@@ -447,6 +465,7 @@
       +'</div>'
       +'<div class="soreal-idle-v79-arena">'
       +  '<div class="soreal-idle-v79-adventure-media"><div class="soreal-idle-v79-adventure-fallback">🗺️</div></div>'
+      +  '<div class="soreal-idle-v79-tenues-v1" role="group" aria-label="Configurations d’équipement"></div>'
       +  '<div class="soreal-idle-v79-combat-health">'
       +    '<div class="soreal-idle-v79-card-health soreal-idle-v79-adventure-enemy-row" style="visibility:hidden">'
       +      '<div class="soreal-idle-v79-health-track-v200">'
@@ -559,6 +578,24 @@
     else if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.classList&&e.target.classList.contains('soreal-idle-v79-info-btn')){e.preventDefault();ouvrirDetailStat_(e.target.getAttribute('data-info-stat'));}
   });
 
+  /* Raccourcis des configurations d'équipement à droite de l'image (Norman, 2026-12-01 : « les icônes des tenues sur la droite de l'image du boss, pour savoir quand les activer ou les désactiver tout en voyant le boss »). Mêmes actions et même mise en avant que la ligne fine de l'Inventaire (modules/inventory-configs-v1.js) ; seules les configurations déjà enregistrées apparaissent. */
+  function tenues_(root,state){
+    var cont=root.querySelector('.soreal-idle-v79-tenues-v1');if(!cont)return;
+    var C=window.__SOREAL_IDLE_INV_CONFIGS_V1__;
+    var s=state&&state.systemes&&state.systemes.inventoryAuto;
+    var h='';
+    if(C&&s&&Array.isArray(s.loadouts)){
+      var nb=Math.max(0,Math.floor(number_(s.loadoutSlots)));
+      for(var i=0;i<nb&&i<s.loadouts.length;i++){
+        var lo=s.loadouts[i];
+        if(!lo||lo.vide||!(lo.items&&lo.items.length))continue;
+        var actif=s.loadoutActif!==undefined&&s.loadoutActif!==null&&Math.floor(number_(s.loadoutActif))===i;
+        var nom=lo.name?String(lo.name):'Configuration '+(i+1);
+        h+='<button type="button" class="ic-tenue'+(actif?' ic-actif':'')+'" aria-pressed="'+(actif?'true':'false')+'" title="'+html_(nom)+'" aria-label="'+(actif?'Désactiver : ':'Équiper : ')+html_(nom)+'" onclick="window.__inventaireAutoConfigV1__(\'equiper\','+i+')">'+C.svg(lo.icon||'')+'</button>';
+      }
+    }
+    if(cont.__sigV1!==h){cont.__sigV1=h;cont.innerHTML=h;}
+  }
   function render_(){
     var root=root_();if(!adventurePage_(root))return;
     runtime=window.__SOREAL_IDLE_RUNTIME_V1__||runtime;
@@ -571,6 +608,7 @@
       scene_(root,a);
       overlay_(root,a);
       stats_(root,a);
+      tenues_(root,state);
     }).catch(function(){});
   }
   function schedule_(){clearTimeout(timer);timer=setTimeout(render_,60);}

@@ -286,6 +286,11 @@ function construireSnapshotNguV1(state, context, now) {
         const sansEquip = defiSansEquipement ? snap.stats : idleAdventureCombatStatsV1(idleEquipementEffectifV1({ challenge: { active: "noEquipment" } }), context, idleNguBonuses(state));
         /* Chance de drop (Norman, 2026-10-19) : la base est de 100 % ; le multiplicateur TOTAL réellement appliqué au butin (équipement, cartes, MacGuffins, Money Pit, Perks, NGU, Yggdrasil, Blood Spaghetti…) est exposé pour afficher « 100 % (+X %) ». */
         snap.dropChance = { base: 1, total: Math.max(0, num(idleNguBonuses(state).dropMultiplier, 1)) };
+        /* Autres bonus actifs de l'Aventure (Norman, 2026-12-01 : « la fenêtre de stats doit montrer toutes les statistiques actives : % de gold, etc. ») : les TOTAUX réellement appliqués, lus aux mêmes endroits que le combat (or, EXP) ; l'écran n'affiche que ceux qui dépassent la valeur neutre. */
+        {
+          const bn = idleNguBonuses(state);
+          snap.statsBonus = { gold: Math.max(0, num(bn.adventureGoldMultiplier, 1)), xp: Math.max(0, num(bn.xpMultiplier, 1)), respawn: Math.min(1, Math.max(0, num(bn.respawnReduction, 0))), hack: Math.max(0, num(bn.hackSpeedMultiplier, 1)), wish: Math.max(0, num(bn.wishSpeedMultiplier, 1)) };
+        }
         snap.statsDetail = snap.stats && snap.stats.detailV1 ? snap.stats.detailV1 : undefined;
         if (snap.stats && snap.stats.detailV1) delete snap.stats.detailV1;
         snap.statsSansEquipement = { power: num(sansEquip.power, 0), toughness: num(sansEquip.toughness, 0), hp: num(sansEquip.hp, 0), regen: num(sansEquip.regen, 0) };

@@ -20,10 +20,22 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'7.5',
+    courante:'7.6',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'7.6',
+        nom:'Tenues à portée',
+        date:'2026-12-01',
+        groupes:[
+          {menu:'aventure', titre:'Aventure', points:[
+            'Les icônes de tes configurations d’équipement sont à droite de l’image du boss : un clic active ou désactive la configuration, celle qui est active est entourée de vert.',
+            'La fenêtre d’une configuration (crayon) liste les bonus qu’elle apporte.',
+            'La carte de statistiques du joueur affiche maintenant tous tes bonus actifs : multiplicateur d’or, d’EXP, délai d’apparition des ennemis, et les autres dès qu’ils dépassent leur valeur de base (en plus du multiplicateur de drop).'
+          ]}
+        ]
+      },
       {
         version:'7.5',
         nom:'Grand ménage',

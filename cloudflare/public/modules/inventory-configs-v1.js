@@ -235,6 +235,7 @@
     return '<div class="ic-fenetre" role="dialog" aria-modal="true" aria-labelledby="ic-titre">'+
       '<h2 id="ic-titre">Configuration '+(idx+1)+'</h2>'+
       '<div class="ic-champ"><input type="text" id="ic-nom-champ" maxlength="24" value="'+html(nom)+'" placeholder="Nom (ex. : Boss, Aventure…)" aria-label="Nom de la configuration" onchange="window.__inventaireAutoConfigV1__(\'nom\','+idx+',this.value)"></div>'+
+      (vide?'':'<div class="ic-groupe ic-groupe-tete">Bonus apportés par cette configuration</div>'+(totalHtml(lo&&lo.total)||'<div class="ic-total"><span>Aucun bonus</span></div>'))+
       '<div class="ic-groupe ic-groupe-tete">Choisis un dessin</div>'+parGroupe+
       '<div class="ic-actions">'+
         '<button type="button" class="ic-bt" onclick="window.__inventaireAutoConfigV1__(\'sauver\','+idx+')">'+(vide?'Enregistrer mon équipement ici':'Remplacer par mon équipement actuel')+'</button>'+
