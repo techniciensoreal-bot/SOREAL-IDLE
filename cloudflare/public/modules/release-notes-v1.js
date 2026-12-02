@@ -20,10 +20,20 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'7.6',
+    courante:'7.7',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'7.7',
+        nom:'Cap de sang',
+        date:'2026-12-02',
+        groupes:[
+          {menu:'sang', titre:'Magie du sang', points:[
+            'Le bouton Max de chaque rituel devient Cap : la durée d’un rituel ne change pas d’un niveau à l’autre, donc Cap place seulement la Magie qui l’amène à 50 niveaux par seconde (toute ta Magie libre si elle ne suffit pas), et pas un point de plus.'
+          ]}
+        ]
+      },
       {
         version:'7.6',
         nom:'Tenues à portée',

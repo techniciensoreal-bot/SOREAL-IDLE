@@ -4,7 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Le menu a été entièrement redécoré : panneau acajou et or, une carte colorée par barbe avec son propre dessin et les annotations du jeu.",
-    "La fenêtre d’une configuration (crayon) montre aussi ce que ton équipement porté apporte et l’écart avec la configuration (en vert ce que tu gagnerais, en rouge ce que tu perdrais) : ça se met à jour dès que tu changes une pièce."
+    "Le bouton Max de chaque rituel devient Cap : la durée d’un rituel ne change pas d’un niveau à l’autre, donc Cap place seulement la Magie qui l’amène à 50 niveaux par seconde (toute ta Magie libre si elle ne suffit pas), et pas un point de plus."
   ] };
 })();

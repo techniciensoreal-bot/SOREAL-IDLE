@@ -276,7 +276,7 @@
         h('div',{class:'soreal-idle-bt-actions-v120',style:'margin-top:9px'},
           h('button',{type:'button',title:'Placer la valeur de Input en Magic sur ce rituel (les autres rituels gardent la leur)','aria-label':'Placer',onClick:clic('plus')},h('span',{class:'soreal-idle-blood-croix-v1'},'✝︎')),
           h('button',{type:'button',title:'Retirer la valeur de Input',onClick:clic('moins')},'−'),
-          h('button',{type:'button',title:'Placer toute la Magic libre sur ce rituel',onClick:clic('cap')},'Max'),
+          h('button',{type:'button','data-sans-traduction':'1',title:'Placer la Magic qui amène ce rituel à 50 niveaux par seconde (toute la Magic libre si elle ne suffit pas)',onClick:clic('cap')},'Cap'),
           h('button',{type:'button',title:'Retirer toute l’énergie de cette barre',onClick:clic('zero')},'0')));
     }
 

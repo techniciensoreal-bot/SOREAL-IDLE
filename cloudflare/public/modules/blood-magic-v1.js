@@ -461,6 +461,22 @@ function creer(hote){
         }
       }
 
+      /* Magic qui fait tourner le rituel à 50 niveaux par seconde (tick de 0,02 s : même quantification que recalculerPisteFractionIdleV1_) ; 0 si K est inconnu. */
+      function magieCapRituelBloodIdleV1_(j,ritualId){
+        const H=window.__SOREAL_IDLE_META_HOST_V130__;
+        const vue=j&&j.systemes&&j.systemes.bloodMagicView;
+        if(!vue)return 0;
+        const rv=(vue.rituals||[]).find(function(x){return x&&x.id===ritualId;});
+        let k=H.idleNombre_(rv&&rv.secondsK);
+        if(!(k>0)){
+          const catalogue=Array.isArray(j.systemes.bloodRituals)?j.systemes.bloodRituals:[];
+          const sel=catalogue.find(function(r){return r&&r.id===vue.activeRitual;});
+          const cible=catalogue.find(function(r){return r&&r.id===ritualId;});
+          const kSel=H.idleNombre_(vue.secondsK);
+          if(kSel>0&&sel&&cible&&H.idleNombre_(sel.baseSeconds)>0)k=kSel*H.idleNombre_(cible.baseSeconds)/H.idleNombre_(sel.baseSeconds);
+        }
+        return k>0?Math.max(1,Math.ceil(k/0.02-1e-9)):0;
+      }
       function ajusterBloodMagicIdleV1_(mode,ritualId){
         const H=window.__SOREAL_IDLE_META_HOST_V130__;
         const j=H.getIdleEtat();
@@ -473,11 +489,12 @@ function creer(hote){
         if(Number.isFinite(pas)&&pas>=1)hote.fixerMontant(pas);
         const ressourceMagie=j&&j.systemes&&j.systemes.resources&&j.systemes.resources.magic;
         const idleAvant=Math.max(0,H.idleNombre_(ressourceMagie&&ressourceMagie.current));
+        /* Cap (Norman, 2026-12-02) : la durée d'un rituel ne change pas d'un niveau à l'autre (K / Magic allouée), donc il existe une Magic au-delà de laquelle rien ne va plus vite : un rituel par tick, soit 50 niveaux par seconde. Cap place CE minimum-là, ou toute la Magic libre si elle ne suffit pas. */
         const cible=mode==='plus'
           ?current+Math.min(pas,idleAvant)
           :mode==='moins'
             ?Math.max(0,current-pas)
-            :mode==='zero'?0:current+idleAvant;
+            :mode==='zero'?0:Math.min(current+idleAvant,magieCapRituelBloodIdleV1_(j,id)||Infinity);
         const value=Math.max(0,H.idleEntier_(cible));
         const delta=value-current;
 
@@ -688,7 +705,7 @@ function creer(hote){
             /* Compteur de Magic allouée à CE rituel (Norman, 2026-10-05) : le rituel actif porte toute l'allocation, les autres 0 ; le chiffre gonfle quand on y ajoute de la Magic (modules/alloc-pop-v1.js, crochet data-idle-alloc-pop-v1). */
             '<div class="soreal-idle-blood-alloc-ligne-v1">🔮 Magic allouée : <b id="sorealIdleBloodRitualAllocV1_'+idHtml+'" data-idle-alloc-pop-v1="1">'+H.formatGrandNombreIdleV70_(magieR)+'</b></div>'+
             '<div id="sorealIdleBloodEtaLineV1_'+idHtml+'" class="bm-eta">'+H.idleHtml_(etaTexte)+'</div>'+
-            '<div class="soreal-idle-bt-actions-v120" style="margin-top:9px"><button type="button" title="Placer la valeur de Input en Magic sur ce rituel (les autres rituels gardent la leur)" onclick="window.__ajusterRituelBloodMagicIdleV1__(\''+idHtml+'\',\'plus\')" aria-label="Placer"><span class="soreal-idle-blood-croix-v1">✝︎</span></button><button type="button" title="Retirer la valeur de Input" onclick="window.__ajusterRituelBloodMagicIdleV1__(\''+idHtml+'\',\'moins\')">−</button><button type="button" title="Placer toute la Magic libre sur ce rituel" onclick="window.__ajusterRituelBloodMagicIdleV1__(\''+idHtml+'\',\'cap\')">Max</button><button type="button" title="Retirer toute l’énergie de cette barre" onclick="window.__ajusterRituelBloodMagicIdleV1__(\''+idHtml+'\',\'zero\')">0</button></div>'+
+            '<div class="soreal-idle-bt-actions-v120" style="margin-top:9px"><button type="button" title="Placer la valeur de Input en Magic sur ce rituel (les autres rituels gardent la leur)" onclick="window.__ajusterRituelBloodMagicIdleV1__(\''+idHtml+'\',\'plus\')" aria-label="Placer"><span class="soreal-idle-blood-croix-v1">✝︎</span></button><button type="button" title="Retirer la valeur de Input" onclick="window.__ajusterRituelBloodMagicIdleV1__(\''+idHtml+'\',\'moins\')">−</button><button type="button" data-sans-traduction="1" title="Placer la Magic qui amène ce rituel à 50 niveaux par seconde (toute la Magic libre si elle ne suffit pas)" onclick="window.__ajusterRituelBloodMagicIdleV1__(\''+idHtml+'\',\'cap\')">Cap</button><button type="button" title="Retirer toute l’énergie de cette barre" onclick="window.__ajusterRituelBloodMagicIdleV1__(\''+idHtml+'\',\'zero\')">0</button></div>'+
           '</div>';
         }).join('');
         /*
