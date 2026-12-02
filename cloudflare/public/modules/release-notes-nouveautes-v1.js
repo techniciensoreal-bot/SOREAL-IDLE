@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Le bouton Max de chaque rituel devient Cap : la durée d’un rituel ne change pas d’un niveau à l’autre, donc Cap place seulement la Magie qui l’amène à 50 niveaux par seconde (toute ta Magie libre si elle ne suffit pas), et pas un point de plus."
+    "Hors ligne, l’Aventure se joue comme en ligne : un sac plein n’arrête plus rien (l’objet est perdu, mais les kills, l’Or et l’EXP continuent), le butin suit la durée de ton absence jusqu’à 8 h, chaque ennemi tué compte comme rencontré, et le filtre de butin et les quêtes passent après chaque kill."
   ] };
 })();

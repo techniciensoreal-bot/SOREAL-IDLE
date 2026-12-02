@@ -15,7 +15,7 @@ import { glopCompterV1, glopConsommerV1, glopMortParFaimV1 } from "./idle-glop-v
 import { IDLE_ADVENTURE_MOB_BESTIARY_V1, IDLE_ADVENTURE_MOB_CATALOG_V1, IDLE_ADVENTURE_TITANS, IDLE_ADVENTURE_ZONES } from "./idle-adventure-zones.js";
 import { definitionEquipmentDropAdventureV2, idleAdventureDropChanceV2, idleAdventureMobAttackFactorV1, idleAdventureMobBestiaryEntryV1, idleAdventureMobTypeV1, monsterHpMaxForZoneV1WithMob, playerHpMaxForAdventureV1, rollKill, unlockedZone, versZoneSureV1 } from "./idle-adventure-butin.js";
 import { C, I, MAX, N, UNLOCK_PAR_OBJET_V1, X, unlockMap } from "./idle-adventure-base.js";
-import { add, cube, equip, inventoryCapacityAdventureV1, inventoryUsedAdventureV1, syncInventorySlotsAdventureV2 } from "./idle-adventure-inventaire.js";
+import { add, cube, equip, syncInventorySlotsAdventureV2 } from "./idle-adventure-inventaire.js";
 import { boost, idleAdventureNiveauEstMaxV1, idleAdventureSpecialsListV1, special } from "./idle-adventure-objets.js";
 import { ITEM_EVOLUTIONS_V1, SETS, SETS_OBJETS_V1, wikiItemIdAdventureV1 } from "./idle-adventure-sets.js";
 import { idleBossRequisEchelleV1, idleBossRequisFacteurV1 } from "./idle-adventure-boss-requis-v1.js";
@@ -518,6 +518,9 @@ function idleAttackMultiplierAdventureAutoV1(stats){
   return sp&&sp.idleAttack?1.5:1.2;
 }
 
+/* Garde-fou seulement : 8 h à 0,8 s par kill = 36 000 combats. */
+const CYCLES_MAX_FARM_HORS_LIGNE_V1=40000;
+
 export function advanceAdventureZoneAutoFarmOfflineV1(s,ctx,seconds,t){
   const AUCUN={kills:0,gold:0,experience:0,drops:0,derniereDefaite:null};
   if(!s||!(seconds>0))return AUCUN;
@@ -557,7 +560,6 @@ export function advanceAdventureZoneAutoFarmOfflineV1(s,ctx,seconds,t){
   const attackIntervalSec=(s.unlockFlags&&s.unlockFlags.redLiquidMaxed?800:1000)/1000;
   const idleBonus=idleAttackMultiplierAdventureAutoV1(stats);
   /* Plafond de 70 % SUPPRIMÉ (Norman, 2026-10-19 : « il faut supprimer la limite de 70% de loot hors ligne. On peut remplir l'inventaire désormais. ») : le farm hors ligne remplit désormais jusqu'à 100 % de la capacité. */
-   const capaciteFarm=inventoryCapacityAdventureV1(s);
   /* Même délai que le combat en ligne (client : 4 s x (1 - réduction), AdventureController::respawnTime) : la réduction de réapparition compte aussi hors ligne (2026-11-20). */
   const RESPAWN_SEC=4*Math.max(0,1-Math.max(0,Math.min(1,N(ctx.respawnReduction))));
 
@@ -565,9 +567,21 @@ export function advanceAdventureZoneAutoFarmOfflineV1(s,ctx,seconds,t){
   let elapsed=0,playerHp=playerHpMax;
   let kills=0,gold=0,experience=0,drops=0,derniereDefaite=null,cycles=0;
 
-  while(elapsed<capSec&&cycles<4000){
+  /*
+   * Comme en ligne (Norman, 2026-12-02 : « fais comme sur le NGU idle ») :
+   *  - un sac plein n'arrête PAS le farm : l'objet est perdu (add() renvoie null), les kills, l'Or et l'EXP continuent ;
+   *  - le filtre de butin, les quêtes et le record d'Or de la Time Machine passent après CHAQUE kill (ctx.apresKill, fourni par la synchro), comme après un kill en ligne ;
+   *  - chaque ennemi est compté comme rencontré (mêmes compteurs que startZoneFight : Collection) ;
+   *  - un combat se joue coup par coup : le joueur frappe à chaque intervalle (premier coup au bout d'un intervalle), l'ennemi à 1,5 x son intervalle puis à chaque intervalle (ui-combat-2-v1.js:1447) ;
+   *  - la vie se régénère aussi pendant la réapparition. Le plafond de cycles n'est qu'un garde-fou contre une boucle folle (8 h à 0,8 s par kill = 36 000).
+   */
+  s.lastCombatZone=z.id;
+  if(!s.zone.encounters)s.zone.encounters={};
+  if(!s.zone.bossEncounters)s.zone.bossEncounters={};
+  if(!s.zone.mobEncountersByIndex)s.zone.mobEncountersByIndex={};
+  if(!s.zone.bossEncountersByIndex)s.zone.bossEncountersByIndex={};
+  while(elapsed<capSec&&cycles<CYCLES_MAX_FARM_HORS_LIGNE_V1){
     cycles+=1;
-    if(inventoryUsedAdventureV1(s)>=capaciteFarm)break;
 
     const boss=Math.random()<(z.bossChance!=null?z.bossChance:.25);
     const bestiaryZone=IDLE_ADVENTURE_MOB_BESTIARY_V1[z.id];
@@ -584,12 +598,15 @@ export function advanceAdventureZoneAutoFarmOfflineV1(s,ctx,seconds,t){
     const mobName=mobEntry?String(mobEntry.name||""):"";
     const ennemiIntervalSec=Math.max(.1,N(mobEntry&&mobEntry.attackRate)||1);
 
-    const playerDps=degatsJoueurMoyenAdventureAutoV1(stats.power,mobToughness,idleBonus)/attackIntervalSec;
-    const monsterDps=degatsEnnemiMoyenAdventureAutoV1(mobPower,stats.toughness)/ennemiIntervalSec;
-    const netVersMonstre=playerDps-mobHpRegen;
-    const netVersJoueur=monsterDps-playerRegenSec;
-    const tempsTuerMonstre=netVersMonstre>0?monsterHpMax/netVersMonstre:Infinity;
-    const tempsTuerJoueur=netVersJoueur>0?playerHp/netVersJoueur:Infinity;
+    /* Coup par coup : n coups du joueur (un par intervalle, moins la régénération de l'ennemi entre deux coups), m coups de l'ennemi avant la mort du joueur. */
+    const degatsParCoup=degatsJoueurMoyenAdventureAutoV1(stats.power,mobToughness,idleBonus);
+    const degatsEnnemi=degatsEnnemiMoyenAdventureAutoV1(mobPower,stats.toughness);
+    const netParCoup=degatsParCoup-mobHpRegen*attackIntervalSec;
+    const coupsPourTuer=netParCoup>0?Math.max(1,Math.ceil(monsterHpMax/netParCoup-1e-9)):Infinity;
+    const tempsTuerMonstre=coupsPourTuer*attackIntervalSec;
+    const perteParCoupEnnemi=degatsEnnemi-playerRegenSec*ennemiIntervalSec;
+    const coupsPourMourir=perteParCoupEnnemi>0?Math.max(1,Math.ceil((playerHp+.5*playerRegenSec*ennemiIntervalSec)/perteParCoupEnnemi-1e-9)):Infinity;
+    const tempsTuerJoueur=Number.isFinite(coupsPourMourir)?(coupsPourMourir+.5)*ennemiIntervalSec:Infinity;
 
     if(!Number.isFinite(tempsTuerMonstre)&&!Number.isFinite(tempsTuerJoueur)){
       /* Ni le joueur ni le monstre ne peuvent l'emporter (régén >= dégâts des deux côtés) : farm à l'arrêt, rien de plus à simuler. */
@@ -603,16 +620,26 @@ export function advanceAdventureZoneAutoFarmOfflineV1(s,ctx,seconds,t){
     }
 
     elapsed+=tempsTuerMonstre+RESPAWN_SEC;
-    playerHp=netVersJoueur>0
-      ?Math.max(0,playerHp-netVersJoueur*tempsTuerMonstre)
-      :Math.min(playerHpMax,playerHp-netVersJoueur*tempsTuerMonstre);
+    const coupsRecus=tempsTuerMonstre<1.5*ennemiIntervalSec?0:Math.floor((tempsTuerMonstre-1.5*ennemiIntervalSec)/ennemiIntervalSec+1e-9)+1;
+    playerHp=Math.max(0,Math.min(playerHpMax,playerHp-coupsRecus*degatsEnnemi+playerRegenSec*(tempsTuerMonstre+RESPAWN_SEC)));
 
+    /* Rencontre comptée comme dans startZoneFight (Collection : « rencontre(s) » et découverte de chaque ennemi). */
+    if(boss)s.zone.bossEncounters[z.id]=(s.zone.bossEncounters[z.id]||0)+1;
+    else s.zone.encounters[z.id]=(s.zone.encounters[z.id]||0)+1;
+    if(monsterIndex>=0){
+      const store=boss?s.zone.bossEncountersByIndex:s.zone.mobEncountersByIndex;
+      if(!store[z.id])store[z.id]={};
+      store[z.id][monsterIndex]=(store[z.id][monsterIndex]||0)+1;
+    }
+
+    const idsAvant=typeof ctx.apresKill==="function"?new Set(s.inventory.map(o=>String(o.id))):null;
     const avantOr=N(s.permanent.gold),avantExp=N(s.permanent.experience);
     const resultat=rollKill(s,Object.assign({},ctx,{forceBoss:boss,forceMobName:mobName}));
     kills+=1;
     gold+=Math.max(0,N(s.permanent.gold)-avantOr);
     experience+=Math.max(0,N(s.permanent.experience)-avantExp);
     drops+=Array.isArray(resultat.drops)?resultat.drops.length:0;
+    if(idsAvant)ctx.apresKill(resultat,idsAvant,{zone:z.id,boss,mobName,monsterIndex});
   }
 
   return{kills,gold,experience,drops,derniereDefaite};

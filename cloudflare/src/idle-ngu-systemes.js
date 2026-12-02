@@ -11,7 +11,7 @@ import { beteDebutVisiteV1, beteItopodV1 } from "./idle-bete-secret-v1.js";
 import { dureeNiveauEnTicksV1 } from "./idle-tick-v1.js";
 import { span } from "./idle-spans-v1.js";
 import { idleQuirkNiveauxV1, idlePerkNiveauxV1, idleRangDifficulteV1 } from "./idle-difficulty-gates-v1.js";
-import { macguffinEffectMultiplierV1, macguffinEatFruitV1, macguffinFruitLevelsV1, macguffinOnItopodKillsV1 } from "./idle-macguffins-v1.js";
+import { macguffinEffectMultiplierV1, macguffinEatFruitV1, macguffinFruitLevelsV1, macguffinOnItopodKillsV1, macguffinAdventureBeforeV1, macguffinAfterAdventureV1 } from "./idle-macguffins-v1.js";
 import { IDLE_THE_END_LAST_SPELL_BLOOD_V1, idleTheEndGrantV1, IDLE_THE_END_TOWER_FIRST_FLOOR_V1, idleTheEndHasV1 } from "./idle-the-end-v1.js";
 import { perkBonusesV1 } from "./idle-perks-v1.js";
 import { idleLoginCalendarOctroiV1 } from "./idle-login-calendar-v1.js";
@@ -25,13 +25,13 @@ import { idleHeartsConsumableFactorV1 } from "./idle-hearts-v1.js";
 import { IDLE_R3_NOMS_V1 } from "./idle-r3-names-v1.js";
 import { advanceIdleCookingV1 } from "./idle-cooking-v1.js";
 import { advanceIdleDaycareV1 } from "./idle-daycare-v1.js";
-import { advanceIdleQuestingV1 } from "./idle-questing-v1.js";
+import { advanceIdleQuestingV1, idleQuestingOnZoneKillV1 } from "./idle-questing-v1.js";
 import { IDLE_SELLOUT_MINUTEURS_HORS_LIGNE_V1, tickSelloutEffectsV1 } from "./idle-sellout-shop-v1.js";
 import { idleAchievementsEvaluateV1 } from "./idle-achievements-v1.js";
 import { DEFIS_SANS_HORS_LIGNE_IDS_V1, PLAFOND_HORS_LIGNE_DEFIS_SECONDES_V1 } from "./idle-hors-ligne-v1.js";
 import { EARLY_GAME_MAX_OFFLINE_SECONDS, IDLE_NGU_BLOOD_RITUALS, IDLE_NGU_DIGGERS, IDLE_NGU_SYSTEMS, IDLE_NGU_YGG_FRUITS, challengeCompletionsV1, challengePermanentBonuses, challengeTierV1, clamp, int, nowMs, num } from "./idle-ngu-catalogues.js";
 import { advanceAugmentations, advanceGeneratedResources, externalResourceAllocation, idleNguEffectiveResourceStatV1, rebaserProgressionSecondesV1, reconcileResourceCurrents, reclaimAllocatedResource, refreshRebirthState, totalAllocated } from "./idle-ngu-ressources.js";
-import { advanceWandoos, applyYggQuickActivationV1, idleNguDifficultySpeedDividerV1, normalizeIdleNguState } from "./idle-ngu-etat.js";
+import { advanceWandoos, applyYggQuickActivationV1, idleNguDifficultySpeedDividerV1, nettoyerMobMeilleurButinV1, normalizeIdleNguState } from "./idle-ngu-etat.js";
 import { autoCompleteChallengeV1, challengeHundredLevelsConsume, challengeHundredLevelsRemaining, crediterRecompensesAventure, photoRecompensesAventure, questingEnvV1, questRewardFactorTitansV1, questButterFactorTitansV1, wishLevelV1, wishLevelsMapV1 } from "./idle-ngu-snapshot.js";
 import { achievementMetricsV1, advanceNgusV1, apWithBonusV1, gearPctV1, gearSpecialsV1, hackFxV1, idleAdventureCombatStatsV1, idleNguBonusesLectureV1, nguFxV1 } from "./idle-ngu-bonus.js";
 import { advanceTimeMachine, advanceTrackSystem, barbesTempsPleinV1, crediterOrHorsLigneV1, idleNguTimeMachineGrossGoldPerSecond, tmAbsenceHorsLigneV1 } from "./idle-ngu-pistes.js";
@@ -1543,7 +1543,26 @@ function advanceLateSystems(state, seconds, context, now) {
   const SEUIL_FARM_OFFLINE_SEC = 5 * 60;
   if (seconds >= SEUIL_FARM_OFFLINE_SEC) {
     const idsAvantFarm = idleInventoryIdsV1(state.adventure);
+    /*
+     * Un kill hors ligne vaut un kill en ligne (Norman, 2026-12-02 : « fais comme sur le NGU idle ») : après chaque kill, filtre de butin / Cube / transformation, objet de quête, record d'Or de la Time Machine ;
+     * les kills de zone alimentent aussi le compteur de MacGuffins (comparé avant / après le farm, comme après une action d'Aventure).
+     */
+    const macguffinAvantFarm = macguffinAdventureBeforeV1(state.adventure);
+    const envFarm = inventoryAutoEnvV1(state);
+    const envQuetes = state.systems.questing?.unlocked ? questingEnvV1(state, context) : null;
+    const tmFarm = state.systems.timeMachine?.data;
+    const apresKillFarm = (res, ids, info) => {
+      envFarm.filterZone = String(info.zone || "");
+      idleInventoryProcessNewDropsV1(state.adventure, ids, envFarm);
+      const orKill = Math.max(0, num(res && res.gold, 0));
+      if (orKill > 0 && tmFarm && Math.max(0, int(context.bosses, 0)) >= 30 && orKill > Math.max(0, num(tmFarm.bestGoldThisRun, 0))) {
+        tmFarm.bestGoldThisRun = orKill;
+        tmFarm.bestGoldMob = nettoyerMobMeilleurButinV1({ zone: String(info.zone || ""), boss: info.boss ? 1 : 0, seed: -1, name: String(info.mobName || "") });
+      }
+      if (envQuetes) idleQuestingOnZoneKillV1(state, String(info.zone || ""), envQuetes);
+    };
     const resumeFarm = span("tardif:farmHorsLigne", () => advanceAdventureZoneAutoFarmOfflineV1(state.adventure, Object.assign({}, context, {
+      apresKill: apresKillFarm,
       stats: {
         power: combatAventure.power,
         toughness: combatAventure.toughness,
@@ -1557,6 +1576,7 @@ function advanceLateSystems(state, seconds, context, now) {
       respawnReduction: Math.max(0, Math.min(1, num(idleNguBonusesLectureV1(state).respawnReduction, 0)))
     }), seconds, now));
     idleInventoryProcessNewDropsV1(state.adventure, idsAvantFarm, inventoryAutoEnvV1(state));
+    macguffinAfterAdventureV1(state, macguffinAvantFarm, null, { dropMultiplier: Math.max(0, num(idleNguBonusesLectureV1(state).dropMultiplier, 1)) });
     /*
      * Résumé de CE seul sync (jamais persisté) : lu et retiré par idle-sqlite-runtime.js
      * (construireEtatJoueurSorealIdle_, autoFarmAventureEtat) avant l'écriture de STATS_JSON, pour
