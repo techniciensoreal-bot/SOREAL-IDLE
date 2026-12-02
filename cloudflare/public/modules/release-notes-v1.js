@@ -30,7 +30,8 @@
         date:'2026-12-02',
         groupes:[
           {menu:'aventure', titre:'Aventure', points:[
-            'Hors ligne, l’Aventure se joue comme en ligne : un sac plein n’arrête plus rien (l’objet est perdu, mais les kills, l’Or et l’EXP continuent), le butin suit la durée de ton absence jusqu’à 8 h, chaque ennemi tué compte comme rencontré, et le filtre de butin et les quêtes passent après chaque kill.'
+            'Hors ligne, l’Aventure se joue comme en ligne : un sac plein n’arrête plus rien (l’objet est perdu, mais les kills, l’Or et l’EXP continuent), le butin suit la durée de ton absence jusqu’à 8 h, chaque ennemi tué compte comme rencontré, et le filtre de butin et les quêtes passent après chaque kill.',
+            'Hors ligne, les effets spéciaux de certains ennemis comptent aussi dans le farm d’Aventure : leurs attaques particulières et leur rythme font maintenant perdre de la vie pendant ton absence, comme en jeu, et peuvent te mettre K.O.'
           ]},
           {menu:'sang', titre:'Magie du sang', points:[
             'Le bouton Max de chaque rituel devient Cap : la durée d’un rituel ne change pas d’un niveau à l’autre, donc Cap place seulement la Magie qui l’amène à 50 niveaux par seconde (toute ta Magie libre si elle ne suffit pas), et pas un point de plus.'

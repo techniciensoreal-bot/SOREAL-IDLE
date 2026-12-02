@@ -13,6 +13,7 @@ import { marraineConsigliereV1 } from "./idle-marraine-secrete-v1.js";
 import { nerdMereMortV1 } from "./idle-nerd-secret-v1.js";
 import { glopCompterV1, glopConsommerV1, glopMortParFaimV1 } from "./idle-glop-v1.js";
 import { IDLE_ADVENTURE_MOB_BESTIARY_V1, IDLE_ADVENTURE_MOB_CATALOG_V1, IDLE_ADVENTURE_TITANS, IDLE_ADVENTURE_ZONES } from "./idle-adventure-zones.js";
+import { jouerCombatAvecTypeHorsLigneV1, typeEnnemiAvecEffetHorsLigneV1 } from "./idle-adventure-types-hors-ligne.js";
 import { definitionEquipmentDropAdventureV2, idleAdventureDropChanceV2, idleAdventureMobAttackFactorV1, idleAdventureMobBestiaryEntryV1, idleAdventureMobTypeV1, monsterHpMaxForZoneV1WithMob, playerHpMaxForAdventureV1, rollKill, unlockedZone, versZoneSureV1 } from "./idle-adventure-butin.js";
 import { C, I, MAX, N, UNLOCK_PAR_OBJET_V1, X, unlockMap } from "./idle-adventure-base.js";
 import { add, cube, equip, syncInventorySlotsAdventureV2 } from "./idle-adventure-inventaire.js";
@@ -608,6 +609,19 @@ export function advanceAdventureZoneAutoFarmOfflineV1(s,ctx,seconds,t){
     const coupsPourMourir=perteParCoupEnnemi>0?Math.max(1,Math.ceil((playerHp+.5*playerRegenSec*ennemiIntervalSec)/perteParCoupEnnemi-1e-9)):Infinity;
     const tempsTuerJoueur=Number.isFinite(coupsPourMourir)?(coupsPourMourir+.5)*ennemiIntervalSec:Infinity;
 
+    /* Types d'ennemis (poison, paralysie, explosion, chargeur, rapide, grandisseur) : leurs cycles sont rejoués tour par tour (idle-adventure-types-hors-ligne.js). */
+    const typeMob=idleAdventureMobTypeV1(z,boss,monsterIndex);
+    const simType=Number.isFinite(tempsTuerMonstre)&&typeEnnemiAvecEffetHorsLigneV1(typeMob)
+      ?jouerCombatAvecTypeHorsLigneV1({type:typeMob,puissance:mobPower,degatsCoup:degatsEnnemi,intervalle:ennemiIntervalSec,tempsTuer:tempsTuerMonstre,pv:playerHp,pvMax:playerHpMax,regenSec:playerRegenSec}):null;
+    if(simType&&!simType.repli){
+      if(simType.mort){
+        derniereDefaite={monstre:mobName,zone:String(z.name||z.id||""),boss,ko:true};
+        versZoneSureV1(s,"ko_hors_ligne","Pendant ton absence, "+(mobName||"un ennemi")+" t'a mis K.O. (simulation du farm hors ligne)");
+        break;
+      }
+      elapsed+=simType.tempsKill+RESPAWN_SEC;
+      playerHp=Math.max(0,Math.min(playerHpMax,simType.pv+playerRegenSec*(simType.tempsKill-simType.tDernier+RESPAWN_SEC)));
+    }else{
     if(!Number.isFinite(tempsTuerMonstre)&&!Number.isFinite(tempsTuerJoueur)){
       /* Ni le joueur ni le monstre ne peuvent l'emporter (régén >= dégâts des deux côtés) : farm à l'arrêt, rien de plus à simuler. */
       break;
@@ -619,9 +633,10 @@ export function advanceAdventureZoneAutoFarmOfflineV1(s,ctx,seconds,t){
       break;
     }
 
-    elapsed+=tempsTuerMonstre+RESPAWN_SEC;
-    const coupsRecus=tempsTuerMonstre<1.5*ennemiIntervalSec?0:Math.floor((tempsTuerMonstre-1.5*ennemiIntervalSec)/ennemiIntervalSec+1e-9)+1;
-    playerHp=Math.max(0,Math.min(playerHpMax,playerHp-coupsRecus*degatsEnnemi+playerRegenSec*(tempsTuerMonstre+RESPAWN_SEC)));
+        elapsed+=tempsTuerMonstre+RESPAWN_SEC;
+        const coupsRecus=tempsTuerMonstre<1.5*ennemiIntervalSec?0:Math.floor((tempsTuerMonstre-1.5*ennemiIntervalSec)/ennemiIntervalSec+1e-9)+1;
+        playerHp=Math.max(0,Math.min(playerHpMax,playerHp-coupsRecus*degatsEnnemi+playerRegenSec*(tempsTuerMonstre+RESPAWN_SEC)));
+    }
 
     /* Rencontre comptée comme dans startZoneFight (Collection : « rencontre(s) » et découverte de chaque ennemi). */
     if(boss)s.zone.bossEncounters[z.id]=(s.zone.bossEncounters[z.id]||0)+1;

@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Hors ligne, l’Aventure se joue comme en ligne : un sac plein n’arrête plus rien (l’objet est perdu, mais les kills, l’Or et l’EXP continuent), le butin suit la durée de ton absence jusqu’à 8 h, chaque ennemi tué compte comme rencontré, et le filtre de butin et les quêtes passent après chaque kill."
+    "Hors ligne, les effets spéciaux de certains ennemis comptent aussi dans le farm d’Aventure : leurs attaques particulières et leur rythme font maintenant perdre de la vie pendant ton absence, comme en jeu, et peuvent te mettre K.O."
   ] };
 })();
