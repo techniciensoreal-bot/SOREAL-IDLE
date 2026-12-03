@@ -168,6 +168,12 @@ function css(){
     '#'+ID+' .tcv-scene{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}',
     '#'+ID+' .tcv-halo{position:absolute;inset:6% 12%;border-radius:50%;background:radial-gradient(circle,var(--tcv-c,#ff5a14),transparent 68%);opacity:.38;filter:blur(10px);animation:tcvRespire 3.2s ease-in-out infinite alternate}',
     '#'+ID+' .tcv-titan{position:relative;height:100%;width:auto;max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 6px 0 rgba(0,0,0,.8)) drop-shadow(0 0 22px var(--tcv-c,#ff5a14));animation:tcvRespire 3.2s ease-in-out infinite alternate}',
+    /* la BULLE de Walderp (Norman, 2026-12-03 : « ajoute la grande bulle au-dessus de Walderp ») : son ordre en grand, tant qu'il attend la réponse ; même style avec ou sans « WALDERP SAYS » (c'est au joueur de lire) */
+    '#'+ID+' .tcv-bulle{position:absolute;left:50%;top:2px;transform:translateX(-50%);z-index:3;box-sizing:border-box;width:max-content;max-width:calc(100% - 8px);padding:10px 18px;border:4px solid #000;border-radius:22px;background:#fffdf2;color:#17090c;text-align:center;font:400 clamp(24px,5.6vw,40px)/1.12 Bangers,"Comic Sans MS",cursive;letter-spacing:.05em;text-wrap:balance;box-shadow:5px 5px 0 rgba(0,0,0,.6);pointer-events:none;animation:tcvBulle .22s cubic-bezier(.3,1.6,.5,1)}',
+    '#'+ID+' .tcv-bulle::before,#'+ID+' .tcv-bulle::after{content:"";position:absolute;left:50%;top:100%;border-style:solid;border-color:#000 transparent transparent;border-width:22px 16px 0;transform:translateX(-50%)}',
+    '#'+ID+' .tcv-bulle::after{border-top-color:#fffdf2;border-width:15px 11px 0}',
+    '#'+ID+' .tcv-bulle[hidden],#'+ID+'.tcv-adieu .tcv-bulle{display:none}',
+    '@keyframes tcvBulle{from{transform:translateX(-50%) scale(.5);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}',
     '#'+ID+' .tcv-emoji{position:relative;font-size:min(34vh,200px);line-height:1}',
     /* barres de vie : titan en haut, joueur dessous, même cadre métallique */
     '#'+ID+' .tcv-barres{flex:0 0 auto;display:grid;gap:6px}',
@@ -208,7 +214,7 @@ function css(){
     '#'+ID+' .tcv-fuir{padding:8px 22px;border:3px solid #000;border-radius:12px;font:inherit;font-weight:1000;letter-spacing:.06em;text-transform:uppercase;font-size:13px;color:#fff;background:linear-gradient(180deg,#6b6f7a,#33363f);box-shadow:3px 3px 0 #000;cursor:pointer}',
     '#'+ID+' .tcv-fuir:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}',
     '@keyframes tcvRespire{from{transform:scale(1)}to{transform:scale(1.025)}}',
-    '@media (prefers-reduced-motion:reduce){#'+ID+' .tcv-halo,#'+ID+' .tcv-titan{animation:none}}',
+    '@media (prefers-reduced-motion:reduce){#'+ID+' .tcv-halo,#'+ID+' .tcv-titan,#'+ID+' .tcv-bulle{animation:none}}',
     'body.tcv-actif{overflow:hidden}',
     /* la page ne défile plus pendant le combat : elle est alignée une fois pour toutes sous les boutons Aventure / Titans */
     'html.tcv-actif{overflow:hidden!important}',
@@ -268,7 +274,7 @@ function construire(f){
     '<div class="tcv-etats" id="ttnCombatEtatsV1"></div>'+
     '<div class="tcv-corps"><div class="tcv-scene"><div class="tcv-halo"></div>'+
       '<img id="sorealIdleAdventureSceneMobV1" class="tcv-titan" alt="'+h(f.mobName||'Titan')+'" src="'+h(urlImage(f))+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">'+
-      '<span class="tcv-emoji" style="display:none">👹</span></div>'+
+      '<span class="tcv-emoji" style="display:none">👹</span><div id="ttnWalderpBulleV1" class="tcv-bulle" role="status" hidden></div></div>'+
     '<div class="tcv-barres">'+
       '<div class="tcv-ligne"><span class="tcv-ico">👹</span><div class="tcv-barre"><div id="sorealIdleAdventureFightBarV1" class="soreal-idle-bossbar-v7" style="width:100%"></div><div id="sorealIdleAdventureFightPvV1" class="tcv-pv"></div></div></div>'+
       '<div class="tcv-ligne"><span class="tcv-ico">🧙</span><div class="tcv-barre joueur"><div id="sorealIdleAdventureJoueurBarV1" class="soreal-idle-playerbar-v15" style="width:100%"></div><div class="soreal-idle-adventure-player-pv-label-v1 tcv-pv"></div></div></div>'+
@@ -299,6 +305,25 @@ function etats(f){
   if(e.genou)out.push('<span class="tcv-etat mal">🦵 Capacités ralenties ×3</span>');
   if(e.bouclierCoups>0)out.push('<span class="tcv-etat">🛡️ Bouclier : '+e.bouclierCoups+' coup(s) annulé(s)</span>');
   return out.join('');
+}
+
+/*
+ * L'ordre de Walderp (t5) en attente de réponse, en français (les noms sont ceux des boutons d'attaque) ; en anglais, le traducteur donne la phrase du jeu (Norman, 2026-12-03 : « il faut en français et en anglais »).
+ * Disparaît dès la bonne réponse, l'explosion ou la fin du combat. Consignes 3 à 6 : celles du jeu (journal-jeu-v1.js).
+ */
+var ORDRES_WALDERP={3:'NORMALE',4:'FORTE',5:'PERÇANTE',6:'ULTIME'};
+function ordreWalderp(f){
+  if(!f||String(f.titanId)!=='t5')return '';
+  var e=typeof window.__titanEtatCombatIdleV1__==='function'?window.__titanEtatCombatIdleV1__():null;
+  if(!e||!e.boucle||!ORDRES_WALDERP[e.consigne])return '';
+  return (e.dit?'WALDERP DIT : ':'')+'FRAPPE-MOI AVEC UNE ATTAQUE '+ORDRES_WALDERP[e.consigne];
+}
+function bulleWalderp(f){
+  var el=document.getElementById('ttnWalderpBulleV1');
+  if(!el)return;
+  var t=ordreWalderp(f);
+  if(el.__t===t)return;
+  el.__t=t;el.textContent=t;el.hidden=!t;
 }
 
 /* L'écran se pose sous les boutons Aventure / Titans de la page (le vrai élément, pas une copie) : ils restent identiques d'un menu à l'autre et cliquables. */
@@ -352,6 +377,7 @@ function afficher(f){
   document.documentElement.classList.add('tcv-actif');
   poserHaut(premiere);
   croissanceTitan(f);
+  bulleWalderp(f);
   if(premiere)finirAnnonce();
   var zone=document.getElementById('ttnCombatEtatsV1');
   if(zone){var t=etats(f);if(zone.__t!==t){zone.__t=t;zone.innerHTML=t;}}
@@ -495,5 +521,5 @@ function quitter(){
 
 if(typeof setInterval==='function')verrou=setInterval(suivre,250);
 
-window.__SOREAL_IDLE_TITAN_ECRAN_V1__={annoncer:annoncer,annulerAnnonce:function(){retirerAnnonce(true);},finirAnnonce:finirAnnonce,jouerAdieu:jouerAdieu,echelleTitan:echelleTitan,suivre:suivre,actif:function(){var el=document.getElementById(ID);return Boolean(el&&!el.hidden);},quitter:quitter,journal:basculerJournal,combat:combat,simuler:function(f){faux=f||null;suivre();},etats:etats,construire:construire};
+window.__SOREAL_IDLE_TITAN_ECRAN_V1__={annoncer:annoncer,annulerAnnonce:function(){retirerAnnonce(true);},finirAnnonce:finirAnnonce,jouerAdieu:jouerAdieu,echelleTitan:echelleTitan,suivre:suivre,actif:function(){var el=document.getElementById(ID);return Boolean(el&&!el.hidden);},quitter:quitter,journal:basculerJournal,combat:combat,simuler:function(f){faux=f||null;suivre();},etats:etats,ordreWalderp:ordreWalderp,construire:construire};
 })();

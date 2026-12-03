@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aperçu : la bulle de Walderp</title>
+<link rel="stylesheet" href="/cloudflare/public/fonts/fonts.css">
+<style>
+  body{margin:0;background:#0f1520;color:#e8eefb;font:15px/1.4 system-ui,sans-serif}
+  .soreal-idle-bascule-aventure-v1{display:flex;gap:8px;flex-wrap:wrap;padding:10px}
+  button.o{font:inherit;color:#e8eefb;background:#22344d;border:1px solid #3c5578;border-radius:8px;padding:10px 14px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="soreal-idle-page-root-v28" data-menu="aventure">
+  <div class="soreal-idle-bascule-aventure-v1">
+    <button class="o" id="dit">▶ Avec « Walderp says »</button>
+    <button class="o" id="sans">▶ Sans « Walderp says »</button>
+    <button class="o" id="ok">✔ Réponse donnée</button>
+    <button class="o" id="langue">🌐 Français / English</button>
+  </div>
+</div>
+<script src="/cloudflare/public/modules/traduction-anglais-v1.js"></script>
+<script>
+  var etat={boucle:false,dit:false,consigne:0,gc:0,attaques:0};
+  window.__titanEtatCombatIdleV1__=function(){return etat;};
+</script>
+<script src="/cloudflare/public/modules/titans-combat-ecran-v1.js"></script>
+<script>
+(function(){
+  var E=window.__SOREAL_IDLE_TITAN_ECRAN_V1__;
+  /* l'écran ne se dessine pas tant que le volet est caché */
+  if(document.hidden){document.addEventListener('visibilitychange',function(){if(!document.hidden)location.reload();},{once:true});return;}
+  E.simuler({active:true,titanId:'t5',titanForm:0,mobName:'Walderp',monsterHp:100,monsterHpMax:100});
+  var img=document.getElementById('sorealIdleAdventureSceneMobV1');
+  img.onerror=null;img.style.display='';img.nextElementSibling.style.display='none';img.src='/desktop/medias/idle/Titans/Titan_WalderpFull.png';
+  function ordre(dit,consigne){etat.boucle=false;E.suivre();etat={boucle:true,dit:dit,consigne:consigne,gc:0,attaques:0};E.suivre();}
+  var n=0;
+  document.getElementById('dit').onclick=function(){ordre(true,[4,3,5,6][n++%4]);};
+  document.getElementById('sans').onclick=function(){ordre(false,[6,4,3,5][n++%4]);};
+  document.getElementById('ok').onclick=function(){etat.boucle=false;etat.consigne=0;E.suivre();};
+  document.getElementById('langue').onclick=function(){
+    var l=localStorage.getItem('soreal_idle_langue_v1')==='en'?'fr':'en';
+    localStorage.setItem('soreal_idle_langue_v1',l);window.__SOREAL_IDLE_LANGUE_CHANGEE_V1__(l);
+  };
+  ordre(true,4);
+})();
+</script>
+</body>
+</html>

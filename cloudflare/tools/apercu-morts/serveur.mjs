@@ -32,8 +32,9 @@ http.createServer((req, res) => {
     res.writeHead(200, { "content-type": "application/json" });
     return res.end(JSON.stringify(liste.map((f) => "/desktop/medias/idle/bosses/" + f)));
   }
-  const chemin = path.normalize(path.join(DEPOT, decodeURIComponent(url.pathname)));
-  const permis = chemin.startsWith(path.join(DEPOT, "cloudflare") + path.sep) || chemin.startsWith(DOSSIER_PORTRAITS + path.sep) || chemin.startsWith(DOSSIER_BOSS + path.sep);
+  const demande = (url.pathname.startsWith("/fonts/") || url.pathname.startsWith("/modules/")) ? "/cloudflare/public" + url.pathname : url.pathname;
+  const chemin = path.normalize(path.join(DEPOT, decodeURIComponent(demande)));
+  const permis = chemin.startsWith(path.join(DEPOT, "cloudflare") + path.sep) || chemin.startsWith(DOSSIER_PORTRAITS + path.sep) || chemin.startsWith(DOSSIER_BOSS + path.sep) || chemin.startsWith(path.join(DEPOT, "desktop", "medias", "idle", "Titans") + path.sep);
   if (!permis || !fs.existsSync(chemin) || !fs.statSync(chemin).isFile()) { res.writeHead(404); return res.end("introuvable"); }
   res.writeHead(200, { "content-type": TYPES[path.extname(chemin).toLowerCase()] || "application/octet-stream", "cache-control": "no-store" });
   fs.createReadStream(chemin).pipe(res);
