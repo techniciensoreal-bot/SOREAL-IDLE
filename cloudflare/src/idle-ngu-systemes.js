@@ -591,7 +591,7 @@ export function useYggFruit(state,fruitId,mode="eat",options={}){
       if(!tower.data||typeof tower.data!=="object")tower.data={};
       tower.data.ppProgress=Math.max(0,num(tower.data.ppProgress,0))+progress;
       const entiers=Math.floor(tower.data.ppProgress/1e6);
-      if(entiers>0){tower.data.ppProgress-=entiers*1e6;state.currencies.pp+=entiers;}
+      if(entiers>0){tower.data.ppProgress-=entiers*1e6;state.currencies.pp+=entiers;tower.data.lifetimePp=Math.max(0,num(tower.data.lifetimePp,0))+entiers;} /* fruit : addProgress du jeu, compté dans « PP gagnés au total » */
       result.pp=entiers;
       result.ppProgress=progress;
     }else if(def.effect==="macguffinAlpha"||def.effect==="macguffinBeta"){
@@ -959,7 +959,7 @@ function towerBoostStrengthV1(tier) {
   return 10000;
 }
 
-function towerMilestonePpV1(floor) {
+export function towerMilestonePpV1(floor) {
   if (floor <= 0 || floor % 10 !== 0) return 0;
   return floor % 100 === 0 ? floor / 10 : 1 + Math.floor(floor / 100);
 }

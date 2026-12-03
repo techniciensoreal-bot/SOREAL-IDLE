@@ -1625,6 +1625,8 @@ export function crediterRecompensesAventure(state, avant) {
     if (entiers > 0) {
       tower.data.ppProgress -= entiers * 1e6;
       state.currencies.pp += entiers;
+      /* titans : addProgress du jeu, compté dans « PP gagnés au total » */
+      tower.data.lifetimePp = Math.max(0, num(tower.data.lifetimePp, 0)) + entiers;
     }
   }
 }

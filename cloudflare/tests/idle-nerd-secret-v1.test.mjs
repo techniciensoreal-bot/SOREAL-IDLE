@@ -123,7 +123,7 @@ assert.deepEqual(comba.IDLE_TITAN_COMBAT_V1.nerdmom.variantes[""], { hp: 6e15, p
 /* 7. migration : les parties qui avaient l'accès au Nerd le gardent */
 {
   const M = migr.MIGRATIONS.find((m) => m.nom === "nerd-secret-v59");
-  assert.ok(M && M.de === 58 && M.vers === 59 && migr.ETAT_VERSION_COURANTE === 59);
+  assert.ok(M && M.de === 58 && M.vers === 59 && migr.ETAT_VERSION_COURANTE >= 59);
   const etat = (extra) => Object.assign({ version: prog.IDLE_NGU_META_VERSION, saveSchema: prog.IDLE_NGU_SAVE_SCHEMA, adventure: { unlockFlags: {}, titans: {} }, records: {}, etatVersion: 58 }, extra);
   const joue = (e, jeu) => migr.appliquerMigrationV1(M, e, { jeu: jeu || {} });
   const f = (e) => e.adventure.unlockFlags;

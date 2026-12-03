@@ -27,11 +27,12 @@ import { chaineSkinsNormaliseeV1 } from "./idle-daycare-skins-v1.js";
 import { chainePortraitsNormaliseeV1 } from "./idle-portraits-v1.js";
 import { normalizeIdleCardBonusesV1 } from "./idle-cards-v1.js";
 import { IDLE_SELLOUT_SHOP_CATALOG_V1, createSelloutEffectsV1 } from "./idle-sellout-shop-v1.js";
-import { createTrollStateV1, normaliserR3NomV1 } from "./idle-ngu-systemes.js";
+import { createTrollStateV1, normaliserR3NomV1, towerMilestonePpV1 } from "./idle-ngu-systemes.js";
+import { IDLE_PERKS_CATALOG_V1 } from "./idle-perks-v1.js";
 import { externalResourceAllocation, totalAllocated } from "./idle-ngu-ressources.js";
 import { baseState, normalizeResource } from "./idle-ngu-etat.js";
 
-export const ETAT_VERSION_COURANTE = 59;
+export const ETAT_VERSION_COURANTE = 60;
 
 function migrateLegacyTrackV47_(target, raw) {
   if (!target || !raw || typeof raw !== "object") return;
@@ -436,6 +437,33 @@ export const MIGRATIONS = Object.freeze([
         adv.unlockFlags.titan7Unlocked = true;
         adv.unlockFlags.titan7questComplete = true;
       }
+      return etat;
+    }
+  }),
+  Object.freeze({
+    de: 59, vers: 60, nom: "pp-gagnes-au-total-v60", phase: "normalise",
+    /*
+     * « PP gagnés au total » (Norman, 2026-12-03 : « il ne prend pas en compte ceux avant la mise à jour ; en regardant ce qu'un joueur a acheté et en comptabilisant les prix, tu dois pouvoir trouver le compte juste »).
+     * Le total du jeu (ITOPOD.lifetimePoints) ne monte que par ItopodPerkController::addProgress (tour, titans, Fruit of Perk Points) : ni les PP de premier record d'étage (awardHighestLevelPP), ni les PP achetés en AP.
+     * Reconstitution : PP en poche + prix des atouts achetés − PP des records jusqu'à l'étage le plus haut − PP achetés à la boutique. Jamais en dessous de ce qui était déjà compté.
+     */
+    appliquer(etat) {
+      const tour = etat && etat.systems && etat.systems.tower;
+      if (!estObjet(tour) || !estObjet(tour.data)) return etat;
+      const niveaux = etat.systems.perks?.data?.levels || {};
+      let depense = 0;
+      for (const atout of IDLE_PERKS_CATALOG_V1) {
+        depense += Math.min(atout.cap, Math.max(0, int(niveaux[atout.id], 0))) * Math.max(1, Math.floor(atout.cost));
+      }
+      let records = 0;
+      for (let etage = 10; etage <= int(tour.data.highestFloor, 0); etage += 10) records += towerMilestonePpV1(etage);
+      const achats = etat.selloutShop?.purchases || {};
+      let achetes = 0;
+      for (const article of IDLE_SELLOUT_SHOP_CATALOG_V1) {
+        if (article.grant?.currency === "pp") achetes += article.grant.amount * Math.max(0, int(achats[article.id], 0));
+      }
+      const total = Math.floor(Math.max(0, num(etat.currencies?.pp, 0)) + depense - records - achetes);
+      if (total > Math.max(0, num(tour.data.lifetimePp, 0))) tour.data.lifetimePp = total;
       return etat;
     }
   })
