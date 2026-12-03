@@ -63,7 +63,7 @@ export function monde({ ligneServeur, idb = null, sansMinuterie = false, echelle
       return r;
     }
   };
-  const exp = { ok: true, user: { email: "n@x" }, serveurAt: 5000, joueurs: { index: 2, ligne: JSON.stringify(ligneServeur || ligne(0, 1000)) }, feuilles: [], textes: [] };
+  const exp = mondeApi.exp = { ok: true, user: { email: "n@x" }, serveurAt: 5000, joueurs: { index: 2, ligne: JSON.stringify(ligneServeur || ligne(0, 1000)) }, feuilles: [], textes: [] };
   const fetch = async (url, opt) => {
     if (String(url).indexOf("/api/v1/local/export") === 0) return { ok: true, json: async () => exp };
     if (String(url).indexOf("/api/v1/local/push") === 0) {

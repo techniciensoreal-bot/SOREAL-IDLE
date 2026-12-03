@@ -104,6 +104,65 @@
     copieEnAttente=false;
     return true;
   }
+  /*
+   * DEUX APPAREILS (Norman, 2026-12-03 : un collègue entre son PC et son téléphone ; « lui proposer les 2 sauvegardes et qu'il choisisse »). La copie de l'appareil retient de quelle progression du serveur elle descend (base) et si des actions n'y sont pas
+   * encore envoyées (actions). Si un AUTRE appareil a écrit depuis, la date ne décide plus (un onglet resté ouvert date sa vieille partie de « maintenant » en se fermant) : sans action inédite le serveur est repris, sinon le joueur choisit.
+   * La partie non retenue n'est jamais détruite. « baseServeur » = progression du serveur dont descend la partie de cette page ; « joue » = actions pas encore reçues ; « choixAEnvoyer » = le joueur a choisi la partie de l'appareil.
+   */
+  let baseServeur=0,joue=false,choixAEnvoyer=false;
+  const OPS_SANS_ENJEU={obtenirEtatSorealIdle:1,synchroniserSorealIdle:1,obtenirEtatBoutiqueSorealIdle:1,battementSorealIdle:1,marquerVusSorealIdle:1,enregistrerClicsSorealIdle:1};
+  function statsDe(cells){
+    let o={};try{o=JSON.parse(cells[37])||{};}catch(_){}
+    const r=(o.metaNgu&&o.metaNgu.records)||{};
+    return{record:Number(r.highestBoss)||0,temps:Number(r.playSeconds)||0,renaissances:Number(cells[24])||0,boss:Number(cells[14])||0};
+  }
+  function differentes(a,b){const x=statsDe(a),y=statsDe(b);return x.renaissances!==y.renaissances||x.boss!==y.boss||x.record!==y.record;}
+  /* "appareil" | "serveur" | "" (pas de doute : la règle habituelle s'applique) | "demander" */
+  function departager(rec,exp,srv,refServeurMs){
+    if(rec.choix===true)return "appareil";
+    const base=Number(rec.base)||0,srvAt=Number(exp.progressionAt)||0,auteur=String(exp.progressionAppareil||"");
+    if(base>0){
+      if(!(srvAt>0)||srvAt===base||auteur===rec.appareil)return "";
+      if(auteur==="__restauration__")return "serveur";
+      return rec.actions===true?"demander":"serveur";
+    }
+    /* Copie écrite avant cette version (sans base) : on ne demande que si elle allait gagner ET que les deux parties diffèrent. */
+    return enMs(rec.cells[15])>refServeurMs&&differentes(rec.cells,srv)?"demander":"";
+  }
+  function duree(sec){const m=Math.floor((Number(sec)||0)/60),h=Math.floor(m/60),j=Math.floor(h/24);return j?j+" j "+(h%24)+" h":h?h+" h "+(m%60)+" min":m+" min";}
+  function element(balise,style,texte){const e=document.createElement(balise);if(style)e.style.cssText=style;if(texte)e.textContent=texte;return e;}
+  /* Écran de choix : montré avant le démarrage du moteur, rien ne tourne tant que le joueur n'a pas répondu. */
+  function demanderChoix(rec,srv,srvAt){
+    return new Promise(function(ok){
+      const fond=element("div","position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;overflow:auto;background:rgba(5,8,18,.96);padding:16px;font-family:inherit");
+      fond.id="sorealIdleChoixSauvegardeV1";fond.setAttribute("data-morph-garder","");
+      const boite=element("div","max-width:560px;width:100%;margin:auto;color:#e8ecfa;text-align:center");
+      boite.appendChild(element("div","font-size:21px;font-weight:700;margin-bottom:8px","Deux parties différentes"));
+      boite.appendChild(element("div","font-size:14px;color:#aab3d1;margin-bottom:14px","Cet appareil et un autre ont joué chacun de leur côté. Choisis la partie à garder."));
+      const rangee=element("div","display:flex;flex-wrap:wrap;gap:12px;justify-content:center");
+      [["appareil","Cet appareil",rec.cells,Number(rec.at)||enMs(rec.cells[15])],["serveur","L’autre appareil",srv,srvAt]].forEach(function(d){
+        const s=statsDe(d[2]),carte=element("div","flex:1 1 220px;background:#12182b;border:1px solid #3b4670;border-radius:14px;padding:14px");
+        carte.appendChild(element("div","font-size:17px;font-weight:700;margin-bottom:8px",d[1]));
+        [["Dernière activité",d[3]>0?new Date(d[3]).toLocaleString(langueTextes()==="en"?"en-GB":"fr-FR"):"?"],["Record de boss",String(s.record||s.boss)],["Boss vaincus",String(s.boss)],["Renaissances",String(s.renaissances)],["Temps de jeu",duree(s.temps)]].forEach(function(l){
+          const li=element("div","display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:2px 0");
+          li.appendChild(element("span","color:#aab3d1",l[0]));li.appendChild(element("strong","",l[1]));
+          carte.appendChild(li);
+        });
+        const b=element("button","margin-top:10px;width:100%;font:inherit;font-size:15px;font-weight:700;padding:10px;border-radius:10px;border:0;background:#4f7cff;color:#fff;cursor:pointer","Garder cette partie");
+        b.type="button";b.setAttribute("data-choix",d[0]);
+        b.addEventListener("click",function(){try{fond.remove();}catch(_){}ok(d[0]);});
+        carte.appendChild(b);rangee.appendChild(carte);
+      });
+      boite.appendChild(rangee);
+      boite.appendChild(element("div","font-size:12px;color:#8b93ab;margin-top:12px","L’autre partie est gardée de côté pendant 30 jours."));
+      fond.appendChild(boite);
+      document.body.appendChild(fond);
+    });
+  }
+  /* La partie de l'appareil, remplacée par choix, part aussi au serveur comme sauvegarde SEULE (30 jours, jamais appliquée). Échec : la copie locale écartée reste. */
+  async function garderSurServeur(cells){
+    try{await avecDelai(fetch("/api/v1/local/push",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+session},body:JSON.stringify({cells:cells,flux:[],gains:[],appareil:appareil,sauvegardeSeule:true})}),DELAI_ENVOI_MS,"SAUVEGARDE_LENTE");}catch(_){}
+  }
   async function copiesEcartees(){
     const out=[];
     for(const suffixe of ["",  "-1","-2"]){const c=await kv("lire",cleSauve+":ecartee"+suffixe);if(c&&Array.isArray(c.cells))out.push(c);}
@@ -116,8 +175,10 @@
     if(!worker||!cleSauve||!vivant)return false;
     try{
       if(copieEnAttente&&!(await resoudreCopie()))return false;
+      /* Appareil dépossédé et sans rien d'inédit : ne rien écrire, cette partie n'a plus rien à apporter (elle écraserait celle d'un autre onglet). */
+      if(conflit&&!joue)return false;
       const s=await parler({type:"sortant",vider:false});
-      if(s&&s.cells)return Boolean(await kv("ecrire",cleSauve,{cells:s.cells,flux:s.flux,gains:s.gains,at:Date.now()}));
+      if(s&&s.cells)return Boolean(await kv("ecrire",cleSauve,{cells:s.cells,flux:s.flux,gains:s.gains,at:Date.now(),base:baseServeur,appareil:appareil,actions:joue,choix:choixAEnvoyer}));
     }catch(_){}
     return false;
   }
@@ -244,6 +305,7 @@
     /* Préférences du compte appliquées AVANT de démarrer le moteur : si un autre appareil en a changé, la page se recharge tout de suite (la 1re réception ne vient qu'après le démarrage complet, qui était alors perdu). */
     try{const P=window.__SOREAL_IDLE_PREFS_V1__;if(P&&exp.uiPrefsCompte&&typeof P.appliquer==="function")P.appliquer({nom:exp.uiPrefsCompte.nom,systemes:{uiPrefs:exp.uiPrefsCompte.prefs}});}catch(_){}
     cleSauve="etat:"+String((exp.user&&(exp.joueurs&&exp.joueurs.index!=null?exp.joueurs.index:"")))+":"+String(exp.user&&(exp.user.email||""));
+    baseServeur=horsLigne?0:Number(exp&&exp.progressionAt)||0;
     const rec=await kv("lire",cleSauve);
     if(rec===null)copieEnAttente=true;   /* lecture en échec : on ne sait pas s'il y a une copie, on n'y touche pas */
     else if(rec&&Array.isArray(rec.cells)){
@@ -254,7 +316,15 @@
       let statsIllisible=false;if(typeof rec.cells[37]==='string'&&rec.cells[37]!==''){try{const so=JSON.parse(rec.cells[37]);statsIllisible=!(so&&typeof so==='object'&&!Array.isArray(so));}catch(_){statsIllisible=true;}}   /* audit 2026-11-14 : une copie dont le « Stats JSON » est tronqué (quota plein, fermeture brutale) ne remplace jamais la partie du serveur : mise de côté comme une copie en retard */
       /* Audit Fight Boss (2026-11-27, S1) : une copie issue d'un vieil export garde une date « fraîche » (jeu hors ligne) mais son record de boss (records.highestBoss, jamais remis à 0 par un Rebirth ni un défi) est plus bas que celui du serveur : c'est une vieille copie, elle ne remplace pas la partie (mise de côté, jamais détruite). */
       const copieEnRetard=statsIllisible||Number(rec.cells[24])<Number(srv[24])||recordBossPlusBas(rec.cells[37],srv[37]);
-      if(!copieEnRetard&&enMs(rec.cells[15])>refServeurMs){
+      let verdict=horsLigne||statsIllisible?"":departager(rec,exp,srv,refServeurMs);
+      if(verdict==="demander"){
+        verdict=await demanderChoix(rec,srv,refServeurMs);
+        if(verdict==="appareil")choixAEnvoyer=true;
+        else await garderSurServeur(rec.cells);
+      }else if(verdict==="appareil")choixAEnvoyer=true;
+      if(horsLigne)baseServeur=Number(rec.base)||0;
+      if(verdict==="appareil"||(verdict===""&&!copieEnRetard&&enMs(rec.cells[15])>refServeurMs)){
+        joue=choixAEnvoyer||rec.actions===true;
         const fusion=rec.cells.slice();
         [0,1,17,18,19].forEach(function(c){fusion[c]=srv[c];});
         exp.joueurs.ligne=JSON.stringify(fusion);
@@ -266,7 +336,7 @@
         else copieEnAttente=true;   /* mise de côté non confirmée : la copie d'origine reste en place */
       }
     }
-    worker=new Worker("/moteur-local-worker-v1.js?v=e81759722e");
+    worker=new Worker("/moteur-local-worker-v1.js?v=1b2827b325");
     worker.onmessage=function(ev){
       const m=ev.data||{},a=attentes.get(m.id);
       if(!a)return;
@@ -288,6 +358,7 @@
       throw e;
     }
     vivant=true;
+    if(choixAEnvoyer)setTimeout(function(){envoyer(false,true);},0);
     if(horsLigne)afficherBandeauSauvegarde("horsligne");   /* démarré sur le dernier export gardé, pas sur la partie du serveur */
     try{if(window.__SOREAL_IDLE_CHARGEMENT_ETAPE_V1__)window.__SOREAL_IDLE_CHARGEMENT_ETAPE_V1__(80);}catch(_e){}
     /* Chronométrage par phase du moteur : demandé seulement à l'administrateur (journal de fluidité). Réessayé quelques fois : le statut d'administrateur n'est connu qu'après les premières réponses. */
@@ -369,6 +440,7 @@
       const dernierN=function(l){let m=0;(l||[]).forEach(function(e){if(e&&e.n>m)m=e.n;});return m;};
       const envoyes={flux:sortant.flux||[],gains:sortant.gains||[]};
       sortant.appareil=appareil;sortant.depuis=depuis;sortant.rev=revEnvoyee;
+      if(choixAEnvoyer)sortant.choixAppareil=true;
       if(importPartieEnCours)sortant.importPartie=true;
       sale=false;
       /* Délai : un envoi qui ne répond jamais bloquait tous les suivants (enVol restait vrai) ; abandonné, la progression repart à l'envoi suivant (audit anti-rollback S7, 2026-10-21). */
@@ -399,6 +471,9 @@
       }
       else{
         revAcquittee=Math.max(revAcquittee,revEnvoyee);refus=0;retirerRefusDurable();retirerBandeauSauvegarde();
+        if(Number(reponse.progressionAt)>0)baseServeur=Number(reponse.progressionAt);
+        if(sortant.choixAppareil)choixAEnvoyer=false;
+        if(rev===revEnvoyee)joue=false;
         if(!sale&&rev===revEnvoyee&&!copieEnAttente)await kv("effacer",cleSauve);
       }   /* écriture confirmée ET aucune action depuis : la copie de l'appareil n'a plus d'utilité */
     }catch(_){sale=true;}
@@ -438,6 +513,7 @@
     const r=await executerAppel({type:"appel",ecart:ecartServeur(),operation:operation,args:args,catalogHashes:catalogHashes,langue:langue});
     if(operation==="synchroniserSorealIdle")passif=true;
     else if(operation!=="obtenirEtatSorealIdle"&&operation!=="obtenirEtatBoutiqueSorealIdle"){sale=true;rev+=1;}
+    if(!OPS_SANS_ENJEU[operation]&&!conflit)joue=true;
     if(sale)programmerSauvegarde();
     return r;
   }

@@ -67,18 +67,20 @@ export function lireAlertesLocalesV1(coord) {
  */
 function assurerProgression(coord) {
   coord.sql.exec("CREATE TABLE IF NOT EXISTS idle_local_progression(email TEXT PRIMARY KEY, at INTEGER NOT NULL)");
+  /* Qui a écrit cette progression (colonne ajoutée le 2026-12-03 : un appareil ne doit pas confondre sa propre écriture avec celle d'un autre). */
+  if (!coord.sqlAll("PRAGMA table_info(idle_local_progression)").some((c) => c.name === "appareil")) coord.sql.exec("ALTER TABLE idle_local_progression ADD COLUMN appareil TEXT NOT NULL DEFAULT ''");
 }
-function noterProgression(coord, email, at) {
+function noterProgression(coord, email, at, appareil = "") {
   if (!email || !Number.isFinite(at)) return;
   assurerProgression(coord);
-  coord.sql.exec("INSERT OR REPLACE INTO idle_local_progression(email,at) VALUES(?,?)", email, Math.round(at));
+  coord.sql.exec("INSERT OR REPLACE INTO idle_local_progression(email,at,appareil) VALUES(?,?,?)", email, Math.round(at), sv(appareil).slice(0, 64));
 }
 function lireProgression(coord, email) {
   try {
     assurerProgression(coord);
-    const r = coord.sqlAll("SELECT at FROM idle_local_progression WHERE email=?", email)[0];
-    return r && Number.isFinite(Number(r.at)) ? Number(r.at) : 0;
-  } catch (_) { return 0; }
+    const r = coord.sqlAll("SELECT at,appareil FROM idle_local_progression WHERE email=?", email)[0];
+    return r && Number.isFinite(Number(r.at)) ? { at: Number(r.at), appareil: sv(r.appareil) } : { at: 0, appareil: "" };
+  } catch (_) { return { at: 0, appareil: "" }; }
 }
 
 /*
@@ -203,7 +205,7 @@ export function restaurerSauvegardeLocaleV1(coord, email, id) {
   for (const c of COLS_DU_SERVEUR) cells[c] = serveur[c];
   cells[COL_DERNIERE_SYNCHRO] = new Date(maintenant).toISOString();
   coord.sql.exec("UPDATE idle_catalog SET row_json=?,updated_at=? WHERE sheet_name='JOUEURS' AND row_index=?", JSON.stringify(cells), maintenant, index);
-  noterProgression(coord, mail, maintenant);
+  noterProgression(coord, mail, maintenant, "__restauration__");
   revendiquer(coord, mail, "__restauration__", maintenant);   // tout appareil en cours de jeu reçoit « partie reprise ailleurs »
   return { ok: true, index, restauree: Number(id) };
 }
@@ -243,7 +245,7 @@ export function noterActionServeurV1(coord, user, operation) {
   const mail = emailsDe(effectif(user))[0] || "";
   if (!mail) return false;
   revendiquer(coord, mail, "__serveur__", Date.now());
-  noterProgression(coord, mail, Date.now());
+  noterProgression(coord, mail, Date.now(), "__serveur__");
   return true;
 }
 
@@ -319,10 +321,11 @@ export function exporterPourMoteurLocalV1(coord, sessionToken, appareil = "", le
   /* Lecture seule (restauration dans l'application Android hors ligne, 2026-10-30) : la partie du serveur est COPIÉE, jamais revendiquée par cet appareil ni écrasée. */
   if (!lectureSeule) revendiquer(coord, emailsDe(effectif(s.user))[0] || "", sv(appareil).slice(0, 64), maintenant);
   const mailProg = emailsDe(effectif(s.user))[0] || "";
-  const noteeAt = lireProgression(coord, mailProg);
+  const notee = lireProgression(coord, mailProg);
+  const noteeAt = notee.at;
   const avantMs = enMs(synchroAvant);
   const progressionAt = noteeAt > 0 ? noteeAt : (Number.isFinite(avantMs) && avantMs > 0 ? Math.min(avantMs, maintenant) : 0);
-  return { ok: true, etatVersion: ETAT_VERSION_COURANTE, user: s.user, uiPrefsCompte, serveurAt: maintenant, progressionAt, textes: textesPourMoteurLocalV1(coord, langue), joueurs: { entete: entete ? entete.row_json : "[]", index, ligne: ligne.row_json }, feuilles, profils };
+  return { ok: true, etatVersion: ETAT_VERSION_COURANTE, user: s.user, uiPrefsCompte, serveurAt: maintenant, progressionAt, progressionAppareil: notee.appareil, textes: textesPourMoteurLocalV1(coord, langue), joueurs: { entete: entete ? entete.row_json : "[]", index, ligne: ligne.row_json }, feuilles, profils };
 }
 
 /* Records retirés par l'administrateur (table idle_records_retires) : un envoi qui porte encore EXACTEMENT la valeur retirée la voit remise à zéro (l'appareil la garde jusqu'à son prochain démarrage). */
@@ -414,6 +417,7 @@ export function recevoirDuMoteurLocalV1(coord, p) {
     return { ok: false, conflit: true, error: "IDLE_PARTIE_REPRISE_AILLEURS", renaissancesRecul: true, serveurAt: maintenantSrv };
   }
   let ecrit = false;
+  let progressionAt = 0;
   /* Choix d'appareil : le joueur a décidé que la partie de cet appareil REMPLACE celle du serveur, même si la date de la sienne est plus ancienne ; l'ancienne est gardée 30 jours (« avant-choix-appareil »). */
   const choix = p.choixAppareil === true;
   if (!versionTropAncienne && (choix || !(Number.isFinite(connu) && Number.isFinite(recu) && recu < connu))) {
@@ -424,7 +428,8 @@ export function recevoirDuMoteurLocalV1(coord, p) {
     appliquerRecordsRetiresV1(coord, emailsDe(effectif(s.user))[0] || "", fusion);
     coord.sql.exec("UPDATE idle_catalog SET row_json=?,updated_at=? WHERE sheet_name='JOUEURS' AND row_index=?", JSON.stringify(fusion), Date.now(), index);
     ecrit = true;
-    noterProgression(coord, emailsDe(effectif(s.user))[0] || "", Number.isFinite(recu) ? Math.min(recu, maintenantSrv) : maintenantSrv);
+    progressionAt = Math.round(Number.isFinite(recu) ? Math.min(recu, maintenantSrv) : maintenantSrv);
+    noterProgression(coord, emailsDe(effectif(s.user))[0] || "", progressionAt, appareil);
   }
   const cle = emailsDe(effectif(s.user))[0] || "";
   const nom = sv(s.user.prenom || "Joueur").slice(0, 80);
@@ -451,5 +456,5 @@ export function recevoirDuMoteurLocalV1(coord, p) {
     coord.sql.exec("INSERT INTO idle_gains_exp(at,email,nom,operation,avant,apres) VALUES(?,?,?,?,?,?)", at, cle, nom, operation, avant, apres);
     gains += 1;
   }
-  return { ok: true, ecrit, etatVersion: ETAT_VERSION_COURANTE, etatPlusAncien: versionTropAncienne, flux, gains, fluxTraites: fluxPris.length, gainsTraites: gainsPris.length, alertes: alertes.length, serveurAt: Date.now() };
+  return { ok: true, ecrit, progressionAt, etatVersion: ETAT_VERSION_COURANTE, etatPlusAncien: versionTropAncienne, flux, gains, fluxTraites: fluxPris.length, gainsTraites: gainsPris.length, alertes: alertes.length, serveurAt: Date.now() };
 }

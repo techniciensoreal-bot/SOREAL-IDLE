@@ -14,6 +14,7 @@
  *   node cloudflare/tools/scummvm-envoyer.mjs … --local <dossier>), avec requêtes partielles (Range).
  */
 import http from "node:http";
+import { gunzipSync } from "node:zlib";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -141,9 +142,13 @@ http.createServer(async (req, res) => {
     return;
   }
   if (url.pathname === "/api/v1/local/push" && req.method === "POST") {
-    let corps = "";
-    req.on("data", (c) => { corps += c; });
+    const morceaux = [];
+    req.on("data", (c) => { morceaux.push(c); });
     req.on("end", () => {
+      /* Envoi compressé (gzip) comme en production. */
+      let octets = Buffer.concat(morceaux);
+      if (octets[0] === 0x1f && octets[1] === 0x8b) octets = gunzipSync(octets);
+      const corps = octets.toString("utf8");
       res.writeHead(200, { "content-type": "application/json" });
       let p = {}; try { p = JSON.parse(corps || "{}"); } catch (_) {}
       p.sessionToken = TOK;
