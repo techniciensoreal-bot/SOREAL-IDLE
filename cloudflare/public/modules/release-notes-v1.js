@@ -32,6 +32,9 @@
           {menu:'general', titre:'Général', points:[
             'Entre deux appareils (PC et téléphone) : un appareil resté ouvert n’écrase plus la partie jouée sur l’autre. Si les deux ont joué chacun de leur côté, le jeu montre les deux parties et tu choisis celle à garder ; l’autre reste de côté 30 jours.'
           ]},
+          {menu:'combat', titre:'Combat de boss', points:[
+            'Deux boss ont désormais leur propre mort, avec le bruit qui va avec.'
+          ]},
           {menu:'tower', titre:'ITOPOD', points:[
             'La page défile maintenant normalement même quand la souris ou le doigt se trouve sur le journal de combat.'
           ]},

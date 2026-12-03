@@ -32,7 +32,10 @@ var SPECIALES=[
   {id:'perruque',boss:106,nom:'Perruque',duree:4.6,aide:'Toute l’image du boss 106 s’écoule comme des mèches de cheveux ; le boss 107 apparaît derrière, dans le tas.'},
   {id:'dechirure',boss:114,nom:'Déchirure',duree:3.0,aide:'Le boss 114 se déchire de haut en bas comme une feuille de papier ; les deux moitiés s’écartent puis tombent.'},
   {id:'pancarte',boss:109,nom:'Pancarte',duree:3.1,aide:'Le boss 109 est une pancarte dont le pied reste fixe en bas : tout le reste bascule vers l’arrière et disparaît ; quand l’image n’est plus là, un petit pet de flamme sort du bas.'},
-  {id:'evier',boss:108,nom:'Évier',duree:4.3,aide:'Le boss 108 se vide comme de l’eau dans un évier : l’image tourne en tourbillon et disparaît dans la bonde, avec le bruit de la vidange.'}
+  {id:'evier',boss:108,nom:'Évier',duree:4.3,aide:'Le boss 108 se vide comme de l’eau dans un évier : l’image tourne en tourbillon et disparaît dans la bonde, avec le bruit de la vidange.'},
+  /* Boss 129 et 130 (Norman, 2026-12-03 : « la même animation de mort (une nouvelle), comme si ils se dégonflaient avec un bruit de pet ») : même image, et pour le 130 une variante du bruit (id degonfle2). */
+  {id:'degonfle',boss:129,nom:'Dégonflage',duree:2.4,aide:'Le boss 129 gonfle puis se dégonfle en pétant, et finit en peau toute plate.'},
+  {id:'degonfle2',boss:130,nom:'Dégonflage',duree:2.4,aide:'Le boss 130 gonfle puis se dégonfle en pétant, et finit en peau toute plate.'}
 ];
 function varianteDe(id){return VARIANTES.concat(SPECIALES).filter(function(x){return x.id===id;})[0];}
 function specialeDuBoss(idBoss){return SPECIALES.filter(function(x){return x.boss===idBoss;})[0]||null;}
@@ -100,7 +103,7 @@ function preparer(id,img,LW,LH){
     preparerPerruque(img,LW,LH,k);
   }else if(id==='dechirure'){
     preparerDechirure(LW,LH,k);
-  }else if(id==='pancarte'){
+  }else if(id==='pancarte'||id==='degonfle'||id==='degonfle2'){
     /* rien à préparer : l'image entière est dessinée telle quelle */
   }else if(id==='evier'){
     preparerEvier(LW,LH,k);
@@ -543,8 +546,89 @@ function dessinerPancarte(c,t,k,LW,LH){
   }
 }
 
+/*
+ * Dégonflage (boss 129 et 130) : il gonfle un instant, puis se vide par à-coups en pétant : la hauteur s'effondre, la peau se plisse et ondule, des bouffées verdâtres s'échappent à la base ; il reste une peau plate qui sursaute au dernier « pt » puis disparaît.
+ * Les temps du son (voir tamponPet) sont ceux de l'image : DEG_T0 début du pet, DEG_T1 fin du long pet (rien après : Norman, 2026-12-03, « moins long, les derniers sons ne sont pas nécessaires »).
+ */
+var DEG_T0=.3,DEG_T1=1.85;
+function dessinerDegonfle(c,t,k,LW,LH){
+  vide(c,LW,LH);
+  var p=cl((t-DEG_T0)/(DEG_T1-DEG_T0),0,1);
+  var vidage=cl(lisse(p)+Math.sin(p*Math.PI*9)*.025*Math.sin(p*Math.PI),0,1);        /* par à-coups */
+  var gonfle=t<DEG_T0?Math.sin(t/DEG_T0*Math.PI*.5):Math.max(0,1-(t-DEG_T0)*5);
+  var i;
+  var Hf=(1-.92*vidage)*(1+.04*gonfle);
+  var Wf=(1+.09*gonfle)*(1-.2*Math.sin(Math.PI*vidage))*(1+.04*vidage);
+  var plis=Math.sin(Math.PI*cl(vidage*.9+.05,0,1))*(t>DEG_T0?1:0);
+  var tremble=(t>DEG_T0&&t<DEG_T1)?(rnd(Math.floor(t*38))-.5)*LW*.025*(1-p*.5):0;
+  var alpha=1-lisse((t-1.95)/.35);
+  if(alpha>0){
+    c.save();c.globalAlpha=alpha;
+    var pas=2,ys,cx=LW/2+tremble;
+    for(ys=0;ys<LH;ys+=pas){
+      var h=(LH-ys)/LH;                                                                   /* 0 en bas, 1 en haut */
+      var larg=LW*Wf*(1+.12*vidage*(1-h))*(1-plis*.13*(.5+.5*Math.sin(h*23+1)))*(1+.05*gonfle*Math.sin(Math.PI*h));
+      var dx=Math.sin(h*7.5+t*11)*LW*.055*plis*h+Math.sin(vidage*7)*LW*.07*plis*h*h;
+      var y=LH-(LH-ys)*Hf;
+      c.drawImage(k.img,0,ys,LW,pas,cx-larg/2+dx,y,larg,pas*Hf+.7);
+      var ombre=plis*.3*Math.max(0,-Math.sin(h*23+1));
+      if(ombre>.02){c.fillStyle='rgba(10,6,4,'+ombre.toFixed(2)+')';c.fillRect(cx-larg/2+dx,y,larg,pas*Hf+.7);}
+    }
+    c.restore();
+  }
+  /* les bouffées de gaz, tour à tour à gauche et à droite */
+  var departs=[.32,.54,.76,.98,1.2,1.42];
+  for(i=0;i<departs.length;i++){
+    var age=t-departs[i];
+    if(age<=0||age>.8)continue;
+    var u=age/.8,sens=i%2?1:-1,gx=LW/2+sens*LW*(.3+.22*u),gy=LH-LH*(.07+.16*u*u),gr=LW*(.035+.07*u);
+    for(var q=0;q<3;q++){
+      c.fillStyle='rgba(150,180,70,'+(.42*(1-u)).toFixed(2)+')';
+      c.beginPath();c.arc(gx+(rnd(i*7+q)-.5)*gr*2,gy+(rnd(i*11+q+3)-.5)*gr,gr*(.6+rnd(i+q*5)*.6),0,Math.PI*2);c.fill();
+    }
+  }
+}
+/*
+ * Le pet, calculé échantillon par échantillon : un train d'impulsions graves à période irrégulière (les lèvres qui claquent), chaque impulsion faisant sonner une petite cavité et soufflant un peu d'air. La hauteur descend, se traîne, puis couine en remontant
+ * quand il n'y a presque plus d'air.
+ */
+function tamponPet(a,variante){
+  var sr=a.sampleRate,N=Math.floor(sr*(DEG_T1+.1)),buf=a.createBuffer(1,N,sr),d=buf.getChannelData(0),graine=variante?54321:12345;
+  function h(){graine=(graine*1664525+1013904223)%4294967296;return graine/4294967296;}
+  function rafale(t0,dur,hauteur,volume,res,haches){
+    var t=t0,fin=t0+dur;
+    while(t<fin){
+      var u=(t-t0)/dur,freq=hauteur(u)*(1+(h()-.5)*.17);
+      var env=Math.min(1,u/.04)*(u>.9?(1-u)/.1:1);
+      if(haches&&u>haches&&Math.sin(u*95)<-.45)env*=.08;                                  /* « prrt-prt » : l'air passe par à-coups */
+      var amp=volume*env*(.7+h()*.45),fr=res(u)*(1+(h()-.5)*.12),per=1/freq,n=Math.floor(Math.min(per*1.25,.03)*sr),i0=Math.floor(t*sr),bb=0;
+      for(var m=0;m<n&&i0+m<N;m++){
+        var tm=m/sr,montee=Math.min(1,tm/.0007);
+        bb+=((h()*2-1)-bb)*.35;
+        d[i0+m]+=amp*montee*(Math.sin(2*Math.PI*fr*tm)*Math.exp(-tm/(per*.34))+.55*Math.sin(2*Math.PI*fr*2.35*tm)*Math.exp(-tm/(per*.17))+bb*.9*Math.exp(-tm/(per*.2))+.5*Math.exp(-tm/.0016));
+      }
+      t+=per;
+    }
+  }
+  if(variante){
+    /* variante du 130 : trois « prrt » qui montent, puis un long pet plus mouillé qui s'enfonce dans les graves */
+    rafale(DEG_T0,.17,function(u){return 92+u*30;},.6,function(){return 250;},0);
+    rafale(DEG_T0+.23,.17,function(u){return 104+u*36;},.6,function(){return 285;},0);
+    rafale(DEG_T0+.46,.2,function(u){return 118+u*44;},.62,function(){return 320;},0);
+    rafale(DEG_T0+.73,DEG_T1-DEG_T0-.73,function(u){return 96-u*52+Math.sin(u*47)*(6+u*9);},.64,function(u){return 205-u*95+Math.sin(u*33)*45;},.45);
+  }else{
+  rafale(DEG_T0,DEG_T1-DEG_T0,function(u){return u<.12?70+u*300:u<.7?106-(u-.12)*78+Math.sin(u*31)*7:61+(u-.7)*(u-.7)*900;},.62,function(u){return u<.7?230-u*80+Math.sin(u*19)*35:175+(u-.7)*620;},.66);
+  }
+  /* corps : léger écrêtage doux puis normalisation */
+  var max=0,j;
+  for(j=0;j<N;j++){d[j]=Math.tanh(d[j]*1.7);if(Math.abs(d[j])>max)max=Math.abs(d[j]);}
+  if(max>0)for(j=0;j<N;j++)d[j]*=.95/max;
+  return buf;
+}
+
 function dessiner(id,c,t,k,LW,LH){
-  if(id==='pancarte')dessinerPancarte(c,t,k,LW,LH);
+  if(id==='degonfle'||id==='degonfle2')dessinerDegonfle(c,t,k,LW,LH);
+  else if(id==='pancarte')dessinerPancarte(c,t,k,LW,LH);
   else if(id==='evier')dessinerEvier(c,t,k,LW,LH);
   else if(id==='perruque')dessinerPerruque(c,t,k,LW,LH);
   else if(id==='dechirure')dessinerDechirure(c,t,k,LW,LH);
@@ -605,7 +689,7 @@ function vibrer(a,t0,dur,type,f0,f1,fm,prof,pic,att,fcut){
   o.connect(lp);lp.connect(g);g.connect(sortieCourante||maitre(a));
   o.start(t0);lf.start(t0);o.stop(t0+dur+.1);lf.stop(t0+dur+.1);
 }
-var DUREES_SON={eboulement:4000,poussiere:3600,fonte:4000,foudre:3800,enfoncement:4000,perruque:4800,dechirure:3200,evier:4600,pancarte:3300};
+var DUREES_SON={eboulement:4000,poussiere:3600,fonte:4000,foudre:3800,enfoncement:4000,perruque:4800,dechirure:3200,evier:4600,pancarte:3300,degonfle:2500,degonfle2:2500};
 function construireSon(a,id){
   var t=a.currentTime+.03,i;
   if(id==='eboulement'){
@@ -685,6 +769,14 @@ function construireSon(a,id){
     ton(a,t+3.5,'sine',330,70,.28,.9,.004);souffle(a,t+3.5,.18,'lowpass',900,150,1,.4,.004);                                /* le dernier « glouk » quand tout est parti */
     for(i=0;i<6;i++)ton(a,t+3.62+i*.11+Math.random()*.04,'sine',1500+Math.random()*900,900,.05,.1,.002);                    /* gouttes qui retombent dans la bonde */
     souffle(a,t+3.65,.7,'lowpass',380,120,.8,.07,.1);                                                                       /* dernier filet d'eau */
+  }else if(id==='degonfle'||id==='degonfle2'){
+    var ps=a.createBufferSource();ps.buffer=tamponPet(a,id==='degonfle2');
+    var ph=a.createBiquadFilter();ph.type='highpass';ph.frequency.value=48;ph.Q.value=.7;
+    var pl=a.createBiquadFilter();pl.type='lowpass';pl.frequency.value=2600;pl.Q.value=.6;
+    var pg=a.createGain();pg.gain.value=2.1;
+    ps.connect(ph);ph.connect(pl);pl.connect(pg);pg.connect(sortieCourante||maitre(a));ps.start(t);
+    souffle(a,t+.02,.36,'bandpass',500,1400,1.4,.09,.3);                                    /* il gonfle : l'air qui tend la peau */
+    souffle(a,t+DEG_T0,DEG_T1-DEG_T0,'bandpass',950,420,.8,.07,.2);                          /* l'air qui s'échappe */
   }else if(id==='enfoncement'){
     souffle(a,t,2.6,'lowpass',200,60,.9,.5,.4);ton(a,t,'sine',48,34,2.6,.5,.3);                                    /* séisme */
     try{var lfo=a.createOscillator(),lg=a.createGain(),osc=ton(a,t+.1,'sine',55,38,2.4,.3,.3);lfo.frequency.value=9;lg.gain.value=4;lfo.connect(lg);lg.connect(osc.frequency);lfo.start(t);lfo.stop(t+3);}catch(_e){}

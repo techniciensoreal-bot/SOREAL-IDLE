@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aperçu : mort des boss 129 et 130 (le dégonflage)</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;padding:14px;background:#0f1520;color:#e8eefb;font:15px/1.4 system-ui,sans-serif}
+  h1{font-size:18px;margin:0 0 10px}
+  .scenes{display:flex;gap:10px;flex-wrap:wrap}
+  .scenes canvas{width:min(370px,100%);aspect-ratio:1;border:2px solid #c79a3d;border-radius:12px;background:#0b0e17}
+  .outils{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  button{font:inherit;color:#e8eefb;background:#22344d;border:1px solid #3c5578;border-radius:8px;padding:10px 14px;cursor:pointer}
+  button.principal{background:#c78a1d;color:#1a1204;border-color:#6a4a0a;font-weight:700}
+</style>
+</head>
+<body>
+<h1>Mort des boss 129 et 130 : le dégonflage</h1>
+<div class="outils">
+  <button class="principal" data-boss="129">▶ Rejouer le 129</button>
+  <button class="principal" data-boss="130">▶ Rejouer le 130</button>
+</div>
+<div class="scenes"><canvas id="c129" width="220" height="220"></canvas><canvas id="c130" width="220" height="220"></canvas></div>
+<script src="/cloudflare/public/modules/morts-boss-nouvelles-v1.js"></script>
+<script>
+(function(){
+  var M=window.__SOREAL_IDLE_MORTS_BOSS_NOUVELLES_V1__;
+  var images={129:'/desktop/medias/idle/bosses/Boss_129_Chocolate_Fondue.png',130:'/desktop/medias/idle/bosses/Boss_130_Chocolate_Slime.png'};
+  [129,130].forEach(function(n){
+    var cv=document.getElementById('c'+n),c=cv.getContext('2d'),img=new Image();
+    img.onload=function(){c.drawImage(M.preparer('degonfle',img,220,220).img,0,0);};
+    img.src=images[n];
+    document.querySelector('[data-boss="'+n+'"]').addEventListener('click',function(){
+      M.jouer(n===130?'degonfle2':'degonfle',cv,img).then(function(){setTimeout(function(){img.onload();},700);});
+    });
+  });
+})();
+</script>
+</body>
+</html>

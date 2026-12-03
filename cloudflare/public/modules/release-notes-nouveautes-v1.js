@@ -4,6 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
+    "Deux boss ont désormais leur propre mort, avec le bruit qui va avec.",
     "Les dessins ont été refaits pour coller à ceux du jeu, avec leurs annotations et leurs traits dans l’image.",
     "Deux groupes distincts, Energy et Magic, avec une explication de ce qui fait la vitesse."
   ] };

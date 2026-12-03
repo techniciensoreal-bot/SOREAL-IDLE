@@ -608,8 +608,8 @@
   "sha": "26a35d1b0480bd9f2b2d58f2d219979949390528"
  },
  "/modules/morts-boss-nouvelles-v1.js": {
-  "pin": 19,
-  "sha": "7c9e1289e0b3c0dce309f8b19debd1e38160e498"
+  "pin": 22,
+  "sha": "8ee6db72c974fff4f640183636539cc4961a8e75"
  },
  "/modules/morts-joueur-nouvelles-v1.js": {
   "pin": 8,
@@ -736,12 +736,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 502,
-  "sha": "ecefac955c4aade8a132a9e3fa5a57237df9a4e2"
+  "pin": 503,
+  "sha": "8b0611414318c9a060c617be3438584b95b542c9"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1149,
-  "sha": "87d62f85492cfcc9df70b08ebf9e45ad0fca66e1"
+  "pin": 1150,
+  "sha": "26f7f4f404cb523a9951498608c09f381550fa89"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 2,
@@ -852,12 +852,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1213,
-  "sha": "757260eb5d6e9af6c909849bccb84a271303bd1c"
+  "pin": 1214,
+  "sha": "964450fd0ccc7823108157cb5994b270db6ea1fc"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1033,
-  "sha": "979455e54d0eeed3010375bf66ad3b5d0871e34f"
+  "pin": 1034,
+  "sha": "5b0e3fe72f62e030bb13a0eda73f8d6cc79d8a0b"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
