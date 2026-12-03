@@ -124,6 +124,27 @@
     return '<svg class="barbes-ornement-v1" viewBox="0 0 120 46" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bm-or" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4426"/><stop offset=".55" stop-color="#3b1b0e"/><stop offset="1" stop-color="#1b0b07"/></linearGradient></defs>'+m+'<g transform="translate(120 0) scale(-1 1)">'+m+'</g></svg>';
   }
 
+  /*
+   * Barres d'avancement : chaque barre porte la fraction du niveau en cours (data-p) et la durée d'un niveau (data-t, 0 = arrêtée), toutes deux calculées par le moteur. L'animation ne fait que prolonger cette valeur
+   * entre deux synchros ; elle est recalée après chaque redessin (règle n°4), sans minuterie.
+   */
+  function animerBarres(){
+    var barres=document.querySelectorAll('[data-barbe-barre]');
+    for(var i=0;i<barres.length;i++){
+      var barre=barres[i],plein=barre.firstElementChild;
+      if(!plein||!plein.animate)continue;
+      var p=Math.min(1,Math.max(0,Number(barre.getAttribute('data-p'))||0)),t=Number(barre.getAttribute('data-t'))||0;
+      if(plein.__anim){plein.__anim.cancel();plein.__anim=null;}
+      /* Un niveau plus court qu'un quart de seconde : barre pleine, sans clignoter. */
+      if(t>0&&t<0.25){plein.style.transform='scaleX(1)';continue;}
+      plein.style.transform='scaleX('+p+')';
+      if(!(t>0))continue;
+      plein.__anim=plein.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:t*1000,iterations:Infinity});
+      plein.__anim.currentTime=p*t*1000;
+    }
+  }
+  (window.__SOREAL_IDLE_APRES_REDESSIN_V1__=window.__SOREAL_IDLE_APRES_REDESSIN_V1__||[]).push(function(){try{animerBarres();}catch(_e){}});
+
   window.__SOREAL_IDLE_BARBES_DESSINS_V1__={
     svg:function(id){var f=DESSINS[id];return f?f():'';},
     legendes:function(id){return LEGENDES[id]||[];},

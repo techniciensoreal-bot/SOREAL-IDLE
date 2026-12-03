@@ -1755,7 +1755,7 @@ function passesDuTempsSeulV1(state, secs, context, now) {
    */
   /* Absence longue (même seuil de 5 minutes que le reste du hors ligne) : barbes (secondes barre pleine), Entraînement avancé (cible) et hack final (demi-vitesse) suivent le jeu. */
   const horsLigne = secs >= 5 * 60;
-  const tempsPleinBarbes = horsLigne ? barbesTempsPleinV1(state, secs) : null;   /* mesuré AVANT la production de l'absence */
+  const tempsPleinBarbes = horsLigne ? barbesTempsPleinV1(state, secs, context) : null;   /* mesuré AVANT la production de l'absence */
   const tmActive = num(context.bosses, 0) >= 30;
   const orEnTete = tmActive && tmAbsenceHorsLigneV1(secs) && state.systems.timeMachine.unlocked;
   if (orEnTete) span("avance:orHorsLigne", () => crediterOrHorsLigneV1(state, secs));
@@ -1773,7 +1773,7 @@ function passesDuTempsSeulV1(state, secs, context, now) {
   span("avance:yggdrasil", () => advanceYggdrasil(state, secs, nowMs(now)));
   span("avance:wandoos", () => advanceWandoos(state, secs, context, now));
   span("avance:ngus", () => advanceNgusV1(state, secs));
-  span("avance:barbes", () => advanceTrackSystem(state, IDLE_NGU_SYSTEMS.find(x => x.id === "beards"), secs, tempsPleinBarbes ? { tempsPlein: tempsPleinBarbes } : null));
+  span("avance:barbes", () => advanceTrackSystem(state, IDLE_NGU_SYSTEMS.find(x => x.id === "beards"), secs, tempsPleinBarbes ? { tempsPlein: tempsPleinBarbes } : null, context));
   span("avance:hacks", () => advanceTrackSystem(state, IDLE_NGU_SYSTEMS.find(x => x.id === "hacks"), secs, horsLigne ? {} : null));
   /* Antennes de l'Exilé (340) : Hack Hack avec R3 = plafond - 1, toutes les 60 s (HacksController::checkExilePiece). */
   exileHackV1(state, secs, secs < 5 * 60);

@@ -524,7 +524,7 @@ function construireSnapshotNguV1(state, context, now) {
         /* Hacks : info-bulle du jeu (effet actuel / suivant, jalons, durée), calculée ICI (hackInfoV1). */
         ...(redHack ? { info: hackInfoV1(state, track, state.systems.hacks.data.tracks?.[track.id], redHack) } : {}),
         /* Barbes : info-bulle du jeu (actif, bonus temporaire / permanent, durée, gain au Rebirth) ; seulement pour une barbe déjà débloquée (règle n°2). */
-        ...(def.id === "beards" && !ferme && beardTrackUnlocked(state, track) ? { info: beardInfoV1(state, track, state.systems.beards.data.tracks?.[track.id], (nowMs(now) - num(state.runStartedAt, nowMs(now))) / 1000) } : {}),
+        ...(def.id === "beards" && !ferme && beardTrackUnlocked(state, track) ? { info: beardInfoV1(state, track, state.systems.beards.data.tracks?.[track.id], (nowMs(now) - num(state.runStartedAt, nowMs(now))) / 1000, context) } : {}),
         state: clone(state.systems[def.id].data.tracks?.[track.id] || { level: 0, tempLevel: 0, permanentLevel: 0, progress: 0 }),
         active: def.id === "beards"
           ? beardActiveIdsV1(state).includes(track.id)

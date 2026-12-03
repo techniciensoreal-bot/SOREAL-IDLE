@@ -29,6 +29,10 @@
         nom:'Blessures gardées',
         date:'2026-12-03',
         groupes:[
+          {menu:'beards', titre:'Barbes', points:[
+            'Les barres d’avancement sont là : chaque barbe débloquée montre où en est son niveau.',
+            'Une barbe active avance maintenant dès que ta barre d’Energy ou de Magic est pleine, même si une partie est placée ailleurs (comme dans le jeu). On ne place plus rien dans ce menu : ce que tu y avais mis t’est rendu, et la carte dit quand la barbe est en pause.'
+          ]},
           {menu:'aventure', titre:'Aventure', points:[
             'Changer de zone ne soigne plus : si tu quittes un combat en cours, tu gardes les points de vie qui te restaient, et seule la régénération les remonte.'
           ]}

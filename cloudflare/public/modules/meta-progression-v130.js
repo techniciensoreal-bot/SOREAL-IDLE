@@ -826,12 +826,15 @@
           l.push('Bonus de jalon : '+f(i.bonusJalon)+' %');
         }else{
           l.push(i.actif?'ACTIVE':'INACTIVE');
+          l.push(i.ressource==='magic'?'Pousse tant que ta barre de Magic est pleine.':'Pousse tant que ta barre d’Energy est pleine.');
+          if(i.actif&&i.pleine===false)l.push(i.ressource==='magic'?'En pause : ta barre de Magic n’est pas pleine.':'En pause : ta barre d’Energy n’est pas pleine.');
           l.push('Bonus temporaire : '+f(i.bonusTemp)+' %');
           l.push('Bonus permanent : '+f(i.bonusPerm)+' %');
           if(i.secondsPerLevel!=null)l.push('Temps avant le niveau suivant : '+dureeInfoPisteIdleV1_(i.secondsPerLevel));
           l.push('Si elle est active au Rebirth, cette barbe gagnera '+H.idleEntier_(i.gagneAuRebirth)+' niveau(x) permanent(s), de '+f(i.permAvant)+' % à '+f(i.permApres)+' %');
         }
-        return '<br><small>'+l.map(function(t){return H.idleHtml_(t);}).join('<br>')+'</small>';
+        const barre=sysId==='beards'?'<span class="barbe-barre-v1" data-barbe-barre data-p="'+(Number(i.progression)||0)+'" data-t="'+(i.actif&&i.pleine!==false?(Number(i.secondsPerLevel)||0):0)+'"><i style="transform:scaleX('+Math.min(1,Math.max(0,Number(i.progression)||0))+')"></i></span>':'';
+        return barre+'<br><small>'+l.map(function(t){return H.idleHtml_(t);}).join('<br>')+'</small>';
       }
 
       /* Dessin et légendes d'une barbe (modules/barbes-dessins-v1.js ; Norman, 2026-12-01). */

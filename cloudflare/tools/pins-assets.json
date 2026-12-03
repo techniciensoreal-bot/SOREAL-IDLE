@@ -104,8 +104,8 @@
   "sha": "749353567c329556563973d012c5e327a9ebd67e"
  },
  "/modules/barbes-dessins-v1.js": {
-  "pin": 5,
-  "sha": "4196a6257d0af522b5a811f31684895dba57a3fb"
+  "pin": 6,
+  "sha": "b15cef1f8314fb6e524cd2a19d934b017e9e22ac"
  },
  "/modules/barre-allocation-v1.js": {
   "pin": 14,
@@ -580,8 +580,8 @@
   "sha": "a5688fb34e5b915f8804f5ecf9859ca24923f0d9"
  },
  "/modules/meta-progression-v130.js": {
-  "pin": 202610194,
-  "sha": "048ff7e0bbe78c65cfc07fe68592bb9e061acca9"
+  "pin": 202610195,
+  "sha": "c741724d0ae73fffe770010e936cad2741c9c8b4"
  },
  "/modules/mobs-types-v1.js": {
   "pin": 9,
@@ -616,8 +616,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 399,
-  "sha": "74edc8318d23bf25d75f9f38f319b18f1079958b"
+  "pin": 400,
+  "sha": "939ff593c784f951a9dda83b9db7af4092efa712"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -736,12 +736,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 496,
-  "sha": "da980819043a6ac96a49a76f6da258c09e9b7317"
+  "pin": 497,
+  "sha": "e39c7a68e5ab4b0efe131c2b7d97cea8bd745210"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1143,
-  "sha": "af4ad9ea5c4aa6a6b4d6c2ac0e4189f5fc0ecb19"
+  "pin": 1144,
+  "sha": "28e2b1b8456cbb2dede6dcd4a70dbf267459ab16"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 2,
@@ -852,12 +852,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1203,
-  "sha": "de0004097d2f44f875dcabdd613cc44c2cba3c40"
+  "pin": 1204,
+  "sha": "b8086055dc4ce200512569b71f1ca7241766b4b3"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1023,
-  "sha": "b5c4f2613aa09c2f8dfabd0797f180a65a68141d"
+  "pin": 1024,
+  "sha": "8a0699cc88984f24a94fe89486342081fa5e54f4"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1076,8 +1076,8 @@
   "sha": "4c92d869c01294b08a2a3591b0471b32593f0cd3"
  },
  "/soreal-idle-barbes-v1.css": {
-  "pin": 5,
-  "sha": "3ee7ddef3c892c4786880e452a7df9d9606830f3"
+  "pin": 6,
+  "sha": "07b5116711b2a8188598f0fb14f623385249c944"
  },
  "/soreal-idle-barre-outils.css": {
   "pin": 16,

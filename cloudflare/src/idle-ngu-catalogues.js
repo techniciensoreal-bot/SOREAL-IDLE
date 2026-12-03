@@ -694,7 +694,8 @@ export const IDLE_NGU_SYSTEMS = Object.freeze([
   { id: "yggdrasil", name: "Yggdrasil", icon: "🌱", kind: "growth", resources: ["energy"], unlock: {item:"giantSeed"} },
   { id: "moneyPit", name: "Money Pit", icon: "🕳️", kind: "utility", resources: [], unlock: { gold: 100000 } },
   { id: "diggers", name: "Gold Diggers", icon: "🧑‍🔬", kind: "permanent", resources: [], unlock: {item:"scrapPaper"} },
-  { id: "beards", name: "Beards", icon: "🧔", kind: "hybrid", resources: ["energy", "magic"], unlock: {item:"uugHair"} },
+  /* Aucune ressource à placer (jeu : AllBeardsController, une barbe active avance tant que la barre d'Energy / de Magic est pleine). */
+  { id: "beards", name: "Beards", icon: "🧔", kind: "hybrid", resources: [], unlock: {item:"uugHair"} },
   { id: "tower", name: "ITOPOD", icon: "🏢", kind: "infinite", resources: [], unlock: {item:"pissedOffKey"} },
   { id: "perks", name: "Perks", icon: "⭐", kind: "permanent", resources: [], unlock: { system: "tower" } },
   { id: "challenges", name: "Challenges", icon: "🏁", kind: "challenge", resources: [], unlock: {bosses:58} },

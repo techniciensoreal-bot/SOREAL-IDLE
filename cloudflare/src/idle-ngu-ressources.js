@@ -336,6 +336,18 @@ function resourceCapacityForCurrent(state,resource,context={}){
   });
 }
 
+/*
+ * Barre PLEINE au sens du jeu : Character.curEnergy / curMagic comptent aussi la ressource placée ailleurs (lu dans le jeu, build 1260 : placer ne retire que d'idleEnergy ; Energy::addEnergy ajoute aux deux).
+ * Ici r.current est la ressource LIBRE : elle est pleine quand elle atteint le plafond moins ce qui est placé.
+ */
+export function idleNguRessourcePleineV1(state,resource,context={}){
+  const max=resourceCapacityForCurrent(state,resource,context);
+  return num(state.resources?.[resource]?.current,0)+1e-9*Math.max(1,max)>=max;
+}
+export function idleNguRessourceManqueV1(state,resource,context={}){
+  return Math.max(0,resourceCapacityForCurrent(state,resource,context)-num(state.resources?.[resource]?.current,0));
+}
+
 export function reconcileResourceCurrents(state,context={}){
   /* Les trois capacités sont lues d'abord (une seule portée de bonus), puis les ressources sont recadrées. */
   const capacites=avecPorteeBonusV1(state,()=>RESOURCE_KEYS.map(resource=>state.resources[resource]?resourceCapacityForCurrent(state,resource,context):0));

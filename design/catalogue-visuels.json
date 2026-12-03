@@ -4,7 +4,7 @@
   "menus": 30,
   "pages": 34,
   "keyframes": 438,
-  "fichiersAvecWebAnimations": 21,
+  "fichiersAvecWebAnimations": 22,
   "fichiersCanvas": 14,
   "pointsEntreeRejouables": 298,
   "mortsDeBase": 3,
@@ -4201,6 +4201,10 @@
   },
   {
    "fichier": "modules/augmentations-page-v1.js",
+   "appels": 1
+  },
+  {
+   "fichier": "modules/barbes-dessins-v1.js",
    "appels": 1
   },
   {

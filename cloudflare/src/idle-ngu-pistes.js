@@ -17,7 +17,7 @@ import { idleWandoosXlUnlockedV1 } from "./idle-wandoos-os-v1.js";
 import { IDLE_NGU_BLOOD_RITUALS, IDLE_NGU_META_VERSION, IDLE_NGU_TRACKS, IDLE_WISH_MAX_SLOTS_V1, RESOURCE_KEYS, WISH_MIN_LEVEL_SECONDS, challengePermanentBonuses, clamp, clone, int, num, ressourceDecouverteV1 } from "./idle-ngu-catalogues.js";
 import { expShopPurchasedV1 } from "./idle-ngu-actions.js";
 import { hackAbsorberAllocationV1, hackR3TotalV1, advanceTheEndFinalHackV1, idleNguDifficultySpeedDividerV1, normalizeIdleNguState, syncWishAllocationTotalsV1, WANDOOS_INSTALL_SECONDES_V1, wandoosCalculVitessesV1, wandoosCombatMultiplierV1 } from "./idle-ngu-etat.js";
-import { externalResourceAllocation, fractionProgressionSecondesV1, idleNguEffectiveResourceStatV1, idleNguResourceGenerationPerSecond, rebaserProgressionSecondesV1, setAllocation, totalAllocated } from "./idle-ngu-ressources.js";
+import { externalResourceAllocation, fractionProgressionSecondesV1, idleNguRessourceManqueV1, idleNguRessourcePleineV1, idleNguEffectiveResourceStatV1, idleNguResourceGenerationPerSecond, rebaserProgressionSecondesV1, setAllocation, totalAllocated } from "./idle-ngu-ressources.js";
 import { bloodMigrerAllocationV1, bloodRitualMagicV1, diggerBonuses, diggerDrainTotal } from "./idle-ngu-systemes.js";
 import { idleSelloutPotionMinuteeV1 } from "./idle-sellout-shop-v1.js";
 import { setFacteurNguV1, beardBonusMultiplier, gearPctV1, gearSpecialsV1, hackFxV1, idleNguBonusesLectureV1, nguFxV1 } from "./idle-ngu-bonus.js";
@@ -195,13 +195,13 @@ export function beardTrackUnlocked(state, trackDef) {
  * Secondes passées barre pleine pendant une absence (lu dans le jeu : Character::addOfflineProgress, id 2231, audit hors ligne 2026-11-16, E3) : tempsPlein = clamp(secs - ceil((cap - courante) / ressourceParSeconde), 0, secs),
  * mesuré AVANT la production de l'absence. La magie utilise elle aussi la production d'ÉNERGIE par seconde (bug du jeu, repris tel quel). Seules ces secondes font avancer les barbes hors ligne.
  */
-export function barbesTempsPleinV1(state, seconds) {
+export function barbesTempsPleinV1(state, seconds, context = {}) {
   const energie = state.resources?.energy;
   const magie = state.resources?.magic;
   const parSeconde = Math.max(0, idleNguResourceGenerationPerSecond(state, "energy"));
   const tempsPlein = (res, resource) => {
     if (!res) return 0;
-    const manque = Math.max(0, idleNguEffectiveResourceStatV1(state, resource, "cap") - num(res.current, 0));
+    const manque = idleNguRessourceManqueV1(state, resource, context);
     if (manque <= 1e-9) return seconds;
     if (!(parSeconde > 0)) return 0;
     return clamp(seconds - Math.ceil(manque / parSeconde), 0, seconds);
@@ -277,7 +277,7 @@ export function beardPartsBonusV1(role, temp, perm) {
  * et ce que la barbe gagnerait au Rebirth si elle est active (AllBeardsController::addedTrimmings : min(niveau, floor(racine(niveau) x facteur de temps)), facteur de temps lu dans
  * AllBeardsController::timeFactor : 0 sous 3600 s, puis secondes / 10800 x 24 / (24 - niveau du perk Five O'Clock Shadow), plafonné à 8). Pourcentages en nombres (5 = 5 %).
  */
-export function beardInfoV1(state, trackDef, track, runSeconds) {
+export function beardInfoV1(state, trackDef, track, runSeconds, context = {}) {
   const temp = Math.max(0, int(track?.tempLevel, 0));
   const perm = Math.max(0, int(track?.permanentLevel, 0));
   const ids = beardActiveIdsV1(state);
@@ -297,15 +297,15 @@ export function beardInfoV1(state, trackDef, track, runSeconds) {
   const [tb] = beardPartsBonusV1(role, temp, perm);
   const [, pb0] = beardPartsBonusV1(role, temp, perm);
   const [, pb1] = beardPartsBonusV1(role, temp, perm + gagne);
-  return { actif, bonusTemp: pct(tb), bonusPerm: pct(pb0), secondsPerLevel, gagneAuRebirth: gagne, permAvant: pct(pb0), permApres: pct(pb1) };
+  return { actif, ressource: resource, pleine: idleNguRessourcePleineV1(state, resource, context), progression: clamp(num(track?.progress, 0), 0, 1), bonusTemp: pct(tb), bonusPerm: pct(pb0), secondsPerLevel, gagneAuRebirth: gagne, permAvant: pct(pb0), permApres: pct(pb1) };
 }
 
-function advanceBeardTrack(state, system, trackDef, track, seconds, sameResourceCount = 1, horsLigne = false, plafondNiveaux = Infinity) {
+function advanceBeardTrack(state, system, trackDef, track, seconds, sameResourceCount = 1, horsLigne = false, plafondNiveaux = Infinity, context = {}) {
   if (!system.active || !beardTrackUnlocked(state, trackDef) || seconds <= 0) return;
 
   const resource = trackDef.resource || "energy";
   /* Lu dans le jeu (AllBeardsController::beardProgressPerTick, build 1260, 2026-11-15) : une barbe n'avance que si la ressource est PLEINE (curEnergy / curMagic >= cap total). Hors ligne : seulement les secondes passées barre pleine (`seconds`). */
-  if (!horsLigne && num(state.resources?.[resource]?.current, 0) + 1e-9 < idleNguEffectiveResourceStatV1(state, resource, "cap")) return;
+  if (!horsLigne && !idleNguRessourcePleineV1(state, resource, context)) return;
   const baseRate = beardBaseRateV1(state, trackDef, sameResourceCount);
 
   if (baseRate <= 0) return;
@@ -734,7 +734,7 @@ export function hackAllocateTotalV1(state, value, context = {}) {
  * horsLigne (absence longue, mêmes passes que le jeu : audit hors ligne 2026-11-16) : null en ligne ; sinon { tempsPlein: { energy, magic } } pour les barbes, et le simple fait d'être hors ligne
  * borne l'Entraînement avancé à sa cible (E5) et fait avancer le hack final à demi-vitesse (E6).
  */
-export function advanceTrackSystem(state, def, seconds, horsLigne = null) {
+export function advanceTrackSystem(state, def, seconds, horsLigne = null, context = {}) {
   const s = state.systems[def.id];
   if (!s.unlocked || seconds <= 0) return;
   const tracks = IDLE_NGU_TRACKS[def.id] || [];
@@ -749,8 +749,8 @@ export function advanceTrackSystem(state, def, seconds, horsLigne = null) {
     for (const id of ids) {
       const bd = tracks.find(x => x.id === id);
       const same = Math.max(1, countBy[bd.resource || "energy"] * penaltyFactor);
-      if (tp) advanceBeardTrack(state, s, bd, s.data.tracks[id], (bd.resource === "magic" ? tp.magic : tp.energy), same, true, plafondNiveaux);
-      else advanceBeardTrack(state, s, bd, s.data.tracks[id], seconds, same);
+      if (tp) advanceBeardTrack(state, s, bd, s.data.tracks[id], (bd.resource === "magic" ? tp.magic : tp.energy), same, true, plafondNiveaux, context);
+      else advanceBeardTrack(state, s, bd, s.data.tracks[id], seconds, same, false, Infinity, context);
     }
     s.data.beardSlots = beardSlotsV1(state);
     s.level = Object.values(s.data.tracks).reduce((sum, x) => sum + x.level, 0);

@@ -1297,6 +1297,18 @@ export function normalizeIdleNguState(raw, context = {}, now = Date.now()) {
     }
   }
 
+  /* Barbes (Norman, 2026-12-03) : aucune ressource ne s'y place ; ce qui y avait été mis est rendu au joueur (sinon la barre ne serait jamais pleine et la barbe n'avancerait pas). */
+  {
+    const barbes = state.systems.beards;
+    for (const resource of ["energy", "magic"]) {
+      const held = Math.max(0, num(barbes?.allocation?.[resource], 0));
+      if (held > 0 && state.resources[resource]) {
+        state.resources[resource].current = Math.max(0, num(state.resources[resource].current, 0)) + held;
+        barbes.allocation[resource] = 0;
+      }
+    }
+  }
+
   /* Jalons V51 (réserve d'énergie libre persistée) et V52 (fin des réservations d'Yggdrasil), puis étiquette etatVersion : entrées du registre, phase « normalise ». */
   migrerEtatV1(state, { now: t, jeu: context, phase: "normalise" });
 
