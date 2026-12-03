@@ -5,7 +5,8 @@
 .itp-vie-joueur{margin-top:10px}
 .itp-vie-joueur .itp-vie-rempli{background:repeating-linear-gradient(135deg,#3fbf5a 0 10px,#2c9444 10px 20px);box-shadow:0 0 12px rgba(63,191,90,.6)}
 .itp-vie-texte{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;letter-spacing:.5px;color:#fff;text-shadow:0 1px 0 #000,0 0 4px #000;pointer-events:none}
-.itp-journal{margin-top:10px;overscroll-behavior:contain}
+/* Pas d'overscroll-behavior ici : le journal ne défile pas (flèches), la molette et le doigt posés dessus doivent faire défiler la page (Norman, 2026-12-03). */
+.itp-journal{margin-top:10px}
 
 /* Panneaux de stats (AdventureController::displayEnemyStats / updateAdventureStats) : lignes « Power: », « Toughness: », « Max HP: », « HP Regen: », « Type: ». Hauteur réservée pour que « No Enemy » ne fasse pas sauter la page. */
 .itp-stats{margin-top:6px;font-size:13px;line-height:1.35;color:#e8e8f0;text-align:center}

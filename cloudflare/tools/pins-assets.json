@@ -4,8 +4,8 @@
   "sha": "35a7ab483993dac1e3a03af6ae49f36bdcaea69b"
  },
  "/itopod-journal-v1.css": {
-  "pin": 5,
-  "sha": "12bd75979505fdb41bf0490aa82b9c820d5a5299"
+  "pin": 6,
+  "sha": "59cbebcfa59a054cf5048ffc9cb3919f5084bafd"
  },
  "/machine-ecran-tv-v1.css": {
   "pin": 13,
@@ -736,12 +736,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 497,
-  "sha": "e39c7a68e5ab4b0efe131c2b7d97cea8bd745210"
+  "pin": 499,
+  "sha": "1b9f6fc933cf0f30f01a198524f061b109b56050"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1144,
-  "sha": "28e2b1b8456cbb2dede6dcd4a70dbf267459ab16"
+  "pin": 1146,
+  "sha": "ccaa210d7dad45896c59b4add211759f9e25e18c"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 2,
@@ -852,12 +852,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1204,
-  "sha": "b8086055dc4ce200512569b71f1ca7241766b4b3"
+  "pin": 1206,
+  "sha": "d61953afeab39b6486425912946cd85715b7bdd0"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1024,
-  "sha": "8a0699cc88984f24a94fe89486342081fa5e54f4"
+  "pin": 1026,
+  "sha": "55df853c241e02d91e8d33878e3d7c7f2d87b194"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,

@@ -4,6 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
+    "La page défile maintenant normalement même quand la souris ou le doigt se trouve sur le journal de combat.",
     "Les barres d’avancement sont là : chaque barbe débloquée montre où en est son niveau.",
     "Une barbe active avance maintenant dès que ta barre d’Energy ou de Magic est pleine, même si une partie est placée ailleurs (comme dans le jeu). On ne place plus rien dans ce menu : ce que tu y avais mis t’est rendu, et la carte dit quand la barbe est en pause.",
     "Changer de zone ne soigne plus : si tu quittes un combat en cours, tu gardes les points de vie qui te restaient, et seule la régénération les remonte."

@@ -104,6 +104,7 @@ const lire = (f) => readFileSync(new URL("../public/" + f, import.meta.url), "ut
   assert.ok(!/wiki/i.test(sc.replace(/\/\*[\s\S]*?\*\//g, "")), "aucun mot « wiki » dans un texte affiché");
   assert.ok(lire("index.html").includes("itopod-journal-v1.js"), "module du journal chargé");
   assert.ok(lire("itopod-journal-v1.css").includes(".itp-journal") && lire("itopod-journal-v1.css").includes(".itp-vie-joueur"), "feuille du journal");
+  assert.ok(!/.itp-journal{[^}]*overscroll-behavior/.test(lire("itopod-journal-v1.css")), "le journal ne retient pas le défilement de la page");
   assert.ok(lire("index.html").includes("/itopod-journal-v1.css"), "feuille chargée");
 }
 console.log("idle-itopod-journal-vie-joueur-v1: OK");
