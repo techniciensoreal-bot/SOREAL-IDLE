@@ -53,12 +53,12 @@
   justify-content:flex-start;padding:0;margin:0 0 6px;
 }
 
-/* la grille des 7 barbes */
-.soreal-idle-shop-grid-v12.barbes-grille-v1{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+/* les barbes remplissent toute la largeur de la page, quel que soit leur nombre dans le groupe (Norman, 2026-12-03 : « les cadres sont trop petits, agence bien pour que ça prenne toute la page ») */
+html body .barbes-page-v1 .soreal-idle-shop-grid-v12.barbes-grille-v1{display:flex;flex-wrap:wrap;align-items:stretch;gap:14px}
 
 /* une carte par barbe : sa couleur (--acc) teinte le cadre, le dessin, le nom et l'éclat */
 .barbes-grille-v1 .barbe-carte-v1{
-  font:inherit;cursor:pointer;width:100%;
+  font:inherit;cursor:pointer;flex:1 1 300px;min-width:0;
   --acc:#d9a441;
   display:flex;flex-direction:column;align-items:stretch;gap:7px;text-align:left;
   color:var(--creme);
@@ -88,8 +88,15 @@
   display:block;border-radius:10px;overflow:hidden;
   border:2px solid var(--acc,#d9a441);
   box-shadow:inset 0 0 0 2px rgba(0,0,0,.45),0 3px 8px rgba(0,0,0,.45);
+  background:#c9c9c9;   /* le gris des dessins : une carte seule sur sa ligne garde un dessin centré, sans bande d'une autre couleur */
 }
-.barbe-svg-v1{display:block;width:100%;height:auto}
+.barbe-svg-v1{display:block;width:100%;height:auto;max-height:380px;margin:0 auto}
+/* grand écran : le texte grandit avec les cartes */
+@media (min-width:900px){
+  .barbes-page-v1 .barbes-grille-v1 .barbe-carte-v1{font-size:18px}
+  html body .barbes-page-v1 .barbes-grille-v1 .barbe-carte-v1 small{font-size:15px;line-height:1.45}
+  .barbes-page-v1 .barbes-groupe-v1{font-size:16px}
+}
 
 /* nom en couleur, sous une fine séparation */
 .barbes-grille-v1 .barbe-carte-v1 > small{display:block}
@@ -98,7 +105,7 @@
 
 @media (max-width:620px){
   .barbes-page-v1{padding:12px}
-  .soreal-idle-shop-grid-v12.barbes-grille-v1{grid-template-columns:1fr}
+  .barbes-grille-v1 .barbe-carte-v1{flex-basis:100%}
   .barbes-ornement-v1{width:56px;max-width:20%}
 }
 
