@@ -4,8 +4,9 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Deux boss ont désormais leur propre mort, avec le bruit qui va avec.",
-    "Les dessins ont été refaits pour coller à ceux du jeu, avec leurs annotations et leurs traits dans l’image.",
-    "Deux groupes distincts, Energy et Magic, avec une explication de ce qui fait la vitesse."
+    "« PP gagnés au total » compte maintenant aussi tout ce que tu avais gagné avant l’arrivée du compteur (retrouvé à partir de tes achats), ainsi que les autres sources.",
+    "Les cadres sont plus grands et remplissent toute la largeur de la page.",
+    "Certains combats : l’ordre de ton adversaire s’affiche en grand au-dessus de lui, en français ou en anglais.",
+    "Nouvel objectif de sang : indique la quantité voulue ; une fois atteinte, les rituels s’arrêtent et ta Magic t’est rendue. Il remplace la cible de chaque rituel."
   ] };
 })();

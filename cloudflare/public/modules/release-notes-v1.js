@@ -36,15 +36,18 @@
             'Deux boss ont désormais leur propre mort, avec le bruit qui va avec.'
           ]},
           {menu:'tower', titre:'ITOPOD', points:[
+            '« PP gagnés au total » compte maintenant aussi tout ce que tu avais gagné avant l’arrivée du compteur (retrouvé à partir de tes achats), ainsi que les autres sources.',
             'La page défile maintenant normalement même quand la souris ou le doigt se trouve sur le journal de combat.'
           ]},
           {menu:'beards', titre:'Barbes', points:[
+            'Les cadres sont plus grands et remplissent toute la largeur de la page.',
             'Les dessins ont été refaits pour coller à ceux du jeu, avec leurs annotations et leurs traits dans l’image.',
             'Deux groupes distincts, Energy et Magic, avec une explication de ce qui fait la vitesse.',
             'Les barres d’avancement sont là : chaque barbe débloquée montre où en est son niveau.',
             'Une barbe active avance maintenant dès que ta barre d’Energy ou de Magic est pleine, même si une partie est placée ailleurs (comme dans le jeu). On ne place plus rien dans ce menu : ce que tu y avais mis t’est rendu, et la carte dit quand la barbe est en pause.'
           ]},
           {menu:'aventure', titre:'Aventure', points:[
+            'Certains combats : l’ordre de ton adversaire s’affiche en grand au-dessus de lui, en français ou en anglais.',
             'Changer de zone ne soigne plus : si tu quittes un combat en cours, tu gardes les points de vie qui te restaient, et seule la régénération les remonte.'
           ]}
         ]
@@ -59,6 +62,7 @@
             'Hors ligne, les effets spéciaux de certains ennemis comptent aussi dans le farm d’Aventure : leurs attaques particulières et leur rythme font maintenant perdre de la vie pendant ton absence, comme en jeu, et peuvent te mettre K.O.'
           ]},
           {menu:'sang', titre:'Magie du sang', points:[
+            'Nouvel objectif de sang : indique la quantité voulue ; une fois atteinte, les rituels s’arrêtent et ta Magic t’est rendue. Il remplace la cible de chaque rituel.',
             'Le bouton Max de chaque rituel devient Cap : la durée d’un rituel ne change pas d’un niveau à l’autre, donc Cap place seulement la Magie qui l’amène à 50 niveaux par seconde (toute ta Magie libre si elle ne suffit pas), et pas un point de plus.'
           ]}
         ]

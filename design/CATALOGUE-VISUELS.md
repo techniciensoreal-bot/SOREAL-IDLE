@@ -5,7 +5,7 @@ FICHIER GÉNÉRÉ par `node cloudflare/tools/inventaire-visuels.mjs --ecrire` (n
 ## Résumé
 - menus : **30**
 - pages : **34**
-- keyframes : **438**
+- keyframes : **439**
 - fichiersAvecWebAnimations : **22**
 - fichiersCanvas : **14**
 - pointsEntreeRejouables : **298**

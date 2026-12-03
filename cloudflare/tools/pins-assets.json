@@ -120,12 +120,12 @@
   "sha": "e69f0888e8f27eb4a498544f28c8fbe2e5a079f7"
  },
  "/modules/blood-magic-v1.js": {
-  "pin": 44,
-  "sha": "62f15aac6d93c418fc501baec9ee2e7ce6b7fd5c"
+  "pin": 45,
+  "sha": "aef09d5d3f02a7ecf35efd3bc17ac605c61c12ed"
  },
  "/modules/blood-magic-vdom-v1.js": {
-  "pin": 6,
-  "sha": "18c79fbbb4e4f1e5068e2dd48a80084cf892918e"
+  "pin": 7,
+  "sha": "9960221fcf1b9c5846ead27f33f0f327320958ae"
  },
  "/modules/borne-bandes-sync-v1.js": {
   "pin": 2,
@@ -616,8 +616,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 401,
-  "sha": "de6a84a0019189c733655840ff6f80452cc44439"
+  "pin": 403,
+  "sha": "e7eb2680629b436ec4b9cb94d6a25ba7b1a469e2"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -736,12 +736,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 503,
-  "sha": "8b0611414318c9a060c617be3438584b95b542c9"
+  "pin": 507,
+  "sha": "4608e02b290143808db96bffee655db8221a0216"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1150,
-  "sha": "26f7f4f404cb523a9951498608c09f381550fa89"
+  "pin": 1154,
+  "sha": "e4351cd970c522eaeb501998d065c3a8cbf5f41d"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 2,
@@ -832,8 +832,8 @@
   "sha": "8b1943a4002d3e5db7912a15b1d60c3375a48225"
  },
  "/modules/titans-combat-ecran-v1.js": {
-  "pin": 22,
-  "sha": "8630235b0517bdccc11ec3f1ac5a635788bd194f"
+  "pin": 24,
+  "sha": "3b2384dc7c27977d9be93f952620bd8b948e874d"
  },
  "/modules/titans-comportements-v1.js": {
   "pin": 15,
@@ -852,12 +852,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1214,
-  "sha": "964450fd0ccc7823108157cb5994b270db6ea1fc"
+  "pin": 1218,
+  "sha": "6df7f6673f8ed6eb6d1c2719030e892f340d3667"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1034,
-  "sha": "5b0e3fe72f62e030bb13a0eda73f8d6cc79d8a0b"
+  "pin": 1038,
+  "sha": "7f6df128ba79484e270a9b4e4118e34a8976d95c"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -916,8 +916,8 @@
   "sha": "883959883fb007aa7a57aa0897bbe68e0c2e5e63"
  },
  "/modules/ui-boucle-v1.js": {
-  "pin": 46,
-  "sha": "6cc36c9d3dbebe6755b61b0e3276b496828c08f7"
+  "pin": 47,
+  "sha": "51b697d11f7f3294a08f32e5ee43b4f393bd1c85"
  },
  "/modules/ui-boutique-v1.js": {
   "pin": 6,
@@ -1076,8 +1076,8 @@
   "sha": "4c92d869c01294b08a2a3591b0471b32593f0cd3"
  },
  "/soreal-idle-barbes-v1.css": {
-  "pin": 9,
-  "sha": "e1962d6c89870b67a7f07b9bca4a98bbb16193d3"
+  "pin": 11,
+  "sha": "393b6186f46ee0872bbc3265f2fa062eac5aa190"
  },
  "/soreal-idle-barre-outils.css": {
   "pin": 16,

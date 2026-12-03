@@ -3,7 +3,7 @@
  "resume": {
   "menus": 30,
   "pages": 34,
-  "keyframes": 438,
+  "keyframes": 439,
   "fichiersAvecWebAnimations": 22,
   "fichiersCanvas": 14,
   "pointsEntreeRejouables": 298,
@@ -3699,6 +3699,15 @@
   },
   {
    "nom": "tcvAdieu",
+   "definiePar": [
+    "modules/titans-combat-ecran-v1.js"
+   ],
+   "utilisePar": [
+    "modules/titans-combat-ecran-v1.js"
+   ]
+  },
+  {
+   "nom": "tcvBulle",
    "definiePar": [
     "modules/titans-combat-ecran-v1.js"
    ],
