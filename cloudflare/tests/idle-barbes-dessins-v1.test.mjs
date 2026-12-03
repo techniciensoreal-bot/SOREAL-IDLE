@@ -23,7 +23,7 @@ for (const id of ids) for (const t of D.legendes(id)) assert.ok(dict[t], "légen
 
 /* page : le dessin n'est ajouté qu'aux pistes déjà listées (le filtre des pistes verrouillées reste en amont, règle n°2) ; le module est chargé avant la page méta */
 const meta = lire("../public/modules/meta-progression-v130.js");
-assert.ok(/s\.id==='beards'\?dessinBarbeIdleV1_\(p\.id\)/.test(meta) && /p\.unlocked!==false/.test(meta), "dessin seulement pour les pistes débloquées");
+assert.ok(/s\.id==='beards'\?barreBarbeIdleV1_\(p\)\+dessinBarbeIdleV1_\(p\.id\)/.test(meta) && /p\.unlocked!==false/.test(meta), "dessin seulement pour les pistes débloquées");
 const html = lire("../public/index.html");
 assert.ok(html.indexOf("barbes-dessins-v1.js") > 0 && html.indexOf("barbes-dessins-v1.js") < html.indexOf("meta-progression-v130.js"), "module chargé avant la page");
 

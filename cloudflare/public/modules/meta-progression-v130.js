@@ -811,6 +811,13 @@
         const mm=Math.floor(t/60);t-=mm*60;
         return (j?j+' j ':'')+((j||hh)?hh+' h ':'')+((j||hh||mm)?mm+' min ':'')+t+' s';
       }
+      /* Barre d'avancement d'une barbe, au-dessus du dessin comme dans le jeu (BeardController::updateSlider : progression du niveau en cours). */
+      function barreBarbeIdleV1_(p){
+        const i=p&&p.info;
+        if(!i)return '';
+        return '<span class="barbe-barre-v1" data-barbe-barre data-p="'+(Number(i.progression)||0)+'" data-t="'+(i.actif&&i.pleine!==false?(Number(i.secondsPerLevel)||0):0)+'"><i style="transform:scaleX('+Math.min(1,Math.max(0,Number(i.progression)||0))+')"></i></span>';
+      }
+
       function infoPisteIdleV1_(sysId,p){
         const i=p&&p.info;
         if(!i||(sysId!=='hacks'&&sysId!=='beards'))return '';
@@ -833,8 +840,7 @@
           if(i.secondsPerLevel!=null)l.push('Temps avant le niveau suivant : '+dureeInfoPisteIdleV1_(i.secondsPerLevel));
           l.push('Si elle est active au Rebirth, cette barbe gagnera '+H.idleEntier_(i.gagneAuRebirth)+' niveau(x) permanent(s), de '+f(i.permAvant)+' % à '+f(i.permApres)+' %');
         }
-        const barre=sysId==='beards'?'<span class="barbe-barre-v1" data-barbe-barre data-p="'+(Number(i.progression)||0)+'" data-t="'+(i.actif&&i.pleine!==false?(Number(i.secondsPerLevel)||0):0)+'"><i style="transform:scaleX('+Math.min(1,Math.max(0,Number(i.progression)||0))+')"></i></span>':'';
-        return barre+'<br><small>'+l.map(function(t){return H.idleHtml_(t);}).join('<br>')+'</small>';
+        return '<br><small>'+l.map(function(t){return H.idleHtml_(t);}).join('<br>')+'</small>';
       }
 
       /* Dessin et légendes d'une barbe (modules/barbes-dessins-v1.js ; Norman, 2026-12-01). */
@@ -885,7 +891,7 @@
                   window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(p.id)+
                   '\')"'+
                 '>'+
-                (s.id==='beards'?dessinBarbeIdleV1_(p.id):'')+
+                (s.id==='beards'?barreBarbeIdleV1_(p)+dessinBarbeIdleV1_(p.id):'')+
                 (p.active?'▶️ ':'')+
                 window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(emojiNomIdleV1_(s.id,p.id,p.name||p.id))+
                 ' · '+window.__SOREAL_IDLE_META_HOST_V130__.formatGrandNombreIdleV70_(niveau)+
