@@ -843,20 +843,34 @@
         return '<br><small>'+l.map(function(t){return H.idleHtml_(t);}).join('<br>')+'</small>';
       }
 
-      /* Dessin et légendes d'une barbe (modules/barbes-dessins-v1.js ; Norman, 2026-12-01). */
+      /* Dessin annoté d'une barbe (modules/barbes-dessins-v1.js ; Norman, 2026-12-01). */
       function dessinBarbeIdleV1_(id){
         const D=window.__SOREAL_IDLE_BARBES_DESSINS_V1__;
         if(!D)return '';
         const svg=D.svg(id);
         if(!svg)return '';
-        return '<span class="barbe-dessin-v1">'+svg+'</span>'+
-          '<span class="barbe-legendes-v1">'+D.legendes(id).map(function(t){return '<span>'+window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(t)+'</span>';}).join('')+'</span>';
+        return '<span class="barbe-dessin-v1">'+svg+'</span>';
       }
 
       /* Moustache dorée du titre du menu Barbes (décor, Norman 2026-12-01). */
       function dessinOrnementBarbesIdleV1_(){
         const D=window.__SOREAL_IDLE_BARBES_DESSINS_V1__;
         return D&&D.ornement?D.ornement():'';
+      }
+
+      /* Barbes séparées par ressource (Norman, 2026-12-03). Un groupe n'existe que s'il contient une barbe déjà débloquée (règle n°2). */
+      function groupesPistesIdleV1_(sysId,pistes){
+        if(sysId!=='beards')return [{titre:'',pistes:pistes}];
+        return [['energy','⚡ Barbes d’Energy','Elles poussent tant que ta barre d’Energy est pleine, sans rien y placer. Leur vitesse dépend de tes barres et de ta puissance d’Energy.'],
+          ['magic','🔮 Barbes de Magic','Elles poussent tant que ta barre de Magic est pleine, sans rien y placer. Leur vitesse dépend de tes barres et de ta puissance de Magic.']]
+          .map(function(d){
+            const H=window.__SOREAL_IDLE_META_HOST_V130__;
+            return {
+              titre:'<div class="barbes-groupe-v1" data-ressource="'+d[0]+'"><strong>'+H.idleHtml_(d[1])+'</strong><small>'+H.idleHtml_(d[2])+'</small></div>',
+              pistes:pistes.filter(function(p){return ((p.info&&p.info.ressource)==='magic'?'magic':'energy')===d[0];})
+            };
+          })
+          .filter(function(g){return g.pistes.length>0;});
       }
 
       function rendrePistesSystemeMetaIdleV131_(s){
@@ -872,8 +886,8 @@
 
         return '<div class="'+(s.id==='beards'?'barbes-bloc-v1':'soreal-idle-section-v8')+'" style="margin-top:10px">'+
           '<div class="'+(s.id==='beards'?'barbes-sous-titre-v1':'soreal-idle-window-title-v31')+'">🎯 Piste active</div>'+
-          '<div class="soreal-idle-shop-grid-v12'+(s.id==='beards'?' barbes-grille-v1':'')+'">'+
-            pistes.map(function(p){
+          groupesPistesIdleV1_(s.id,pistes).map(function(g){return g.titre+'<div class="soreal-idle-shop-grid-v12'+(s.id==='beards'?' barbes-grille-v1':'')+'">'+
+            g.pistes.map(function(p){
               const st=p.state||{};
               const niveau=
                 window.__SOREAL_IDLE_META_HOST_V130__.idleNombre_(st.level)+
@@ -901,7 +915,7 @@
                 (s.id==='hacks'&&Number(st.r3)>0?'<br><small>Placé : <strong>'+window.__SOREAL_IDLE_META_HOST_V130__.formatGrandNombreIdleV70_(Number(st.r3))+'</strong></small>':'')+
               '</button>';
             }).join('')+
-          '</div>'+
+          '</div>';}).join('')+
           (s.id==='beards'&&s.barbesActives?'<div class="soreal-idle-note-v4" style="margin-top:6px">Actives : '+window.__SOREAL_IDLE_META_HOST_V130__.idleEntier_(s.barbesActives.actives)+' / '+window.__SOREAL_IDLE_META_HOST_V130__.idleEntier_(s.barbesActives.emplacements)+'</div>':'')+
           (s.id==='hacks'?'<div class="soreal-idle-note-v4" style="margin-top:6px">Tous les hacks qui ont de la ressource placée avancent en même temps. Le + et le − de la barre d’outils agissent sur la piste active.</div>':'')+
         '</div>';
