@@ -88,13 +88,53 @@ function advanceBloodMagic(state, seconds, context) {
    */
   const dutchSetMultiplier = 1 + Math.max(0, num(state.adventure?.setRewards?.bloodMagicSpeedPct, 0));
   bloodCollecteMigrerV1(state, s);
+  /*
+   * Objectif de SANG (Norman, 2026-12-03 : « on indique combien de sang on désire et le rituel s'arrête à la fin. La magie doit nous être rendue aussi ») : dès que le sang disponible atteint l'objectif, tous les
+   * rituels s'arrêtent et leur Magic redevient libre. Pendant un long pas (hors ligne compris), l'instant exact est cherché sur des passes à blanc : rien n'est produit ni payé après lui.
+   */
+  const objectif = Math.max(0, num(s.data.bloodTarget, 0));
+  if (objectif > 0 && state.currencies.blood >= objectif) { rendreMagieSiObjectifSangV1(state, context); return; }
+  const passe = (duree) => passeRituelsSangV1(state, s, duree, context, { power, difficultyDivider, dutchSetMultiplier });
+  const atteintApres = (resultat) => objectif > 0 && state.currencies.blood + resultat.lignes.reduce((somme, l) => somme + l.completions * l.gain, 0) >= objectif;
+  let resultat = passe(seconds);
+  const atteint = atteintApres(resultat);
+  if (atteint) {
+    let bas = 0, haut = seconds;
+    for (let i = 0; i < 64; i++) { const milieu = (bas + haut) / 2; if (atteintApres(passe(milieu))) haut = milieu; else bas = milieu; }
+    resultat = passe(haut);
+  }
+  state.currencies.gold = resultat.or;
+  for (const { rs, progress, secondsPerCompletion, completions, gain } of resultat.lignes) {
+    rs.progress = progress;
+    rs.progressRef = secondsPerCompletion;
+    if (completions <= 0) continue;
+    rs.completions += completions;
+    rs.level += completions;
+    state.currencies.blood += completions * gain;
+    rs.bloodCollected = Math.max(0, num(rs.bloodCollected, 0)) + completions * gain;
+    rs.bloodGain = gain;
+    s.data.bloodPeak = Math.max(num(s.data.bloodPeak, 0), state.currencies.blood);
+    challengeHundredLevelsConsume(state, completions);
+  }
+  if (atteint) rendreMagieSiObjectifSangV1(state, context, true);
+  s.level = Object.values(s.data.rituals).reduce((sum, x) => sum + x.level, 0);
+  s.tempLevel = s.level;
+}
+
+/* Sang rapporté par UNE complétion d'un rituel, tous multiplicateurs compris. */
+export function sangParCompletionV1(state, ritual) {
+  return ritual.blood * quirkBonusesV1(idleQuirkNiveauxV1(state)).bloodGainMultiplier * hackFxV1(state).bloodGain * diggerBonuses(state).blood * macguffinEffectMultiplierV1(state, "blood");
+}
+
+/* Ce que `seconds` donneraient à chaque rituel alimenté (progression, complétions, Or restant). Ne produit rien : l'appelant applique. (La remise à l'échelle de la barre est la même à chaque appel.) */
+function passeRituelsSangV1(state, s, seconds, context, { power, difficultyDivider, dutchSetMultiplier }) {
+  let or = state.currencies.gold, limiteDefi = challengeHundredLevelsRemaining(state);
+  const lignes = [];
   for (const ritual of IDLE_NGU_BLOOD_RITUALS) {
     if (!ritualUnlocked(ritual, context, state)) continue;
     const magic = bloodRitualMagicV1(s, ritual.id);
     if (magic <= 0) continue;
     const rs = s.data.rituals[ritual.id];
-    /* Cible de complétions (Norman, 2026-11-20 : « il devra arrêter avant que le prochain niveau ne prenne l'or ») : au plus `quota` complétions de plus ; un niveau DÉJÀ payé (barre entamée) va toujours à son terme, mais aucun niveau suivant n'est payé une fois la cible atteinte. */
-    let quota = Math.max(0, int(rs.target, 0)) > 0 ? Math.max(0, int(rs.target, 0) - Math.max(0, int(rs.completions, 0))) : Infinity;
     /* Un rituel dure au moins un tick (50 par seconde au plus, comme le vrai jeu : idle-tick-v1.js, Norman 2026-11-05) */
     const secondsPerCompletion = dureeNiveauEnTicksV1(ritual.baseSeconds * 1000 * difficultyDivider / Math.max(1e-12, magic * power) / dutchSetMultiplier);
     rebaserProgressionSecondesV1(rs, "progress", secondsPerCompletion);
@@ -104,45 +144,42 @@ function advanceBloodMagic(state, seconds, context) {
      */
     let t = seconds, p = Math.max(0, num(rs.progress, 0)), completions = 0;
     if (p >= secondsPerCompletion - 1e-9) p = 0;   /* ancienne forme « barre pleine en attente d'Or » */
-    let or = state.currencies.gold;
-    const limiteDefi = challengeHundredLevelsRemaining(state);
     if (p > 0) {
       const manque = Math.max(0, secondsPerCompletion - p);
       if (t + 1e-9 < manque) { p += t; t = 0; }
-      else if (limiteDefi >= 1) { t = Math.max(0, t - manque); p = 0; completions = 1; quota = Math.max(0, quota - 1); }
+      else if (limiteDefi >= 1) { t = Math.max(0, t - manque); p = 0; completions = 1; }
       else { p = Math.min(p + t, secondsPerCompletion); t = 0; }
     }
     if (t > 1e-9 && p <= 0) {
       const dejaFaits = completions;
       const pleins = Math.floor((t + 1e-9) / secondsPerCompletion);
       const payables = Math.floor((or + 1e-9) / ritual.gold);
-      const n = Math.max(0, Math.min(pleins, payables, limiteDefi - dejaFaits, quota));
+      const n = Math.max(0, Math.min(pleins, payables, limiteDefi - dejaFaits));
       t = Math.max(0, t - n * secondsPerCompletion);
       or -= n * ritual.gold;
       completions += n;
       p = 0;
-      if (n >= pleins && t > 1e-9 && or + 1e-9 >= ritual.gold && limiteDefi - completions >= 1 && quota - n >= 1) {
+      if (n >= pleins && t > 1e-9 && or + 1e-9 >= ritual.gold && limiteDefi - completions >= 1) {
         or -= ritual.gold;
         p = Math.min(t, secondsPerCompletion);   /* le niveau suivant démarre : payé, avec le temps restant */
         t = 0;
       }
     }
-    rs.progress = p;
-    rs.progressRef = secondsPerCompletion;
-    if (completions <= 0) { state.currencies.gold = or; continue; }
-
-    rs.completions += completions;
-    rs.level += completions;
-    state.currencies.gold = or;
-    const gainParCompletion = ritual.blood * quirkBonusesV1(idleQuirkNiveauxV1(state)).bloodGainMultiplier * hackFxV1(state).bloodGain * diggerBonuses(state).blood * macguffinEffectMultiplierV1(state, "blood");
-    state.currencies.blood += completions * gainParCompletion;
-    rs.bloodCollected = Math.max(0, num(rs.bloodCollected, 0)) + completions * gainParCompletion;
-    rs.bloodGain = gainParCompletion;
-    s.data.bloodPeak = Math.max(num(s.data.bloodPeak, 0), state.currencies.blood);
-    challengeHundredLevelsConsume(state, completions);
+    limiteDefi -= completions;
+    lignes.push({ rs, progress: p, secondsPerCompletion, completions, gain: completions > 0 ? sangParCompletionV1(state, ritual) : 0 });
   }
-  s.level = Object.values(s.data.rituals).reduce((sum, x) => sum + x.level, 0);
-  s.tempLevel = s.level;
+  return { or, lignes };
+}
+
+/* Objectif de sang atteint : la Magic de TOUS les rituels redevient libre (`sur` : l'appelant vient de constater l'objectif). L'objectif reste réglé. */
+export function rendreMagieSiObjectifSangV1(state, context = {}, sur = false) {
+  const s = state.systems.bloodMagic;
+  const objectif = Math.max(0, num(s?.data?.bloodTarget, 0));
+  if (!s?.unlocked || !(objectif > 0) || (!sur && state.currencies.blood < objectif)) return false;
+  for (const ritual of IDLE_NGU_BLOOD_RITUALS) {
+    if (bloodRitualMagicV1(s, ritual.id) > 0 && ritualUnlocked(ritual, context, state)) setRitualAllocationV1(state, ritual.id, 0, context);
+  }
+  return true;
 }
 
 /*
@@ -169,14 +206,14 @@ function bloodCollecteMigrerV1(state, s) {
   }
 }
 
-/* Cible de complétions d'UN rituel (0 = aucune). */
-export function setRitualTargetV1(state, ritualId, value) {
+/* Objectif de sang disponible (0 = aucun : le champ n'existe alors pas dans l'état). Survit au Rebirth. */
+export function setBloodTargetV1(state, value, context = {}) {
   const s = state.systems.bloodMagic;
   if (!s?.unlocked) throw new Error("SYSTEME_VERROUILLE");
-  const rs = s.data.rituals?.[ritualId];
-  if (!rs) throw new Error("RITUEL_INVALIDE");
-  rs.target = Math.max(0, Math.min(1e9, Math.floor(num(value, 0))));
-  return { ritual: ritualId, target: rs.target };
+  const objectif = Math.min(1e300, Math.floor(Math.max(0, num(value, 0))));
+  if (objectif > 0) s.data.bloodTarget = objectif; else delete s.data.bloodTarget;
+  rendreMagieSiObjectifSangV1(state, context);
+  return { target: objectif };
 }
 
 /* Place (ou retire) de la Magic sur UN rituel, bornée par le plafond commun de Magic et par la Magic libre ; le total du système est la somme des rituels. */

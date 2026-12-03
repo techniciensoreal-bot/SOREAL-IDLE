@@ -18,7 +18,7 @@ import { IDLE_NGU_BLOOD_RITUALS, IDLE_NGU_META_VERSION, IDLE_NGU_TRACKS, IDLE_WI
 import { expShopPurchasedV1 } from "./idle-ngu-actions.js";
 import { hackAbsorberAllocationV1, hackR3TotalV1, advanceTheEndFinalHackV1, idleNguDifficultySpeedDividerV1, normalizeIdleNguState, syncWishAllocationTotalsV1, WANDOOS_INSTALL_SECONDES_V1, wandoosCalculVitessesV1, wandoosCombatMultiplierV1 } from "./idle-ngu-etat.js";
 import { externalResourceAllocation, fractionProgressionSecondesV1, idleNguRessourceManqueV1, idleNguRessourcePleineV1, idleNguEffectiveResourceStatV1, idleNguResourceGenerationPerSecond, rebaserProgressionSecondesV1, setAllocation, totalAllocated } from "./idle-ngu-ressources.js";
-import { bloodMigrerAllocationV1, bloodRitualMagicV1, diggerBonuses, diggerDrainTotal } from "./idle-ngu-systemes.js";
+import { bloodMigrerAllocationV1, bloodRitualMagicV1, diggerBonuses, diggerDrainTotal, sangParCompletionV1 } from "./idle-ngu-systemes.js";
 import { idleSelloutPotionMinuteeV1 } from "./idle-sellout-shop-v1.js";
 import { setFacteurNguV1, beardBonusMultiplier, gearPctV1, gearSpecialsV1, hackFxV1, idleNguBonusesLectureV1, nguFxV1 } from "./idle-ngu-bonus.js";
 import { challengeHundredLevelsConsume, challengeHundredLevelsRemaining, wishLevelBrutV1, wishLevelV1 } from "./idle-ngu-snapshot.js";
@@ -1046,19 +1046,14 @@ export function bloodMagicViewV1(state) {
   const vueRituel = ritual => {
     const rs = (s.data.rituals || {})[ritual.id] || { progress: 0 };
     const magic = Math.max(0, num(rs.magic, 0));
-    const cible = Math.max(0, int(rs.target, 0));
-    const quota = cible > 0 ? Math.max(0, cible - Math.max(0, int(rs.completions, 0))) : null;
-    /* Cible atteinte et aucun niveau payé en cours : le rituel est arrêté (la page et le rejeu local ne le font plus avancer). */
-    const arrete = quota === 0 && !(num(rs.progress, 0) > 0);
-    const secondsPerCompletion = magic > 0 && !arrete
+    const secondsPerCompletion = magic > 0
       ? dureeNiveauEnTicksV1(ritual.baseSeconds * 1000 * difficultyDivider / Math.max(1e-12, magic * power) / dutchSetMultiplier)
       : null;
     return {
       id: ritual.id,
       magic,
-      target: cible,
-      quota,
-      cibleAtteinte: arrete,
+      /* Sang d'une complétion : le rejeu local s'en sert pour s'arrêter à l'objectif de sang. */
+      bloodGain: sangParCompletionV1(state, ritual),
       secondsPerCompletion,
       etaSeconds: secondsPerCompletion != null
         ? Math.max(0, (1 - fractionProgressionSecondesV1(rs, "progress", secondsPerCompletion)) * secondsPerCompletion)
@@ -1072,7 +1067,8 @@ export function bloodMagicViewV1(state) {
   const selectionne = IDLE_NGU_BLOOD_RITUALS.find(r => r.id === s.data.activeRitual) || IDLE_NGU_BLOOD_RITUALS[0];
   const vues = IDLE_NGU_BLOOD_RITUALS.filter(r => r.id === selectionne.id || bloodRitualMagicV1(s, r.id) > 0).map(vueRituel);
   const vueSel = vues.find(v => v.id === selectionne.id);
-  return Object.assign({ activeRitual: selectionne.id, rituals: vues }, {
+  const objectif = Math.max(0, num(s.data.bloodTarget, 0));
+  return Object.assign({ activeRitual: selectionne.id, rituals: vues, bloodTarget: objectif, objectifAtteint: objectif > 0 && state.currencies.blood >= objectif }, {
     secondsPerCompletion: vueSel.secondsPerCompletion,
     etaSeconds: vueSel.etaSeconds,
     progressFraction: vueSel.progressFraction,

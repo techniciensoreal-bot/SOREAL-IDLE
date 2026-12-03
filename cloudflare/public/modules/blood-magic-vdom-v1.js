@@ -94,8 +94,7 @@
         compteTxt:String(H.idleEntier_(compte)),
         coutOk:gold>=(Number(def.gold)||0),coutOr:Number(def.gold)||0,
         coutTxt:'−'+H.formatGrandNombreIdleV70_(def.gold||0)+' Gold',gainTxt:'+'+H.formatGrandNombreIdleV70_(def.blood||0)+' sang',
-        sceneHtml:sceneHtml,magieTxt:H.formatGrandNombreIdleV70_(magieR),etaTexte:etaTexte,
-        cible:Math.max(0,H.idleEntier_(r.target||0)),cibleAtteinte:Boolean(rv&&rv.cibleAtteinte)
+        sceneHtml:sceneHtml,magieTxt:H.formatGrandNombreIdleV70_(magieR),etaTexte:etaTexte
       };
     });
     return {
@@ -106,6 +105,8 @@
         'Le sang s’accumule dans ta réserve. Lancer un sort utilise tout ton sang d’un coup.',
         'Le sang est remis à zéro à chaque Rebirth. Les effets des sorts ne durent que jusqu’au prochain Rebirth, sauf ceux marqués « permanent ».'
       ]),
+      objectif:Math.max(0,Number(j.systemes&&j.systemes.bloodMagicView&&j.systemes.bloodMagicView.bloodTarget)||0),
+      objectifAtteint:Boolean(j.systemes&&j.systemes.bloodMagicView&&j.systemes.bloodMagicView.objectifAtteint),
       sangTxt:H.formatGrandNombreIdleV70_(A.sangAffiche()),orTxt:H.formatGrandNombreIdleV70_(gold),
       sorts:sorts,
       legendeHtml:A.legende('Magic',false,true),
@@ -241,23 +242,22 @@
             m.compteurHtml?h(Html,{html:m.compteurHtml}):null)));
     }
 
-    /* Champ « Cible » d'un rituel : non contrôlé, valeur posée seulement hors focus (un redessin ne vole jamais la saisie). */
-    class SaisieCible extends Component{
+    /* Objectif de sang : non contrôlé, valeur posée seulement hors focus (un redessin ne vole jamais la saisie). */
+    class SaisieObjectif extends Component{
       constructor(p){super(p);this.el=null;this.dernier=undefined;var me=this;this.ref=function(el){me.el=el;};}
       componentDidMount(){this.ecrire();}
       componentDidUpdate(){this.ecrire();}
       ecrire(){
-        var el=this.el,v=this.props.cible>0?String(this.props.cible):'';
+        var el=this.el,v=this.props.objectif>0?String(this.props.objectif):'';
         if(!el||this.dernier===v)return;
         this.dernier=v;
         var actif=typeof document!=='undefined'&&document.activeElement===el;
         if(!actif&&el.value!==v)el.value=v;
       }
       render(){
-        var id=this.props.id;
-        return h('input',{id:'sorealIdleBloodCibleV1_'+id,type:'text',inputmode:'numeric',placeholder:'∞',ref:this.ref,class:'bm-cible-v1',style:'width:3.6em;min-width:0;padding:0 4px;text-align:center;font:inherit;font-weight:700;color:inherit;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);border-radius:4px;box-sizing:border-box',
-          title:'🎯 Cible : nombre de rituels à compléter. Le rituel s’arrête avant que le niveau suivant ne prenne l’Or. Vide ou 0 = pas de cible.','aria-label':'Cible de complétions',
-          onChange:function(e){appeler_('__cibleRituelBloodIdleV1__',id,e.target.value);}});
+        return h('input',{id:'sorealIdleBloodObjectifV1',type:'text',placeholder:'∞',ref:this.ref,style:'width:100%;max-width:11em;margin-top:4px;padding:3px 8px;text-align:center;font:inherit;font-weight:700;color:inherit;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);border-radius:6px;box-sizing:border-box',
+          title:'Quantité de sang voulue (exemples : 250000, 250K, 1,5M). Une fois atteinte, les rituels s’arrêtent et la Magic est rendue. Vide = aucun objectif.','aria-label':'Objectif de sang',
+          onChange:function(e){appeler_('__objectifSangBloodIdleV1__',e.target.value);}});
       }
     }
 
@@ -267,12 +267,12 @@
       return h('div',{id:'sorealIdleBloodRitualV1_'+id,class:'bm-rituel','data-rang-v1':String(r.rang),style:'margin:0'},
         h('div',{class:'bm-rituel-tete'},
           h('b',{class:'bm-rituel-nom'},r.nom,h('span',{id:'sorealIdleBloodMarkerV1_'+id},r.selectionne?' ▶':'')),
-          h('span',{class:'bm-rituel-compte',style:'white-space:nowrap;display:inline-flex;align-items:center;gap:4px'},h(Vif,{tag:'b',attrs:{id:'sorealIdleBloodCountV1_'+id,'data-n':r.compteTxt},valeur:r.compteTxt}),' / ',h(SaisieCible,{id:id,cible:r.cible}),' complété(s)')),
+          h('span',{class:'bm-rituel-compte',style:'white-space:nowrap;display:inline-flex;align-items:center;gap:4px'},h(Vif,{tag:'b',attrs:{id:'sorealIdleBloodCountV1_'+id,'data-n':r.compteTxt},valeur:r.compteTxt}),' complété(s)')),
         h('div',{class:'soreal-idle-blood-ritual-desc-v1'},'Chaque fois qu’il se termine : ',
           h('b',{class:'or-cout-v1 '+(r.coutOk?'or-ok':'or-non'),'data-cout-or':String(r.coutOr)},r.coutTxt),' → ',h('b',null,r.gainTxt)),
         h(SceneIle,{html:r.sceneHtml}),
         h('div',{class:'soreal-idle-blood-alloc-ligne-v1'},'🔮 Magic allouée : ',h(Vif,{tag:'b',attrs:{id:'sorealIdleBloodRitualAllocV1_'+id,'data-idle-alloc-pop-v1':'1'},valeur:r.magieTxt})),
-        h(Vif,{tag:'div',attrs:{id:'sorealIdleBloodEtaLineV1_'+id,class:'bm-eta'},valeur:r.cibleAtteinte?'🎯 Cible atteinte : ce rituel ne paie plus de niveau.':r.etaTexte}),
+        h(Vif,{tag:'div',attrs:{id:'sorealIdleBloodEtaLineV1_'+id,class:'bm-eta'},valeur:r.etaTexte}),
         h('div',{class:'soreal-idle-bt-actions-v120',style:'margin-top:9px'},
           h('button',{type:'button',title:'Placer la valeur de Input en Magic sur ce rituel (les autres rituels gardent la leur)','aria-label':'Placer',onClick:clic('plus')},h('span',{class:'soreal-idle-blood-croix-v1'},'✝︎')),
           h('button',{type:'button',title:'Retirer la valeur de Input',onClick:clic('moins')},'−'),
@@ -286,6 +286,8 @@
         h(Html,{html:m.aideHtml}),
         h('div',{class:'soreal-idle-summary-grid-v28'},
           h('div',{class:'soreal-idle-summary-v28 bm-sang-total-v1'},'🩸 Sang collecté',h(Vif,{tag:'b',attrs:{id:'sorealIdleBloodTotalV1'},valeur:m.sangTxt})),
+          h('div',{class:'soreal-idle-summary-v28'},'🎯 Objectif de sang',h(SaisieObjectif,{objectif:m.objectif}),
+            h(Vif,{tag:'small',attrs:{id:'sorealIdleBloodObjectifEtatV1',style:'display:block;margin-top:3px'},valeur:m.objectifAtteint?'Objectif atteint : ta Magic t’a été rendue.':(m.objectif>0?'Les rituels s’arrêteront à ce montant.':'Vide : les rituels continuent.')})),
           h('div',{class:'soreal-idle-summary-v28'},'🪙 Gold',h(Vif,{tag:'b',attrs:{id:'sorealIdleBloodOrV1'},valeur:m.orTxt}))),
         h('h3',{class:'soreal-idle-blood-titre-v1'},'Sorts ',h('small',null,'dépensent tout ton sang')),
         h('div',{class:'soreal-idle-blood-sorts-v1'},m.sorts.map(function(sp){return h(Sort,{key:sp.id,sort:sp});})),
@@ -293,7 +295,7 @@
         h('h3',{class:'soreal-idle-blood-titre-v1'},'Rituels ',h('small',null,'produisent du sang')),
         h('div',{class:'bm-grille'},m.rituels.map(function(r){return h(Rituel,{key:r.id,r:r});})));
     }
-    C_={Vif:Vif,Html:Html,SceneIle:SceneIle,Lancer:Lancer,Sort:Sort,Saisie:Saisie,Barre:Barre,SaisieCible:SaisieCible,Rituel:Rituel,Page:Page};
+    C_={Vif:Vif,Html:Html,SceneIle:SceneIle,Lancer:Lancer,Sort:Sort,Saisie:Saisie,Barre:Barre,SaisieObjectif:SaisieObjectif,Rituel:Rituel,Page:Page};
     return C_;
   }
 

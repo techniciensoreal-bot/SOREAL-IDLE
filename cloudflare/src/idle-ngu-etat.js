@@ -979,8 +979,6 @@ function normalizeSystem(def, raw) {
         progress: Math.max(0, num(r.progress, 0)),
         progressRef: Math.max(0, num(r.progressRef, 0)),
         completions: Math.max(0, int(r.completions, 0)),
-        /* Cible de complétions (Norman, 2026-11-20) : 0 = aucune ; atteinte, le rituel ne paie plus le niveau suivant. */
-        ...(int(r.target, 0) > 0 ? { target: Math.min(1e9, int(r.target, 0)) } : {}),   /* absent = aucune cible (l'état d'un joueur sans cible reste identique à l'ancien) */
         magic: Math.max(0, num(r.magic, 0)),
         /* Sang collecté par CE rituel depuis la dernière dépense de sang (sort lancé, Rebirth) ; undefined = ancienne sauvegarde, répartie au premier passage (bloodCollecteMigrerV1) */
         bloodCollected: r.bloodCollected === undefined ? undefined : Math.max(0, num(r.bloodCollected, 0)),
@@ -990,6 +988,8 @@ function normalizeSystem(def, raw) {
     if (IDLE_NGU_BLOOD_RITUALS.some(r => r.id === data.activeRitual)) s.data.activeRitual = data.activeRitual;
     s.data.spells = Object.assign(createBloodMagicData().spells, data.spells || {});
     s.data.bloodPeak = Math.max(0, num(data.bloodPeak, 0));
+    /* Objectif de sang (Norman, 2026-12-03) : absent = aucun. */
+    if (num(data.bloodTarget, 0) > 0) s.data.bloodTarget = Math.min(1e300, Math.floor(num(data.bloodTarget, 0)));
   } else if (def.id === "yggdrasil") {
     s.data = createYggdrasilData();
     const data = src.data && typeof src.data === "object" ? src.data : {};

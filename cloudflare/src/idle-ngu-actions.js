@@ -31,7 +31,7 @@ import { buyNewbieOffer, buyPerkMaxV1, buyPerkV1, buyQuirkV1, buyQuirkMaxV1, buy
 import { augApplyTargetsV1, idleNguEffectiveResourceStatV1, idleNguResourceGenerationPerSecond, reclaimAllocatedResource, refreshRebirthState, setAllocation, setAugmentAdvanceV1, setAugmentTargetV1, verifierCapApresEquipementV1 } from "./idle-ngu-ressources.js";
 import { RICH_JERKS_COST_EXP_V1, RICH_JERKS_PCT_PER_LEVEL_V1, createAugmentationData, createBloodMagicData, createTimeMachineData, nettoyerMobMeilleurButinV1, createWandoosData, unlockSatisfied } from "./idle-ngu-etat.js";
 import { atApplyTargetsV1, atSetTrackEnergyV1, clearWishSlotAllocationsV1, hackActionV1, setWishSlotAllocationV1, setWishSlotV1, tmApplyTargets } from "./idle-ngu-pistes.js";
-import { bloodCollecteRemiseAZeroV1, advanceIdleNguState, activateYggFruit, bloodRitualMagicV1, castBloodSpell, setBloodAutoSpellV1, createTrollStateV1, diggerBonuses, setDiggerLevel, setR3NomAleatoireV1, setRitualAllocationV1, setRitualTargetV1, toggleDigger, towerEntrerV1, towerRebirthResetV1, towerSetFloorsV1, towerSetMaxFloorV1, towerSetShifterV1, towerTogglePillV1, upgradeDigger, upgradeYggFruit, useYggFruit } from "./idle-ngu-systemes.js";
+import { bloodCollecteRemiseAZeroV1, advanceIdleNguState, activateYggFruit, bloodRitualMagicV1, castBloodSpell, setBloodAutoSpellV1, createTrollStateV1, diggerBonuses, setDiggerLevel, setR3NomAleatoireV1, setRitualAllocationV1, setBloodTargetV1, rendreMagieSiObjectifSangV1, toggleDigger, towerEntrerV1, towerRebirthResetV1, towerSetFloorsV1, towerSetMaxFloorV1, towerSetShifterV1, towerTogglePillV1, upgradeDigger, upgradeYggFruit, useYggFruit } from "./idle-ngu-systemes.js";
 import { beteSpecialRebirthV1 } from "./idle-bete-secret-v1.js";
 import { nerdLettreV1 } from "./idle-nerd-secret-v1.js";
 
@@ -411,8 +411,9 @@ export function applyIdleNguAction(raw, payload = {}, context = {}, now = Date.n
   } else if (action === "allocateRitual") {
     /* Magic d'UN rituel (plusieurs rituels peuvent en recevoir en même temps). */
     setRitualAllocationV1(state, String(payload.ritual || "tack"), num(payload.value, 0), context);
-  } else if (action === "setRitualTarget") {
-    result = setRitualTargetV1(state, String(payload.ritual || "tack"), num(payload.value, 0));
+    rendreMagieSiObjectifSangV1(state, context);
+  } else if (action === "setBloodTarget") {
+    result = setBloodTargetV1(state, num(payload.value, 0), context);
   } else if (action === "clearRitualAllocations") {
     if (!state.systems.bloodMagic?.unlocked) throw new Error("SYSTEME_VERROUILLE");
     for (const id of Object.keys(state.systems.bloodMagic.data.rituals || {})) {
@@ -823,8 +824,10 @@ export function applyRebirthResetV56_(state,context,t,options={}) {
     if(def.id==="bloodMagic"){
       const permanent=clone(s.data.spells);
       const bloodPeak=Math.max(0,num(s.data.bloodPeak,0),num(state.currencies.blood,0));
+      const bloodTarget=Math.max(0,num(s.data.bloodTarget,0));
       s.data=createBloodMagicData();
       s.data.bloodPeak=bloodPeak;
+      if(bloodTarget>0)s.data.bloodTarget=bloodTarget;
       s.data.spells.ironPill=Math.max(0,num(permanent.ironPill,0));
       s.data.spells.ironPillReadyAt=Math.max(0,num(permanent.ironPillReadyAt,0));
       /* Les cases de sorts automatiques survivent au Rebirth (AllBloodMagicController::reset ne les remet pas à faux). */

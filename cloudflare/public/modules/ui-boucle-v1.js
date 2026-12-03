@@ -493,6 +493,27 @@
         if(bloodVisual&&PAGE_ACTIVE==='idle'){
           const el=document.querySelector('[data-idle-blood-bar-v1="'+bloodVisual.ritual+'"]');
           if(el){
+            /* Objectif de sang (copie de advanceBloodMagic) : nombre de rituels encore utiles ; à 0 la barre s'arrête et le moteur rend la Magic à la synchro. */
+            const vueB=REG.idleEtat.systemes&&REG.idleEtat.systemes.bloodMagicView;
+            const objectifB=idleNombre_(vueB&&vueB.bloodTarget);
+            const gainB=idleNombre_(bloodVisual.src&&bloodVisual.src.bloodGain);
+            const resteRituelsB=objectifB>0&&gainB>0&&typeof window.__sangAfficheV1__==='function'?Math.max(0,Math.ceil((objectifB-window.__sangAfficheV1__())/gainB-1e-9)):Infinity;
+            if(resteRituelsB<=0){
+              if(el.__idleAugAnimationV217){el.__idleAugAnimationV217.cancel();el.__idleAugAnimationV217=null;delete el.dataset.idleAugDurationV217;}
+              el.style.width='100%';
+              el.style.transform='scaleX(0)';
+              const ligneObjectif=document.getElementById('sorealIdleBloodEtaLineV1_'+bloodVisual.ritual);
+              if(ligneObjectif)ecrireSiChangeIdleV1_(ligneObjectif,'🎯 Objectif de sang atteint.');
+              if(Date.now()-idleAugSyncV1>1000){
+                idleAugSyncV1=Date.now();
+                synchroniserJeuIdleV7_(true);
+                setTimeout(function(){
+                  const racine=document.querySelector('.soreal-idle-page-root-v28');
+                  if(racine&&racine.getAttribute('data-menu')==='sang'&&REG.idleEtat)rafraichirMenuRacineIdleV28_();
+                },1500);
+              }
+              return;
+            }
             const seconds=idleNombre_(bloodVisual.secondsPerCompletion);
             /* Progression à l'instant PRÉSENT (repère + temps écoulé), jamais celle du dernier chiffre serveur : un redessin ne ramène plus la barre en arrière. */
             const impayeAvantB=seconds>0&&idleNombre_(bloodVisual.etaSeconds)>=seconds-1e-9;   /* lu dans le jeu : le rituel se paie au DÉBUT ; barre à 0 = pas encore payé, elle n'avance pas */
@@ -518,9 +539,7 @@
                 /* COPIE de la passe du moteur (advanceBloodMagic, idle-ngu-systemes.js). Lu dans le jeu (build 1260, 2026-11-15) : l'Or du rituel est payé AU DÉBUT (barre à 0) ; sans Or la barre ne bouge pas ; à la fin elle repart de 0 sans report. */
                 let tB=ecoule0,orR=orLiveB,dus=0,etaNouveau=seconds,debitB=0;
                 if(!impayeB){tB=Math.max(0,tB-eta0);dus=1;}
-                /* Cible de complétions du rituel (copie de advanceBloodMagic : un niveau déjà payé va à son terme, aucun niveau suivant n'est payé une fois la cible atteinte). */
-                const quotaB0=(bloodVisual.quotaLocal!=null)?bloodVisual.quotaLocal:((bloodVisual.src&&bloodVisual.src.quota!=null)?idleNombre_(bloodVisual.src.quota):Infinity);
-                const quotaB=Math.max(0,quotaB0-dus);
+                const quotaB=Math.max(0,resteRituelsB-dus);
                 const plein=Math.floor((tB+1e-9)/seconds);
                 let nB=tB>1e-9?Math.max(0,Math.min(plein,Math.floor((orR+1e-9)/coutOrB),1000000,quotaB)):0;
                 /* Défi des 100 niveaux (2026-11-03) : chaque rituel rejoué sort du budget partagé ; à 0, aucun rituel de plus. */
@@ -535,7 +554,6 @@
                   orLiveB=Math.max(0,orLiveB-debitB);
                   REG.idleEtat.systemes.currencies.gold=orLiveB;
                   bloodVisual.ajoutLocal=(bloodVisual.ajoutLocal||0)+faits;
-                  if(isFinite(quotaB0))bloodVisual.quotaLocal=Math.max(0,quotaB0-faits);
                   /* Diagnostic (Norman, 2026-10-24 : du sang gagné en plaçant 2 s de Magie) : un rejeu local de plusieurs rituels, ou après un long écoulé, est noté avec ses chiffres dans le journal de fluidité (🐞). */
                   if(faits>=2||ecoule0>3*seconds){try{const D=window.__SOREAL_IDLE_DIAG_V1__;if(D&&typeof D.noter==='function')D.noter('rituel_rejoue',String(bloodVisual.ritual)+'#'+Math.round(maintB),{faits:faits,dus:dus,ecoule_s:Math.round(ecoule0*100)/100,eta_s:Math.round(eta0*100)/100,par_niveau_s:Math.round(seconds*1000)/1000,or_avant:Math.round(orLiveB+faits*coutOrB)});}catch(_e){}}
                   /* Chaque rituel TERMINÉ le dit à l'animation de la scène (modules/sang-rituel-decor-v1.js) : la coupure, la punaise, le jet… partent de CET événement et non d'un chiffre affiché (le compteur est borné et ne bouge pas toujours : le papier bougeait sans couper — Norman, 2026-10-15). */

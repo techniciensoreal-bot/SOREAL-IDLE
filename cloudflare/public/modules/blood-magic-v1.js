@@ -515,24 +515,27 @@ function creer(hote){
       }
       window.__ajusterBloodMagicIdleV1__=ajusterBloodMagicIdleV1_;
 
-      /* Cible de complétions d'un rituel (Norman, 2026-11-20) : 0 = aucune ; atteinte, le rituel ne paie plus le niveau suivant (moteur : advanceBloodMagic, action setRitualTarget). */
-      function cibleRituelBloodIdleV1_(ritualId,valeur){
+      /* Objectif de sang (Norman, 2026-12-03) : à ce montant, les rituels s'arrêtent et la Magic est rendue (moteur : advanceBloodMagic, action setBloodTarget). Accepte 250000, 250K, 1,5M, 2e9 ; vide = aucun. */
+      function lireObjectifSangIdleV1_(texte){
+        const m=/^([0-9]*\.?[0-9]+(?:e\+?[0-9]+)?)([KMBT])?$/i.exec(String(texte==null?'':texte).replace(/\s/g,'').replace(',','.'));
+        if(!m)return 0;
+        const n=Math.floor(Number(m[1])*({k:1e3,m:1e6,b:1e9,t:1e12}[String(m[2]||'').toLowerCase()]||1));
+        return isFinite(n)&&n>0?n:0;
+      }
+      function objectifSangBloodIdleV1_(valeur){
         const H=window.__SOREAL_IDLE_META_HOST_V130__;
-        const id=String(ritualId||'');
-        const n=Math.max(0,Math.min(1e9,Math.floor(Number(String(valeur==null?'':valeur).replace(/[^0-9]/g,''))||0)));
+        const n=lireObjectifSangIdleV1_(valeur);
         try{
           const j=H.getIdleEtat();
           const s=systemeMetaParIdIdleV130_(j,'bloodMagic');
-          const r=s&&s.state&&s.state.data&&s.state.data.rituals&&s.state.data.rituals[id];
-          if(r)r.target=n;
+          const data=s&&s.state&&s.state.data;
+          if(data){if(n>0)data.bloodTarget=n;else delete data.bloodTarget;}
           const bv=j&&j.systemes&&j.systemes.bloodMagicView;
-          const rv=bv&&Array.isArray(bv.rituals)?bv.rituals.find(function(x){return x&&x.id===id;}):null;
-          if(rv){rv.target=n;rv.cibleAtteinte=false;}
+          if(bv){bv.bloodTarget=n;bv.objectifAtteint=false;}
         }catch(_e){}
-        envoyerAllocRapideV1_({action:'setRitualTarget',ritual:id,value:n});
-        try{window.dispatchEvent(new CustomEvent('soreal-rituel-cible',{detail:{id:id,cible:n}}));}catch(_e2){}
+        envoyerAllocRapideV1_({action:'setBloodTarget',value:n});
       }
-      window.__cibleRituelBloodIdleV1__=cibleRituelBloodIdleV1_;
+      window.__objectifSangBloodIdleV1__=objectifSangBloodIdleV1_;
 
       function viderBloodMagicIdleV1_(){
         const H=window.__SOREAL_IDLE_META_HOST_V130__;
