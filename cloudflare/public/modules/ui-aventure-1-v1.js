@@ -1263,6 +1263,9 @@
            */
           /* Un combat de TITAN se livre en Zone sûre : choisir une zone, Zone sûre comprise, l'arrête (Norman, 2026-10-12). */
           if(a.fight&&a.fight.active&&(String(a.fight.zone||'')!==cible||a.fight.titanId)){
+            /* Aucun soin au changement de zone (jeu, build 1260 : ZoneSelector::changeZone ne touche pas à Adventure.curHP) : les PV du combat abandonné deviennent les PV de repos. */
+            REG.idleEtat.adventureRestPv=Math.max(0,idleNombre_(a.fight.playerHp));
+            memoriserRestPvIdleV1_(REG.idleEtat.adventureRestPv);
             a.fight={active:false,zone:'',monsterHp:0,monsterHpMax:0,boss:false,playerHp:0,playerHpMax:0};
           }
           a.selectedZone=cible;

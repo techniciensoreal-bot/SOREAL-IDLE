@@ -20,10 +20,20 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'7.7',
+    courante:'7.8',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'7.8',
+        nom:'Blessures gardées',
+        date:'2026-12-03',
+        groupes:[
+          {menu:'aventure', titre:'Aventure', points:[
+            'Changer de zone ne soigne plus : si tu quittes un combat en cours, tu gardes les points de vie qui te restaient, et seule la régénération les remonte.'
+          ]}
+        ]
+      },
       {
         version:'7.7',
         nom:'Cap de sang',

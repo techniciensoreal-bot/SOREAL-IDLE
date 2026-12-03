@@ -1431,6 +1431,9 @@
 
         reinitialiserHorlogeRegenReposAdventureIdleV166_(maintenantTick);
         annulerRespawnAdventureIdleV165_();
+        /* Les PV de repos suivent les PV du combat : si le combat est interrompu autrement que par une victoire ou un K.O. (zone, titan, quête, synchro), le joueur garde ses PV, comme dans le jeu (aucun soin au changement de zone). */
+        REG.idleEtat.adventureRestPv=Math.max(0,idleNombre_(fight.playerHp));
+        memoriserRestPvIdleV1_(REG.idleEtat.adventureRestPv);
 
         if(idleNombre_(fight.monsterHp)<=0){
           terminerCombatAdventureLocalV2_(fight,true);
