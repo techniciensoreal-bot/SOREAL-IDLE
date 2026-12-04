@@ -440,8 +440,8 @@
   "sha": "82c1710ecb539ba9d9da0468070211749858867d"
  },
  "/modules/inventory-auto-v1.js": {
-  "pin": 35,
-  "sha": "f89f39893325edbd6b9c3f51a0e793719715ee0b"
+  "pin": 36,
+  "sha": "a93e356585a068b41eced3ba571d06310164d727"
  },
  "/modules/inventory-configs-v1.js": {
   "pin": 7,
@@ -580,8 +580,8 @@
   "sha": "a5688fb34e5b915f8804f5ecf9859ca24923f0d9"
  },
  "/modules/meta-progression-v130.js": {
-  "pin": 202610199,
-  "sha": "d71b71c1333b5b11f4bd4c492044a0d5777ad313"
+  "pin": 202610200,
+  "sha": "a4acd42de7c1e8e1de3191e1e38e916083de3320"
  },
  "/modules/mobs-types-v1.js": {
   "pin": 9,
@@ -616,8 +616,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 403,
-  "sha": "e7eb2680629b436ec4b9cb94d6a25ba7b1a469e2"
+  "pin": 405,
+  "sha": "2a42e0df4b893ced4bd4709199d58d4928cdd5d2"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -736,12 +736,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 507,
-  "sha": "4608e02b290143808db96bffee655db8221a0216"
+  "pin": 509,
+  "sha": "8457c936395c4675fef3ac0041a5e1f9f09edc12"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1154,
-  "sha": "e4351cd970c522eaeb501998d065c3a8cbf5f41d"
+  "pin": 1156,
+  "sha": "201f52340b311dec65c974b9e679bf737cd031b7"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 2,
@@ -852,12 +852,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1218,
-  "sha": "6df7f6673f8ed6eb6d1c2719030e892f340d3667"
+  "pin": 1222,
+  "sha": "e6dded85fe8818c0bef41614c9703ffa4f23f676"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1038,
-  "sha": "7f6df128ba79484e270a9b4e4118e34a8976d95c"
+  "pin": 1042,
+  "sha": "c850e4207356f3feeb6197b7ae382741062497a7"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -944,8 +944,8 @@
   "sha": "a65e4c639f0ac48f9871169cc65751dc3b25de86"
  },
  "/modules/ui-inventaire-v1.js": {
-  "pin": 23,
-  "sha": "63fb349042192dbd3439f33b9c54c6a5670bb467"
+  "pin": 27,
+  "sha": "8952d665205762e4c322afb111123b88586835d6"
  },
  "/modules/ui-machine-temporelle-v1.js": {
   "pin": 28,
@@ -1087,6 +1087,10 @@
   "pin": 2,
   "sha": "94158a012e70ba0eb618c30f5e5cc38c810a703c"
  },
+ "/soreal-idle-boost-tout-v1.css": {
+  "pin": 1,
+  "sha": "1b57cf9d3bcbe21331eb6380cb07941ab86371b6"
+ },
  "/soreal-idle-borne-joueur-v1.css": {
   "pin": 3,
   "sha": "f9c49987bf6515601467ba25fca2e64a8d9b1072"
@@ -1144,11 +1148,11 @@
   "sha": "50f1cd7b138ac6bcc7be824893987005362da754"
  },
  "/soreal-idle-itopod.css": {
-  "pin": 371,
+  "pin": 373,
   "sha": "90abb79ad7614fe638c1f86b36fe16998eebcb28"
  },
  "/soreal-idle-jeu.css": {
-  "pin": 19,
+  "pin": 21,
   "sha": "d5fb25486255fc0fd1632dea01623dde040574a7"
  },
  "/soreal-idle-labos-habillage-v1.css": {

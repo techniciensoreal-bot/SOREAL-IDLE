@@ -20,17 +20,31 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'7.8',
+    courante:'7.9',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'7.9',
+        nom:'Trois couleurs',
+        date:'2026-12-04',
+        groupes:[
+          {menu:'challenges', titre:'Défis', points:[
+            'Au clavier AZERTY, les transformations passent sur A, Z et E, et les trois boutons remettent comme elles le niveau des boosts à 0.',
+            'Après la dernière réussite d’un certain défi, trois boutons de couleur en haut du sac transforment tous tes boosts d’un coup, sans perdre de palier.'
+          ]},
+          {menu:'aventure', titre:'Aventure', points:[
+            'Sur un clavier AZERTY, « tout booster » se fait maintenant avec Q + clic.'
+          ]}
+        ]
+      },
       {
         version:'7.8',
         nom:'Blessures gardées',
         date:'2026-12-03',
         groupes:[
           {menu:'general', titre:'Général', points:[
-            'Entre deux appareils (PC et téléphone) : un appareil resté ouvert n’écrase plus la partie jouée sur l’autre. Si les deux ont joué chacun de leur côté, le jeu montre les deux parties et tu choisis celle à garder ; l’autre reste de côté 30 jours.'
+            'Deux appareils : celui resté ouvert n’écrase plus la partie jouée sur l’autre ; si les deux ont joué, tu choisis laquelle garder.'
           ]},
           {menu:'combat', titre:'Combat de boss', points:[
             'Deux boss ont désormais leur propre mort, avec le bruit qui va avec.'
@@ -40,15 +54,15 @@
             'La page défile maintenant normalement même quand la souris ou le doigt se trouve sur le journal de combat.'
           ]},
           {menu:'beards', titre:'Barbes', points:[
-            'Les cadres sont plus grands et remplissent toute la largeur de la page.',
-            'Les dessins ont été refaits pour coller à ceux du jeu, avec leurs annotations et leurs traits dans l’image.',
-            'Deux groupes distincts, Energy et Magic, avec une explication de ce qui fait la vitesse.',
-            'Les barres d’avancement sont là : chaque barbe débloquée montre où en est son niveau.',
-            'Une barbe active avance maintenant dès que ta barre d’Energy ou de Magic est pleine, même si une partie est placée ailleurs (comme dans le jeu). On ne place plus rien dans ce menu : ce que tu y avais mis t’est rendu, et la carte dit quand la barbe est en pause.'
+            'Menu refait : dessins fidèles au jeu, grands cadres, deux groupes Energy et Magic et une barre d’avancement par barbe.',
+            'Une barbe active avance dès que ta barre d’Energy ou de Magic est pleine, sans rien y placer.'
           ]},
           {menu:'aventure', titre:'Aventure', points:[
             'Certains combats : l’ordre de ton adversaire s’affiche en grand au-dessus de lui, en français ou en anglais.',
             'Changer de zone ne soigne plus : si tu quittes un combat en cours, tu gardes les points de vie qui te restaient, et seule la régénération les remonte.'
+          ]},
+          {menu:'sang', titre:'Magie du sang', points:[
+            'Nouvel objectif de sang : indique la quantité voulue ; une fois atteinte, les rituels s’arrêtent et ta Magic t’est rendue. Il remplace la cible de chaque rituel.'
           ]}
         ]
       },
@@ -62,7 +76,6 @@
             'Hors ligne, les effets spéciaux de certains ennemis comptent aussi dans le farm d’Aventure : leurs attaques particulières et leur rythme font maintenant perdre de la vie pendant ton absence, comme en jeu, et peuvent te mettre K.O.'
           ]},
           {menu:'sang', titre:'Magie du sang', points:[
-            'Nouvel objectif de sang : indique la quantité voulue ; une fois atteinte, les rituels s’arrêtent et ta Magic t’est rendue. Il remplace la cible de chaque rituel.',
             'Le bouton Max de chaque rituel devient Cap : la durée d’un rituel ne change pas d’un niveau à l’autre, donc Cap place seulement la Magie qui l’amène à 50 niveaux par seconde (toute ta Magie libre si elle ne suffit pas), et pas un point de plus.'
           ]}
         ]

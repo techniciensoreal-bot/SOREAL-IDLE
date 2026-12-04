@@ -4,9 +4,11 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "« PP gagnés au total » compte maintenant aussi tout ce que tu avais gagné avant l’arrivée du compteur (retrouvé à partir de tes achats), ainsi que les autres sources.",
-    "Les cadres sont plus grands et remplissent toute la largeur de la page.",
-    "Certains combats : l’ordre de ton adversaire s’affiche en grand au-dessus de lui, en français ou en anglais.",
-    "Nouvel objectif de sang : indique la quantité voulue ; une fois atteinte, les rituels s’arrêtent et ta Magic t’est rendue. Il remplace la cible de chaque rituel."
+    "Au clavier AZERTY, les transformations passent sur A, Z et E, et les trois boutons remettent comme elles le niveau des boosts à 0.",
+    "Après la dernière réussite d’un certain défi, trois boutons de couleur en haut du sac transforment tous tes boosts d’un coup, sans perdre de palier.",
+    "Sur un clavier AZERTY, « tout booster » se fait maintenant avec Q + clic.",
+    "Deux appareils : celui resté ouvert n’écrase plus la partie jouée sur l’autre ; si les deux ont joué, tu choisis laquelle garder.",
+    "Menu refait : dessins fidèles au jeu, grands cadres, deux groupes Energy et Magic et une barre d’avancement par barbe.",
+    "Une barbe active avance dès que ta barre d’Energy ou de Magic est pleine, sans rien y placer."
   ] };
 })();
