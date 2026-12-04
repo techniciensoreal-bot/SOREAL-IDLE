@@ -1,0 +1,7 @@
+/* Transformer tous les boosts du sac (récompense finale du défi des 100 niveaux). */
+.boost-tout-v1{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 10px;}
+.boost-tout-v1 span{font-weight:700;}
+html body .soreal-idle-page-root-v28 .boost-tout-v1 button{flex:1 1 90px;min-height:36px;padding:6px 10px;border:3px solid #000;border-radius:6px;font-weight:900;color:#111;text-shadow:none;cursor:pointer;box-shadow:3px 3px 0 #000;}
+html body .soreal-idle-page-root-v28 .boost-tout-v1 button.boost-tout-power-v1{background:#ff9d2f;}
+html body .soreal-idle-page-root-v28 .boost-tout-v1 button.boost-tout-toughness-v1{background:#4da3ff;}
+html body .soreal-idle-page-root-v28 .boost-tout-v1 button.boost-tout-special-v1{background:#ffd84a;}

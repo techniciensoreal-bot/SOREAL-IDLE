@@ -511,6 +511,23 @@ export function idleInventoryTransformBoostV1(s, itemId, type, env) {
   return { id: nb.id, type: nb.boostType, strength: nb.strength, level: nb.level };
 }
 
+/*
+ * Tous les boosts du sac dans UNE couleur (Norman, 2026-12-04), après la dernière complétion du défi des 100 niveaux : même palier ; le niveau repart à 0,
+ * comme avec Q/W/E (décision de Norman, 2026-12-04). Les boosts verrouillés ne bougent pas.
+ */
+export function idleInventoryTransformAllBoostsV1(s, type, env) {
+  if (!env?.boostTransformFree) throw new Error("TRANSFORMATION_BOOST_VERROUILLEE");
+  if (!IDLE_BOOST_TYPES_V1.includes(type)) throw new Error("TYPE_BOOST_INVALIDE");
+  let transformed = 0;
+  for (const o of s.inventory.slice()) {
+    if (o.kind !== "boost" || o.locked || o.boostType === type || IDLE_ADVENTURE_BOOSTS.indexOf(N(o.strength, -1)) < 0) continue;
+    replaceBoostV1(s, o, type, N(o.strength, 1), 0);
+    transformed++;
+  }
+  if (transformed) bumpRevisionV1(s);
+  return { type, transformed };
+}
+
 /* ---------- butin entrant : filtre, cube, transformation automatique ---------- */
 
 /*
@@ -959,6 +976,7 @@ export function applyIdleInventoryAutoActionV1(state, payload, env, rng = Math.r
     if (stats.applied || stats.cube) { idleAdventureSyncInventorySlotsV1(s); bumpRevisionV1(s); }
     return stats;
   }
+  if (mode === "transformAll") return idleInventoryTransformAllBoostsV1(s, String(payload.type || ""), env);
   if (mode === "transformBoost") return idleInventoryTransformBoostV1(s, payload.itemId || payload.id, String(payload.type || ""), env);
   if (mode === "loadoutSave") return loadoutSaveV1(s, payload.index, env);
   if (mode === "loadoutRename") return loadoutRenameV1(s, payload.index, payload.name, env);

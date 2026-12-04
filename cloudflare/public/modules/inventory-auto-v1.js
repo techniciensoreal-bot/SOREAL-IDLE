@@ -9,15 +9,24 @@
  * S'insère dans la page Inventory déjà rendue par soreal-idle-ui.js (abonnement au runtime) :
  *  - contour bleu des slots d'automerge (violet s'il est aussi protégé, page Inventory) ;
  *  - panneau « Automatisation de l'inventaire » sous l'équipement et le sac ;
- *  - raccourcis de la page Inventory : A + clic (booster), D + clic (fusionner), Q/W/E + clic
- *    (transformer un boost en Power/Toughness/Special), et un sélecteur « Action au clic » pour les
- *    écrans tactiles.
+ *  - raccourcis de la page Inventory : Q + clic (booster), D + clic (fusionner), A/Z/E + clic
+ *    (transformer un boost en Power/Toughness/Special) sur un clavier AZERTY, soit les positions de A, D
+ *    et Q/W/E du jeu d'origine en QWERTY, et un sélecteur « Action au clic » pour les écrans tactiles.
  */
 (function(){
   'use strict';
   if(window.__SOREAL_IDLE_INVENTORY_AUTO_V1__)return;
 
-  var TOUCHES={a:'boost',d:'merge',q:'power',w:'toughness',e:'special'};
+  /* Raccourcis liés à la POSITION des touches (ev.code), pas à la lettre (Norman, 2026-12-04) : un AZERTY (tous les joueurs actuels) a Q, D et A/Z/E ; un QWERTY garde A, D et Q/W/E. */
+  var TOUCHES={KeyA:'boost',KeyD:'merge',KeyQ:'power',KeyW:'toughness',KeyE:'special'};
+  var LETTRES_AZERTY={KeyA:'Q',KeyD:'D',KeyQ:'A',KeyW:'Z',KeyE:'E'};
+  var LETTRES_QWERTY={KeyA:'A',KeyD:'D',KeyQ:'Q',KeyW:'W',KeyE:'E'};
+  var qwerty=false;
+  function lettre(code){return (qwerty?LETTRES_QWERTY:LETTRES_AZERTY)[code];}
+  /* Ce que la touche située à la place du Q américain écrit : « q » en QWERTY, « a » en AZERTY. Inconnu : AZERTY. */
+  function noterClavier(ecrit){var c=String(ecrit||'').toLowerCase();if(c!=='q'&&c!=='a')return;var v=c==='q';if(v!==qwerty){qwerty=v;if(dernierEtat){try{rendre();}catch(_e){}}}}
+  try{if(navigator.keyboard&&navigator.keyboard.getLayoutMap)navigator.keyboard.getLayoutMap().then(function(c){noterClavier(c.get('KeyQ'));}).catch(function(){});}catch(_e){}
+  window.__SOREAL_IDLE_TOUCHE_V1__=lettre;
   var toucheTenue='';
   var modeClic='';
   var dernierEtat=null;
@@ -384,7 +393,7 @@
 
     /* Auto Merge et Auto Boost : une case au-dessus du sac (barreAuto) ; les explications sont dans la Boutique EXP (Norman, 2026-11-12). Bouton de versement groupé dans le Cube supprimé (Norman, 2026-10-09) : le clic droit (ou le double tap) sur le Cube suffit. */
     lignes.push(section('🤖 Automatisation',
-      '<div>'+caseACocher(u.autoBoost?'♻️ A + clic / Auto Boost réutilisent aussitôt les boosts recyclés':'♻️ A + clic réutilise aussitôt les boosts recyclés',r.consumeRecycled!==false,'window.__inventaireAutoReglageV1__(\'consumeRecycled\',this.checked)')+'</div>'
+      '<div>'+caseACocher('♻️ '+lettre('KeyA')+(u.autoBoost?' + clic / Auto Boost réutilisent aussitôt les boosts recyclés':' + clic réutilise aussitôt les boosts recyclés'),r.consumeRecycled!==false,'window.__inventaireAutoReglageV1__(\'consumeRecycled\',this.checked)')+'</div>'
     ));
 
     /* Anti-spoil : on n'affiche que le nombre déjà obtenu, sans maximum ; rien tant qu'aucun slot n'est obtenu. Les explications sont dans la Boutique EXP (bouton « i », Norman, 2026-11-12). */
@@ -400,17 +409,17 @@
       return '<option value="'+o[0]+'"'+(r.autoTransform===o[0]?' selected':'')+'>'+o[1]+'</option>';
     }).join('');
     lignes.push(section('🔀 Transformation des boosts',
-      (u.boostTransform?'<div class="soreal-idle-note-v4">Q/W/E + clic sur un boost : Puissance / Endurance / Spécial'+(u.boostTransformFree?' (sans perte de palier).':', au prix d’un palier (le niveau repart à 0).')+'</div>':'')+
+      (u.boostTransform?'<div class="soreal-idle-note-v4">'+lettre('KeyQ')+'/'+lettre('KeyW')+'/'+lettre('KeyE')+' + clic sur un boost : Puissance / Endurance / Spécial'+(u.boostTransformFree?' (sans perte de palier).':', au prix d’un palier (le niveau repart à 0).')+'</div>':'')+
       (u.autoTransform?'<label style="display:flex;gap:8px;align-items:center;margin-top:8px">Boosts reçus : <select onchange="window.__inventaireAutoReglageV1__(\'autoTransform\',this.value)">'+optionsTransfo+'</select></label>':'')
     ));
 
-    /* Action au clic pour les écrans tactiles (Norman, 2026-11-04 : « pour le tel il faut le mettre dans le menu ») : sans clavier, impossible de tenir A, D, Q, W ou E. Q/W/E ne sont proposées que si la transformation est débloquée. */
-    var optionsClic=[['','Normale'],['a','A · Booster tout'],['d','D · Fusionner tout']].concat(u.boostTransform?[['q','Q · Transformer en Puissance'],['w','W · Transformer en Endurance'],['e','E · Transformer en Spécial']]:[]).map(function(o){
+    /* Action au clic pour les écrans tactiles (Norman, 2026-11-04 : « pour le tel il faut le mettre dans le menu ») : sans clavier, impossible de tenir une touche. Les trois transformations ne sont proposées que si la transformation est débloquée. */
+    var optionsClic=[['','Normale'],['KeyA',lettre('KeyA')+' · Booster tout'],['KeyD',lettre('KeyD')+' · Fusionner tout']].concat(u.boostTransform?[['KeyQ',lettre('KeyQ')+' · Transformer en Puissance'],['KeyW',lettre('KeyW')+' · Transformer en Endurance'],['KeyE',lettre('KeyE')+' · Transformer en Spécial']]:[]).map(function(o){
       return '<option value="'+o[0]+'"'+(modeClic===o[0]?' selected':'')+'>'+o[1]+'</option>';
     }).join('');
     lignes.push(section('👆 Action au clic',
       '<label style="display:flex;gap:8px;align-items:center"><select onchange="window.__inventaireAutoModeClicV1__(this.value)">'+optionsClic+'</select></label>'+
-      '<div class="soreal-idle-note-v4" style="margin-top:8px">Au clavier : maintiens A, D'+(u.boostTransform?', Q, W ou E':'')+' puis clique sur un objet. Sur téléphone : choisis l’action ici, puis touche l’objet.</div>'
+      '<div class="soreal-idle-note-v4" style="margin-top:8px">Au clavier : maintiens '+lettre('KeyA')+', '+lettre('KeyD')+(u.boostTransform?', '+lettre('KeyQ')+', '+lettre('KeyW')+' ou '+lettre('KeyE'):'')+' puis clique sur un objet. Sur téléphone : choisis l’action ici, puis touche l’objet.</div>'
     ));
 
     var types=s.lootFilterTypes||[];
@@ -548,7 +557,7 @@
     rt.getState().then(function(j){if(j){dernierEtat=j;try{reconcilierFiltre_();}catch(_e){}rendre();}}).catch(function(){});
   }
 
-  /* ---------- raccourcis A / D / Q / W / E + clic ---------- */
+  /* ---------- raccourcis clavier + clic (AZERTY : Q / D / A / Z / E) ---------- */
   function cibleClic(ev){
     if(!document.getElementById('soreal-idle-v138-bag-section'))return null;
     var el=ev.target&&ev.target.closest?ev.target.closest('[data-item-id],[data-occupant-id],[data-idle-cube-drop-v180]'):null;
@@ -591,10 +600,11 @@
   function champSaisie(el){return el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT'||el.isContentEditable);}
 
   document.addEventListener('keydown',function(ev){
-    var k=String(ev.key||'').toLowerCase();
+    var k=String(ev.code||'');
+    if(k==='KeyQ'&&!ev.ctrlKey&&!ev.altKey)noterClavier(ev.key);
     if(TOUCHES[k]&&!champSaisie(ev.target)&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey)toucheTenue=k;
   },true);
-  document.addEventListener('keyup',function(ev){if(String(ev.key||'').toLowerCase()===toucheTenue)toucheTenue='';},true);
+  document.addEventListener('keyup',function(ev){if(String(ev.code||'')===toucheTenue)toucheTenue='';},true);
   window.addEventListener('blur',function(){toucheTenue='';});
   document.addEventListener('pointerdown',surPointeur,true);
   document.addEventListener('click',surClic,true);

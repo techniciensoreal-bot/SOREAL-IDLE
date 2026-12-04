@@ -75,4 +75,25 @@ assert.ok(index.indexOf("/modules/inventory-auto-v1.js") < index.indexOf("/sorea
   assert.ok(!src.includes("colonnes.parentNode.insertBefore(bloc,colonnes.nextSibling)"), "plus d'insertion directe sous le sac");
 }
 
+/* Raccourcis liés à la position des touches (Norman, 2026-12-04) : sur AZERTY, Q booste tout, D fusionne tout, A / Z / E transforment ; un QWERTY garde A, D, Q / W / E. */
+{
+  const ecoutes = {}, envois = [];
+  const doc = { ...document, getElementById: (id) => (id === "soreal-idle-v138-bag-section" ? {} : null), addEventListener: (n, fn) => { ecoutes[n] = fn; } };
+  const w = { document: doc, addEventListener: noop, __actionMetaV47__: (p) => envois.push(p) };
+  vm.runInNewContext(readFileSync("cloudflare/public/modules/inventory-auto-v1.js", "utf8"), { ...sandbox, window: w, document: doc, navigator: {} });
+  w.__SOREAL_IDLE_INVENTORY_AUTO_V1__.etat({ systemes: { adventure: { inventory: [{ id: "b", kind: "boost" }, { id: "e", kind: "equipment" }] } } });
+  const cliquer = (code, key, id) => {
+    ecoutes.keydown({ code, key, target: {} });
+    const el = { closest: () => true, hasAttribute: () => false, getAttribute: () => id };
+    ecoutes.pointerdown({ target: { closest: () => el }, preventDefault: noop, stopImmediatePropagation: noop });
+    ecoutes.keyup({ code, key });
+  };
+  cliquer("KeyA", "q", "e"); cliquer("KeyD", "d", "e"); cliquer("KeyQ", "a", "b"); cliquer("KeyW", "z", "b"); cliquer("KeyE", "e", "b");
+  assert.deepEqual(envois.map((p) => p.mode + ":" + (p.type || "")), ["boostAll:", "mergeAll:", "transformBoost:power", "transformBoost:toughness", "transformBoost:special"]);
+  assert.equal(w.__SOREAL_IDLE_TOUCHE_V1__("KeyA"), "Q", "AZERTY : booster tout s'écrit Q");
+  assert.equal(w.__SOREAL_IDLE_TOUCHE_V1__("KeyQ"), "A");
+  cliquer("KeyQ", "q", "b");
+  assert.equal(w.__SOREAL_IDLE_TOUCHE_V1__("KeyQ"), "Q", "clavier QWERTY reconnu à la première frappe");
+}
+
 console.log("idle-inventory-auto-client ok");

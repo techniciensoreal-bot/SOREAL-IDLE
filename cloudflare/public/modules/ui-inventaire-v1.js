@@ -1707,7 +1707,7 @@
         const g=gestesAchetesIdleV1_();
         return '<div class="soreal-idle-v138-bag-indice-v1">'+
           '💡 Touchez un objet du sac pour voir ses détails et l’équiper, ou glissez-le sur un emplacement (clic droit sur PC : équiper ou fusionner). '+
-          'Maintenez la touche A et cliquez sur une pièce pour lui appliquer vos boosts.'+
+          'Maintenez la touche '+(window.__SOREAL_IDLE_TOUCHE_V1__?window.__SOREAL_IDLE_TOUCHE_V1__('KeyA'):'Q')+' et cliquez sur une pièce pour lui appliquer vos boosts.'+
           ((g.double||g.triple)?' Double tap sur un objet : '+(g.triple?'il fusionne avec toutes les pièces identiques':'')+(g.triple&&g.double?', puis, quand il n’y en a plus, ':'')+(g.double?'il absorbe tous les boosts du sac':'')+'. Appui long sur le Cube de l’infini pour ouvrir ses détails.':'')+
           ((g.double||g.triple)?' Sur PC, clic droit sur un objet du sac ou équipé : '+(g.triple?'il fusionne avec les pièces identiques':'')+(g.triple&&g.double?', puis, quand il n’y en a plus, ':'')+(g.double?'il absorbe les boosts du sac':'')+'.':'')+
         '</div>';
@@ -1770,6 +1770,7 @@
                   :'')+
                 rendreTrashAdventureIdleV165_(a.trash)+
               '</div>'+
+              rendreBoutonsTransfoBoostsIdleV1_(j)+
               rendreGrilleSacAdventureIdleV1_(sacItems,capacite)+
             '</div>')+
           '</div>'+
@@ -1778,6 +1779,16 @@
             '<div class="soreal-idle-item-popup-body-v1" id="soreal-idle-v138-details-body"></div>'+
           '</div>'+
           rendreCoffreAdventureIdleV1_(Array.isArray(a.coffreSlots)?a.coffreSlots:[]);
+      }
+
+      /* Trois boutons orange / bleu / jaune (Norman, 2026-12-04) : tous les boosts du sac passent dans la couleur choisie. Rien avant la dernière complétion du défi des 100 niveaux (anti-spoil). */
+      function rendreBoutonsTransfoBoostsIdleV1_(j){
+        const u=j&&j.systemes&&j.systemes.inventoryAuto&&j.systemes.inventoryAuto.unlocked;
+        if(!u||!u.boostTransformFree)return '';
+        return '<div class="boost-tout-v1"><span>Transformer tous les boosts :</span>'+
+          [['power','Puissance'],['toughness','Endurance'],['special','Spécial']].map(function(t){
+            return '<button type="button" class="boost-tout-'+t[0]+'-v1" title="Tous les boosts du sac prennent cette couleur, sans perdre de palier ; leur niveau repart à 0. Les boosts protégés ne changent pas." onclick="window.__actionMetaV47__({action:\'inventoryAuto\',mode:\'transformAll\',type:\''+t[0]+'\'})">'+t[1]+'</button>';
+          }).join('')+'</div>';
       }
 
       function changerPageCoffreV1_(page){

@@ -27,7 +27,7 @@ const meta = readFileSync("cloudflare/public/modules/meta-progression-v130.js", 
 // 1. La fonction de classification existe et couvre exactement les 6 modes concernés.
 assert.match(
   meta,
-  /var IDLE_INVENTORY_AUTO_ACTIONS_PATCH_V1=\{boostAll:'boost',mergeAll:'merge',transformBoost:'',settings:'',lootFilterType:'',lootFilterItem:'',sortInventory:''\};/,
+  /var IDLE_INVENTORY_AUTO_ACTIONS_PATCH_V1=\{boostAll:'boost',mergeAll:'merge',transformBoost:'',transformAll:'',settings:'',lootFilterType:'',lootFilterItem:'',sortInventory:''\};/,
   "boostAll/mergeAll/transformBoost/settings/lootFilterType/lootFilterItem/sortInventory (Trier, Norman 2026-10-03 : on voyait le haut de la page une fraction de seconde) doivent être mappés vers un patch ciblé"
 );
 
