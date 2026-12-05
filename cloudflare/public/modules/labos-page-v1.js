@@ -89,6 +89,7 @@
       '.lp-ligne .lp-btn{flex:1 1 auto;min-width:0;padding:3px 6px;font-size:14px;min-height:34px}',
       '.lp-ligne .lp-btn.carre{flex:0 0 34px}',
       '.lp-btn{appearance:none;-webkit-appearance:none;border:3px solid #000;border-radius:6px;font:400 15px Bangers,cursive;letter-spacing:.05em;padding:4px 10px;min-height:36px;color:#2b1d00;background:linear-gradient(180deg,#ffe38a,#d9a62f);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),2px 2px 0 #000;cursor:pointer;touch-action:manipulation}',
+      '.lp-btn.lp-maitre{width:100%;min-height:46px;font-size:20px}',
       '.lp-btn.vert{color:#f4edc9;background:linear-gradient(180deg,#4ea866,#256b3c)}',
       '.lp-btn.carre{min-width:36px;padding:4px 0}',
       /* Bouton grisé LISIBLE (Norman, 2026-11-08) : fond sombre neutre mais texte clair (contraste d'au moins 7 : 1) et bord net ; seul l'aspect plat dit « indisponible » */
@@ -177,7 +178,9 @@
       etages.push({cls:g.cls,titre:g.titre,labos:liste.map(function(id){return modeleLabo_(defs[id],diggers[id]||{},vue,or);})});
       precedentOuvert=liste.some(function(id){return H().idleEntier_((diggers[id]||{}).maxLevel||0)>0;});
     });
+    var achetes=etages.some(function(e){return e.labos.some(function(l){return l.max>0;});});
     return {
+      achetes:achetes,
       part:part,fort:part>.85,drain:nombre_(drain),brut:nombre_(brut),reste:nombre_(Math.max(0,brut-drain)),
       places:places,actifs:actifs,globalPct:(Number(vue.globalPct)||0).toLocaleString('fr-FR',{maximumFractionDigits:1}),
       etages:etages
@@ -227,12 +230,17 @@
     return h('div',{class:'lp-etage '+g.cls},h('div',{class:'lp-nometage'},g.titre),
       h('div',{class:'lp-liste'},g.labos.map(function(l){return h(Labo_,Object.assign({key:l.id},l));})));
   }
+  /* « Désactiver / Activer tous les labos » (Norman, 2026-12-05) : la reprise remet les derniers labos au travail (le moteur les garde en mémoire). */
+  function Maitre_(p){
+    var eteindre=p.actifs>0;
+    return h('button',{type:'button',class:'lp-btn lp-maitre'+(eteindre?'':' vert'),onClick:function(){if(typeof window.__actionMetaV47__==='function')window.__actionMetaV47__({action:'toggleAllDiggers',active:!eteindre});}},eteindre?'Désactiver tous les labos':'Activer tous les labos');
+  }
   function Page_(p){
     return h(P_.Fragment,null,
       h('div',{class:'soreal-idle-page-head-v28'},
         h('div',{class:'soreal-idle-page-title-v28'},'Labos'),
         h('div',{class:'soreal-idle-page-sub-v28'},'Des savants fous brassent des potions avec l’or par seconde de ta machine temporelle : chaque labo au travail améliore quelque chose. Monte leur niveau maximum, puis choisis à quel niveau ils travaillent.')),
-      h('div',{class:'lp-page'},h(Haut_,p),h('div',{class:'lp-donjon'},p.etages.map(function(g){return h(Etage_,Object.assign({key:g.cls},g));}))));
+      h('div',{class:'lp-page'},p.achetes?h(Maitre_,p):null,h(Haut_,p),h('div',{class:'lp-donjon'},p.etages.map(function(g){return h(Etage_,Object.assign({key:g.cls},g));}))));
   }
   var VIDE_='<div class="soreal-idle-section-v8" style="text-align:center;padding:26px">Rien à afficher pour le moment.</div>';
   /* Entrée de la page : le modèle est confié au pont, qui rend le composant dans un conteneur persistant et rend ici la chaîne stable à mettre dans la page. Système verrouillé : le message d'attente, comme avant. */

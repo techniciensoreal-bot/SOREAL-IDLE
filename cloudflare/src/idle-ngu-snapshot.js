@@ -642,7 +642,9 @@ export function selectTrack(state, id, trackId) {
     throw new Error("PISTE_VERROUILLEE");
   }
   if (id === "beards") {
-    const list = Array.isArray(s.data.activeTracks) ? s.data.activeTracks.slice() : (s.data.activeTrack ? [s.data.activeTrack] : []);
+    /* Système éteint : aucune barbe ne pousse, la liste gardée n'est qu'un souvenir ; un clic repart d'elle seule. */
+    if (!s.active) memoriserBarbesV1(s);
+    const list = !s.active ? [] : Array.isArray(s.data.activeTracks) ? s.data.activeTracks.slice() : (s.data.activeTrack ? [s.data.activeTrack] : []);
     const idx = list.indexOf(trackId);
     if (idx >= 0) list.splice(idx, 1);
     else {
@@ -652,9 +654,36 @@ export function selectTrack(state, id, trackId) {
     s.data.activeTracks = list;
     s.data.activeTrack = list[list.length - 1] || "";
     s.active = list.length > 0;
+    if (idx < 0) memoriserBarbesV1(s);
     return;
   }
   s.data.activeTrack = trackId;
+}
+
+/* Dernières barbes qui poussaient (Norman, 2026-12-05) : mises à jour à chaque barbe lancée et à « Désactiver toutes les barbes » ; jamais vidées. */
+function memoriserBarbesV1(s) {
+  const list = Array.isArray(s.data.activeTracks) ? s.data.activeTracks : (s.data.activeTrack ? [s.data.activeTrack] : []);
+  if (list.length) s.data.lastTracks = list.slice();
+}
+
+/* « Désactiver toutes les barbes » / « Activer toutes les barbes » : la reprise remet les dernières barbes (à défaut les premières débloquées), dans la limite des emplacements. */
+export function toggleAllBeardsV1(state, active) {
+  const s = state.systems.beards;
+  if (!s?.unlocked) throw new Error("SYSTEME_VERROUILLE");
+  let list = [];
+  if (!active) {
+    if (s.active) memoriserBarbesV1(s);
+  } else {
+    const defs = (IDLE_NGU_TRACKS.beards || []).filter(x => beardTrackUnlocked(state, x));
+    const ouvertes = new Set(defs.map(x => x.id));
+    list = (Array.isArray(s.data.lastTracks) ? s.data.lastTracks : (s.data.activeTracks || [])).filter(x => ouvertes.has(x));
+    if (!list.length) list = defs.map(x => x.id);
+    list = list.slice(0, beardSlotsV1(state));
+  }
+  s.data.activeTracks = list;
+  s.data.activeTrack = list[list.length - 1] || "";
+  s.active = list.length > 0;
+  return { active: list.length };
 }
 
 /*

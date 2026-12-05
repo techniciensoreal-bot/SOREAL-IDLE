@@ -39,6 +39,6 @@ const rendu = normalizeIdleNguState(vieux);
 assert.equal(rendu.systems.beards.allocation.energy, 0);
 assert.ok(rendu.resources.energy.current > 10, "énergie rendue");
 
-const ui = readFileSync("cloudflare/public/modules/meta-progression-v130.js", "utf8");
+const ui = readFileSync("cloudflare/public/modules/barbes-page-v1.js", "utf8");
 assert.ok(ui.includes("data-barbe-barre"), "barre d'avancement sur la carte");
 console.log("idle-barbes-pleine-comme-le-jeu-v1: OK");

@@ -925,6 +925,7 @@ function normalizeTracks(def, rawData) {
     const valid = new Set((IDLE_NGU_TRACKS.beards || []).map(t => t.id));
     const list = Array.isArray(source.activeTracks) ? source.activeTracks.filter(id => valid.has(id)) : (out.activeTrack ? [out.activeTrack] : []);
     out.activeTracks = Array.from(new Set(list));
+    if (Array.isArray(source.lastTracks)) out.lastTracks = Array.from(new Set(source.lastTracks.filter(id => valid.has(id))));
   }
   return out;
 }
@@ -1016,6 +1017,7 @@ function normalizeSystem(def, raw) {
     s.data = createDiggersData();
     const data = src.data && typeof src.data === "object" ? src.data : {};
     s.data.slots=Math.max(1,int(data.slots,1));
+    if(Array.isArray(data.lastActive))s.data.lastActive=data.lastActive.filter(x=>x&&IDLE_NGU_DIGGERS.some(d=>d.id===x.id)).slice(0,IDLE_NGU_DIGGERS.length).map(x=>({id:x.id,level:Math.max(0,int(x.level,0))}));
     for(const defDigger of IDLE_NGU_DIGGERS){
       const rawDigger=data.diggers?.[defDigger.id]||{};
       s.data.diggers[defDigger.id]={

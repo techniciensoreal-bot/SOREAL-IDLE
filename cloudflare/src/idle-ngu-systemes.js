@@ -851,7 +851,50 @@ export function toggleDigger(state,id,active){
   d.active=true;
   const gross=idleNguTimeMachineGrossGoldPerSecond(state);
   if(diggerDrainTotal(state)>gross){d.active=false;throw new Error("GPS_INSUFFISANT");}
+  memoriserDiggersV1(state);
   return{digger:id,active:true,runLevel:d.runLevel};
+}
+
+/* Derniers labos au travail (Norman, 2026-12-05 : « ça doit garder en mémoire les derniers labos activés et les réactiver ») : mis à jour à chaque mise au travail, à « Désactiver tous les labos » et au Rebirth ; jamais vidé. */
+export function memoriserDiggersV1(state){
+  const s=state.systems.diggers;
+  if(!s?.data?.diggers)return;
+  const actifs=IDLE_NGU_DIGGERS.filter(x=>s.data.diggers[x.id]?.active).map(x=>({id:x.id,level:s.data.diggers[x.id].runLevel}));
+  if(actifs.length)s.data.lastActive=actifs;
+}
+
+/*
+ * « Désactiver tous les labos » / « Activer tous les labos ». La remise au travail reprend les derniers labos au travail et leur niveau (à défaut, tous les labos ouverts), dans la limite des emplacements ;
+ * si l'or par seconde ne suffit plus, le niveau est abaissé au plus haut qui tienne (comme « Au maximum »), et un labo qui ne tient à aucun niveau reste au repos.
+ */
+export function toggleAllDiggersV1(state,active){
+  const s=state.systems.diggers;
+  if(!s?.unlocked)throw new Error("SYSTEME_VERROUILLE");
+  if(!active){
+    memoriserDiggersV1(state);
+    for(const d of Object.values(s.data.diggers))d.active=false;
+    return{active:0};
+  }
+  const ouvert=x=>Boolean(s.data.diggers[x]&&s.data.diggers[x].maxLevel>0);
+  let voulus=(Array.isArray(s.data.lastActive)?s.data.lastActive:[]).filter(x=>x&&ouvert(x.id));
+  if(!voulus.length)voulus=IDLE_NGU_DIGGERS.filter(x=>ouvert(x.id)).map(x=>({id:x.id,level:s.data.diggers[x.id].runLevel}));
+  if(!voulus.length)throw new Error("DIGGER_NON_ACHETE");
+  const gross=idleNguTimeMachineGrossGoldPerSecond(state);
+  for(const v of voulus){
+    const d=s.data.diggers[v.id];
+    if(d.active||diggerActiveCount(state)>=availableDiggerSlots(state))continue;
+    const avant=d.runLevel;
+    d.runLevel=Math.max(1,Math.min(d.maxLevel,int(v.level,0)||avant));
+    d.active=true;
+    if(diggerDrainTotal(state)<=gross)continue;
+    d.active=false;
+    const tient=niveauMaxSupporteDiggerV1(state,v.id,d.runLevel);
+    d.runLevel=tient>0?tient:avant;
+    d.active=tient>0;
+    if(d.active&&diggerDrainTotal(state)>gross){d.active=false;d.runLevel=avant;}
+  }
+  if(!diggerActiveCount(state))throw new Error("GPS_INSUFFISANT");
+  return{active:diggerActiveCount(state)};
 }
 
 /* Pourcentage de l'effet d'un Digger à un niveau actif donné (formules du wiki, page Gold Diggers) : factorisé pour que le bonus affiché au joueur soit EXACTEMENT celui que diggerBonuses applique. */

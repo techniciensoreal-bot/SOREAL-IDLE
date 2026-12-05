@@ -802,7 +802,7 @@
 
 
       /*
-       * Info-bulles du jeu pour les hacks (HacksController::showTooltip) et les barbes (BeardController::showTooltip) : chaque valeur vient du serveur (p.info, hackInfoV1 / beardInfoV1) ; rien n'est calculé ici.
+       * Info-bulle du jeu pour les hacks (HacksController::showTooltip) : chaque valeur vient du serveur (p.info, hackInfoV1) ; rien n'est calculé ici. La page Barbes est dans modules/barbes-page-v1.js.
        */
       function dureeInfoPisteIdleV1_(sec){
         let t=Math.max(0,Math.round(Number(sec)||0));
@@ -811,66 +811,20 @@
         const mm=Math.floor(t/60);t-=mm*60;
         return (j?j+' j ':'')+((j||hh)?hh+' h ':'')+((j||hh||mm)?mm+' min ':'')+t+' s';
       }
-      /* Barre d'avancement d'une barbe, au-dessus du dessin comme dans le jeu (BeardController::updateSlider : progression du niveau en cours). */
-      function barreBarbeIdleV1_(p){
-        const i=p&&p.info;
-        if(!i)return '';
-        return '<span class="barbe-barre-v1" data-barbe-barre data-p="'+(Number(i.progression)||0)+'" data-t="'+(i.actif&&i.pleine!==false?(Number(i.secondsPerLevel)||0):0)+'"><i style="transform:scaleX('+Math.min(1,Math.max(0,Number(i.progression)||0))+')"></i></span>';
-      }
 
       function infoPisteIdleV1_(sysId,p){
         const i=p&&p.info;
-        if(!i||(sysId!=='hacks'&&sysId!=='beards'))return '';
+        if(!i||sysId!=='hacks')return '';
         const H=window.__SOREAL_IDLE_META_HOST_V130__;
         const f=function(v){return H.formatGrandNombreIdleV70_(Number(v)||0,2);};
         const l=[];
-        if(sysId==='hacks'){
-          l.push('Effet actuel : '+f(i.effetActuel)+' %');
-          if(i.effetSuivant!=null)l.push('Niveau suivant : '+f(i.effetSuivant)+' %');
-          if(i.secondsPerLevel!=null)l.push('Temps avant le niveau suivant : '+dureeInfoPisteIdleV1_(i.secondsPerLevel));
-          l.push('Jalons atteints : '+H.idleEntier_(i.jalons));
-          l.push('Prochain jalon dans '+H.idleEntier_(i.niveauxAvantJalon)+' niveau(x)');
-          l.push('Bonus de jalon : '+f(i.bonusJalon)+' %');
-        }else{
-          l.push(i.actif?'ACTIVE':'INACTIVE');
-          l.push(i.ressource==='magic'?'Pousse tant que ta barre de Magic est pleine.':'Pousse tant que ta barre d’Energy est pleine.');
-          if(i.actif&&i.pleine===false)l.push(i.ressource==='magic'?'En pause : ta barre de Magic n’est pas pleine.':'En pause : ta barre d’Energy n’est pas pleine.');
-          l.push('Bonus temporaire : '+f(i.bonusTemp)+' %');
-          l.push('Bonus permanent : '+f(i.bonusPerm)+' %');
-          if(i.secondsPerLevel!=null)l.push('Temps avant le niveau suivant : '+dureeInfoPisteIdleV1_(i.secondsPerLevel));
-          l.push('Si elle est active au Rebirth, cette barbe gagnera '+H.idleEntier_(i.gagneAuRebirth)+' niveau(x) permanent(s), de '+f(i.permAvant)+' % à '+f(i.permApres)+' %');
-        }
+        l.push('Effet actuel : '+f(i.effetActuel)+' %');
+        if(i.effetSuivant!=null)l.push('Niveau suivant : '+f(i.effetSuivant)+' %');
+        if(i.secondsPerLevel!=null)l.push('Temps avant le niveau suivant : '+dureeInfoPisteIdleV1_(i.secondsPerLevel));
+        l.push('Jalons atteints : '+H.idleEntier_(i.jalons));
+        l.push('Prochain jalon dans '+H.idleEntier_(i.niveauxAvantJalon)+' niveau(x)');
+        l.push('Bonus de jalon : '+f(i.bonusJalon)+' %');
         return '<br><small>'+l.map(function(t){return H.idleHtml_(t);}).join('<br>')+'</small>';
-      }
-
-      /* Dessin annoté d'une barbe (modules/barbes-dessins-v1.js ; Norman, 2026-12-01). */
-      function dessinBarbeIdleV1_(id){
-        const D=window.__SOREAL_IDLE_BARBES_DESSINS_V1__;
-        if(!D)return '';
-        const svg=D.svg(id);
-        if(!svg)return '';
-        return '<span class="barbe-dessin-v1">'+svg+'</span>';
-      }
-
-      /* Moustache dorée du titre du menu Barbes (décor, Norman 2026-12-01). */
-      function dessinOrnementBarbesIdleV1_(){
-        const D=window.__SOREAL_IDLE_BARBES_DESSINS_V1__;
-        return D&&D.ornement?D.ornement():'';
-      }
-
-      /* Barbes séparées par ressource (Norman, 2026-12-03). Un groupe n'existe que s'il contient une barbe déjà débloquée (règle n°2). */
-      function groupesPistesIdleV1_(sysId,pistes){
-        if(sysId!=='beards')return [{titre:'',pistes:pistes}];
-        return [['energy','⚡ Barbes d’Energy','Elles poussent tant que ta barre d’Energy est pleine, sans rien y placer. Leur vitesse dépend de tes barres et de ta puissance d’Energy.'],
-          ['magic','🔮 Barbes de Magic','Elles poussent tant que ta barre de Magic est pleine, sans rien y placer. Leur vitesse dépend de tes barres et de ta puissance de Magic.']]
-          .map(function(d){
-            const H=window.__SOREAL_IDLE_META_HOST_V130__;
-            return {
-              titre:'<div class="barbes-groupe-v1" data-ressource="'+d[0]+'"><strong>'+H.idleHtml_(d[1])+'</strong><small>'+H.idleHtml_(d[2])+'</small></div>',
-              pistes:pistes.filter(function(p){return ((p.info&&p.info.ressource)==='magic'?'magic':'energy')===d[0];})
-            };
-          })
-          .filter(function(g){return g.pistes.length>0;});
       }
 
       function rendrePistesSystemeMetaIdleV131_(s){
@@ -884,28 +838,25 @@
           return '';
         }
 
-        return '<div class="'+(s.id==='beards'?'barbes-bloc-v1':'soreal-idle-section-v8')+'" style="margin-top:10px">'+
-          '<div class="'+(s.id==='beards'?'barbes-sous-titre-v1':'soreal-idle-window-title-v31')+'">🎯 Piste active</div>'+
-          groupesPistesIdleV1_(s.id,pistes).map(function(g){return g.titre+'<div class="soreal-idle-shop-grid-v12'+(s.id==='beards'?' barbes-grille-v1':'')+'">'+
-            g.pistes.map(function(p){
+        return '<div class="soreal-idle-section-v8" style="margin-top:10px">'+
+          '<div class="soreal-idle-window-title-v31">🎯 Piste active</div>'+
+          '<div class="soreal-idle-shop-grid-v12">'+
+            pistes.map(function(p){
               const st=p.state||{};
               const niveau=
                 window.__SOREAL_IDLE_META_HOST_V130__.idleNombre_(st.level)+
                 window.__SOREAL_IDLE_META_HOST_V130__.idleNombre_(st.tempLevel)+
                 window.__SOREAL_IDLE_META_HOST_V130__.idleNombre_(st.permanentLevel);
               /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-300 */
-              /* menu Barbes : carte à part (classe barbe-carte-v1), pour ne pas subir les styles forcés des boutons du thème */
-              return '<button type="button" class="'+(s.id==='beards'?'barbe-carte-v1':'soreal-idle-expand-button-v25')+'" style="'+
-                (p.active&&s.id!=='beards'?'outline:2px solid rgba(255,255,255,.65);':'')+
+              return '<button type="button" class="soreal-idle-expand-button-v25" style="'+
+                (p.active?'outline:2px solid rgba(255,255,255,.65);':'')+
                 '" '+
-                (s.id==='beards'?'data-barbe="'+window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(p.id)+'" data-actif="'+(p.active?1:0)+'" ':'')+
                 'onclick="window.__selectionnerPisteMetaIdleV131__(\''+
                   window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(s.id)+
                   '\',\''+
                   window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(p.id)+
                   '\')"'+
                 '>'+
-                (s.id==='beards'?barreBarbeIdleV1_(p)+dessinBarbeIdleV1_(p.id):'')+
                 (p.active?'▶️ ':'')+
                 window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(emojiNomIdleV1_(s.id,p.id,p.name||p.id))+
                 ' · '+window.__SOREAL_IDLE_META_HOST_V130__.formatGrandNombreIdleV70_(niveau)+
@@ -915,8 +866,7 @@
                 (s.id==='hacks'&&Number(st.r3)>0?'<br><small>Placé : <strong>'+window.__SOREAL_IDLE_META_HOST_V130__.formatGrandNombreIdleV70_(Number(st.r3))+'</strong></small>':'')+
               '</button>';
             }).join('')+
-          '</div>';}).join('')+
-          (s.id==='beards'&&s.barbesActives?'<div class="soreal-idle-note-v4" style="margin-top:6px">Actives : '+window.__SOREAL_IDLE_META_HOST_V130__.idleEntier_(s.barbesActives.actives)+' / '+window.__SOREAL_IDLE_META_HOST_V130__.idleEntier_(s.barbesActives.emplacements)+'</div>':'')+
+          '</div>'+
           (s.id==='hacks'?'<div class="soreal-idle-note-v4" style="margin-top:6px">Tous les hacks qui ont de la ressource placée avancent en même temps. Le + et le − de la barre d’outils agissent sur la piste active.</div>':'')+
         '</div>';
       }
@@ -998,9 +948,12 @@
           'bloodMagic'
         ].indexOf(s.id)!==-1;
 
-        return '<div class="'+(s.id==='beards'?'barbes-page-v1':'soreal-idle-section-v8')+'">'+
-          '<div class="'+(s.id==='beards'?'barbes-titre-v1':'soreal-idle-window-title-v31')+'">'+
-            (s.id==='beards'?dessinOrnementBarbesIdleV1_():window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(s.icon||'⚙️')+' ')+
+        /* Barbes : page à part (modules/barbes-page-v1.js, Norman 2026-12-05). */
+        if(s.id==='beards'&&detail)return window.__SOREAL_IDLE_BARBES_PAGE_V1__.corps(s);
+
+        return '<div class="soreal-idle-section-v8">'+
+          '<div class="soreal-idle-window-title-v31">'+
+            window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(s.icon||'⚙️')+' '+
             window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(s.name||s.id)+
           '</div>'+
           '<div class="soreal-idle-note-v4">'+
@@ -1045,25 +998,6 @@
       }
 
 
-      /* Audit 2026-11-30 (BAR-01, règle n°2) : le bandeau ne montre QUE les monnaies déjà possédées (valeur > 0), jamais « Sang », « Graines » ou « Difficulté » à un joueur qui n'a rien découvert de tout cela. Aucune ligne si rien n'est possédé. */
-      function bandeauMetaIdleV130_(j){
-        const m=
-          j&&j.systemes
-            ?j.systemes
-            :{};
-
-        const c=m.currencies||{};
-        const F=window.__SOREAL_IDLE_META_HOST_V130__.formatGrandNombreIdleV70_;
-        const lignes=[
-          ['✨ EXP',c.experience],['⭐ PP',c.pp],['📋 QP',c.qp],['🪙 Or',c.gold],['🩸 Sang',c.blood],['🌱 Graines',c.seeds]
-        ].filter(function(l){return Number(l[1])>0;}).map(function(l){return l[0]+' '+F(l[1]);});
-        if(!lignes.length)return '';
-
-        return '<div class="soreal-idle-section-v8">'+
-          '<div class="soreal-idle-window-title-v31 gold">🧭 Progression permanente</div>'+
-          '<div class="soreal-idle-note-v4">'+lignes.join(' · ')+'</div>'+
-        '</div>';
-      }
 
 
       
@@ -1239,7 +1173,6 @@ function allocationMaxMetaIdleV48_(j,systemId,resource){
               ?s.desc
               :'Métaprogression SOREAL NGU IDLE.'
           )+
-          bandeauMetaIdleV130_(j)+
           rendreSystemeMetaIdleV130_(
             j,
             s,

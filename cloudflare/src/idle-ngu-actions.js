@@ -27,11 +27,11 @@ import { IDLE_NGU_AUGMENTATIONS, IDLE_NGU_NORMAL_CHALLENGES, IDLE_NGU_SYSTEMS, I
 import { FENETRE_INSTANT_CLIC_MS_V1 } from "./idle-instant-clic-v1.js";
 import { idleScummvmProgresV1, idleScummvmTropheesV1, idleScummvmReinitialiserV1 } from "./idle-scummvm-progres-v1.js";
 import { apWithBonusV1, applyNguTargetsV1, clearNguAllocationsV1, convertActiveBeardOnRebirth, gearSpecialsV1, hackFxV1, idleAdventureCombatStatsV1, idleNguBonuses, idleNguBonusesLectureV1, setNguAdvanceV1, setNguAllocationV1, setNguTargetV1, setNguTierV1, syncIdleNguState, syncNguAllocationTotalsV1 } from "./idle-ngu-bonus.js";
-import { buyNewbieOffer, buyPerkMaxV1, buyPerkV1, buyQuirkV1, buyQuirkMaxV1, buyResource, challengeAction, capAllNguV1, collectSystem, crediterRecompensesAventure, daycareFragmentsExtV1, daycareSkinsEnvV1, marquerDropsFiltresV1, minRebirthSecondsV1, photoRecompensesAventure, portraitEnvV1, questingEnvV1, questRewardFactorTitansV1, questButterFactorTitansV1, selectAugment, selectRitual, selectTrack, selectWandoosOs, setAugmentAllocationV214_, titanFight, tossMoneyPit, wishLevelV1, wishLevelsMapV1 } from "./idle-ngu-snapshot.js";
+import { buyNewbieOffer, buyPerkMaxV1, buyPerkV1, buyQuirkV1, buyQuirkMaxV1, buyResource, challengeAction, capAllNguV1, collectSystem, crediterRecompensesAventure, daycareFragmentsExtV1, daycareSkinsEnvV1, marquerDropsFiltresV1, minRebirthSecondsV1, photoRecompensesAventure, portraitEnvV1, questingEnvV1, questRewardFactorTitansV1, questButterFactorTitansV1, selectAugment, selectRitual, selectTrack, toggleAllBeardsV1, selectWandoosOs, setAugmentAllocationV214_, titanFight, tossMoneyPit, wishLevelV1, wishLevelsMapV1 } from "./idle-ngu-snapshot.js";
 import { augApplyTargetsV1, idleNguEffectiveResourceStatV1, idleNguResourceGenerationPerSecond, reclaimAllocatedResource, refreshRebirthState, setAllocation, setAugmentAdvanceV1, setAugmentTargetV1, verifierCapApresEquipementV1 } from "./idle-ngu-ressources.js";
 import { RICH_JERKS_COST_EXP_V1, RICH_JERKS_PCT_PER_LEVEL_V1, createAugmentationData, createBloodMagicData, createTimeMachineData, nettoyerMobMeilleurButinV1, createWandoosData, unlockSatisfied } from "./idle-ngu-etat.js";
 import { atApplyTargetsV1, atSetTrackEnergyV1, clearWishSlotAllocationsV1, hackActionV1, setWishSlotAllocationV1, setWishSlotV1, tmApplyTargets } from "./idle-ngu-pistes.js";
-import { bloodCollecteRemiseAZeroV1, advanceIdleNguState, activateYggFruit, bloodRitualMagicV1, castBloodSpell, setBloodAutoSpellV1, createTrollStateV1, diggerBonuses, setDiggerLevel, setR3NomAleatoireV1, setRitualAllocationV1, setBloodTargetV1, rendreMagieSiObjectifSangV1, toggleDigger, towerEntrerV1, towerRebirthResetV1, towerSetFloorsV1, towerSetMaxFloorV1, towerSetShifterV1, towerTogglePillV1, upgradeDigger, upgradeYggFruit, useYggFruit } from "./idle-ngu-systemes.js";
+import { bloodCollecteRemiseAZeroV1, advanceIdleNguState, activateYggFruit, bloodRitualMagicV1, castBloodSpell, setBloodAutoSpellV1, createTrollStateV1, diggerBonuses, setDiggerLevel, setR3NomAleatoireV1, setRitualAllocationV1, setBloodTargetV1, rendreMagieSiObjectifSangV1, toggleDigger, toggleAllDiggersV1, memoriserDiggersV1, towerEntrerV1, towerRebirthResetV1, towerSetFloorsV1, towerSetMaxFloorV1, towerSetShifterV1, towerTogglePillV1, upgradeDigger, upgradeYggFruit, useYggFruit } from "./idle-ngu-systemes.js";
 import { beteSpecialRebirthV1 } from "./idle-bete-secret-v1.js";
 import { nerdLettreV1 } from "./idle-nerd-secret-v1.js";
 
@@ -96,7 +96,7 @@ function ajouterBoostPalierV1(state, result, avant) {
  * clientAt (ancien client) : l'instant du traitement, comme avant.
  */
 /* Actions qui arrêtent, démarrent ou redistribuent une production (revue de tous les menus, 2026-11-05) : le temps écoulé jusqu'au clic compte avec l'ANCIEN réglage, celui d'après avec le nouveau. */
-export const ACTIONS_DE_RYTHME_V1 = /^(allocate|clear[A-Za-z]*Allocations$|reclaimResource$|toggle$|toggleDigger$|setDiggerLevel$|selectRitual$|selectTrack$)/;
+export const ACTIONS_DE_RYTHME_V1 = /^(allocate|clear[A-Za-z]*Allocations$|reclaimResource$|toggle$|toggleDigger$|toggleAll(Beards|Diggers)$|setDiggerLevel$|selectRitual$|selectTrack$)/;
 function instantClicAllocationV1(action, payload, raw, t) {
   if (!ACTIONS_DE_RYTHME_V1.test(action)) return t;
   const demande = Number(payload && payload.clientAt);
@@ -455,12 +455,14 @@ export function applyIdleNguAction(raw, payload = {}, context = {}, now = Date.n
     result = activateYggFruit(state,String(payload.fruit||"gold"));
   } else if (action === "useYggFruit") {
     result = useYggFruit(state,String(payload.fruit||"gold"),String(payload.mode||"eat"),{poop:payload.poop===true});
-  } else if (action === "upgradeDigger") {
+  } else if (action === "upgradeDigger" || action === "buyDigger") {
     result = upgradeDigger(state,String(payload.digger||"drop"));
   } else if (action === "setDiggerLevel") {
     result = setDiggerLevel(state,String(payload.digger||"drop"),payload.level,payload.fit===true);
   } else if (action === "toggleDigger") {
     result = toggleDigger(state,String(payload.digger||"drop"),payload.active);
+  } else if (action === "toggleAllDiggers" || action === "toggleAllBeards") {
+    result = (action === "toggleAllDiggers" ? toggleAllDiggersV1 : toggleAllBeardsV1)(state, Boolean(payload.active));
   } else if (action === "setR3NomAleatoire") {
     result = setR3NomAleatoireV1(state, payload);
   } else if (action === "buyPerk" || action === "buyPerkMax") {
@@ -549,8 +551,6 @@ export function applyIdleNguAction(raw, payload = {}, context = {}, now = Date.n
     state.records.specialPrizeChoice = payload.choice === "kitty" ? 2 : 1;
     state.currencies.ap += IDLE_SPECIAL_PRIZE_AP_V1;
     result = { ap: IDLE_SPECIAL_PRIZE_AP_V1, choice: state.records.specialPrizeChoice === 2 ? "kitty" : "ap" };
-  } else if (action === "buyDigger") {
-    result = upgradeDigger(state,String(payload.digger||"drop"));
   } else if (action === "daycarePlace" || action === "daycareRemove") {
     /* Item Daycare : placer un objet de l'inventaire / le reprendre avec ses niveaux gagnés. */
     if (!state.systems.daycare?.unlocked) throw new Error("SYSTEME_VERROUILLE");
@@ -785,6 +785,7 @@ export function applyRebirthResetV56_(state,context,t,options={}) {
     /* Slots de souhaits : les souhaits placés restent, les ressources allouées sont perdues comme avant. */
     if(def.id==="wishes")for(const k of RESOURCE_KEYS)clearWishSlotAllocationsV1(s,k);
     if(def.id==="diggers"&&s.data?.diggers){
+      memoriserDiggersV1(state);
       for(const d of Object.values(s.data.diggers))d.active=false;
     }
     if(def.id==="ngu"){

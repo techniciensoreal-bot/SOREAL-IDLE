@@ -3,10 +3,9 @@ import { readFileSync } from "node:fs";
 
 /* Audit du 2026-11-30, lot B (règle n°2, aucun spoil) : garde contre le retour de chaque fuite corrigée. */
 const lire = (p) => readFileSync("cloudflare/" + p, "utf8");
-// BAR-01 : le bandeau de la page générique (Hacks, Barbes) ne montre que les monnaies possédées, jamais « Difficulté »
+// BAR-01 : plus aucun bandeau de monnaies sur la page générique (Hacks, Barbes) : retiré le 2026-12-05, il n'avait aucun rapport avec ces pages
 const meta = lire("public/modules/meta-progression-v130.js");
-const bandeau = meta.slice(meta.indexOf("function bandeauMetaIdleV130_"), meta.indexOf("function pageYggdrasilIdleV47_"));
-assert.ok(bandeau.includes("Number(l[1])>0") && !bandeau.includes("Difficulté"), "BAR-01");
+assert.ok(!meta.includes("bandeauMetaIdleV130_") && !meta.includes("Progression permanente"), "BAR-01");
 // GAR-01 : détail des bonus de la Garderie : seulement les sources actives
 const gar = lire("public/modules/daycare-page-v1.js");
 assert.ok(gar.includes("const lignesDetail=") && gar.includes("lignesDetail?'<details"), "GAR-01");
