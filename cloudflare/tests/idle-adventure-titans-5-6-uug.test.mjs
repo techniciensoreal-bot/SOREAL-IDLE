@@ -200,6 +200,8 @@ assert.deepEqual(
 // la completion doit marcher exactement comme n'importe quel autre set.
 {
   let s=normalizeIdleAdventureStateV47({});
+  /* Chaque anneau prend un emplacement, comme dans le jeu (2026-12-05) : il en faut 5 pour les porter tous. */
+  s.bonusSlots={accessory:3};
   for(const slot of IDLE_ADVENTURE_SETS.uug.slots){
     const added=applyIdleAdventureActionV47(
       s,{action:"addItem",definitionId:`uug:${slot}`,level:100},{bosses:100},1

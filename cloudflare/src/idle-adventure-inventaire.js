@@ -207,19 +207,22 @@ export function merge(s,a,b){
  * plus bas) — cette garde reste une sécurité défensive, pas le mécanisme
  * principal.
  */
+/*
+ * Anciennes parties (avant le 2026-12-05) : les anneaux d'UUG ne comptaient pas dans la limite. Ceux en trop retournent dans le sac, le dernier porté d'abord ; rien n'est détruit (un sac plein déborde).
+ */
+export function retirerAnneauxEnTropV1(s){
+  const portes=Array.isArray(s?.equipment?.accessories)?s.equipment.accessories:[];
+  let trop=portes.length-accessorySlotsCapacityAdventureV1(s);
+  if(trop<=0)return 0;
+  const sets=new Map((s.inventory||[]).map(x=>[x.id,x.set]));
+  let retires=0;
+  for(let i=portes.length-1;i>=0&&trop>0;i--)if(sets.get(portes[i])==="uug"){portes.splice(i,1);trop--;retires++;}
+  return retires;
+}
+
 export function equip(s,id,slot){const o=s.inventory.find(x=>x.id===id);if(!o||o.kind==="boost"||o.kind==="quest"||o.consumable||(o.kind==="cube"&&s.cube.unlocked))throw Error("EQUIPEMENT_INVALIDE");if(slot==="accessory"){if(IDLE_SECOND_WEAPON_SLOTS_V1.includes(o.slot))throw Error("SLOT_INVALIDE");if(!s.equipment.accessories.includes(id)){
-  /*
-   * UUG's Rings (set) reste l'exception déjà documentée plus haut (V144) :
-   * ses 5 anneaux sont COÉQUIPABLES simultanément et ne consomment jamais
-   * les emplacements accessoire "généraux" (exactement comme dans le vrai
-   * NGU, où un joueur atteint UUG — boss 100+ — a de toute façon déjà
-   * débloqué bien plus que 2 emplacements). Seuls les accessoires HORS uug
-   * sont comptés contre le plafond général.
-   */
-  if(o.set!=="uug"){
-    const generaux=s.equipment.accessories.filter(existingId=>{const e=s.inventory.find(x=>x.id===existingId);return !e||e.set!=="uug"}).length;
-    if(generaux>=accessorySlotsCapacityAdventureV1(s))throw Error("EMPLACEMENT_ACCESSOIRE_PLEIN");
-  }
+  /* Tout accessoire prend un emplacement, les anneaux d'UUG compris : dans le jeu (build 1260) ce sont des accessoires ordinaires (ItemNameDesc.type = 5) et InventoryController::accessorySpaces n'a aucune exception (2026-12-05). */
+  if(s.equipment.accessories.length>=accessorySlotsCapacityAdventureV1(s))throw Error("EMPLACEMENT_ACCESSOIRE_PLEIN");
   s.equipment.accessories.push(id)
 }return}
 if(slot==="weapon2"){if(!secondeArmeDebloqueeAdventureV1(s))throw Error("SECONDE_ARME_VERROUILLEE");if(!estArmeAdventureV1(o))throw Error("SLOT_INVALIDE");if(s.equipment.weapon===id)s.equipment.weapon="";s.equipment.weapon2=id;return}

@@ -1081,10 +1081,10 @@
           const id=String(item&&item.id||'');
           if(!id||equipes.has(id)||places.has(id))return;
           const libre=cases.indexOf(null);
-          if(libre>=0){
-            cases[libre]=item;
-            places.add(id);
-          }
+          /* Sac plus que plein (accessoires rendus au sac) : une case de plus, rien n'est caché. */
+          if(libre>=0)cases[libre]=item;
+          else cases.push(item);
+          places.add(id);
         });
         return cases;
       }

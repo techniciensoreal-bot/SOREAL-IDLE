@@ -15,6 +15,7 @@ import { idleCardsMultiplierV1, createIdleCardsDataV1, createIdleCardBonusesV1, 
 import { macguffinEffectMultiplierV1, createMacguffinDataV1, normalizeMacguffinDataV1 } from "./idle-macguffins-v1.js";
 import { createIdleCookingDataV1, normalizeIdleCookingDataV1 } from "./idle-cooking-v1.js";
 import { createIdleAdventureStateV47, normalizeIdleAdventureStateV47, idleAdventureAddItemV1, idleAdventureBoostV1 } from "./idle-adventure-v47.js";
+import { retirerAnneauxEnTropV1 } from "./idle-adventure-inventaire.js";
 import { normalizeIdleAchievementsDataV1 } from "./idle-achievements-v1.js";
 import { createSelloutEffectsV1 } from "./idle-sellout-shop-v1.js";
 import { idleLoginCalendarNormaliserV1 } from "./idle-login-calendar-v1.js";
@@ -1269,6 +1270,8 @@ export function normalizeIdleNguState(raw, context = {}, now = Date.now()) {
       accessory: Math.max(0, int(perks.accessorySlotBonus, 0)) + Math.max(0, int(quirkBonusesV1(idleQuirkNiveauxV1(state)).accessorySlotBonus, 0)) + Math.max(0, int(challengePermanentBonuses(state).accessorySlots, 0)) + ["extraAccessorySlot1", "extraAccessorySlot2", "extraAccessorySlot3", "extraAccessorySlot4", "extraAccessorySlot5", "extraAccessorySlotEvil"].reduce((sum, id) => sum + Math.min(1, int(state.selloutShop?.purchases?.[id], 0)), 0) + expShopPurchasedV1(state, "accessorySlot1") + expShopPurchasedV1(state, "accessorySlot2") + (wishLevelV1(state, 109) >= 1 ? 1 : 0)
     };
   }
+
+  retirerAnneauxEnTropV1(state.adventure);
 
   /* Automatisation de l'inventaire : nombre de slots d'automerge (lu par le moteur d'Aventure) et réglages. */
   state.adventure.mergeSlots = idleInventoryMergeSlotCountV1(state);

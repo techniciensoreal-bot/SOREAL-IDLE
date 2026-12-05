@@ -1147,14 +1147,8 @@
           if(!item||item.kind==='boost')return false;
           if(slot==='accessory'){
             if(a.equipment.accessories.map(String).indexOf(id)===-1){
-              if(item.set!=='uug'){
-                const generaux=a.equipment.accessories.filter(function(existingId){
-                  const existing=trouver(existingId);
-                  return !existing||existing.set!=='uug';
-                }).length;
-                if(generaux>=Math.max(0,idleEntier_(a.accessorySlotsCapacity||2))){
-                  return false;
-                }
+              if(a.equipment.accessories.length>=Math.max(0,idleEntier_(a.accessorySlotsCapacity||2))){
+                return false;
               }
               a.equipment.accessories.push(id);
             }
