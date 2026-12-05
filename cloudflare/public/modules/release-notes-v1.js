@@ -20,10 +20,32 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'7.9',
+    courante:'8.0',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'8.0',
+        nom:'Chacun sa place',
+        date:'2026-12-05',
+        groupes:[
+          {menu:'hacks', titre:'Hacks', points:[
+            'L’encadré « Progression permanente », sans rapport avec cette page, a disparu.'
+          ]},
+          {menu:'beards', titre:'Barbes', points:[
+            'Le menu devient un salon de barbier, avec un onglet pour l’Energy et un onglet pour la Magic.',
+            'Ce qui pousse saute aux yeux : grand cadre de couleur, poils longs et poteaux de barbier qui tournent.',
+            'Un seul bouton arrête tout, puis relance les derniers choix.',
+            'L’encadré « Progression permanente », sans rapport avec cette page, a disparu.'
+          ]},
+          {menu:'diggers', titre:'Labos', points:[
+            'Un bouton désactive tous les labos, puis remet au travail les derniers utilisés.'
+          ]},
+          {menu:'aventure', titre:'Aventure', points:[
+            'Certains accessoires ne contournent plus la limite d’emplacements, comme dans le NGU d’origine : ceux en trop retournent dans le sac, sans rien perdre.'
+          ]}
+        ]
+      },
       {
         version:'7.9',
         nom:'Trois couleurs',
