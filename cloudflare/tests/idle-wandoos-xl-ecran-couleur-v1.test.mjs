@@ -13,4 +13,8 @@ for (const ligne of xl.split("\n").filter((l) => /^\s+(P\+|BAS\+)?'[.\w]/.test(l
 assert.ok(src.indexOf("'.wd-poste[data-os=\"xl\"]{--wd-desk:#2f6fd0;}'") < src.indexOf("reglesCouleurs_().join('')"), "ciel par défaut avant les couleurs");
 assert.ok(src.includes("if(e.os==='xl')return '<div class=\"wd-wxp\">") && src.includes("wd-xp-tache"), "fenêtre et barre des tâches réservées à XL");
 assert.ok(!xl.includes("!important"), "pas de !important");
+/* écrans de démarrage (Norman, 2026-12-06) : MEH et XL ont leur propre démarrage (logo agrandi, pied de page ; MEH : ciel et nuages, XL : fond noir) */
+assert.ok(src.includes("wd-copy") && /os===.meh.||os===.xl.?/.test(src), "pied de page de démarrage réservé à MEH et XL");
+assert.ok(src.includes("radial-gradient(ellipse 16% 7%"), "nuages du démarrage MEH");
+assert.ok(xl.includes("wd-logo{font-size:2.6em;}") && xl.includes("#f5822a"), "logo XL agrandi, XL en orange");
 console.log("idle-wandoos-xl-ecran-couleur-v1: OK");

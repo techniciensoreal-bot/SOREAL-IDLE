@@ -65,7 +65,10 @@
       P+'.wd-drapeau i:nth-child(4){background:#f0e010;}',
       P+'.wd-marque b{border-color:currentColor;}',
       /* écrans d'accueil (démarrage, installation) : ciel dégradé, texte noir ; BIOS et ordinateur éteint restent noirs */
-      '.wd-poste[data-os="meh"][data-phase="allumage"] .wd-ecran,.wd-poste[data-os="meh"][data-phase="installation"] .wd-ecran{background:linear-gradient(180deg,#3f7fd8,#bfe0ff);}',
+      '.wd-poste[data-os="meh"][data-phase="allumage"] .wd-ecran,.wd-poste[data-os="meh"][data-phase="installation"] .wd-ecran{background:radial-gradient(ellipse 16% 7% at 20% 72%,#fff 0 55%,transparent 60%),radial-gradient(ellipse 22% 8% at 74% 82%,#fff 0 55%,transparent 60%),radial-gradient(ellipse 14% 6% at 62% 64%,rgba(255,255,255,.85) 0 55%,transparent 60%),linear-gradient(180deg,#3f7fd8,#bfe0ff);}',
+      '.wd-poste[data-os="meh"][data-phase="allumage"] .wd-logo,.wd-poste[data-os="meh"][data-phase="installation"] .wd-logo{font-size:2.4em;}',
+      '.wd-poste[data-os="meh"][data-phase="allumage"] .wd-marque,.wd-poste[data-os="meh"][data-phase="installation"] .wd-marque{text-shadow:.06em .06em 0 #fff;}',
+      '.wd-poste[data-os="meh"] .wd-copy{position:absolute;left:3.2cqw;right:3.2cqw;bottom:1.6cqw;display:flex;justify-content:space-between;font-size:.8em;color:#000;text-shadow:0 0 .3em #fff;}',
       '.wd-poste[data-os="meh"][data-phase="eteint"] .wd-ecran{background:#000;color:#c0c0c0;}',
       P+'.wd-bios{margin:-2.6cqw -3.2cqw -1.4cqw;padding:2.6cqw 3.2cqw;min-height:55.4cqw;box-sizing:border-box;background:#000;color:#c0c0c0;font-family:"Courier New",Courier,monospace;text-transform:uppercase;}'
     ];
@@ -117,10 +120,15 @@
       P+'.wd-drapeau i:nth-child(3){background:#00a4ef;}',
       P+'.wd-drapeau i:nth-child(4){background:#ffb900;}',
       P+'.wd-drapeau{filter:none;}',
+      'html body .soreal-idle-page-root-v28 '+P+'.wd-marque b{color:#f5822a;}',
       P+'.wd-marque b{border:0;background:none;color:#f5822a;font-style:italic;text-shadow:none;border-radius:0;}',
       /* démarrage et installation : fond noir comme le chargement d'origine ; BIOS et ordinateur éteint aussi */
       BAS+'"allumage"] .wd-ecran,'+BAS+'"installation"] .wd-ecran,'+BAS+'"eteint"] .wd-ecran{background:#000;color:#fff;}',
       BAS+'"eteint"] .wd-ecran{color:#c0c0c0;}',
+      BAS+'"allumage"] .wd-logo,'+BAS+'"installation"] .wd-logo{font-size:2.6em;}',
+      BAS+'"allumage"] .wd-marque,'+BAS+'"installation"] .wd-marque{font-style:italic;letter-spacing:-.02em;}',
+      P+'.wd-copy{position:absolute;left:3.2cqw;right:3.2cqw;bottom:1.6cqw;display:flex;justify-content:space-between;align-items:flex-end;font-size:.75em;color:#fff;}',
+      P+'.wd-copy span:last-child{font-size:1.6em;font-weight:700;font-style:italic;}',
       P+'.wd-bios{margin:-2.4cqw -3.2cqw 0;padding:2.4cqw 3.2cqw;min-height:55.4cqw;box-sizing:border-box;background:#000;color:#c0c0c0;font-family:"Courier New",Courier,monospace;text-transform:uppercase;}'
     ];
   }
@@ -538,6 +546,7 @@
     return '<div class="wd-centre">'+logo_(os)+
       '<div class="wd-boot"><div class="wd-barre wd-barre-boot" id="wd-boot-barre"><i style="width:'+(p*100).toFixed(1)+'%"></i></div>'+
       '<div class="wd-ligne"><span id="wd-boot-msg">'+html_(msgs[i])+'</span><b id="wd-boot-pct">'+Math.floor(p*100)+'%</b></div></div>'+
+    (os==='meh'||os==='xl'?'<div class="wd-copy" aria-hidden="true"><span>Copyright © Soreal Corp.</span><span>'+(os==='xl'?'Soreal':'Wandoos MEH')+'</span></div>':'')+
     '</div>';
   }
   /* Le chargement de l'OS (vrai démarrage du wiki) : cadre ambre à rayures qui défilent, volontairement différent des barres de dump à remplir. */
