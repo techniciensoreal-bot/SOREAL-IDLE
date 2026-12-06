@@ -20,10 +20,25 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'8.0',
+    courante:'8.1',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'8.1',
+        nom:'Sang et fenêtres',
+        date:'2026-12-06',
+        groupes:[
+          {menu:'sang', titre:'Magie du sang', points:[
+            'Sangsue : les boules qui traversent son ventre ressortent toujours, sans qu’il faille changer de menu.',
+            'La durée des animations de la sangsue et du fil barbelé ne saute plus quand la page se met à jour.'
+          ]},
+          {menu:'wandoos', titre:'Wandoos', points:[
+            'Un des systèmes a un écran refait, en couleur, façon Windows 3.11.',
+            'Sur cet écran, la touche COULEUR change la couleur du bureau.'
+          ]}
+        ]
+      },
       {
         version:'8.0',
         nom:'Chacun sa place',

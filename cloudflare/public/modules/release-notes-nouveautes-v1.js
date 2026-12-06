@@ -4,11 +4,9 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "L’encadré « Progression permanente », sans rapport avec cette page, a disparu.",
-    "Le menu devient un salon de barbier, avec un onglet pour l’Energy et un onglet pour la Magic.",
-    "Ce qui pousse saute aux yeux : grand cadre de couleur, poils longs et poteaux de barbier qui tournent.",
-    "Un seul bouton arrête tout, puis relance les derniers choix.",
-    "Un bouton désactive tous les labos, puis remet au travail les derniers utilisés.",
-    "Certains accessoires ne contournent plus la limite d’emplacements, comme dans le NGU d’origine : ceux en trop retournent dans le sac, sans rien perdre."
+    "Sangsue : les boules qui traversent son ventre ressortent toujours, sans qu’il faille changer de menu.",
+    "La durée des animations de la sangsue et du fil barbelé ne saute plus quand la page se met à jour.",
+    "Un des systèmes a un écran refait, en couleur, façon Windows 3.11.",
+    "Sur cet écran, la touche COULEUR change la couleur du bureau."
   ] };
 })();
