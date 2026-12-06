@@ -4,6 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Au démarrage, ces deux systèmes ont aussi leur propre écran, avec leurs graphismes."
+    "La carte « Es-tu assez costaud ? » compare aussi la régénération pour l’Auto-kill, au lieu d’annoncer « Prêt » sans elle.",
+    "Dans la barre des menus, l’icône de ce menu s’illumine maintenant quand une barbe pousse, même sans rien y placer."
   ] };
 })();

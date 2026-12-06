@@ -33,6 +33,12 @@
             'Sangsue : les boules qui traversent son ventre ressortent toujours, sans qu’il faille changer de menu.',
             'La durée des animations de la sangsue et du fil barbelé ne saute plus quand la page se met à jour.'
           ]},
+          {menu:'titans', titre:'Titans', points:[
+            'La carte « Es-tu assez costaud ? » compare aussi la régénération pour l’Auto-kill, au lieu d’annoncer « Prêt » sans elle.'
+          ]},
+          {menu:'beards', titre:'Barbes', points:[
+            'Dans la barre des menus, l’icône de ce menu s’illumine maintenant quand une barbe pousse, même sans rien y placer.'
+          ]},
           {menu:'wandoos', titre:'Wandoos', points:[
             'Deux des systèmes ont un écran refait, en couleur : l’un façon Windows 3.11, l’autre façon Windows XP.',
             'Sur ces écrans, la touche COULEUR change la couleur du bureau ou du ciel.',

@@ -117,29 +117,30 @@ function seuilsRecommandes(t,palier){
    */
   var moi=statsJoueur();
   var blocs=[];
-  function ajouter(nom,p,tt){
+  /* Norman (2026-12-06) : « j'ai les statistiques mais il n'est pas auto kill ». L'Auto-kill exige AUSSI la Régénération (UUG : 14 000, lu dans le jeu ; le moteur la vérifie depuis l'audit du 2026-11-30) : la carte la compare désormais, au lieu de dire « Prêt » sur la seule Puissance et Endurance. */
+  function ajouter(nom,p,tt,r){
     if(p==null||tt==null)return;
     if(!(Number(p)>0||Number(tt)>0))return;   /* aucun seuil dans le jeu pour ce mode (ex. SKELETON GUARDIAN) : jamais « 0 Puissance / 0 Endurance » */
-    var okP=moi&&moi.power>=p,okT=moi&&moi.toughness>=tt;
+    r=Number(r)>0?Number(r):0;
+    var okP=moi&&moi.power>=p,okT=moi&&moi.toughness>=tt,okR=!r||(moi&&moi.regen>=r);
     var verdict='';
-    /* Norman (2026-12-06) : « le jeu me dit que j'ai assez de stats pour battre UUG en Idle mais il me tue en quelques secondes ». Les stats Idle et Auto-kill d'UUG supposent l'Anneau d'Apathie au niveau 100 (drapeau du titan) : sans lui, UUG devient invincible dès sa première attaque et sa puissance double à chaque coup (titans-comportements-v1.js, lu dans le jeu). La carte ne dit donc plus « Prêt » tant que l'anneau n'est pas au maximum. */
-    var anneauManque=Boolean(t.flag&&moi&&!moi.flags[t.flag]&&nom!=='Manuel');
     if(!moi)verdict='<span class="ttn-verdict">Tes stats se chargent…</span>';
-    else if(okP&&okT&&anneauManque){okP=false;verdict='<span class="ttn-verdict non">⚠️ Stats atteintes, mais sans l’Anneau d’Apathie au niveau 100, ce Titan devient invincible et sa puissance double à chaque coup</span>';}
-    else if(okP&&okT)verdict='<span class="ttn-verdict oui">✅ Prêt</span>';
+    else if(okP&&okT&&okR)verdict='<span class="ttn-verdict oui">✅ Prêt</span>';
     else{
       var manque=[];
       if(!okP)manque.push('⚔️ '+gn(p-moi.power,2));
       if(!okT)manque.push('🛡️ '+gn(tt-moi.toughness,2));
+      if(!okR)manque.push('💚 '+gn(r-moi.regen,2));
       verdict='<span class="ttn-verdict non">❌ Pas encore : il te manque '+manque.join(' et ')+'</span>';
     }
-    blocs.push('<div class="ttn-mode '+(!moi?'':okP&&okT?'oui':'non')+'"><div class="ttn-mode-haut"><b class="ttn-mode-nom">'+h(nom)+'</b>'+verdict+'</div>'+
+    blocs.push('<div class="ttn-mode '+(!moi?'':okP&&okT&&okR?'oui':'non')+'"><div class="ttn-mode-haut"><b class="ttn-mode-nom">'+h(nom)+'</b>'+verdict+'</div>'+
       ligneComparaison('⚔️','Puissance',p,moi?moi.power:null)+
-      ligneComparaison('🛡️','Endurance',tt,moi?moi.toughness:null)+'</div>');
+      ligneComparaison('🛡️','Endurance',tt,moi?moi.toughness:null)+
+      (r?ligneComparaison('💚','Régénération',r,moi?moi.regen:null):'')+'</div>');
   }
   ajouter('Manuel',s.p,s.t);
   ajouter('Idle',s.idleP,s.idleT);
-  ajouter('Auto-kill',s.autoKillP,s.autoKillT);
+  ajouter('Auto-kill',s.autoKillP,s.autoKillT,s.autoKillR);
   if(!blocs.length)return '';
   return '<div class="ttn-reco"><div class="ttn-comp-titre">⚖️ Es-tu assez costaud ?</div>'+
     '<div class="ttn-comp-aide">À gauche : ce que ce Titan te demande. À droite : ce que tu as vraiment. Vert : tu passes. Rouge : va t’entraîner, il ne fera pas de cadeau.</div>'+
