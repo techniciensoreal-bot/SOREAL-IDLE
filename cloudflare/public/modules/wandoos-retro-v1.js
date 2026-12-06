@@ -70,6 +70,60 @@
       P+'.wd-bios{margin:-2.6cqw -3.2cqw -1.4cqw;padding:2.6cqw 3.2cqw;min-height:55.4cqw;box-sizing:border-box;background:#000;color:#c0c0c0;font-family:"Courier New",Courier,monospace;text-transform:uppercase;}'
     ];
   }
+  /* Habillage de Wandoos XL (Norman, 2026-12-06 : « passe à l'écran de Wandoos XL ») : bureau « grande colline » sous un ciel bleu, fenêtres à barre de titre bleue arrondie, jauges vertes, barre des tâches avec bouton Démarrer. */
+  function xl_(){
+    var P='.wd-poste[data-os="xl"] ',BAS='.wd-poste[data-os="xl"][data-phase=';
+    return [
+      P+'.wd-ecran{background:radial-gradient(ellipse 130% 46% at 35% 112%,#5fb02e 0 58%,#3f8a1c 59%,transparent 60%),linear-gradient(180deg,var(--wd-desk),color-mix(in srgb,var(--wd-desk) 35%,#fff));color:#000;font-family:Tahoma,Verdana,Arial,sans-serif;text-transform:none;letter-spacing:0;text-shadow:none;padding:2.4cqw 3.2cqw 0;box-shadow:inset 0 0 3cqw rgba(0,0,0,.4);}',
+      P+'.wd-ecran::before{background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px);}',
+      P+'.wd-ecran::after{animation:none;}',
+      /* fenêtre : cadre bleu, titre dégradé arrondi, menus, corps beige */
+      P+'.wd-wxp{background:#ece9d8;border:3px solid #0a4fd0;border-top:0;border-radius:.7em .7em 0 0;overflow:hidden;box-shadow:.5cqw .6cqw 1.4cqw rgba(0,0,0,.45);}',
+      P+'.wd-titre{position:relative;margin:0;padding:.38em 4.8em .38em 2.1em;justify-content:flex-start;flex-wrap:nowrap;color:#fff;border:0;font-weight:700;text-shadow:1px 1px 0 #0f1089;background:linear-gradient(180deg,#3d95ff 0,#0a5fe0 12%,#0050ee 50%,#0a5fe0 88%,#0043d0 100%);}',
+      P+'.wd-titre::before{content:"";position:absolute;left:.5em;top:50%;width:1em;height:1em;transform:translateY(-50%);background:linear-gradient(90deg,#f25022 50%,#7fba00 50%) top/100% 50% no-repeat,linear-gradient(90deg,#00a4ef 50%,#ffb900 50%) bottom/100% 50% no-repeat;}',
+      P+'.wd-titre::after{content:"";position:absolute;right:.35em;top:50%;width:4.6em;height:1.25em;transform:translateY(-50%);background:linear-gradient(#e0462b,#e0462b) right/1.35em 100% no-repeat,linear-gradient(#2b6fe6,#2b6fe6) center/1.35em 100% no-repeat,linear-gradient(#2b6fe6,#2b6fe6) left/1.35em 100% no-repeat;opacity:.95;}',
+      P+'.wd-titre .wd-etat{display:none;}',
+      P+'.wd-w31-menu{display:flex;gap:1.1em;padding:.25em .7em;background:#ece9d8;border-bottom:1px solid #c8c5b0;}',
+      P+'.wd-w31-corps{display:flex;flex-direction:column;gap:.5em;padding:.55em;}',
+      P+'.wd-w31-corps>.wd-ligne{margin:0;}',
+      P+'.wd-lib{color:#555;filter:none;}',
+      'html body .soreal-idle-page-root-v28 '+P+'.wd-ecran b,html body .soreal-idle-page-root-v28 '+P+'.wd-ecran .nb-suf{color:inherit;}',
+      /* groupes Énergie / Magie : panneaux clairs à coins arrondis, titre bleu */
+      P+'.wd-bloc{margin:0;padding:0 0 .4em;background:#fcfcf7;border:1px solid #b9b7a3;border-radius:.45em;overflow:hidden;}',
+      P+'.wd-bloc>.wd-ligne:first-child{margin:0 0 .3em;padding:.25em .6em;color:#fff;font-weight:700;background:linear-gradient(90deg,#1f5fd8,#6a9df0);}',
+      P+'.wd-bloc>.wd-ligne:not(:first-child),'+P+'.wd-bloc>.wd-petit{padding:0 .6em;}',
+      P+'.wd-rang{margin:.2em .6em 0;}',
+      /* jauges : creux arrondi, blocs verts (écrans de démarrage : blocs bleus sur noir) */
+      P+'.wd-barre{background:#fff;border:1px solid #686868;border-radius:.3em;box-shadow:none;}',
+      P+'.wd-barre i{background:linear-gradient(180deg,#c4f2c4,#2fc12f 45%,#1c9c1c);box-shadow:none;}',
+      P+'.wd-boot .wd-barre{background:#000;border:2px solid #b2b2b2;border-radius:.5em;}',
+      P+'.wd-boot .wd-barre i{background:linear-gradient(180deg,#9cc4ff,#2a60e8 50%,#1744b8);}',
+      /* chargement de l'OS : panneau beige, rayures bleues qui défilent (même période que le motif, règle n°3) */
+      P+'.wd-chargement{margin:0;padding:.4em .6em;background:#ece9d8;color:#000;text-shadow:none;border:1px solid #b9b7a3;border-radius:.45em;}',
+      P+'.wd-chargeur{background:#fff;border:1px solid #686868;border-radius:.3em;}',
+      P+'.wd-chargeur>i::before{background-image:repeating-linear-gradient(135deg,#2a60e8 0 .5em,#bcd3f7 .5em 1em);}',
+      /* saisie : invite de commandes noire */
+      P+'.wd-saisie{margin:0;padding:.3em .6em;background:#000;color:#c0c0c0;border:1px solid #686868;border-radius:.3em;font-family:"Courier New",Courier,monospace;}',
+      P+'.wd-frappe{color:#c0c0c0;}',
+      P+'.wd-saisie .wd-curseur{background:#c0c0c0;box-shadow:none;}',
+      /* barre des tâches collée en bas de l'écran */
+      P+'.wd-xp-tache{position:sticky;bottom:0;display:flex;align-items:stretch;gap:.4em;height:2.3em;margin:.6em -1.5cqw 0;color:#fff;font-weight:700;background:linear-gradient(180deg,#3a82f0 0,#245edb 15%,#245edb 85%,#1941a5 100%);}',
+      P+'.wd-xp-start{display:flex;align-items:center;padding:0 1.1em 0 .8em;font-style:italic;font-size:1.1em;border-radius:0 1em 1em 0;text-shadow:1px 1px 1px rgba(0,0,0,.5);background:linear-gradient(180deg,#5cc95c,#2f9e2f 50%,#1f7f1f);}',
+      P+'.wd-xp-onglet{align-self:center;padding:.25em 1em;border-radius:.3em;background:#1f4fc0;box-shadow:inset 0 0 .4em rgba(0,0,0,.45);}',
+      P+'.wd-xp-tray{margin-left:auto;display:flex;align-items:center;padding:0 .9em;font-weight:400;background:linear-gradient(180deg,#19a3f0,#0f7ad8);border-left:1px solid #0a4fb0;}',
+      /* drapeau à quatre couleurs, nom en blanc avec « XL » orange */
+      P+'.wd-drapeau i{opacity:1;box-shadow:none;background:#f25022;}',
+      P+'.wd-drapeau i:nth-child(2){background:#7fba00;}',
+      P+'.wd-drapeau i:nth-child(3){background:#00a4ef;}',
+      P+'.wd-drapeau i:nth-child(4){background:#ffb900;}',
+      P+'.wd-drapeau{filter:none;}',
+      P+'.wd-marque b{border:0;background:none;color:#f5822a;font-style:italic;text-shadow:none;border-radius:0;}',
+      /* démarrage et installation : fond noir comme le chargement d'origine ; BIOS et ordinateur éteint aussi */
+      BAS+'"allumage"] .wd-ecran,'+BAS+'"installation"] .wd-ecran,'+BAS+'"eteint"] .wd-ecran{background:#000;color:#fff;}',
+      BAS+'"eteint"] .wd-ecran{color:#c0c0c0;}',
+      P+'.wd-bios{margin:-2.4cqw -3.2cqw 0;padding:2.4cqw 3.2cqw;min-height:55.4cqw;box-sizing:border-box;background:#000;color:#c0c0c0;font-family:"Courier New",Courier,monospace;text-transform:uppercase;}'
+    ];
+  }
   var BANNIERE='/api/idle/media/banner?name=wandoos.webp';
 
   function H_(){return window.__SOREAL_IDLE_META_HOST_V130__;}
@@ -202,6 +256,7 @@
       'html body .soreal-idle-page-root-v28[data-menu] .wd-poste{max-width:min(900px,76vh)!important;}',
       '@media (max-width:700px){html body .soreal-idle-page-root-v28[data-menu] .wd-poste.wd-poste{max-width:none!important;width:100vw;margin-left:calc(50% - 50vw);margin-right:0;}}',
       '.wd-poste[data-os="meh"]{--wd-desk:#008080;}',   /* Wandoos MEH : bureau turquoise ; la touche COULEUR change la couleur du bureau (comme les « schémas de couleurs » de l'époque) */
+      '.wd-poste[data-os="xl"]{--wd-desk:#2f6fd0;}',   /* Wandoos XL : ciel bleu ; la touche COULEUR change la couleur du ciel */
       reglesCouleurs_().join(''),
       /* L'écran de l'image : bordures en cqw = proportions de l'image (1254 px, vide transparent rogné par border-image-outset : écran de x162 à 1092, y195 à 891 ; image visible de x17 à 1236, y46 à 1225). */
       /* L'écran est DERRIÈRE l'image du moniteur (Norman, 2026-10-07) : l'image est posée par-dessus (son vide d'écran est transparent), sans jamais intercepter un clic. */
@@ -321,6 +376,7 @@
       '.wd-poste[data-phase="eteint"] .wd-ecran{background:#000;box-shadow:inset 0 0 3cqw rgba(0,0,0,.95);}',
       /* ---------- Wandoos MEH (Norman, 2026-12-06) : « l'écran en couleur, plus dans le genre Windows 3.11 » : bureau turquoise, fenêtres grises en relief, barres de titre bleu marine, jauges bleues. Wandoos 98 garde le terminal. Même HTML, seul l'habillage change (data-os sur le poste). ---------- */
       meh_().join(''),
+      xl_().join(''),
       '@media (prefers-reduced-motion:reduce){.wd-ecran::after,.wd-curseur{animation:none;}}'
     ].join('\n');
     document.head.appendChild(s);
@@ -529,6 +585,8 @@
       bloc_('ÉNERGIE','energy',e,'energieLibre','vitesseEnergie',e.data.dumpEnergyLevel,e.data.dumpEnergyProgress)+
       (e.magieOk?bloc_('MAGIE','magic',e,'magieLibre','vitesseMagie',e.data.dumpMagicLevel,e.data.dumpMagicProgress):'')+
       '<div class="wd-ligne wd-saisie" role="group" aria-label="Quantité placée ou retirée à chaque appui sur + ou − : tape-la avec les chiffres du clavier (un nombre, ou une fraction comme 1/4)"><span class="wd-invite-c">C:\\&gt;</span><span id="wd-saisie" class="wd-frappe">'+html_(saisie_())+'</span><span class="wd-curseur" aria-hidden="true"></span></div>';
+    if(e.os==='xl')return '<div class="wd-wxp">'+titre+'<div class="wd-w31-menu" aria-hidden="true"><span>Fichier</span><span>Édition</span><span>Affichage</span><span>Outils</span><span>Aide</span></div><div class="wd-w31-corps">'+corps+'</div></div>'+
+      '<div class="wd-xp-tache" aria-hidden="true"><span class="wd-xp-start">démarrer</span><span class="wd-xp-onglet">Wandoos XL</span><span class="wd-xp-tray">En marche</span></div>';
     if(!meh)return titre+corps;
     /* Wandoos MEH : tout dans une fenêtre de type Windows 3.11 (titre, menus décoratifs, corps) */
     return '<div class="wd-w31">'+titre+'<div class="wd-w31-menu" aria-hidden="true"><span>Fichier</span><span>Options</span><span>Fenêtre</span><span>Aide</span></div><div class="wd-w31-corps">'+corps+'</div></div>';

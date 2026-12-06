@@ -122,7 +122,10 @@ function seuilsRecommandes(t,palier){
     if(!(Number(p)>0||Number(tt)>0))return;   /* aucun seuil dans le jeu pour ce mode (ex. SKELETON GUARDIAN) : jamais « 0 Puissance / 0 Endurance » */
     var okP=moi&&moi.power>=p,okT=moi&&moi.toughness>=tt;
     var verdict='';
+    /* Norman (2026-12-06) : « le jeu me dit que j'ai assez de stats pour battre UUG en Idle mais il me tue en quelques secondes ». Les stats Idle et Auto-kill d'UUG supposent l'Anneau d'Apathie au niveau 100 (drapeau du titan) : sans lui, UUG devient invincible dès sa première attaque et sa puissance double à chaque coup (titans-comportements-v1.js, lu dans le jeu). La carte ne dit donc plus « Prêt » tant que l'anneau n'est pas au maximum. */
+    var anneauManque=Boolean(t.flag&&moi&&!moi.flags[t.flag]&&nom!=='Manuel');
     if(!moi)verdict='<span class="ttn-verdict">Tes stats se chargent…</span>';
+    else if(okP&&okT&&anneauManque){okP=false;verdict='<span class="ttn-verdict non">⚠️ Stats atteintes, mais sans l’Anneau d’Apathie au niveau 100, ce Titan devient invincible et sa puissance double à chaque coup</span>';}
     else if(okP&&okT)verdict='<span class="ttn-verdict oui">✅ Prêt</span>';
     else{
       var manque=[];
