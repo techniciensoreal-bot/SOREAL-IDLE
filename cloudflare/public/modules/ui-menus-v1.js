@@ -1024,6 +1024,8 @@
         };
         /* Labos (anciens Mineurs d'or ; Norman, 2026-11-01 : « Mineurs d'or reste éteint ») : un mineur ACTIVÉ (et réglé sur un niveau) fait travailler le menu, même sans énergie ni magie placées. */
         if(id==='diggers'){const m=donnees.diggers||{};return Object.keys(m).some(function(k){const d=m[k]||{};return d.active&&idleNombre_(d.runLevel)>0;});}
+        /* Barbes (Norman, 2026-12-06 : « dans la barre des menus, les icônes ne s'illuminent pas quand le menu barbes travaille ») : une barbe ACTIVE dont la barre est pleine pousse sans rien placer (rien dans allocation) ; le menu travaille tant qu'une barbe pousse. */
+        if(id==='beards'){const pistes=Array.isArray(sys.tracks)?sys.tracks:[];return pistes.some(function(p){return p&&p.active&&!(p.info&&p.info.pleine===false);});}
         /* Magie du sang (Norman, 2026-11-02 : « les icônes ne bougeaient pas alors que de la magie est placée dedans ») : la magie est placée PAR RITUEL (data.rituals[id].magic), jamais dans allocation.magic. */
         if(id==='sang')return enSomme(donnees.rituals,['magic']);
         if(id==='augmentations')return enSomme(donnees.pairs,['energy','upgradeEnergy']);
