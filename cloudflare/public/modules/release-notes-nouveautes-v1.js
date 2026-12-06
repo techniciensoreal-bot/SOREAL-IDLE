@@ -4,9 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Sangsue : les boules qui traversent son ventre ressortent toujours, sans qu’il faille changer de menu.",
-    "La durée des animations de la sangsue et du fil barbelé ne saute plus quand la page se met à jour.",
-    "Un des systèmes a un écran refait, en couleur, façon Windows 3.11.",
-    "Sur cet écran, la touche COULEUR change la couleur du bureau."
+    "Deux des systèmes ont un écran refait, en couleur : l’un façon Windows 3.11, l’autre façon Windows XP.",
+    "Sur ces écrans, la touche COULEUR change la couleur du bureau ou du ciel."
   ] };
 })();
