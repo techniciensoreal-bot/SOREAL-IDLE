@@ -4,7 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Deux des systèmes ont un écran refait, en couleur : l’un façon Windows 3.11, l’autre façon Windows XP.",
-    "Sur ces écrans, la touche COULEUR change la couleur du bureau ou du ciel."
+    "Au démarrage, ces deux systèmes ont aussi leur propre écran, avec leurs graphismes."
   ] };
 })();
