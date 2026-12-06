@@ -370,7 +370,7 @@ function source(id){
   }
   if(SOURCES[id]==='fil'){
     /* quatrième rituel : 30 images de Norman (R2 idle/bloodmagic/rincevent/WEBP/1.webp à 30.webp), dessinées dans un canevas ; l'image affichée suit l'avancement du niveau (bol qui se vide) */
-    return '<canvas class="bm-fil" width="629" height="943" aria-hidden="true"></canvas><i class="bm-filet-fil"></i><i class="bm-saigne-b"></i><i class="bm-saigne-b s2"></i><svg class="bm-jet-fil" aria-hidden="true" focusable="false"><path class="jc" pathLength="100"/><path class="jb" pathLength="100"/><path class="jh" pathLength="100"/></svg><i class="bm-eclat"></i><i class="bm-eclat c2"></i>'+planche('<ellipse cx="254" cy="30" rx="50" ry="6" fill="#000" fill-opacity=".62" filter="url(#bm-f-flou)"/>')+'';
+    return '<canvas class="bm-fil" width="629" height="943" aria-hidden="true"></canvas><i class="bm-filet-fil"></i><i class="bm-saigne-b"></i><i class="bm-saigne-b s2"></i><svg class="bm-jet-fil" data-morph-vivant aria-hidden="true" focusable="false"><path class="jc" pathLength="100"/><path class="jb" pathLength="100"/><path class="jh" pathLength="100"/></svg><i class="bm-eclat"></i><i class="bm-eclat c2"></i>'+planche('<ellipse cx="254" cy="30" rx="50" ry="6" fill="#000" fill-opacity=".62" filter="url(#bm-f-flou)"/>')+'';
   }
   if(SOURCES[id]==='sucon'){
     /* personnage dessiné par Norman, déposé dans R2 (idle/bloodmagic/BloodMagicSucon.webp) ; tant qu'il n'est pas chargé (ou absent), le dessin SVG de secours reste affiché */
@@ -881,16 +881,19 @@ function sangChemin(sc,cont,K){
   var Lp=L+ext,fk=Lc/Lp;
   cont.__sortie={d0:Lc,d1:Lp};
   var cle=d+'|'+K;
-  /* le style du conteneur peut être effacé par un redessin de la page : on ne se fie pas au seul mémo, on vérifie le style réel */
-  if(cont.__chemin===cle&&cont.style.getPropertyValue('--bm-chemin')&&cont.style.left)return;
+  /* Audit sangsue 2026-12-06 : le conteneur de sortie (créé par le script) était retiré par le redessin et jamais recréé : data-morph-garder + vérifié à chaque appel, avant le mémo. */
+  var so=cont.nextElementSibling;
+  if(!so||!so.classList.contains('bm-paquets-sortie')){
+    so=document.createElement('div');so.className='bm-paquets-sortie';so.setAttribute('aria-hidden','true');so.setAttribute('data-morph-garder','');
+    cont.parentNode.insertBefore(so,cont.nextSibling);
+  }else if(!so.hasAttribute('data-morph-garder'))so.setAttribute('data-morph-garder','');
+  /* le style des conteneurs peut être effacé par un redessin de la page : on ne se fie pas au seul mémo, on vérifie le style réel (des deux conteneurs) */
+  if(cont.__chemin===cle&&cont.style.getPropertyValue('--bm-chemin')&&cont.style.left&&so.style.left&&so.style.getPropertyValue('--bm-chemin'))return;
   cont.__chemin=cle;
   cont.style.left=R(p0[0])+'px';cont.style.top=R(p0[1])+'px';
   cont.style.setProperty('--bm-chemin','path("'+d+'")');
   cont.style.setProperty('--bm-cell',R(cell)+'px');
   cont.style.clipPath='polygon(-3000px -3000px,3000px -3000px,3000px '+R(yAnus+1)+'px,-3000px '+R(yAnus+1)+'px)';
-  /* conteneur jumeau des boules de sortie : même position, même chemin, même coupure */
-  var so=cont.nextElementSibling;
-  if(!so||!so.classList.contains('bm-paquets-sortie')){so=document.createElement('div');so.className='bm-paquets-sortie';so.setAttribute('aria-hidden','true');cont.parentNode.insertBefore(so,cont.nextSibling);}
   so.style.left=cont.style.left;so.style.top=cont.style.top;so.style.clipPath=cont.style.clipPath;
   so.style.setProperty('--bm-chemin',cont.style.getPropertyValue('--bm-chemin'));so.style.setProperty('--bm-cell',cont.style.getPropertyValue('--bm-cell'));
   cont.style.setProperty('--bm-fk',fk.toFixed(4));
@@ -1081,6 +1084,8 @@ function sangBoucle(){
 /* Un niveau vient de se terminer : un exemplaire de la boule glisse hors de l'anus (clip à la ligne de l'anus du conteneur jumeau) pendant que le jet tombe. */
 function sortieCaillot(sc){
   var cont=sc.querySelector('.bm-paquets-corps'),so=cont&&cont.nextElementSibling;
+  /* conteneur de sortie perdu : reconstruit (audit 2026-12-06) */
+  if(cont&&(!so||!so.classList.contains('bm-paquets-sortie')||!cont.__sortie)){sangChemin(sc,cont,PAQ_CASES);so=cont.nextElementSibling;}
   if(!so||!so.classList.contains('bm-paquets-sortie')||!cont.__sortie)return;
   if(sc.__vis===false||document.hidden||sc.classList.contains('bm-fige')||sc.classList.contains('bm-dort')||sc.classList.contains('bm-vide'))return;
   var maintenant=performance.now();
@@ -1201,9 +1206,7 @@ function sangsue(sc,sec,actif){
     if(memS&&memS.cle===cle)sc.__t0=maintenant-pb*P-memS.niv*P;   /* même cadence : on reprend avec le même sang */
     else sc.__cle='';
   }
-  /*
-   * La boule n'a plus d'animation (Norman, 2026-10-30 : « la sangsue crache un jet comme si elle était bloquée, puis les boules n'apparaissent plus dans son ventre ; je dois changer de page et revenir ») : un redessin de la page (morph) remet le style de la boule à celui du gabarit, donc sans animation, alors que la cadence n'a pas changé (« sc.__cle===cle ») : plus de sortie de caillot, plus de jet, plus de boule. On rebâtit le ventre (même cadence : le sang mémorisé revient), au plus une fois toutes les 1,5 s.
-   */
+  /* La boule n'a plus d'animation (Norman, 2026-10-30 : jet sans boules ensuite) : un redessin remet le style du gabarit alors que la cadence n'a pas changé ; on rebâtit le ventre (le sang mémorisé revient), au plus une fois toutes les 1,5 s. */
   if(sc.__cle===cle&&m>1&&!attente&&!sc.__fige&&paq[0]&&paq[0].getAnimations&&!paq[0].getAnimations().length&&performance.now()-(sc.__cleAt||0)>1500)sc.__cle='';
   if(sc.__cle!==cle){
     sc.__cle=cle;sc.__t0=maintenant-pb*P-((memS&&memS.cle===cle)?memS.niv*P:0);   /* nouvelle cadence : le ventre repart vide ; même cadence retrouvée après un redessin : le sang mémorisé revient */
@@ -1237,6 +1240,15 @@ function sangsue(sc,sec,actif){
     if(attente){if(aw.playState!=='paused')aw.pause();}
     else if(aw.playState==='paused')aw.play();
   }
+  /* Audit 2026-12-06 : la sortie ne partait que sur onanimationiteration ; l'avancement qui retombe vers zéro la joue aussi (sortieCaillot ignore les doublons). */
+  if(m>1&&!attente&&pbBrut!=null&&sc.__cle===cle){
+    var pw=pb%1,pvu=sc.__pbVu;
+    sc.__pbVu=pw;
+    if(pvu!=null&&pvu>0.6&&pw<0.4){
+      var tPassage=performance.now()-pw*P*1000;
+      if(!(sc.__sortieMs&&sc.__sortieMs>tPassage-300))sortieCaillot(sc);
+    }
+  }else sc.__pbVu=null;
   var videVoulu=attente;
   if(sc.classList.contains('bm-vide')!==videVoulu)sc.classList.toggle('bm-vide',videVoulu);
   /* la bouche suce au rythme des coups : une contraction par pas */
@@ -1591,7 +1603,7 @@ function filSang(sc,k){
   sc.__filSang=true;
   var nb=filGouttes(sc),duree=0.3+0.035*nb;
   filJet(sc,nb);
-  sc.style.setProperty('--bm-jet-t',duree.toFixed(2)+'s');
+  sc.__jetT=duree.toFixed(2)+'s';sc.style.setProperty('--bm-jet-t',sc.__jetT);
   filAtterri[sc.getAttribute('data-bm-id')]=performance.now()+duree*240;   /* le filet touche le liquide au bout de 24 % de sa durée */
   /* haut niveau (beaucoup de niveaux terminés pendant l'animation) : le sang COULE sans interruption jusqu'à la fin de l'animation */
   var flux=nb>=6,es=sc.querySelectorAll('.bm-eclat');
@@ -1717,11 +1729,7 @@ function majBac(sc,id,n){
   var actif=!!sc.querySelector('.bm-tuyau.saigne-v1');
   if(el.classList.contains('on')!==actif)el.classList.toggle('on',actif);
 }
-/*
- * Images de la sangsue pas encore arrivées (Norman, 2026-10-20 : « le rituel de la sangsue bug : on voit le fond de l'armoire à travers la sangsue, la boule bouge n'importe comment et sort au mauvais endroit ; en changeant de menu et en revenant, c'est correct »).
- * Cause : à la première ouverture les images (la sangsue, son support, le personnage) arrivent après le reste ; sans l'image du corps, le canal de sang et la boule se voyaient en l'air devant la bibliothèque. Tant qu'une image
- * de la scène charge, le canal, la boule et le jet restent cachés ; ils apparaissent d'un coup, avec la sangsue, dès que tout est arrivé. La classe est gardée contre les redessins de la page (data-morph-classes-gardees).
- */
+/* Images de la sangsue pas encore arrivées (Norman, 2026-10-20) : sans l'image du corps, le canal, la boule et le jet se voyaient en l'air devant la bibliothèque. Tant qu'une image de la scène charge, ils restent cachés (classe bm-attend-images, gardée contre les redessins : data-morph-classes-gardees). */
 function attendreImagesScene(sc){
   if(sc.getAttribute('data-source')!=='sucon')return;
   var imgs=sc.querySelectorAll('img'),k,pret=true;
@@ -1731,11 +1739,7 @@ function attendreImagesScene(sc){
     if(!im.__bmEcoute){im.__bmEcoute=1;var relance=function(){majScene(sc);};im.addEventListener('load',relance);im.addEventListener('error',relance);}
     if(!im.complete){pret=false;continue;}
     if(!im.naturalWidth){
-      /*
-       * Image EN ÉCHEC (Norman, 2026-10-21 : « le bug de la sangsue est toujours présent au premier lancement du jeu ; obligé de partir et revenir ») : au premier lancement, la demande de l'image peut échouer (réseau lent ou coupé, démarrage à froid) ; elle comptait comme « arrivée »
-       * (complete vaut vrai aussi en cas d'échec) et la scène s'affichait SANS la sangsue (canal et boule en l'air devant la bibliothèque) jusqu'à ce qu'on quitte la page pour que l'image soit redemandée. Elle est maintenant redemandée toute seule (4 fois au plus, à 0,6 s,
-       * 1,2 s, 2,4 s puis 4,8 s, avec un paramètre qui contourne une réponse en échec gardée en mémoire) ; les éléments restent cachés pendant ce temps.
-       */
+      /* Image EN ÉCHEC (Norman, 2026-10-21) : complete vaut vrai aussi en échec ; l'image est redemandée (4 fois, 0,6 s à 4,8 s, avec un paramètre qui contourne la réponse en échec) et la scène reste cachée entre-temps. */
       var essais=im.__bmEssais||0;
       if(essais<4){
         pret=false;
