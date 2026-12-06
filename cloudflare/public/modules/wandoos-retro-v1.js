@@ -21,8 +21,54 @@
     return COULEURS.filter(function(n){return n!=='vert';}).map(function(n){
       var h=TEINTES[n],r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);
       var sombre='rgb('+Math.round(r*.42)+','+Math.round(g*.42)+','+Math.round(b*.42)+')';
-      return '.wd-poste[data-couleur="'+n+'"]{--wd-c:'+h+';--wd-c2:'+sombre+';--wd-glow:rgba('+r+','+g+','+b+',.55);}';
+      return '.wd-poste[data-couleur="'+n+'"]{--wd-c:'+h+';--wd-c2:'+sombre+';--wd-glow:rgba('+r+','+g+','+b+',.55);--wd-desk:'+sombre+';}';
     });
+  }
+  /* Habillage de Wandoos MEH : gris 3D (blanc en haut à gauche, gris foncé en bas à droite), turquoise du bureau, bleu marine des barres de titre. */
+  function meh_(){
+    var P='.wd-poste[data-os="meh"] ',RELIEF='inset 1px 1px 0 #fff,inset -1px -1px 0 #808080',CREUX='border:1px solid;border-color:#808080 #fff #fff #808080;';
+    return [
+      P+'.wd-ecran{background:var(--wd-desk);color:#000;font-family:Arial,Helvetica,sans-serif;text-transform:none;letter-spacing:0;text-shadow:none;padding:2.6cqw 3.2cqw 1.4cqw;box-shadow:inset 0 0 3cqw rgba(0,0,0,.45);}',
+      P+'.wd-ecran::before{background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 1px,transparent 1px 3px);}',
+      P+'.wd-ecran::after{animation:none;}',
+      /* fenêtre « Gestionnaire de programmes » : barre de titre, barre de menus, corps gris */
+      P+'.wd-w31{background:#c0c0c0;border:1px solid #000;box-shadow:'+RELIEF+',.6cqw .6cqw 0 rgba(0,0,0,.35);}',
+      P+'.wd-titre{position:relative;margin:0;padding:.3em 4.2em .3em 2.2em;justify-content:center;flex-wrap:nowrap;background:#000080;color:#fff;border-bottom:1px solid #000;font-weight:700;}',
+      P+'.wd-titre::before{content:"";position:absolute;left:.3em;top:50%;width:1.2em;height:.95em;transform:translateY(-50%);box-sizing:border-box;border:1px solid #000;box-shadow:'+RELIEF+';background:linear-gradient(#000,#000) center/.55em .14em no-repeat,#c0c0c0;}',
+      P+'.wd-titre .wd-etat{position:absolute;right:.5em;top:50%;transform:translateY(-50%);font-size:.8em;font-weight:400;}',
+      P+'.wd-w31-menu{display:flex;gap:1.3em;padding:.25em .7em;background:#fff;border-bottom:1px solid #000;}',
+      P+'.wd-w31-corps{display:flex;flex-direction:column;gap:.45em;padding:.5em;}',
+      P+'.wd-w31-corps>.wd-ligne{margin:0;}',
+      P+'.wd-lib{color:#404040;filter:none;}',
+      'html body .soreal-idle-page-root-v28 '+P+'.wd-ecran b,html body .soreal-idle-page-root-v28 '+P+'.wd-ecran .nb-suf{color:inherit;}',   /* les nombres gardent la couleur du texte (la page les met en blanc) */
+      /* fenêtres de groupe : Énergie (active, titre bleu) puis Magie (inactive, titre blanc) */
+      P+'.wd-bloc{margin:0;padding:0 0 .35em;background:#c0c0c0;border:1px solid #000;box-shadow:'+RELIEF+';}',
+      P+'.wd-bloc>.wd-ligne:first-child{margin:0 0 .3em;padding:.2em .5em;background:#000080;color:#fff;font-weight:700;}',
+      P+'.wd-bloc+.wd-bloc>.wd-ligne:first-child{background:#fff;color:#000;border-bottom:1px solid #000;}',
+      P+'.wd-bloc>.wd-ligne:not(:first-child),'+P+'.wd-bloc>.wd-petit{padding:0 .5em;}',
+      P+'.wd-rang{margin:.2em .5em 0;}',
+      /* jauges : creux blanc, remplissage bleu marine plein */
+      P+'.wd-barre{background:#fff;'+CREUX+'box-shadow:inset 1px 1px 0 #000;}',
+      P+'.wd-barre i{background:#000080;box-shadow:none;-webkit-mask:none;mask:none;}',
+      /* chargement de l'OS : boîte de dialogue grise, rayures bleues qui défilent (même période que le motif, règle n°3) */
+      P+'.wd-chargement{margin:0;padding:.4em .55em;background:#c0c0c0;color:#000;text-shadow:none;border:1px solid #000;box-shadow:'+RELIEF+';}',
+      P+'.wd-chargeur{background:#fff;'+CREUX+'}',
+      P+'.wd-chargeur>i::before{background-image:repeating-linear-gradient(135deg,#000080 0 .5em,#8080ff .5em 1em);}',
+      /* saisie : fenêtre noire « invite MS-DOS » */
+      P+'.wd-saisie{margin:0;padding:.3em .5em;background:#000;color:#c0c0c0;'+CREUX+'font-family:"Courier New",Courier,monospace;}',
+      P+'.wd-frappe{color:#c0c0c0;}',
+      P+'.wd-saisie .wd-curseur{background:#c0c0c0;box-shadow:none;}',
+      /* drapeau à quatre couleurs */
+      P+'.wd-drapeau i{opacity:1;box-shadow:none;background:#e01010;}',
+      P+'.wd-drapeau i:nth-child(2){background:#10a010;}',
+      P+'.wd-drapeau i:nth-child(3){background:#1010e0;}',
+      P+'.wd-drapeau i:nth-child(4){background:#f0e010;}',
+      P+'.wd-marque b{border-color:currentColor;}',
+      /* écrans d'accueil (démarrage, installation) : ciel dégradé, texte noir ; BIOS et ordinateur éteint restent noirs */
+      '.wd-poste[data-os="meh"][data-phase="allumage"] .wd-ecran,.wd-poste[data-os="meh"][data-phase="installation"] .wd-ecran{background:linear-gradient(180deg,#3f7fd8,#bfe0ff);}',
+      '.wd-poste[data-os="meh"][data-phase="eteint"] .wd-ecran{background:#000;color:#c0c0c0;}',
+      P+'.wd-bios{margin:-2.6cqw -3.2cqw -1.4cqw;padding:2.6cqw 3.2cqw;min-height:55.4cqw;box-sizing:border-box;background:#000;color:#c0c0c0;font-family:"Courier New",Courier,monospace;text-transform:uppercase;}'
+    ];
   }
   var BANNIERE='/api/idle/media/banner?name=wandoos.webp';
 
@@ -155,6 +201,7 @@
       '.wd-poste{--wd-c:#33ff66;--wd-c2:#0f7a2c;--wd-glow:rgba(51,255,102,.55);container-type:inline-size;width:100%;max-width:min(900px,76vh);margin:10px auto 18px;}',
       'html body .soreal-idle-page-root-v28[data-menu] .wd-poste{max-width:min(900px,76vh)!important;}',
       '@media (max-width:700px){html body .soreal-idle-page-root-v28[data-menu] .wd-poste.wd-poste{max-width:none!important;width:100vw;margin-left:calc(50% - 50vw);margin-right:0;}}',
+      '.wd-poste[data-os="meh"]{--wd-desk:#008080;}',   /* Wandoos MEH : bureau turquoise ; la touche COULEUR change la couleur du bureau (comme les « schémas de couleurs » de l'époque) */
       reglesCouleurs_().join(''),
       /* L'écran de l'image : bordures en cqw = proportions de l'image (1254 px, vide transparent rogné par border-image-outset : écran de x162 à 1092, y195 à 891 ; image visible de x17 à 1236, y46 à 1225). */
       /* L'écran est DERRIÈRE l'image du moniteur (Norman, 2026-10-07) : l'image est posée par-dessus (son vide d'écran est transparent), sans jamais intercepter un clic. */
@@ -213,8 +260,8 @@
       '.wd-marque{font-weight:700;letter-spacing:.06em;}',
       '.wd-marque b{display:inline-block;margin-left:.2em;padding:0 .25em;border:2px solid var(--wd-c);}',
       '.wd-logo[data-os="98"] .wd-marque{font-style:italic;}',
-      '.wd-logo[data-os="meh"] .wd-marque{font-weight:400;letter-spacing:.14em;}',
-      '.wd-logo[data-os="meh"] .wd-drapeau{filter:grayscale(1) brightness(.8);transform:rotate(14deg);}',
+      '.wd-logo[data-os="meh"] .wd-marque{font-weight:700;letter-spacing:.02em;}',
+      '.wd-logo[data-os="meh"] .wd-drapeau{transform:rotate(14deg);}',
       '.wd-logo[data-os="xl"] .wd-marque b{border-radius:.6em;background:var(--wd-c);color:#000;text-shadow:none;}',
       '.wd-logo[data-os="xl"] .wd-drapeau{filter:drop-shadow(0 0 .5em var(--wd-c));}',
       '.wd-eteint{opacity:.8;letter-spacing:.2em;}',
@@ -272,6 +319,8 @@
       '@keyframes wd-defile{from{transform:translateX(0)}to{transform:translateX(var(--p))}}',
       '@media (prefers-reduced-motion:reduce){.wd-chargeur i::before{animation:none;}}',
       '.wd-poste[data-phase="eteint"] .wd-ecran{background:#000;box-shadow:inset 0 0 3cqw rgba(0,0,0,.95);}',
+      /* ---------- Wandoos MEH (Norman, 2026-12-06) : « l'écran en couleur, plus dans le genre Windows 3.11 » : bureau turquoise, fenêtres grises en relief, barres de titre bleu marine, jauges bleues. Wandoos 98 garde le terminal. Même HTML, seul l'habillage change (data-os sur le poste). ---------- */
+      meh_().join(''),
       '@media (prefers-reduced-motion:reduce){.wd-ecran::after,.wd-curseur{animation:none;}}'
     ].join('\n');
     document.head.appendChild(s);
@@ -471,13 +520,18 @@
   function ecranBureau_(e){
     var v=e.vue;
     var bonus=nb_(v.bonusCombat);
-    return '<div class="wd-ligne wd-titre"><span>'+html_(NOMS_OS[e.os])+'</span><span class="wd-etat">[*] EN MARCHE</span></div>'+
+    var meh=e.os==='meh';
+    var titre='<div class="wd-ligne wd-titre"><span>'+html_(NOMS_OS[e.os])+'</span><span class="wd-etat">'+(meh?'En marche':'[*] EN MARCHE')+'</span></div>';
+    var corps=
       (e.enChargement?panneauChargement_(e):'')+
       '<div class="wd-ligne"><span>BONUS ATTACK ET DEFENSE</span><b>×'+html_(format_(Math.max(1,bonus)))+'</b></div>'+
       '<div class="wd-ligne"><span>VERSION OS</span><b>'+html_(grand_(v.niveauOsTotal||0))+'</b><span class="wd-lib">VITESSE ×'+html_(grand_(v.multiplicateurOs||1))+'</span></div>'+
       bloc_('ÉNERGIE','energy',e,'energieLibre','vitesseEnergie',e.data.dumpEnergyLevel,e.data.dumpEnergyProgress)+
       (e.magieOk?bloc_('MAGIE','magic',e,'magieLibre','vitesseMagie',e.data.dumpMagicLevel,e.data.dumpMagicProgress):'')+
       '<div class="wd-ligne wd-saisie" role="group" aria-label="Quantité placée ou retirée à chaque appui sur + ou − : tape-la avec les chiffres du clavier (un nombre, ou une fraction comme 1/4)"><span class="wd-invite-c">C:\\&gt;</span><span id="wd-saisie" class="wd-frappe">'+html_(saisie_())+'</span><span class="wd-curseur" aria-hidden="true"></span></div>';
+    if(!meh)return titre+corps;
+    /* Wandoos MEH : tout dans une fenêtre de type Windows 3.11 (titre, menus décoratifs, corps) */
+    return '<div class="wd-w31">'+titre+'<div class="wd-w31-menu" aria-hidden="true"><span>Fichier</span><span>Options</span><span>Fenêtre</span><span>Aide</span></div><div class="wd-w31-corps">'+corps+'</div></div>';
   }
 
   /* ---------- Clavier ---------- */
@@ -577,7 +631,7 @@
     var ecran=phase==='installation'?ecranInstallation_(e):phase==='allumage'?ecranAllumage_(e):(phase==='bureau'?ecranBureau_(e):ecranEteint_(e));
     if((phase==='installation'||phase==='allumage'||(phase==='bureau'&&e.enChargement))&&!timerTic&&typeof setInterval==='function')timerTic=setInterval(tic_,100);
     planifierVie_();
-    return '<div class="wd-poste" data-sans-couleur-nombre="1" data-couleur="'+c+'" data-phase="'+phase+'"><div class="wd-crt"><div class="wd-ecran">'+ecran+'</div></div>'+clavier_(e,phase)+'</div>';
+    return '<div class="wd-poste" data-sans-couleur-nombre="1" data-couleur="'+c+'" data-os="'+html_(e.os)+'" data-phase="'+phase+'"><div class="wd-crt"><div class="wd-ecran">'+ecran+'</div></div>'+clavier_(e,phase)+'</div>';
   }
   function page(j){
     style_();
