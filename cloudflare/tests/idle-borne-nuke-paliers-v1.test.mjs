@@ -119,12 +119,22 @@ const a0 = moy([0, 2, 4, 8, 9, 12], 1), a2 = moy([14, 15], 25), a4 = moy([19, 20
 assert.ok(a2 > a0 * 1.15 && a4 > a2, `plus de boss = plus de points allumés (palier 0 : ${Math.round(a0)}, 2 : ${Math.round(a2)}, 4 : ${Math.round(a4)})`);
 
 /* ---------------- coût borné : une image du palier max sur la plus grande grille ---------------- */
-const grandes = (v, n, fin) => ev(`(function(){var pn=new Panel(document.createElement('canvas'),240,53),t,a,tot=0,mx=0,N=0,d;window.__SOREAL_IDLE_BORNE_NUKE_VARIANTE_FORCEE__=${v};for(t=0.05;t<${fin ? 9.5 : 6};t+=0.05){P=pn;pn.c.fill(0);pn.v.fill(0);pn.yoff=0;pn.xoff=0;pn.cy0=0;pn.cy1=52;pn.p={essai:1,n:${n},fin:${fin}};a=performance_now();SC.nuke.fn(t);d=performance_now()-a;tot+=d;N++;if(d>mx)mx=d;P=null;}window.__SOREAL_IDLE_BORNE_NUKE_VARIANTE_FORCEE__=undefined;return [tot/N,mx];})()`);
+/* Le temps est mesuré à l'horloge : sur une machine occupée (suite lancée en parallèle), les attentes du processeur s'ajoutaient au calcul et le test échouait au hasard (2026-12-07). Chaque image est donc mesurée sur plusieurs passes et seul son
+   meilleur temps compte : une interruption ne touche pas toutes les passes, un code trop lent l'est à chacune. Les plafonds ne changent pas ; on s'arrête dès qu'ils sont tenus. */
+const grandes = (v, n, fin) => ev(`(function(){var pn=new Panel(document.createElement('canvas'),240,53),t,a,d,i=0,out=[];window.__SOREAL_IDLE_BORNE_NUKE_VARIANTE_FORCEE__=${v};for(t=0.05;t<${fin ? 9.5 : 6};t+=0.05){P=pn;pn.c.fill(0);pn.v.fill(0);pn.yoff=0;pn.xoff=0;pn.cy0=0;pn.cy1=52;pn.p={essai:1,n:${n},fin:${fin}};a=performance_now();SC.nuke.fn(t);d=performance_now()-a;out[i++]=d;P=null;}window.__SOREAL_IDLE_BORNE_NUKE_VARIANTE_FORCEE__=undefined;return out;})()`);
 c.performance_now = () => Number(process.hrtime.bigint()) / 1e6;
+const PASSES_MAX = 40;
 for (const [v, n, f] of [[0, 1, false], [14, 25, false], [16, 120, false], [19, 250, false], [20, 250, false], [21, 301, true]]) {
-  const [moyMs, maxMs] = JS(grandes(v, n, f));
-  if (process.env.NUKE_PERF) console.log(`scène ${v} : ${moyMs.toFixed(2)} ms moy, ${maxMs.toFixed(1)} max`);
-  assert.ok(moyMs < 6&& maxMs < 60, `scène ${v} : coût par image borné (${moyMs.toFixed(2)} ms en moyenne, ${maxMs.toFixed(1)} max, grille 240 x 53)`);
+  let meilleurs = null, moyMs = 0, maxMs = 0, passes = 0;
+  do {
+    const temps = JS(grandes(v, n, f));
+    meilleurs = meilleurs ? meilleurs.map((d, i) => Math.min(d, temps[i])) : temps;
+    moyMs = meilleurs.reduce((s, d) => s + d, 0) / meilleurs.length;
+    maxMs = Math.max(...meilleurs);
+    passes += 1;
+  } while (!(moyMs < 6 && maxMs < 60) && passes < PASSES_MAX);
+  if (process.env.NUKE_PERF) console.log(`scène ${v} : ${moyMs.toFixed(2)} ms moy, ${maxMs.toFixed(1)} max (${passes} passe(s))`);
+  assert.ok(moyMs < 6 && maxMs < 60, `scène ${v} : coût par image borné (${moyMs.toFixed(2)} ms en moyenne, ${maxMs.toFixed(1)} max, grille 240 x 53)`);
 }
 
 /* ---------------- prefers-reduced-motion : image fixe adaptée au palier ---------------- */
