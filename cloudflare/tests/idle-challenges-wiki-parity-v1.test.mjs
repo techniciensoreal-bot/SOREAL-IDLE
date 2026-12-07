@@ -1,3 +1,4 @@
+import { diviserMultiplicateurBossTrollV1 } from "../src/idle-ngu-systemes.js";
 import assert from "node:assert/strict";
 import { lireSrc } from "./_src-sources.mjs";
 import { readFileSync } from "node:fs";
@@ -140,6 +141,7 @@ const start = (s, id, now = 1_000_000, bosses = 100) => applyIdleNguAction(s, { 
   let a = start(base, "troll", 1_000_000, 69);
   const numAvant = advanceIdleNguState(a, 1, { bosses: 30 }, 1_001_000).rebirth.preview.currentBossFactor;
   a.challenge.troll.flags.bossDivider = true;
+  diviserMultiplicateurBossTrollV1(a, 30);
   const numApres = advanceIdleNguState(a, 1, { bosses: 30 }, 1_002_000).rebirth.preview.currentBossFactor;
   assert.ok(Math.abs(numAvant / numApres - 5) < 1e-6, "divisé par 2 + 3 complétions = 5 (obtenu " + numAvant / numApres + ")");
 }
@@ -188,7 +190,7 @@ const start = (s, id, now = 1_000_000, bosses = 100) => applyIdleNguAction(s, { 
   assert.equal(T.DEFIS.troll.recompenses.difficile.length, 7);
   assert.equal(T.DEFIS.troll.recompenses.extreme.length, 7);
   assert.equal(Object.keys(T.TROLLS).length, 15, "9 petits trolls + 6 gros trolls");
-  assert.equal(sandbox.window.__SOREAL_IDLE_DEFIS_V1__.traduire("DEFI_SANS_EQUIPEMENT").startsWith("🚫"), true);
+  assert.equal(sandbox.window.__SOREAL_IDLE_DEFIS_V1__.traduire("DEFI_SANS_AUGMENTATIONS").startsWith("🚫"), true);
   assert.equal(sandbox.window.__SOREAL_IDLE_DEFIS_V1__.traduire("autre chose"), "autre chose");
   // pas de récompense « surprise » révélée avant d'être obtenue : les lignes secrètes existent pour les systèmes cachés
   const secretes = T.DEFIS.troll.recompenses.normal.filter((r) => r.s).map((r) => r.q);
@@ -197,11 +199,10 @@ const start = (s, id, now = 1_000_000, bosses = 100) => applyIdleNguAction(s, { 
 
 console.log("idle-challenges-wiki-parity-v1: OK");
 
-// Blind Challenge (audit 2026-10-01) : le wiki ne détaille pas ce qui disparaît à chacun des 10 niveaux -> aucune progression inventée dans le client.
+// Blind Challenge : la progression vient du code du jeu (build 1260), voir idle-blind-masque-v1.
 {
-  const src = readFileSync("cloudflare/public/modules/challenges-v1.js", "utf8");
-  assert.ok(!src.includes("seuilsAveugle"), "plus de seuils de masquage par niveau inventés");
-  assert.ok(src.includes("gets blinder"), "la source wiki et ses limites sont citées à côté du masque");
+  const src = readFileSync("cloudflare/public/modules/blind-v1.js", "utf8");
+  assert.ok(src.includes("build 1260"), "la source du masque est citée");
 }
 
 // Page Défis (2026-10-01) : chaque défi présente Objectif / Description / Restrictions / Conseil / Récompenses dans des cadres titrés, et le bandeau « En direct » ne joue qu'un passage.

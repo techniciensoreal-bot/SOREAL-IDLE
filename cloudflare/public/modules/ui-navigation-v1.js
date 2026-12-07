@@ -390,6 +390,9 @@
        */
       let idleNguDernierAppuiV1=0;
       function menuIdleV28_(menu,geste){
+        /* Gros troll « menus » du Troll Challenge (challenges-v1.js) : 75 % de chances d'arriver ailleurs. */
+        const troll=window.__SOREAL_IDLE_TROLL_MENU_V1__;
+        if(typeof troll==='function'&&!REG.idleMenuEditionV1)menu=troll(menu);
         if(REG.idleMenuEditionV1||Date.now()<REG.idleMenuClicAvaleJusquaV1){menuIdleCoeurV28_(menu);return;}
         if(menu==='ngu'){
           const t=Date.now();

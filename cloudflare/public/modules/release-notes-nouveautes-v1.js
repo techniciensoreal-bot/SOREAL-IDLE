@@ -4,7 +4,11 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Plus de fenêtre « Deux parties différentes » à la connexion : la partie la plus avancée est reprise toute seule.",
-    "La partie gardée est celle qui a le plus progressé ; à progression égale, celle qui a le plus de temps de jeu."
+    "Lancer ou abandonner un défi demande maintenant une confirmation.",
+    "Un défi terminé pendant ton absence, ou perdu faute de temps, est maintenant annoncé.",
+    "Le défi en cours affiche le temps restant ou les niveaux utilisés quand ses règles en parlent.",
+    "Les récompenses et les gains annoncés sur les fiches sont corrigés.",
+    "Un défi qui masque l’écran en cache de plus en plus à chaque réussite, comme dans le jeu d’origine.",
+    "Les interdictions et les effets des défis ont été comparés au jeu d’origine et corrigés un par un."
   ] };
 })();

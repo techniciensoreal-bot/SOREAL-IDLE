@@ -304,7 +304,7 @@ function sFight(t){
 /* 3. Barre de vie à LED : UNIQUEMENT celle du joueur (cœur) ; la vie du boss n'est jamais sur le panneau */
 function sBars(t){
   var W=P.W,H=P.H,bh=H>=18?5:4,y=Math.round((H-bh)/2),x0=11,len=W-3-x0,b=S.bar,x,j;
-  chase(t,0.55,VER);
+  chase(t,0.55,VER);if(b.cache)return;
   for(x=0;x<len;x++){
     var f=(x+0.5)/len,seg=(x%5===4)?0.42:1,col,v;
     if(f<=b.v){col=b.v>0.5?VER:b.v>0.25?AMB:ROU;v=255;if(b.v<0.25&&!P.reduced&&Math.floor(t*4)%2)v=110;}
@@ -2110,7 +2110,7 @@ function barre(t){
   }
   var hx=x0+2,hy=gy+Math.floor((GH-6)/2),hp=[],r,q,txt=pv.cur+' / '+pv.max,lr=gy+GH+2;   /* le petit cœur, à gauche dans la jauge */
   for(r=0;r<SPR.coeurP.length;r++)for(q=0;q<SPR.coeurP[r].length;q++)if(SPR.coeurP[r][q]!=='.')hp.push([hx+q,hy+r]);
-  contour(hp,gy,gy+GH);sprite(SPR.coeurP,hx,hy,255,ROS);
+  contour(hp,gy,gy+GH);sprite(SPR.coeurP,hx,hy,255,ROS);if(!pv.cur)return;
   /* Norman (2026-11-02, dernier mot) : la régénération du boss est inutile ; la vie est CENTRÉE sous la jauge, toujours au format « 10 / 10 » (compact « 10/10 » puis la vie seule si la place manque), en petite police 3x5 */
   txt=pv.cur+' / '+pv.max;
   var room=W-3;
@@ -2313,7 +2313,7 @@ function lire(now){
   while(h.length>1&&now-h[0][0]>600)h.shift();
   var gmax=ratio,tg=now;
   for(var i=0;i<h.length;i++)if(h[i][1]>gmax){gmax=h[i][1];tg=h[i][0];}
-  S.bar={v:ratio,g:gmax,gv:gmax>ratio+0.002?clamp(1-(now-tg)/600,0,1):0};
+  S.bar={v:ratio,g:gmax,gv:gmax>ratio+0.002?clamp(1-(now-tg)/600,0,1):0};var aveugle=window.__SOREAL_IDLE_BLIND_V1__;if(aveugle)aveugle.borne(S);   /* Blind Challenge */
 }
 
 /* ------------------------------------------------------------------ gestionnaire de scènes : une à la fois, priorité aux événements de combat, retour automatique à l'affichage de base */

@@ -7,7 +7,7 @@
  *    complétions) viennent toujours du serveur (challengeDefinitions) ; seuls les libellés sont écrits ici ;
  *  - la page « Défis » ;
  *  - les effets côté écran d'un défi actif : annonce de fin de défi, trolls du Troll Challenge (message, boîtes, chaton,
- *    navigation aléatoire), mode aveugle du Blind Challenge ;
+ *    navigation aléatoire), branchement du mode aveugle du Blind Challenge (blind-v1.js) ;
  *  - la traduction des codes d'erreur des défis.
  *
  * ANTI-SPOIL (AGENTS.md, règle n°2) : un défi verrouillé n'apparaît jamais (le serveur ne l'envoie pas). Les récompenses
@@ -23,7 +23,6 @@ if(window.__SOREAL_IDLE_DEFIS_V1__)return;
 /* ---------- Textes ---------- */
 
 var MESSAGES_ERREUR={
-  DEFI_SANS_EQUIPEMENT:'🚫 No Equipment Challenge : impossible d’équiper quoi que ce soit pendant ce défi.',
   DEFI_SANS_AUGMENTATIONS:'🚫 No Augmentations Challenge : le menu Augmentations est interdit pendant ce défi.',
   REBIRTH_INTERDITE_DEFI:'🚫 No Rebirth Challenge : les Renaissances sont interdites pendant ce défi.',
   DEFI_VERROUILLE:'Ce défi n’est pas encore disponible.',
@@ -32,16 +31,18 @@ var MESSAGES_ERREUR={
   OBJECTIF_NON_ATTEINT:'L’objectif du défi n’est pas encore atteint.',
   DEFI_ECHOUE_TEMPS:'Trop tard : les 24 heures de jeu sont écoulées. Abandonne et recommence.',
   DEFI_INVALIDE:'Défi inconnu.',
+  DEFI_SANS_BOSS:'Bats d’abord le premier boss avant de lancer un défi.',
+  DEFI_DIFFICULTE_INTERDITE:'Impossible de changer de difficulté pendant un défi.',
   ACTION_DEFI_INVALIDE:'Action de défi inconnue.'
 };
 
 var DIFFICULTES={
   normal:{nom:'Normal',note:'Les défis Normal sont débloqués un par un dès que leur condition est remplie.'},
-  difficile:{nom:'Evil',note:'Les défis Evil sont débloqués en entrant en difficulté Evil. Ils donnent en général 10 fois plus d’EXP que les défis Normal, mais 5 fois moins d’AP.'},
-  extreme:{nom:'Sadistic',note:'Les défis Sadistic sont débloqués en entrant en difficulté Sadistic. Ils donnent 100 fois plus d’EXP et 5 fois moins d’AP que les défis Normal.'}
+  difficile:{nom:'Evil',note:'Les défis Evil se jouent en difficulté Evil, et chacun garde sa propre condition de déblocage. Ils donnent en général 10 fois plus d’EXP que les défis Normal, mais 5 fois moins d’AP.'},
+  extreme:{nom:'Sadistic',note:'Les défis Sadistic se jouent en difficulté Sadistic, et chacun garde sa propre condition de déblocage. Ils donnent 100 fois plus d’EXP et 5 fois moins d’AP que les défis Normal.'}
 };
 
-var INTRO='Un défi te fait faire une Renaissance : ton NOMBRE revient à 1 et les banques de certains systèmes sont vidées (le Laser Sword Challenge fait seulement une Renaissance normale, sans rien remettre à zéro). Tu peux abandonner à tout moment, sans aucune pénalité à part le temps perdu. Le défi se termine tout seul quand sa condition de victoire est atteinte. Chaque défi peut être réussi plusieurs fois ; une fois le maximum atteint, les réussites suivantes ne donnent plus de récompense.';
+var INTRO='Un défi te fait faire une Renaissance : ton NOMBRE revient à 1 et les banques de certains systèmes sont vidées (sauf si la fiche du défi dit le contraire). Tu peux abandonner à tout moment, sans aucune pénalité à part le temps perdu. Le défi se termine tout seul quand sa condition de victoire est atteinte. Chaque défi peut être réussi plusieurs fois ; une fois le maximum atteint, les réussites suivantes ne donnent plus de récompense.';
 
 /* q : 'premiere' | 'chaque' | 'finale' | numéro de complétion. s : true = récompense qui révèle un système à découvrir. */
 function R(q,t,s){return {q:q,t:t,s:Boolean(s)};}
@@ -75,11 +76,10 @@ var DEFIS={
     restriction:'La progression hors ligne est désactivée pendant le défi. Mais le chrono ne tourne pas non plus pendant ce temps : prends-le comme un avantage !',
     conseil:{normal:'Plus tu es fort, mieux c’est.'},
     recompenses:{
-      normal:[R('chaque','+10 % d’EXP à chaque boss 24 ou plus vaincu (arrondi à l’inférieur, s’applique aussi aux Titans)')],
-      difficile:[R('chaque','+4 % d’EXP à chaque boss 24 ou plus vaincu (arrondi à l’inférieur, s’applique aussi aux Titans)')],
-      extreme:[R('chaque','+2 % d’EXP à chaque boss 24 ou plus vaincu (arrondi à l’inférieur, s’applique aussi aux Titans)')]
-    },
-    multiplie:true
+      normal:[R('premiere','+1 EXP de base à chaque boss 24 ou plus vaincu'),R('chaque','+2 % d’EXP à chaque boss 24 ou plus vaincu (arrondi à l’inférieur)'),R('chaque','+10 % d’EXP sur les Titans',true)],
+      difficile:[R('chaque','+4 % d’EXP sur les Titans',true)],
+      extreme:[R('chaque','+2 % d’EXP sur les Titans',true)]
+    }
   },
   hundredLevels:{
     nom:'100 Levels Challenge',
@@ -120,14 +120,14 @@ var DEFIS={
     restriction:'Interdit de renaître !',
     conseil:{normal:'Tout ce qui augmente directement ton Attaque et ta Défense.'},
     recompenses:{
-      normal:[R('premiere','+1 niveau sur tout le butin de Titans',true),R('chaque','−15 minutes de délai pour les Titans, à partir de Jake from Accounting',true)],
+      normal:[R('premiere','+1 niveau sur tout le butin de Titans',true),R('chaque','−15 minutes de délai pour les Titans, à partir de Jake from Accounting (jamais moins de 60 minutes)',true)],
       difficile:[R('chaque','−15 minutes de délai pour les Titans, à partir du Greasy Nerd',true)],
       extreme:[R('chaque','−15 minutes de délai pour les Titans, à partir de IT HUNGERS',true)]
     }
   },
   laserSword:{
     nom:'Laser Sword Challenge',
-    desc:{normal:'Jensen, le gars des augmentations, veut une augmentation Laser Sword 2/2. Va lui en fabriquer une. Fais-le et il rendra tes augmentations bien plus redoutables. NOTE : RIEN N’EST RÉINITIALISÉ DANS CE DÉFI ! Il effectue simplement une renaissance normale !',difficile:'Jensen, le gars des augmentations, veut une augmentation Laser Sword 2/2. Va lui en fabriquer une. Fais-le et il rendra tes augmentations bien plus redoutables. NOTE : RIEN N’EST RÉINITIALISÉ DANS CE DÉFI ! Il effectue simplement une renaissance normale !(Sans remise à zéro du NOMBRE)',extreme:'Jensen, le gars des augmentations, veut une augmentation Laser Sword 2/2. Va lui en fabriquer une. Fais-le et il rendra tes augmentations bien plus redoutables. NOTE : RIEN N’EST RÉINITIALISÉ DANS CE DÉFI ! Il effectue simplement une renaissance normale !(Sans remise à zéro du NOMBRE)'},
+    desc:{normal:'Jensen, le gars des augmentations, veut une augmentation Laser Sword 2/2. Va lui en fabriquer une. Fais-le et il rendra tes augmentations bien plus redoutables. NOTE : RIEN N’EST RÉINITIALISÉ DANS CE DÉFI ! Il effectue simplement une renaissance normale !',difficile:'Jensen, le gars des augmentations, veut une augmentation Laser Sword 2/2. Va lui en fabriquer une. Fais-le et il rendra tes augmentations bien plus redoutables. NOTE : RIEN N’EST RÉINITIALISÉ DANS CE DÉFI ! Il effectue simplement une renaissance normale ! (Sans remise à zéro du NOMBRE)',extreme:'Jensen, le gars des augmentations, veut une augmentation Laser Sword 2/2. Va lui en fabriquer une. Fais-le et il rendra tes augmentations bien plus redoutables. NOTE : RIEN N’EST RÉINITIALISÉ DANS CE DÉFI ! Il effectue simplement une renaissance normale ! (Sans remise à zéro du NOMBRE)'},
     restriction:'Absolument aucune !',
     conseil:{normal:'Assez de puissance pour fabriquer la Laser Sword demandée. Ce n’est pas si compliqué.'},
     recompenses:{
@@ -236,9 +236,8 @@ function textesTroll(id,j){
   try{sur=T&&typeof T.surcharge==='function'?T.surcharge('troll:'+id):null;}catch(_e){}
   var x=null;
   if(id==='bossDivider'){
-    var defs=j&&j.systemes&&Array.isArray(j.systemes.challengeDefinitions)?j.systemes.challengeDefinitions:[];
-    var d=defs.filter(function(q){return q&&q.id==='troll';})[0];
-    x=String(2+(d?ent(d.completion):0));
+    var c=j&&j.systemes&&j.systemes.challenge;
+    x=String(2+ent(c&&c.completions&&c.completions.troll));
   }
   function remplir(s){return x===null?s:String(s).replace(/\bX\b/,x);}
   function champ(nom,origine){
@@ -432,7 +431,6 @@ function ficheDefi(def,tier){
   if(!i)return '';
   var max=i.max;
   var t=i.t,id=h(def.id);
-  var mult=t.multiplie?' × n° de complétion':'';
   var desc=t.desc[tier]||t.desc.normal;
   var conseil=(t.conseil&&(t.conseil[tier]||t.conseil.normal))||'';
   var slots=(t.recompenses[tier]||[]).map(function(r){
@@ -450,9 +448,9 @@ function ficheDefi(def,tier){
     '<button type="button" class="dfi-fermer" data-dfi-fermer="1" aria-label="Fermer">✕</button>'+
     '<div class="dfi-hero"><i class="dfi-rayons"></i>'+emblemeSvg(def.id)+'<h3 class="dfi-nom">'+h(t.nom)+'</h3>'+etoiles(i.fait,max)+'<div class="dfi-compte">'+i.fait+' / '+max+'</div></div>'+
     blocObjectif(def)+
-    '<div class="dfi-gains dfi-gains-gros">'+pastilleGain('exp',i.exp)+pastilleGain('ap',i.ap)+(mult?'<span class="dfi-mult">'+h(mult)+'</span>':'')+'</div>'+
+    '<div class="dfi-gains dfi-gains-gros">'+pastilleGain('exp',i.exp)+pastilleGain('ap',i.ap)+'</div>'+
     '<div class="dfi-interdit">'+etiquette('⛔','Restrictions')+'<p>'+h(t.restriction)+'</p></div>'+
-    '<div class="dfi-parchemin">'+etiquette('📜','Description')+desc.split('\n\n').map(function(p){return '<p>'+h(p)+'</p>';}).join('')+'</div>'+
+    '<div class="dfi-parchemin">'+etiquette('📜','Description')+(def.id==='laserSword'?desc.split('\n\n').map(function(p){return '<p data-sans-traduction>'+h(enAnglaisTroll(p).replace('2/2',(2+i.fait)+'/'+(2+i.fait)))+'</p>';}).join(''):desc.split('\n\n').map(function(p){return '<p>'+h(p)+'</p>';}).join(''))+'</div>'+
     (conseil?'<div class="dfi-bulle">'+etiquette('💡','Conseil')+'<p>'+h(conseil)+'</p></div>':'')+
     '<div class="dfi-butin">'+etiquette('🎁','Récompenses')+'<ul class="dfi-slots">'+(slots||'<li class="dfi-slot"><span class="dfi-slot-t">Seulement de l’EXP et des AP.</span></li>')+'</ul><p class="dfi-note">Au-delà du maximum, plus d’EXP, d’AP ni de bonus.</p></div>'+
     (i.peutDemarrer?'<div class="dfi-actions">'+boutonJouer(id,true)+'</div>':'')+
@@ -478,6 +476,36 @@ function ouvrirFiche(id){
   document.body.appendChild(o);
 }
 window.__ouvrirDefiIdleV1__=ouvrirFiche;
+
+/* « Are you sure you want to start / quit this Challenge? » (build 1260, Rebirth::start*Challenge, AllChallengesController::startQuitChallenge). Fenêtre dans la page. */
+function confirmer(mode,id,oui){
+  if(typeof document==='undefined'||!document.body){oui();return;}
+  var ancienne=document.getElementById('sorealDefiConfirmeV1');
+  if(ancienne&&ancienne.parentNode)ancienne.parentNode.removeChild(ancienne);
+  var j=window.__SOREAL_IDLE_REG__&&window.__SOREAL_IDLE_REG__.idleEtat;
+  var actif=String(j&&j.systemes&&j.systemes.challenge&&j.systemes.challenge.active||'');
+  var lancer=mode==='start';
+  var quel=lancer?String(id):actif;
+  var question=lancer?'Veux-tu vraiment lancer ce défi ?':'Veux-tu vraiment abandonner le défi en cours ?';
+  var detail=lancer
+    ?(quel==='laserSword'?'Il effectue une Renaissance normale.':'Tu vas faire une Renaissance : ton NOMBRE revient à 1 et il n’y a pas de retour en arrière.')
+    :(quel==='blind'?'Le Blind Challenge ne s’arrête pas tout de suite : il faut environ 3 minutes.':'La progression de ce défi sera perdue.');
+  var o=document.createElement('div');
+  o.id='sorealDefiConfirmeV1';
+  o.className='dfi-fiche-fond dfi-confirme-fond';
+  o.innerHTML='<div class="dfi-fiche dfi-confirme" role="dialog" aria-modal="true">'+
+    (DEFIS[quel]?'<h3 class="dfi-nom">'+h(DEFIS[quel].nom)+'</h3>':'')+
+    '<p class="dfi-confirme-q">'+h(question)+'</p><p>'+h(detail)+'</p>'+
+    '<div class="dfi-actions"><button type="button" class="dfi-jouer dfi-jouer-gros" data-dfi-oui="1">Oui</button><button type="button" class="dfi-abandon" data-dfi-non="1">Non</button></div></div>';
+  o.addEventListener('click',function(e){
+    var cible=e.target;
+    var b=cible.closest&&cible.closest('[data-dfi-oui],[data-dfi-non]');
+    if(!b&&cible!==o)return;
+    if(o.parentNode)o.parentNode.removeChild(o);
+    if(b&&b.hasAttribute('data-dfi-oui')){fermerFiche();oui();}
+  });
+  document.body.appendChild(o);
+}
 window.__fermerDefiIdleV1__=fermerFiche;
 if(typeof document!=='undefined'&&document.addEventListener&&!window.__SOREAL_IDLE_DEFIS_ECHAP_V1__){
   window.__SOREAL_IDLE_DEFIS_ECHAP_V1__=true;
@@ -509,7 +537,17 @@ function maintenantServeur(){
 function compteurDefi(debut){
   var t=Number(debut);
   if(!(t>0))return '<p>Le compteur démarre au prochain lancement d’un défi.</p>';
-  return '<p><b class="dfi-temps" data-dfi-temps="'+Math.floor(t)+'">'+h(dureeLongue(maintenantServeur()-t))+'</b></p><p class="dfi-note-temps">Lancé le '+h(new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'</p>';
+  return '<p><b class="dfi-temps" data-dfi-temps="'+Math.floor(t)+'">'+h(dureeLongue(maintenantServeur()-t))+'</b></p><p class="dfi-note-temps">Lancé le '+h(new Date(Number(dernierDefis.lanceLe)>0?Number(dernierDefis.lanceLe):t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'</p>';
+}
+/* Sous le compteur : le temps restant du 24 Hour Challenge, les niveaux utilisés du 100 Levels (« Challenge Time Remaining » et « Levels Used: x/100 » du jeu). */
+function resteDefi(id,etat,j){
+  if(id==='twentyFourHours'&&Number(etat.startedAt)>0){
+    var fin=Math.floor(Number(etat.startedAt))+86400000;
+    return '<p class="dfi-note-temps"><span>Temps restant</span> <b data-dfi-jusqua="'+fin+'" data-sans-traduction>'+h(dureeLongue(fin-maintenantServeur()))+'</b></p>';
+  }
+  var n=j&&j.systemes&&j.systemes.defiNiveaux100;
+  if(id==='hundredLevels'&&n&&n.restants!=null)return '<p class="dfi-note-temps"><span>Niveaux utilisés</span> <b data-sans-traduction>'+Math.max(0,100-ent(n.restants))+' / 100</b></p>';
+  return '';
 }
 /* Le bouton « Jouer » grisé décompte et s'allume à l'heure (même instant que le menu Renaissance), sans clic ni redessin de la page. */
 if(typeof setInterval==='function'&&typeof document!=='undefined'&&!window.__SOREAL_IDLE_DEFIS_ATTENTE_V1__){
@@ -531,9 +569,13 @@ if(typeof setInterval==='function'&&typeof document!=='undefined'&&!window.__SOR
 if(typeof setInterval==='function'&&typeof document!=='undefined'&&!window.__SOREAL_IDLE_DEFIS_TEMPS_V1__){
   window.__SOREAL_IDLE_DEFIS_TEMPS_V1__=true;
   setInterval(function(){
+    var maintenant=maintenantServeur();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dfi-jusqua]'),function(el){
+      var reste=dureeLongue(Number(el.getAttribute('data-dfi-jusqua'))-maintenant);
+      if(el.textContent!==reste)el.textContent=reste;
+    });
     var els=document.querySelectorAll('[data-dfi-temps]');
     if(!els.length)return;
-    var maintenant=maintenantServeur();
     Array.prototype.forEach.call(els,function(el){
       var texte=dureeLongue(maintenant-Number(el.getAttribute('data-dfi-temps')));
       if(el.textContent!==texte)el.textContent=texte;
@@ -548,18 +590,20 @@ function page(j){
   var d=DIFFICULTES[tier]||DIFFICULTES.normal;
   var actifDef=defs.filter(function(x){return x&&x.active;})[0]||null;
   var etat=j&&j.systemes&&j.systemes.challenge||{};
-  dernierDefis={defs:defs,tier:tier,actif:Boolean(actifDef)};
+  dernierDefis={defs:defs,tier:tier,actif:Boolean(actifDef),lanceLe:etat.launchedAt};
   var bandeau='';
   if(actifDef&&DEFIS[actifDef.id]){
     var t=DEFIS[actifDef.id];
     var oa=objectifVisuel(actifDef);
     bandeau='<article class="dfi-encours" style="--acc:'+(COULEURS_DEFI[actifDef.id]||'#ff4d5e')+'">'+
       '<div class="dfi-hero"><i class="dfi-rayons"></i>'+emblemeSvg(actifDef.id)+'<div class="dfi-encours-etiquette">Défi en cours</div><h3 class="dfi-nom">'+h(t.nom)+'</h3>'+etoiles(ent(actifDef.completion),ent(actifDef.max))+'<div class="dfi-compte">'+ent(actifDef.completion)+' / '+ent(actifDef.max)+'</div></div>'+
-      '<div class="dfi-chrono">'+etiquette('⏱️','Temps écoulé')+compteurDefi(etat.startedAt)+'</div>'+
+      '<div class="dfi-chrono">'+etiquette('⏱️','Temps écoulé')+compteurDefi(etat.startedAt)+resteDefi(actifDef.id,etat,j)+'</div>'+
       '<div class="dfi-but">'+etiquette('🎯','Objectif')+'<div class="dfi-but-leg">'+h(oa.leg)+'</div><div class="dfi-but-grand">'+h(oa.grand)+'</div></div>'+
       '<div class="dfi-interdit">'+etiquette('⛔','Restrictions')+'<p>'+h(t.restriction)+'</p></div>'+
       (actifDef.id==='troll'&&etat.troll?'<div class="dfi-bulle">'+etiquette('😈','Trolls')+'<p>Trolls subis dans ce défi : <b>'+ent(etat.troll.count)+'</b></p><p>Prochain troll dans : <b data-troll-prochain data-sans-traduction>'+minutesSecondes(prochainsTrolls(etat.troll,actifDef.completion,0).prochain)+'</b></p><p>Prochain gros troll dans : <b data-troll-gros data-sans-traduction>'+minutesSecondes(prochainsTrolls(etat.troll,actifDef.completion,0).gros)+'</b></p></div>':'')+
-      '<div class="dfi-actions"><button type="button" class="dfi-abandon" onclick="window.__abandonnerDefiIdleV1__()">✖ Abandonner le défi</button></div>'+
+      (actifDef.id==='blind'&&Number(etat.blindQuitAt)>0
+        ?'<p class="dfi-note-temps"><span>Abandon demandé : le défi s’arrête dans</span> <b data-dfi-jusqua="'+Math.floor(Number(etat.blindQuitAt))+'" data-sans-traduction>'+h(dureeLongue(Number(etat.blindQuitAt)-maintenantServeur()))+'</b></p>'
+        :'<div class="dfi-actions"><button type="button" class="dfi-abandon" onclick="window.__abandonnerDefiIdleV1__()">✖ Abandonner le défi</button></div>')+
     '</article>';
   }
   var tuiles=defs.map(function(def){return tuileDefi(def,tier);}).join('');
@@ -571,10 +615,13 @@ function page(j){
 
 /* ---------- Effets à l'écran ---------- */
 
-var derniereFin=null;   /* seq de la dernière fin de défi vue (null = premier passage : on ne rejoue rien) */
+var derniereFin=null;   /* seq de la dernière fin de défi vue (null = rien en mémoire : on ne rejoue rien) */
+var dernierEchec=null;  /* idem pour un échec (24 Hour) */
+var CLE_FIN_VUE='soreal_idle_defi_fin_vue_v1',CLE_ECHEC_VU='soreal_idle_defi_echec_vu_v1';
+var abandonDiffere=false;
 var dernierTroll=null;  /* seq du dernier troll vu */
 var menuTroll=false;
-var menuOriginal=null;
+var navigationLibre=false;
 
 function annonce(titre,lignes,accent,dureeMs,immediat){
   var f=window.__sorealFadeNoticeV1__;
@@ -641,8 +688,9 @@ function styleTroll(){
 /* Les boîtes du troll (Norman, 2026-11-02) : 50 fenêtres de taille normale qui s'ouvrent SUR LE MENU FIGHT BOSS et partent EN CASCADE depuis le menu jusqu'au coin opposé de l'écran (la cascade, pas une fenêtre, occupe l'écran). Deux boutons : « Fermer » ferme la fenêtre, « Annuler » ROUVRE TOUTES les fenêtres.
    Au hasard, certaines fenêtres ont leurs boutons inversés (aucun indice) : il faut lire avant de cliquer, pas spammer. Seuls les boutons de la fenêtre du dessus sont atteignables ; la DERNIÈRE à fermer (le bas de la pile, posée sur le menu) est celle qui bloque l'accès aux boutons du menu. */
 function allerAuMenuFightBoss(){
-  var aller=menuOriginal||window.__menuIdleV28__;   /* la fonction d'origine : le gros troll « menu au hasard » ne doit pas détourner cette navigation */
-  try{if(typeof aller==='function')aller.call(window,'combat');}catch(_e){}
+  navigationLibre=true;   /* le gros troll « menu au hasard » ne doit pas détourner cette navigation */
+  try{if(typeof window.__menuIdleV28__==='function')window.__menuIdleV28__('combat');}catch(_e){}
+  navigationLibre=false;
 }
 
 function jouerBoites(){
@@ -750,24 +798,13 @@ function jouerChaton(){
   });
 }
 
-function activerMenuAleatoire(actif){
-  if(actif===menuTroll)return;
-  menuTroll=actif;
-  if(actif){
-    if(typeof window.__menuIdleV28__!=='function')return;
-    menuOriginal=window.__menuIdleV28__;
-    window.__menuIdleV28__=function(id){
-      if(Math.random()<0.75){
-        var ids=[].slice.call(document.querySelectorAll('[data-menu-id-v1]')).map(function(b){return b.getAttribute('data-menu-id-v1');});
-        if(ids.length)id=ids[Math.floor(Math.random()*ids.length)];
-      }
-      return menuOriginal.call(this,id);
-    };
-  }else if(menuOriginal){
-    window.__menuIdleV28__=menuOriginal;
-    menuOriginal=null;
-  }
-}
+/* Consulté par menuIdleV28_ (ui-navigation-v1.js) : clic, glissement, clavier, popups passent tous par là. */
+function activerMenuAleatoire(actif){menuTroll=Boolean(actif);}
+window.__SOREAL_IDLE_TROLL_MENU_V1__=function(id){
+  if(!menuTroll||navigationLibre||Math.random()>=0.75)return id;
+  var ids=[].slice.call(document.querySelectorAll('[data-menu-id-v1]')).map(function(b){return b.getAttribute('data-menu-id-v1');});
+  return ids.length?ids[Math.floor(Math.random()*ids.length)]:id;
+};
 
 var DUREE_ANNONCE_TROLL=7000;
 function jouerTroll(troll,j){
@@ -860,80 +897,6 @@ function majMinuteursTroll(){
 }
 if(typeof window.setInterval==='function')window.setInterval(majMinuteursTroll,1000);
 
-/* --- Blind Challenge : nombres masqués --- */
-
-/*
- * Wiki NGU Idle, page Challenges > Blind Challenge : « Most of the numbers displayed in the game are invisible now » ; la page précise seulement que le
- * défi « gets blinder after each level with more stuff blanked out », SANS dire ce qui disparaît à chacun des 10 niveaux (ni le wiki, ni les guides
- * communautaires ne le détaillent). Règle n°1 (aucune valeur inventée) : aucune progression de repli n'est fabriquée ici ; le même masque s'applique aux
- * 10 niveaux -- tout nombre affiché devient « ??? » (la page des Défis reste lisible). À affiner quand la liste réelle sera confirmée.
- */
-var aveugleActif=false;
-var observateur=null;
-
-function masquerTexte(txt){
-  return txt.replace(/\d[\d.,\s]*\d|\d/g,function(m,offset){
-    var suivant=txt.charAt(offset+m.length);
-    var valeur=parseFloat(m.replace(/[\s,]/g,'').replace(/,/g,'.'));
-    var suffixe=/[A-Za-z]/.test(suivant)&&!/^[a-z]{3,}/.test(txt.slice(offset+m.length,offset+m.length+3));
-    if(suffixe||!isFinite(valeur)||valeur>=0)return '???';
-    return m;
-  });
-}
-function exclu(noeud){
-  var e=noeud.parentElement;
-  while(e){
-    if(e.hasAttribute&&e.hasAttribute('data-defi-sans-masque'))return true;
-    var tag=e.tagName;
-    if(tag==='SCRIPT'||tag==='STYLE'||tag==='TEXTAREA'||tag==='INPUT')return true;
-    e=e.parentElement;
-  }
-  return false;
-}
-function masquerArbre(racine){
-  if(!racine)return;
-  var w=document.createTreeWalker(racine,NodeFilter.SHOW_TEXT,null);
-  var n,lot=[];
-  while((n=w.nextNode()))lot.push(n);
-  lot.forEach(function(x){
-    if(!/\d/.test(x.nodeValue)||exclu(x))return;
-    var nouveau=masquerTexte(x.nodeValue);
-    if(nouveau!==x.nodeValue)x.nodeValue=nouveau;
-  });
-}
-function racineJeu(){return document.querySelector('.soreal-idle-native-v4')||document.body;}
-function masquerNoeud(n){
-  if(!n)return;
-  if(n.nodeType===3){
-    if(!/\d/.test(n.nodeValue)||exclu(n))return;
-    var nouveau=masquerTexte(n.nodeValue);
-    if(nouveau!==n.nodeValue)n.nodeValue=nouveau;
-  }else if(n.nodeType===1){
-    masquerArbre(n);
-  }
-}
-/* Sans minuteur : le masque est posé dans la fonction de rappel de l'observateur, sur les seuls nœuds modifiés. */
-function surMutations(liste){
-  if(!aveugleActif)return;
-  for(var i=0;i<liste.length;i++){
-    var r=liste[i];
-    if(r.type==='characterData')masquerNoeud(r.target);
-    else for(var k=0;k<r.addedNodes.length;k++)masquerNoeud(r.addedNodes[k]);
-  }
-}
-function regler(aveugle){
-  if(aveugle===aveugleActif)return;
-  aveugleActif=aveugle;
-  if(aveugle){
-    observateur=new MutationObserver(surMutations);
-    observateur.observe(document.body,{childList:true,subtree:true,characterData:true});
-    masquerArbre(racineJeu());
-  }else if(observateur){
-    observateur.disconnect();
-    observateur=null;
-  }
-}
-
 /*
  * Annonce de fin de défi, DÈS que le défi est validé (Norman, 2026-10-09 : « le popup n'apparaît qu'en allant dans le menu Défis ; il doit apparaître dès que le défi est validé »). Elle n'était
  * lancée qu'à un rendu complet de la page (changement de menu) ; une synchro qui apporte la fin du défi ne redessine pas la page. soreal-idle-ui.js la vérifie donc aussi chaque seconde.
@@ -942,9 +905,21 @@ function verifierFin(j){
   if(!j||!j.systemes)return;
   var etat=j.systemes.challenge||{};
   var fin=etat.lastCompletion||null;
-  var seqFin=fin?ent(fin.seq):0;
-  if(derniereFin===null)derniereFin=seqFin;
-  else if(seqFin>derniereFin){derniereFin=seqFin;annoncerFin(fin,j);}
+  derniereFin=nouvelEvenement(CLE_FIN_VUE,derniereFin,fin,function(){annoncerFin(fin,j);});
+  var echec=etat.lastFailure||null;
+  dernierEchec=nouvelEvenement(CLE_ECHEC_VU,dernierEchec,echec,function(){
+    var t=DEFIS[echec.id];
+    annonce('⏱️ Défi échoué',[t?t.nom:'','Les 24 heures de jeu sont écoulées.'].filter(Boolean),'#ef4444');
+  });
+}
+/* Annonce un événement numéroté s'il est plus récent que le dernier vu (en mémoire, sinon retenu sur le compte) ; renvoie le numéro vu. */
+function nouvelEvenement(cle,enMemoire,evenement,annoncer){
+  var seq=evenement?ent(evenement.seq):0;
+  var retenu=lireMemo(cle);
+  var vu=enMemoire!==null?enMemoire:(retenu===null?null:ent(retenu));
+  if(String(seq)!==retenu)memoriser(cle,seq);
+  if(vu!==null&&seq>vu)annoncer();
+  return seq;
 }
 
 /* Appelé à chaque rendu (voir soreal-idle-ui.js). */
@@ -965,26 +940,29 @@ function verifierTroll(j){
     fermerTrollsVisuels();
   }
 }
+/* Blind : masque (blind-v1.js) et rire de la borne quand l'abandon différé prend vraiment effet. */
+function verifierAveugle(j){
+  if(!j||!j.systemes)return;
+  var etat=j.systemes.challenge||{};
+  var masque=window.__SOREAL_IDLE_BLIND_V1__;
+  if(masque)masque.appliquer(j);
+  var actif=String(etat.active||'');
+  if(abandonDiffere&&actif!=='blind'){try{window.dispatchEvent(new CustomEvent('soreal-defi-abandonne'));}catch(_e){}}
+  abandonDiffere=actif==='blind'&&Number(etat.blindQuitAt)>0;
+}
 if(typeof window.setInterval==='function')window.setInterval(function(){
   declarerTrolls();   /* l'éditeur de textes peut se charger après ce module */
   if(typeof document!=='undefined'&&document.hidden)return;
   var r=window.__SOREAL_IDLE_REG__;
-  try{if(r&&r.idleEtat)verifierTroll(r.idleEtat);}catch(_e){}
+  try{if(r&&r.idleEtat){verifierTroll(r.idleEtat);verifierAveugle(r.idleEtat);}}catch(_e){}
 },400);
 
 function verifier(j){
   if(!j||!j.systemes)return;
-  var etat=j.systemes.challenge||{};
   verifierFin(j);
   verifierTroll(j);
-  var actif=String(etat.active||'');
-
-  if(actif==='blind'){
-    regler(true);
-  }else{
-    regler(false);
-  }
+  verifierAveugle(j);
 }
 
-window.__SOREAL_IDLE_DEFIS_V1__={dureeLongue:dureeLongue,page:page,verifier:verifier,verifierFin:verifierFin,traduire:traduire,prochainsTrolls:prochainsTrolls,minutesSecondes:minutesSecondes,jouerBoites:jouerBoites,textesTroll:textesTroll,textesVoix:textesVoixTrolls,textes:{DEFIS:DEFIS,TROLLS:TROLLS,DIFFICULTES:DIFFICULTES,MESSAGES_ERREUR:MESSAGES_ERREUR}};
+window.__SOREAL_IDLE_DEFIS_V1__={confirmer:confirmer,dureeLongue:dureeLongue,page:page,verifier:verifier,verifierFin:verifierFin,traduire:traduire,prochainsTrolls:prochainsTrolls,minutesSecondes:minutesSecondes,jouerBoites:jouerBoites,textesTroll:textesTroll,textesVoix:textesVoixTrolls,textes:{DEFIS:DEFIS,TROLLS:TROLLS,DIFFICULTES:DIFFICULTES,MESSAGES_ERREUR:MESSAGES_ERREUR}};
 })();

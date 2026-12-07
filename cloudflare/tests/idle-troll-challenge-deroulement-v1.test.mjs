@@ -192,11 +192,11 @@ const client = readFileSync("cloudflare/public/modules/challenges-v1.js", "utf8"
 assert.ok(client.includes("var N=50;") && client.includes("(inverse?annuler+fermer:fermer+annuler)"), "50 fenêtres « Fermer » / « Annuler », certaines aux boutons inversés, sans indice");
 assert.ok(client.includes("var nbInverses=Math.random()<0.25?2:1;") && client.includes("while(g.inverses.length<nbInverses){"), "pancartes inversées RARES : une seule par paquet le plus souvent, deux parfois, jamais plus");
 assert.ok(client.includes("if(bt.getAttribute('data-k')==='annuler'){ouvrirTout();return;}"), "« Annuler » rouvre TOUTES les fenêtres ; « Fermer » ferme la fenêtre");
-assert.ok(client.includes("aller.call(window,'combat')") && client.includes("allerAuMenuFightBoss();"), "les fenêtres s'ouvrent sur le menu Fight Boss");
+assert.ok(client.includes("window.__menuIdleV28__('combat')") && client.includes("navigationLibre=true") && client.includes("allerAuMenuFightBoss();"), "les fenêtres s'ouvrent sur le menu Fight Boss");
 assert.ok(client.includes("if(i===0)retirer('sorealDefiBloqueMenuV1');") && client.includes("id='sorealDefiBloqueMenuV1'"), "la dernière fenêtre à fermer (le bas de la pile) est celle qui bloque les boutons du menu");
 assert.ok(client.includes("dx:Math.max(0,(L-x0-bw)/(N-1))") && client.includes("var bw=Math.min(380,Math.round(L*0.92))"), "fenêtres de taille normale, posées en cascade depuis le menu jusqu'au coin opposé de l'écran");
 assert.ok(client.includes("function fermerTrollsVisuels(){retirer('sorealDefiBoitesV1');retirer('sorealDefiChatonV1');memoriser(CLE_BOITES,null);memoriser(CLE_CHATON,null);}") && client.includes("  fermerTrollsVisuels();\n  annonce("), "les boîtes et le chaton disparaissent quand le troll suivant tombe");
-assert.ok(client.includes("if(Math.random()<0.75)"), "menu au hasard : 75 % de chances");
+assert.ok(client.includes("Math.random()>=0.75)return id;"), "menu au hasard : 75 % de chances");
 assert.ok(client.includes("animation:sorealChatonV1 15s linear forwards"), "le chaton traverse l'écran");
 
 console.log("idle-troll-challenge-deroulement-v1 : OK");
@@ -281,6 +281,6 @@ console.log("idle-troll-challenge-deroulement-v1 : OK");
   assert.equal(trollPossibleV1(e, "beards"), true);
   // le tirage du moteur ne garde que les trolls possibles (la réserve filtrée n'est jamais vide)
   const src = (await import("node:fs")).readFileSync("cloudflare/src/idle-ngu-systemes.js", "utf8").split(String.fromCharCode(13)).join("");
-  assert.ok(src.includes("const possibles = complet.filter((x) => trollPossibleV1(state, x));") && src.includes("const base = possibles.length ? possibles : complet;") && src.includes("let pool = base.filter((x) => !recents.includes(x));"), "tirage limité aux systèmes possédés");
+  assert.ok(src.includes("const possibles = complet.filter((x) => trollPossibleV1(state, x) && !(x === \"bossDivider\" && t.flags.bossDivider));") && src.includes("const base = possibles.length ? possibles : complet;") && src.includes("let pool = base.filter((x) => !recents.includes(x));"), "tirage limité aux systèmes possédés");
   console.log("idle-troll-challenge-deroulement-v1 (anti-spoil des trolls) : OK");
 }

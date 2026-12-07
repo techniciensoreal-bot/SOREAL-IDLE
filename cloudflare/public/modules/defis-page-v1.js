@@ -51,10 +51,16 @@ function pageChallengesIdleV1_(j){
 function demarrerDefiIdleV1_(challengeId){
         /* Un seul lancement à la fois : tant que le voyage tourne, un second clic ne fait rien (le défi part, la réponse du moteur arrive). */
         if(window.__SOREAL_IDLE_VOYAGE_DEFI_V1__)return;
+        const api=window.__SOREAL_IDLE_DEFIS_V1__;
+        if(api&&api.confirmer){api.confirmer('start',challengeId,partir);return;}
+        partir();
+        function partir(){
+        if(window.__SOREAL_IDLE_VOYAGE_DEFI_V1__)return;
         /* Comme un Rebirth (Norman, 2026-10-27) : même bruit de machine à voyager dans le temps ; et (2026-11-09) la même animation : l'horloge qui fonce vers l'écran, l'éclair, puis la borne. Résolu par la réponse du moteur (meta-progression-v130.js, voyageDefiResoudreV1_). */
         try{window.__SOREAL_IDLE_VOYAGE_DEFI_V1__=window.__SOREAL_IDLE_REG__.voyageTempsDefiIdleV1_()||null;}catch(_e){window.__SOREAL_IDLE_VOYAGE_DEFI_V1__=null;}
         try{window.__SOREAL_IDLE_REG__.jouerEffetAudioIdleV199_('timeMachine');}catch(_e){}
         actionMetaIdleV130_({action:'challenge',mode:'start',challenge:String(challengeId)});
+        }
       }
       window.__demarrerDefiIdleV1__=demarrerDefiIdleV1_;
 
@@ -64,8 +70,17 @@ function validerDefiIdleV1_(challengeId){
       window.__validerDefiIdleV1__=validerDefiIdleV1_;
 
 function abandonnerDefiIdleV1_(){
-        try{window.dispatchEvent(new CustomEvent('soreal-defi-abandonne'));}catch(_e){}   /* la borne d'arcade : les deux hommes rient de celui qui abandonne */
-        actionMetaIdleV130_({action:'challenge',mode:'stop'});
+        const api=window.__SOREAL_IDLE_DEFIS_V1__;
+        if(api&&api.confirmer){api.confirmer('stop','',partir);return;}
+        partir();
+        function partir(){
+          const j=window.__SOREAL_IDLE_REG__&&window.__SOREAL_IDLE_REG__.idleEtat;
+          /* Blind : l'abandon prend 3 minutes ; la borne rit quand il prend effet (challenges-v1.js). */
+          if(!(j&&j.systemes&&j.systemes.challenge&&j.systemes.challenge.active==='blind')){
+            try{window.dispatchEvent(new CustomEvent('soreal-defi-abandonne'));}catch(_e){}   /* la borne d'arcade : les deux hommes rient de celui qui abandonne */
+          }
+          actionMetaIdleV130_({action:'challenge',mode:'stop'});
+        }
       }
       window.__abandonnerDefiIdleV1__=abandonnerDefiIdleV1_;
 

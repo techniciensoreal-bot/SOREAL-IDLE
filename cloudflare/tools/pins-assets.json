@@ -123,6 +123,10 @@
   "pin": 1,
   "sha": "e69f0888e8f27eb4a498544f28c8fbe2e5a079f7"
  },
+ "/modules/blind-v1.js": {
+  "pin": 3,
+  "sha": "6a92bf269fc1b49f17497cc69eeeca3cff34ca05"
+ },
  "/modules/blood-magic-v1.js": {
   "pin": 45,
   "sha": "aef09d5d3f02a7ecf35efd3bc17ac605c61c12ed"
@@ -140,8 +144,8 @@
   "sha": "21cbbadf75dc045c9cacd3bb1324a99a6054f644"
  },
  "/modules/borne-led-v1.js": {
-  "pin": 196,
-  "sha": "ccb4d6584ab103439b0f9d3bde8b1f2cf25aeed4"
+  "pin": 199,
+  "sha": "b7fec27501a35aa7f0603c123773d761d12fb1a9"
  },
  "/modules/borne-nuke-auto-v1.js": {
   "pin": 1,
@@ -204,8 +208,8 @@
   "sha": "51f6b543014f6a2cf72831d7cf07c634d57a7ee0"
  },
  "/modules/challenges-v1.js": {
-  "pin": 33,
-  "sha": "6abeef7a27e932a88528fe117a6c8ea58bf13070"
+  "pin": 34,
+  "sha": "e68fdf47451071aac0274dcf01e1f76fe249eccf"
  },
  "/modules/chargeur-v1.js": {
   "pin": 2,
@@ -296,8 +300,8 @@
   "sha": "c3f7b329787887c40f394868511cd52efed45953"
  },
  "/modules/defis-page-v1.js": {
-  "pin": 5,
-  "sha": "16ee4f913b68fa074f73c69f49e902d6666e34bb"
+  "pin": 6,
+  "sha": "aa6a749ba6fd908fa7a8468d09760b2f6d72b73e"
  },
  "/modules/dessins-v1.js": {
   "pin": 3,
@@ -620,8 +624,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 409,
-  "sha": "b48ff275d63f3aac8497072b0b96d2d12f4bcf74"
+  "pin": 410,
+  "sha": "867a0480a9ed65c58887056be590e22e8c2712ac"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -740,12 +744,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 520,
-  "sha": "1870f18931db5a32134eabeaf1049a37e4e24119"
+  "pin": 521,
+  "sha": "c05e4304de11657cf52ec4e863cf381d6989e5a7"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1169,
-  "sha": "0549ce01bcff1f43f66afc04693bff4072544d0a"
+  "pin": 1170,
+  "sha": "4a4f3db4659c3e539d6c6df653e9493071d72922"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 2,
@@ -860,12 +864,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1239,
-  "sha": "5b3a6316776f40e81a904c75b7627634f5647bb4"
+  "pin": 1241,
+  "sha": "f03641375c5b9bbbdc4802cad2b726d5f08d31c5"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1059,
-  "sha": "a7c6ccc321f75a3a658c8d90fa23f73128a79a57"
+  "pin": 1061,
+  "sha": "7bf80accad19db406281009f806ab1d70663e8d3"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -968,8 +972,8 @@
   "sha": "0cc1c4eeaffb69c871cc949f8e69960e3e35c5c2"
  },
  "/modules/ui-navigation-v1.js": {
-  "pin": 18,
-  "sha": "ae829f7217c43ecfb15befada1ad676aceb54a80"
+  "pin": 19,
+  "sha": "5282ec82871e24b735f1adb0557c6fb4f4210a5d"
  },
  "/modules/ui-noyau-v1.js": {
   "pin": 25,
@@ -1119,6 +1123,10 @@
   "pin": 12,
   "sha": "3c944e712d479ec9f4a4c05a85c24b055acad97b"
  },
+ "/soreal-idle-defis-v1.css": {
+  "pin": 1,
+  "sha": "bf2cca6320f5daec19f76638f52ab1e2bbdb4a7e"
+ },
  "/soreal-idle-entetes-a.css": {
   "pin": 5,
   "sha": "90efee756f77f6407af48f2c379e51c66af933ea"
@@ -1216,7 +1224,7 @@
   "sha": "9248c3cf238f1e1951cd94f777c404869605a490"
  },
  "/soreal-idle-themes.css": {
-  "pin": 175,
+  "pin": 177,
   "sha": "105a0f23260b145b27c44060578b60b83d217fb5"
  },
  "/soreal-idle-ui.css": {

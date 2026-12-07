@@ -1,0 +1,94 @@
+/* Défis : confirmation au lancement et à l'abandon ; masque du Blind Challenge (build 1260, seuils = réussites Normal, classes posées sur <html> par modules/blind-v1.js). */
+.dfi-confirme-fond.dfi-fiche-fond{z-index:9100}
+.dfi-confirme{max-width:420px;text-align:center}
+.dfi-confirme-q{font-size:19px}
+
+/* Le panneau lumineux de la borne se masque lui-même : la barre de vie du boss y reste. */
+/* 0 réussite(s) */
+html.sib.sib0 #sorealIdleEnergieValeurV4,
+html.sib.sib0 #sorealIdleEnergySpeedV34,
+html.sib.sib0 #sorealIdleEnergyOverlayV1,
+html.sib.sib0 #sorealIdleHudGEnergieV2,
+html.sib.sib0 #sorealIdleHudDEnergieV2,
+html.sib.sib0 #sorealIdleMagicValeurV1,
+html.sib.sib0 #sorealIdleMagicSpeedV1,
+html.sib.sib0 #sorealIdleMagicOverlayV1,
+html.sib.sib0 #sorealIdleHudGMagieV2,
+html.sib.sib0 #sorealIdleHudDMagieV2,
+html.sib.sib0 #sorealIdleHudR3TexteV2,
+html.sib.sib0 #sorealIdleHudGR3V2,
+html.sib.sib0 #sorealIdleHudDR3V2,
+html.sib.sib0 #sorealIdleSummaryAttackV50,
+html.sib.sib0 #sorealIdleSummaryDefenseV50,
+html.sib.sib0 #sorealIdleSummaryGoldV50,
+html.sib.sib0 #sorealIdleHudPvTexteV2,
+html.sib.sib0 #sorealIdleHudGPvV2,
+html.sib.sib0 #sorealIdleHudDPvV2,
+html.sib.sib0 .soreal-idle-bt-row-v120 .soreal-idle-bt-level-v120,
+html.sib.sib0 .soreal-idle-bt-row-v120 .soreal-idle-bt-allocation-v120,
+html.sib.sib0 .soreal-idle-bt-row-v120 .soreal-idle-bt-meta-v120,
+html.sib.sib0 .aug-niv-val,
+html.sib.sib0 .aug-ligne-haut .soreal-idle-bt-allocation-v120,
+html.sib.sib0 #sorealIdleAugMultV1,
+html.sib.sib0 .aug-cout-val,
+html.sib.sib0 .aug-eta,
+html.sib.sib0 [id^="sorealIdleBloodCountV1_"],
+html.sib.sib0 [id^="sorealIdleBloodRitualAllocV1_"],
+html.sib.sib0 [data-bm-etagere] .bm-etagere-n,
+html.sib.sib0 .bm-eta,
+html.sib.sib0 [data-tm-niveau],
+html.sib.sib0 output.tmm-case-val,
+html.sib.sib0 [data-tm-lcd-eta],
+html.sib.sib0 .tmm-eta,
+html.sib.sib0 .tmm-prix,
+html.sib.sib0 .wd-titre span:first-child,
+html.sib.sib0 [data-wd-niveau],
+html.sib.sib0 .wd-bloc .wd-lib + b,
+html.sib.sib0 .wd-chiffre b,
+html.sib.sib0 .wd-chiffre .wd-lib,
+html.sib.sib0 #sorealIdleBossNomTexteV65,
+html.sib.sib0 .bn-led-mini.bn-led-joueur,
+html.sib.sib0 #sorealIdleBossPvV7,
+html.sib.sib0 #sorealIdleBossChroniqueV206,
+html.sib.sib0 .rb2-prochain > .soreal-idle-rebirth-stat-v14:first-child .soreal-idle-rebirth-stat-value-v14,
+html.sib.sib0 .rb2-cours .rb2-ligne:last-child .rb2-val,
+html.sib.sib0 #sorealIdleRenaissanceModalV63 .rn-nombres b{visibility:hidden}
+/* 1 réussite(s) */
+html.sib.sib1 #sorealIdleHudPvBarV2,
+html.sib.sib1 .soreal-idle-bt-row-v120.attack .soreal-idle-bt-fill-v120{visibility:hidden}
+/* 2 réussite(s) */
+html.sib.sib2 .soreal-idle-bt-row-v120.defense .soreal-idle-bt-fill-v120{visibility:hidden}
+/* 3 réussite(s) */
+html.sib.sib3 .aug-liquide-v2{visibility:hidden}
+/* 4 réussite(s) */
+html.sib.sib4 .nl-barre [data-nl-niv],
+html.sib.sib4 .nl-barre [data-nl-alloc],
+html.sib.sib4 .nl-eta,
+html.sib.sib4 .nl-totaux,
+html.sib.sib4 .nl-details,
+html.sib.sib4 .soreal-idle-rebirth-stats-v14,
+html.sib.sib4 .rb2-colonnes .rb2-val,
+html.sib.sib4 .rb2-phrase-nombre,
+html.sib.sib4 #sorealIdleRenaissanceModalV63 .rn-force-val,
+html.sib.sib4 .soreal-idle-xp-borne-v1{visibility:hidden}
+/* 5 réussite(s) */
+html.sib.sib5 .tmm-barre .tmm-rempl,
+html.sib.sib5 .tmm-tube .tmm-liq,
+html.sib.sib5 .soreal-idle-tm-or-remplissage-v1,
+html.sib.sib5 .soreal-idle-tm-hero-v1,
+html.sib.sib5 .soreal-idle-tm-stats-v1,
+html.sib.sib5 .soreal-idle-tm-or-legende-v1,
+html.sib.sib5 #tmmVitesse,
+html.sib.sib5 #tmmMulti,
+html.sib.sib5 #tmmButin,
+html.sib.sib5 [data-wd-barre] [data-wd-remplissage],
+html.sib.sib5 [data-wd-pct],
+html.sib.sib5 [data-wd-reste]{visibility:hidden}
+/* 6 réussite(s) */
+html.sib.sib6 .bm-sang[data-idle-blood-bar-v1]{visibility:hidden}
+/* 8 réussite(s) */
+html.sib.sib8 #sorealIdleRenaissanceModalV63 .rn-force-fin,
+html.sib.sib8 #sorealIdleRenaissanceModalV63 .rn-bloc.vit{visibility:hidden}
+/* Portrait inconnu (silhouette) dès la première tentative ; à 8, plus de couleur pour la hausse ou la baisse. */
+html.sib.sib0 #sorealIdleBossImageHostV36 img{filter:brightness(0)}
+html.sib.sib8 .soreal-idle-rebirth-button-v14{filter:grayscale(1)}

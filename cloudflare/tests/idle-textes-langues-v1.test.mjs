@@ -261,7 +261,7 @@ assert.equal(tx.message.dit, "(femme) Dit autrement");
 assert.equal(tx.effet.affiche, "Effet modifié");
 assert.equal(tx.effet.dit, "Effet modifié");
 // Le multiplicateur de boss garde son nombre dans les deux textes.
-const defsTroll = { systemes: { challengeDefinitions: [{ id: "troll", completion: 3 }] } };
+const defsTroll = { systemes: { challenge: { completions: { troll: 3 } } } };
 surcharges["troll:bossDivider"] = { message: "Divisé par X ! Voilà.", effet: "E" };
 tx = D.textesTroll("bossDivider", defsTroll);
 assert.equal(tx.message.affiche, "Divisé par 5 ! Voilà.");
