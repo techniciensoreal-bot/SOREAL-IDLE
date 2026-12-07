@@ -298,10 +298,18 @@ export function exporterPourMoteurLocalV1(coord, sessionToken, appareil = "", le
   if (!localActifV1(coord)) return { ok: false, error: "IDLE_LOCAL_DESACTIVE" };
   /* « Dernière synchro » AVANT la lecture ci-dessous (qui la met à « maintenant ») : repli de progressionAt pour un compte qui n'a encore rien envoyé depuis cette version. */
   let synchroAvant = "";
+  /* [renaissances, boss vaincus, temps de jeu] AVANT cette lecture, qui ajoute le temps hors ligne : c'est avec eux que la page départage sa copie (Norman, 2026-12-07). */
+  let progressionAvant = null;
   try {
     const i0 = indexLigneJoueur(coord, s.user);
     const l0 = i0 ? coord.sqlAll("SELECT row_json FROM idle_catalog WHERE sheet_name='JOUEURS' AND row_index=?", i0)[0] : null;
-    if (l0) synchroAvant = JSON.parse(l0.row_json)[COL_DERNIERE_SYNCHRO];
+    if (l0) {
+      const c0 = JSON.parse(l0.row_json);
+      synchroAvant = c0[COL_DERNIERE_SYNCHRO];
+      let temps = 0;
+      try { temps = Number(JSON.parse(c0[COL_STATS_JSON]).metaNgu.records.playSeconds) || 0; } catch (_e) { temps = 0; }
+      progressionAvant = [Number(c0[24]) || 0, Number(c0[14]) || 0, temps];
+    }
   } catch (_) { synchroAvant = ""; }
   /* Crée la ligne du joueur si c'est sa première visite, puis la lit. */
   const premiereLecture = runSorealIdleOperation(coord.sqlMoteur, "obtenirEtatSorealIdle", [sessionToken], s.user);
@@ -325,7 +333,7 @@ export function exporterPourMoteurLocalV1(coord, sessionToken, appareil = "", le
   const noteeAt = notee.at;
   const avantMs = enMs(synchroAvant);
   const progressionAt = noteeAt > 0 ? noteeAt : (Number.isFinite(avantMs) && avantMs > 0 ? Math.min(avantMs, maintenant) : 0);
-  return { ok: true, etatVersion: ETAT_VERSION_COURANTE, user: s.user, uiPrefsCompte, serveurAt: maintenant, progressionAt, progressionAppareil: notee.appareil, textes: textesPourMoteurLocalV1(coord, langue), joueurs: { entete: entete ? entete.row_json : "[]", index, ligne: ligne.row_json }, feuilles, profils };
+  return { ok: true, etatVersion: ETAT_VERSION_COURANTE, user: s.user, uiPrefsCompte, serveurAt: maintenant, progressionAt, progressionAppareil: notee.appareil, progressionAvant, textes: textesPourMoteurLocalV1(coord, langue), joueurs: { entete: entete ? entete.row_json : "[]", index, ligne: ligne.row_json }, feuilles, profils };
 }
 
 /* Records retirés par l'administrateur (table idle_records_retires) : un envoi qui porte encore EXACTEMENT la valeur retirée la voit remise à zéro (l'appareil la garde jusqu'à son prochain démarrage). */

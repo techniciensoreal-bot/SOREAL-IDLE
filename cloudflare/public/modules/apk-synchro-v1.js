@@ -4,7 +4,7 @@
  * Seulement dans l'application, une fois le compte relié (apk-connexion-v1.js), et jamais pendant une restauration en attente :
  *  1. au démarrage, EN LIGNE : export du vrai serveur (/api/v1/local/export?appareil=…, SANS « lecture=1 » : il revendique la partie, le PC reçoit « Partie reprise sur un autre appareil » à son prochain envoi, et le serveur
  *     garde sa copie de sécurité) ;
- *  2. décision (trancher / decider) : la partie la plus RÉCENTE gagne, SANS question (Norman, 2026-11-03 : « il faudrait un moyen de ne pas avoir à choisir et de toujours avoir la plus récente »). Les dates comparées sont celles de la dernière PROGRESSION :
+ *  2. décision (trancher / decider) : la partie la plus AVANCÉE gagne (2026-12-07), SANS question (Norman, 2026-11-03 : « il faudrait un moyen de ne pas avoir à choisir et de toujours avoir la plus récente »). Les dates comparées sont celles de la dernière PROGRESSION :
  *     serveur = exp.progressionAt (instant du dernier envoi accepté d'un appareil, src/idle-local-sync-v1.js) ; téléphone = idle_apk_activite_v1 (dernière activité du moteur local, écrite par noterActivite). Jamais « Dernière synchro » (colonne 16) :
  *     le serveur la remet à « maintenant » à chaque export et le moteur local à chaque démarrage, d'où deux dates identiques (cause du bug). Dates absentes ou à moins de 2 s : départage par la progression (renaissances, boss vaincus, temps de jeu) ; égalité : rien à choisir.
  *     L'AUTRE partie n'est jamais perdue : celle du téléphone part au serveur en sauvegarde « appareil-ecrase » (30 jours) et reste sur le téléphone ; celle du serveur est copiée par le serveur (« avant-choix-appareil », 30 jours) avant d'être remplacée.
@@ -45,35 +45,37 @@ function enMs(v){var n=Number(v);return(isFinite(n)&&String(v).trim()!=='')?n:Da
 function chercherTemps(o,p){if(!o||typeof o!=='object'||p>5)return 0;if(typeof o.playSeconds==='number')return o.playSeconds;for(var k in o){if(Object.prototype.hasOwnProperty.call(o,k)){var v=chercherTemps(o[k],p+1);if(v>0)return v;}}return 0;}
 function tempsDeJeu(cells){try{var v=cells&&cells[COL_STATS];return chercherTemps(typeof v==='string'?JSON.parse(v):v,0)||0;}catch(_e){return 0;}}
 function comparer(a,b){var x=progression(a),y=progression(b);for(var i=0;i<x.length;i++){if(x[i]>y[i])return 1;if(x[i]<y[i])return -1;}return 0;}
-function comparerComplet(a,b){var c=comparer(a,b);if(c!==0)return c;var x=tempsDeJeu(a),y=tempsDeJeu(b);return x>y?1:(x<y?-1:0);}
+function comparerChiffres(x,y){for(var i=0;i<3;i++){if(x[i]>y[i])return 1;if(x[i]<y[i])return -1;}return 0;}
 
 /*
  * Qui gagne, sans question : { qui:'local'|'serveur', raison, different, forcer }. Fonction pure.
  * infos = { locAt, srvAt } : instants (ms) de la dernière progression de chaque côté, NaN/0 si inconnus.
- * 1. une partie vide cède à l'autre ; 2. dates connues et distinctes (plus de 2 s) : la plus récente ; 3. sinon la progression (renaissances, boss vaincus, temps de jeu) ; 4. sinon identiques : celle du téléphone (rien à choisir).
+ * 1. une partie vide cède à l'autre ; 2. la plus AVANCÉE (renaissances, puis boss vaincus, puis temps de jeu ; Norman, 2026-12-07) ; 3. les trois égaux : la plus récente (dates connues, plus de 2 s d'écart) ; 4. sinon identiques : celle du téléphone.
+ * infos.srvChiffres = [renaissances, boss, temps] du serveur AVANT l'export (qui ajoute le temps hors ligne).
  * different = les deux n'ont pas la même progression (renaissances ou boss) : c'est alors seulement que le joueur est prévenu.
  * forcer = la partie du téléphone doit REMPLACER celle du serveur même si la date reçue par le serveur est plus ancienne (copie de sécurité côté serveur).
  */
 function trancher(locale,serveur,infos,base){
   infos=infos||{};
-  var pl=progression(locale),ps=progression(serveur);
+  var avant=Array.isArray(infos.srvChiffres)?infos.srvChiffres:null;
+  var pl=progression(locale),ps=avant?[Number(avant[0])||0,Number(avant[1])||0]:progression(serveur);
   var vide=function(p){return p[0]===0&&p[1]===0;};
-  var different=comparer(locale,serveur)!==0;
+  var different=pl[0]!==ps[0]||pl[1]!==ps[1];
   if(vide(ps)&&!vide(pl))return {qui:'local',raison:'serveur-vide',different:true,forcer:true};
   if(vide(pl)&&!vide(ps))return {qui:'serveur',raison:'locale-vide',different:true,forcer:false};
+  var c=comparerChiffres([pl[0],pl[1],tempsDeJeu(locale)],[ps[0],ps[1],avant?Number(avant[2])||0:tempsDeJeu(serveur)]);
+  if(c>0)return {qui:'local',raison:'progression',different:different,forcer:!(base&&String(base.srv)===String(serveur[COL_SYNCHRO]))};
+  if(c<0)return {qui:'serveur',raison:'progression',different:different,forcer:false};
   var locAt=Number(infos.locAt),srvAt=Number(infos.srvAt);
   if(locAt>0&&srvAt>0&&Math.abs(locAt-srvAt)>TOLERANCE_DATE_MS){
     return locAt>srvAt?{qui:'local',raison:'date',different:different,forcer:true}:{qui:'serveur',raison:'date',different:different,forcer:false};
   }
   /* Sans dates fiables : le serveur n'a pas bougé depuis la dernière synchro connue, la partie du téléphone est la suite. */
   if(!(locAt>0&&srvAt>0)&&base&&String(base.srv)===String(serveur[COL_SYNCHRO]))return {qui:'local',raison:'serveur-inchange',different:different,forcer:false};
-  var c=comparerComplet(locale,serveur);
-  if(c>0)return {qui:'local',raison:'progression',different:different,forcer:true};
-  if(c<0)return {qui:'serveur',raison:'progression',different:different,forcer:false};
   return {qui:'local',raison:'identique',different:false,forcer:false};
 }
 /* Signature d'une partie du serveur (dernière progression acceptée, renaissances, boss vaincus, temps de jeu) : égale d'un lancement à l'autre tant que personne n'a joué ailleurs. */
-function signatureServeur(exp,serveur){return String(Number(exp&&exp.progressionAt)||0)+'|'+progression(serveur).join(',')+'|'+Math.round(tempsDeJeu(serveur));}
+function signatureServeur(exp,serveur){var a=exp&&Array.isArray(exp.progressionAvant)?exp.progressionAvant:null;return String(Number(exp&&exp.progressionAt)||0)+'|'+progression(serveur).join(',')+'|'+Math.round(a?Number(a[2])||0:tempsDeJeu(serveur));}
 function decider(locale,serveur,base,infos){return trancher(locale,serveur,infos,base).qui;}
 
 /* Dernière activité du moteur local : jamais « Dernière synchro » lue à l'ouverture (le moteur la remet à « maintenant » à chaque démarrage). */
@@ -104,7 +106,7 @@ function message(texte){
     setTimeout(function(){try{if(d.parentNode)d.parentNode.removeChild(d);}catch(_e){}},3500);
   }catch(_e){}
 }
-function texteRetenue(qui){return qui==='serveur'?'Partie la plus récente chargée (serveur)':'Partie la plus récente chargée (locale)';}
+function texteRetenue(qui){return qui==='serveur'?'Partie la plus avancée chargée (serveur)':'Partie la plus avancée chargée (locale)';}
 
 function appeler(chemin,options){
   var jeton=jetonValide();
@@ -224,7 +226,7 @@ function synchroniser(){
   return lireLesDeux().then(function(r){
     if(typeof r==='string'){if(r==='hors-ligne')etat.horsLigne=true;return r;}
     etat.horsLigne=false;
-    var t=trancher(r.locale,r.serveur,{locAt:locAt,srvAt:Number(r.exp.progressionAt)||0},json(CLE_BASE));
+    var t=trancher(r.locale,r.serveur,{locAt:locAt,srvAt:Number(r.exp.progressionAt)||0,srvChiffres:r.exp.progressionAvant},json(CLE_BASE));
     /* Norman (2026-11-04) : « le jeu se recharge en boucle au démarrage en disant qu'il a chargé la partie du serveur ». Une partie du serveur déjà chargée (même signature) n'est JAMAIS rechargée : le téléphone a déjà cette partie (et peut-être plus), la décision par la progression pouvait sinon donner « serveur » à chaque lancement. */
     if(t.qui==='serveur'&&lire(CLE_ADOPTE)===signatureServeur(r.exp,r.serveur))t={qui:'local',raison:'deja-adoptee',different:false,forcer:false};
     if(t.qui==='serveur')return adopterServeur(r.exp,r.serveur,r.locale).then(function(res){if(res!=='serveur-charge')etat.adoption=false;return res;});

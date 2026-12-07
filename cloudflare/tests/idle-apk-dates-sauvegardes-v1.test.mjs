@@ -77,7 +77,7 @@ assert.ok(!/function choisir\(/.test(code) && !/Prendre la partie du compte|Gard
 assert.ok(/progressionAt/.test(code) && /activiteLocale\(\)/.test(code), "dates réelles : progressionAt (serveur) et activité du moteur local (téléphone)");
 assert.ok(client.indexOf("var locAt=activiteLocale()") < client.indexOf("etat.activiteLue=true"), "l'activité précédente est lue AVANT d'être réécrite");
 const dico = JSON.parse(fs.readFileSync(new URL("../public/modules/traduction-anglais-dict-v1.json", import.meta.url), "utf8"));
-for (const k of ["Partie la plus récente chargée (serveur)", "Partie la plus récente chargée (locale)", "☁️ Prendre la partie du serveur", "📱 Garder la partie de ce téléphone"]) assert.ok(dico[k], "traduction anglaise : " + k);
+for (const k of ["Partie la plus avancée chargée (serveur)", "Partie la plus avancée chargée (locale)", "☁️ Prendre la partie du serveur", "📱 Garder la partie de ce téléphone"]) assert.ok(dico[k], "traduction anglaise : " + k);
 const reglages = fs.readFileSync(new URL("../public/modules/ui-reglages-v1.js", import.meta.url), "utf8");
 assert.ok(/htmlForcerPartieApkIdleV1_\(\)\+/.test(reglages) && /S\.forcer\(qui\)/.test(reglages), "Réglages > Ma partie : boutons de secours pour forcer l'autre sauvegarde");
 

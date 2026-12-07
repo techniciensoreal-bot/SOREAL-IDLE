@@ -4,7 +4,7 @@
  * Déroulement (main.js orchestre, ce module fait le travail) :
  *  1. Le joueur clique « Relier mon compte Google » : l'application écoute sur 127.0.0.1 (port libre, code secret « etat ») et ouvre la page du jeu dans le NAVIGATEUR du PC (Google refuse la connexion dans une fenêtre intégrée) ;
  *     la page (standalone-bridge.js, ?liaison=<port>&etat=<code>) connecte le joueur avec Google puis renvoie le navigateur vers l'application avec le jeton de session du serveur. Rien n'est lancé côté web : aucune partie n'est prise à un autre appareil.
- *  2. RÉCONCILIATION : la partie de cet ordinateur et celle du serveur sont comparées ; la PLUS AVANCÉE est gardée (renaissances, puis boss vaincus), l'autre est mise de côté dans un fichier (même format que « Exporter ma partie »), jamais détruite ;
+ *  2. RÉCONCILIATION : la partie de cet ordinateur et celle du serveur sont comparées ; la PLUS AVANCÉE est gardée (renaissances, puis boss vaincus, puis temps de jeu), l'autre est mise de côté dans un fichier (même format que « Exporter ma partie »), jamais détruite ;
  *     le serveur garde en plus sa copie « avant-import ».
  *  3. Ensuite l'application est « reliée » : les appels du jeu (/api/v1/call, /api/v1/local/*) sont transmis au serveur avec le jeton du compte, comme dans la version web ; le moteur reste local ; sans internet, le jeu continue
  *     (dernier export gardé) et la partie repart au retour du réseau. Le jeton est gardé chiffré (Windows) dans le dossier de données de l'application.
@@ -20,11 +20,15 @@ const COL_DERNIERE_SYNCHRO = 15, COL_BOSS_VAINCUS = 14, COL_RENAISSANCES = 24;
 const JETON_RE = /^ils_[0-9a-f]{20,200}$/;
 
 /* ---------- comparaison : 1 = la partie de cet ordinateur est strictement plus avancée, -1 = celle du serveur, 0 = égalité (le serveur est alors gardé : rien n'est écrasé) ---------- */
-export function progression(cells) {
-  return [Number(cells && cells[COL_RENAISSANCES]) || 0, Number(cells && cells[COL_BOSS_VAINCUS]) || 0];
+function tempsDeJeu(cells) {
+  try { return Number(JSON.parse(cells[37]).metaNgu.records.playSeconds) || 0; } catch (_e) { return 0; }
 }
-export function comparer(locale, serveur) {
-  const a = progression(locale), b = progression(serveur);
+export function progression(cells) {
+  return [Number(cells && cells[COL_RENAISSANCES]) || 0, Number(cells && cells[COL_BOSS_VAINCUS]) || 0, tempsDeJeu(cells)];
+}
+/* avant = [renaissances, boss, temps] du serveur avant son export (qui ajoute le temps hors ligne). */
+export function comparer(locale, serveur, avant) {
+  const a = progression(locale), b = Array.isArray(avant) ? avant : progression(serveur);
   for (let i = 0; i < a.length; i += 1) { if (a[i] > b[i]) return 1; if (a[i] < b[i]) return -1; }
   return 0;
 }
@@ -100,7 +104,7 @@ export async function reconcilier({ urlBase = URL_PRODUCTION, jeton, appareil, l
   const pseudoServeur = String((exp.donnees.profils && exp.donnees.profils[0] && exp.donnees.profils[0].pseudo) || "");
   const fichiers = [];
 
-  if (comparer(locale.cells, serveur) > 0) {
+  if (comparer(locale.cells, serveur, exp.donnees.progressionAvant) > 0) {
     /* La partie de cet ordinateur est plus avancée : celle du serveur est mise de côté (fichier) AVANT d'être remplacée (le serveur garde aussi sa copie « avant-import »). */
     signaler({ etape: "envoi" });
     fichiers.push(mettreDeCote(dossierMiseDeCote, "partie-du-serveur", serveur, serveur[1], maintenant));

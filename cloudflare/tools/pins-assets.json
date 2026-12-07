@@ -60,8 +60,8 @@
   "sha": "758af048e86a92e7ab1fa936cca2e11154d9de18"
  },
  "/modules/apk-synchro-v1.js": {
-  "pin": 7,
-  "sha": "0ba1339c88cf821da3a50a09fd54f30481742aef"
+  "pin": 9,
+  "sha": "36b1766a5bdbcb59562d5246e5c7956c868b669d"
  },
  "/modules/apparition-boss-v1.js": {
   "pin": 21,
@@ -620,8 +620,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 408,
-  "sha": "abf19d449d2ea612b8f22444df6d799e283a98ed"
+  "pin": 409,
+  "sha": "b48ff275d63f3aac8497072b0b96d2d12f4bcf74"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -740,12 +740,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 518,
-  "sha": "5e31b150cb1f119146f4271f74a08d494ff6327e"
+  "pin": 520,
+  "sha": "1870f18931db5a32134eabeaf1049a37e4e24119"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1167,
-  "sha": "5a0ae9a11ae3637231ede901f03b85edd0e8992a"
+  "pin": 1169,
+  "sha": "0549ce01bcff1f43f66afc04693bff4072544d0a"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 2,
@@ -860,12 +860,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1236,
-  "sha": "2cf6cc5d238a1487d1b31cd4697dbc8f74def9e0"
+  "pin": 1239,
+  "sha": "5b3a6316776f40e81a904c75b7627634f5647bb4"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1056,
-  "sha": "3ced9bf5a4c5af4d771f7437ff6d3aae2e996a28"
+  "pin": 1059,
+  "sha": "a7c6ccc321f75a3a658c8d90fa23f73128a79a57"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,

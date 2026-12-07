@@ -2,87 +2,66 @@ import assert from "node:assert/strict";
 import { monde, ligne, tick, attendre } from "./helpers/monde-local.mjs";
 
 /*
- * Norman (2026-12-03) : un collègue jouant sur PC puis sur téléphone a perdu sa progression. Le PC resté ouvert enregistrait en se fermant une copie datée de « maintenant » qui passait pour la plus récente et écrasait la partie
- * du téléphone. Désormais la copie dit de quelle partie du serveur elle descend : si un AUTRE appareil a écrit depuis, elle ne gagne plus à la date ; s'il lui reste des actions jamais envoyées, le joueur choisit.
+ * Norman (2026-12-07) : « J'ai constamment cette fenêtre quand je me reconnecte. Mais il est très simple de faire un choix. » Plus aucune question : la partie qui a le plus de renaissances gagne ; à égalité, le plus de boss vaincus ; à égalité,
+ * le plus de temps de jeu. La partie non retenue n'est jamais détruite ; une restauration de l'administrateur n'est pas défaite.
  */
 const CLE = "etat:2:n@x";
-const copie = (n, extra) => Object.assign({ cells: ligne(n, 9000), flux: [], gains: [], at: 9000 }, extra);
-const serveur = (n) => ligne(n, 5000);
+/* ligne(n) marque la partie (colonne 11) ; renaissances = colonne 25, boss = colonne 15, temps = records.playSeconds. */
+function partie(n, instant, ren, boss, temps) {
+  const l = ligne(n, instant);
+  l[24] = ren; l[14] = boss; l[37] = JSON.stringify({ metaNgu: { records: { playSeconds: temps } } });
+  return l;
+}
+const copie = (chiffres, extra) => Object.assign({ cells: partie(9, 9000, ...chiffres), flux: [], gains: [], at: 9000, base: 1000, appareil: "pc", actions: true }, extra);
+const serveur = (chiffres) => partie(30, 5000, ...chiffres);
 const AILLEURS = { progressionAt: 4000, progressionAppareil: "telephone" };
 
-/* Faux écran : on garde les éléments créés pour cliquer le bon bouton. */
-function ecran(w) {
-  const boutons = [];
-  let ouvert = 0;
-  w.document.createElement = () => {
-    const e = { style: {}, enfants: [], attributs: {}, setAttribute(k, v) { this.attributs[k] = v; }, appendChild(c) { this.enfants.push(c); return c; }, addEventListener(_t, f) { this.clic = f; boutons.push(this); }, remove() {} };
-    return e;
-  };
-  w.document.body.appendChild = (e) => { if (e.id === "sorealIdleChoixSauvegardeV1") ouvert += 1; return e; };
-  return { boutons, ouvert: () => ouvert, cliquer: (qui) => boutons.find((b) => b.attributs["data-choix"] === qui).clic() };
-}
 async function demarrer(options, exportEnPlus) {
   const w = monde(options);
   Object.assign(w.exp, exportEnPlus);
-  const e = ecran(w);
-  const appel = w.ML.appeler("obtenirEtatSorealIdle", [], undefined, "fr", "jeton");
-  await attendre(120);
-  return { w, e, appel };
+  let fenetres = 0;
+  w.document.body.appendChild = (e) => { if (e && e.id === "sorealIdleChoixSauvegardeV1") fenetres += 1; return e; };
+  await w.ML.appeler("obtenirEtatSorealIdle", [], undefined, "fr", "jeton");
+  await tick();
+  assert.equal(fenetres, 0, "aucune fenêtre de choix");
+  return w;
 }
 
-/* 1. PC resté ouvert, rien d'inédit : le téléphone a joué depuis, sa partie est gardée, sans question. */
-{
-  const { w, e, appel } = await demarrer({ ligneServeur: serveur(30), idb: copie(9, { base: 1000, appareil: "pc", actions: false }) }, AILLEURS);
-  await appel;
-  assert.equal(e.ouvert(), 0, "aucune question");
-  assert.equal(w.etat.n, 30, "la partie du serveur (téléphone) est chargée, la vieille copie datée de maintenant ne l'écrase plus");
-  assert.equal(w.store.get(CLE + ":ecartee")?.cells[10], 9, "la copie est mise de côté, pas détruite");
+/* 1 à 3 : dans chaque sens, chacun des trois critères décide, dans cet ordre. */
+for (const [nom, mien, sien] of [
+  ["renaissances", [446, 10, 100], [445, 149, 999999]],
+  ["boss vaincus à renaissances égales", [445, 145, 100], [445, 140, 999999]],
+  ["temps de jeu à renaissances et boss égaux", [445, 145, 6000000], [445, 145, 5000000]]
+]) {
+  const w = await demarrer({ ligneServeur: serveur(sien), idb: copie(mien) }, AILLEURS);
+  assert.equal(w.etat.n, 9, nom + " : la partie de l'appareil, plus avancée, est chargée");
+  assert.equal(w.pushes.at(-1)?.choixAppareil, true, nom + " : elle remplace celle du serveur");
+  const w2 = await demarrer({ ligneServeur: serveur(mien), idb: copie(sien) }, AILLEURS);
+  assert.equal(w2.etat.n, 30, nom + " : la partie du serveur, plus avancée, est chargée");
+  assert.equal(w2.pushes[0]?.sauvegardeSeule, true, nom + " : l'autre est gardée sur le serveur");
+  assert.equal(w2.store.get(CLE + ":ecartee")?.cells[10], 9, nom + " : et sur l'appareil");
 }
-/* 2. Les deux ont joué : le joueur choisit ; rien ne démarre avant. « Serveur » : la partie de l'appareil part en sauvegarde seule. */
+/* 4. Le temps hors ligne ajouté par l'export ne fait pas gagner le serveur : la comparaison porte sur sa ligne d'avant. */
 {
-  const { w, e, appel } = await demarrer({ ligneServeur: serveur(30), idb: copie(9, { base: 1000, appareil: "pc", actions: true }) }, AILLEURS);
-  assert.equal(e.ouvert(), 1, "les deux parties sont proposées");
-  assert.equal(w.worker, undefined, "le jeu attend le choix");
-  e.cliquer("serveur");
-  await appel; await tick();
-  assert.equal(w.etat.n, 30);
-  assert.equal(w.pushes[0]?.sauvegardeSeule, true, "l'autre partie est gardée sur le serveur");
-  assert.equal(w.pushes[0]?.cells[10], 9);
-  assert.equal(w.store.get(CLE + ":ecartee")?.cells[10], 9);
+  const w = await demarrer({ ligneServeur: serveur([445, 145, 9000]), idb: copie([445, 145, 5000]) }, { progressionAt: 1000, progressionAppareil: "pc", progressionAvant: [445, 145, 4000] });
+  assert.equal(w.etat.n, 9, "les dernières actions de l'appareil ne sont pas perdues");
 }
-/* 3. « Cet appareil » : sa partie remplace celle du serveur, avec le drapeau de choix. */
+/* 5. Copie sans actions mais plus avancée : reprise aussi (jamais une partie plus ancienne). */
 {
-  const { w, e, appel } = await demarrer({ ligneServeur: serveur(30), idb: copie(9, { base: 1000, appareil: "pc", actions: true }) }, AILLEURS);
-  e.cliquer("appareil");
-  await appel; await tick();
+  const w = await demarrer({ ligneServeur: serveur([445, 140, 100]), idb: copie([445, 145, 100], { actions: false }) }, AILLEURS);
   assert.equal(w.etat.n, 9);
-  assert.equal(w.pushes.at(-1)?.choixAppareil, true, "le serveur sait que le joueur a choisi");
-}
-/* 4. Personne d'autre n'a écrit (page fermée avant l'envoi) : la copie est reprise sans question, comme avant. */
-{
-  const { w, e, appel } = await demarrer({ ligneServeur: serveur(9), idb: copie(12, { base: 1000, appareil: "pc", actions: true }) }, { progressionAt: 1000, progressionAppareil: "pc-avant" });
-  await appel;
-  assert.equal(e.ouvert(), 0);
-  assert.equal(w.etat.n, 12);
-}
-/* 5. Réponse d'envoi perdue (le serveur a bien écrit la partie de CET onglet) : pas de question. */
-{
-  const { w, e, appel } = await demarrer({ ligneServeur: serveur(9), idb: copie(12, { base: 1000, appareil: "pc", actions: true }) }, { progressionAt: 3000, progressionAppareil: "pc" });
-  await appel;
-  assert.equal(e.ouvert(), 0);
-  assert.equal(w.etat.n, 12);
 }
 /* 6. Après une restauration par l'administrateur, la copie ne la défait pas. */
 {
-  const { w, e, appel } = await demarrer({ ligneServeur: serveur(30), idb: copie(9, { base: 1000, appareil: "pc", actions: true }) }, { progressionAt: 4000, progressionAppareil: "__restauration__" });
-  await appel;
-  assert.equal(e.ouvert(), 0);
+  const w = await demarrer({ ligneServeur: serveur([400, 1, 1]), idb: copie([445, 145, 100]) }, { progressionAt: 4000, progressionAppareil: "__restauration__" });
   assert.equal(w.etat.n, 30);
 }
 /* 7. La copie écrite sur l'appareil dit d'où elle vient, et si des actions restent à envoyer. */
 {
-  const { w, appel } = await demarrer({ ligneServeur: serveur(3) }, AILLEURS);
-  await appel;
+  const w = monde({ ligneServeur: ligne(3, 5000) });
+  Object.assign(w.exp, AILLEURS);
+  await w.ML.appeler("obtenirEtatSorealIdle", [], undefined, "fr", "jeton");
+  await attendre(120);
   w.push = async () => ({ ok: false });
   await w.action(); await w.ML.envoyerMaintenant();
   w.evenement("pagehide"); await tick();

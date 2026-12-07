@@ -53,7 +53,7 @@ const exportSrv = (cells) => ({ ok: true, serveurAt: 5000, joueurs: { ligne: JSO
   const m = monde({ apk: false, stock: { idle_apk_compte_v1: "{}", idle_apk_jeton_v1: JETON } });
   assert.equal(m.S.etat().pret, false); assert.equal(SERVEUR.appels.length, 0, "navigateur ordinaire : aucun appel");
 }
-{ // décision (fonction pure) : plus aucune question, la plus récente gagne
+{ // décision (fonction pure) : plus aucune question, la plus avancée gagne
   const m = monde(); const d = m.S.decider; const t = m.S.trancher;
   const base = { srv: "S1", loc: "L1" };
   assert.equal(d(ligne(0, 5, "L2"), ligne(0, 5, "S1"), base), "local", "sans dates : serveur inchangé depuis la base, la partie du téléphone est la suite");
@@ -66,9 +66,10 @@ const exportSrv = (cells) => ({ ok: true, serveurAt: 5000, joueurs: { ligne: JSO
   assert.equal(d(ligne(0, 7, "L2"), ligne(0, 0, "S2"), null), "local", "compte vide : celle du téléphone");
   // DATES (cause du bug : « Dernière synchro » valait « maintenant » des deux côtés) : la dernière progression réelle décide
   const MIN = 60000, T0 = Date.UTC(2026, 10, 3, 12, 0, 0);
-  assert.equal(t(ligne(0, 9, "x"), ligne(0, 20, "x"), { locAt: T0 + 30 * MIN, srvAt: T0 }, base).qui, "local", "téléphone joué plus tard : il gagne, même avec moins de boss (la date décide)");
-  assert.equal(t(ligne(0, 20, "x"), ligne(0, 9, "x"), { locAt: T0, srvAt: T0 + 30 * MIN }, base).qui, "serveur", "serveur progressé plus tard : il gagne, même avec moins de boss chez lui");
-  assert.equal(t(ligne(0, 9, "x"), ligne(0, 20, "x"), { locAt: T0 + 30 * MIN, srvAt: T0 }, base).forcer, true, "le téléphone plus récent REMPLACE le serveur (copie de sécurité côté serveur)");
+  assert.equal(t(ligne(0, 9, "x"), ligne(0, 20, "x"), { locAt: T0 + 30 * MIN, srvAt: T0 }, base).qui, "serveur", "téléphone joué plus tard mais moins de boss : la progression décide, pas la date");
+  assert.equal(t(ligne(0, 20, "x"), ligne(0, 9, "x"), { locAt: T0, srvAt: T0 + 30 * MIN }, base).qui, "local", "serveur écrit plus tard mais moins de boss : la progression décide");
+  assert.equal(t(ligne(0, 20, "x"), ligne(0, 9, "x"), { locAt: T0, srvAt: T0 + 30 * MIN }, base).forcer, true, "le téléphone plus avancé REMPLACE le serveur (copie de sécurité côté serveur)");
+  assert.equal(t(ligne(1, 2, "x"), ligne(0, 90, "x"), { locAt: T0, srvAt: T0 + 30 * MIN }, base).qui, "local", "une renaissance de plus l'emporte sur les boss et la date");
   assert.equal(t(ligne(0, 9, "x"), ligne(0, 20, "x"), { locAt: T0, srvAt: T0 + 1000 }, null).qui, "serveur", "dates à moins de 2 s : égalité, départage par la progression");
   assert.equal(t(ligne(0, 20, "x"), ligne(0, 9, "x"), { locAt: T0 + 1500, srvAt: T0 }, null).qui, "local", "dates à moins de 2 s : la plus avancée");
   assert.equal(t(ligne(0, 9, "x"), ligne(0, 20, "x"), { locAt: 0, srvAt: T0 }, null).qui, "serveur", "date locale absente : la progression décide, jamais l'heure d'ouverture");
@@ -120,22 +121,22 @@ const exportSrv = (cells) => ({ ok: true, serveurAt: 5000, joueurs: { ligne: JSO
   const MIN = 60000, T0 = Date.UTC(2026, 10, 3, 12, 0, 0);
   const activite = (t) => JSON.stringify({ t });
   const exportAvec = (cells, progressionAt) => ({ ok: true, serveurAt: T0 + 90 * MIN, progressionAt, joueurs: { ligne: JSON.stringify(cells) } });
-  // (a) le téléphone a joué APRÈS le serveur : il part, REMPLACE le serveur, message discret ; « Dernière synchro » identique des deux côtés
+  // (a) le téléphone est plus avancé (le serveur, écrit plus tard, a moins de boss) : il part, REMPLACE le serveur, message discret ; « Dernière synchro » identique des deux côtés
   SERVEUR.appels = []; SERVEUR.reseau = true; SERVEUR.pushReponse = { ok: true, ecrit: true };
-  SERVEUR.export = exportAvec(ligne(2, 40, "2026-11-03T13:30:00.000Z", "Redrum"), T0);
+  SERVEUR.export = exportAvec(ligne(1, 8, "2026-11-03T13:30:00.000Z", "Redrum"), T0 + 80 * 60000);
   let stock = { idle_apk_jeton_v1: JETON, idle_apk_activite_v1: activite(T0 + 60 * MIN), idle_apk_base_serveur_v1: JSON.stringify({ srv: "S1", loc: "L1" }) };
   let m = monde({ stock }); m.S.etat().moteur = moteurFaux(ligne(1, 12, "2026-11-03T13:30:00.000Z"));
-  assert.equal(await m.S.synchroniser(), "local", "plus récent = le téléphone, sans question");
+  assert.equal(await m.S.synchroniser(), "local", "plus avancé = le téléphone, sans question");
   assert.equal(m.fen.document.getElementById("sorealIdleApkChoixV1"), null, "aucun écran de choix");
   let envois = SERVEUR.appels.filter((a) => /push/.test(a.url));
   assert.equal(envois.length, 1); assert.equal(envois[0].corps.choixAppareil, true); assert.equal(envois[0].corps.cells[24], 1, "la partie du TÉLÉPHONE part");
   assert.equal(m.S.etat().moteur.charges.length, 0, "rien n'est chargé : le serveur n'a pas été retenu");
-  assert.match((m.body.enfants || []).find((e) => e.id === "sorealIdleApkMessageV1").textContent, /Partie la plus récente chargée \(locale\)/, "message discret : locale");
-  // (b) le serveur a progressé APRÈS le téléphone : il est chargé, celle du téléphone est mise de côté (serveur + téléphone), message au rechargement
+  assert.match((m.body.enfants || []).find((e) => e.id === "sorealIdleApkMessageV1").textContent, /Partie la plus avancée chargée \(locale\)/, "message discret : locale");
+  // (b) le serveur est plus avancé : il est chargé, celle du téléphone est mise de côté (serveur + téléphone), message au rechargement
   SERVEUR.appels = []; SERVEUR.export = exportAvec(ligne(2, 40, "2026-11-03T13:30:00.000Z", "Redrum"), T0 + 80 * MIN);
   stock = { idle_apk_jeton_v1: JETON, idle_apk_activite_v1: activite(T0 + 60 * MIN), idle_apk_base_serveur_v1: JSON.stringify({ srv: "S1", loc: "L1" }) };
   m = monde({ stock }); m.S.etat().moteur = moteurFaux(ligne(1, 12, "2026-11-03T13:30:00.000Z"));
-  assert.equal(await m.S.synchroniser(), "serveur-charge", "plus récent = le serveur, sans question");
+  assert.equal(await m.S.synchroniser(), "serveur-charge", "plus avancé = le serveur, sans question");
   envois = SERVEUR.appels.filter((a) => /push/.test(a.url));
   assert.equal(envois.length, 1); assert.equal(envois[0].corps.sauvegardeSeule, true); assert.equal(envois[0].corps.cells[24], 1, "la partie du TÉLÉPHONE est sauvegardée (30 jours) avant d'être remplacée");
   assert.equal(m.S.etat().moteur.charges[0].cells[24], 2, "celle du serveur est chargée");

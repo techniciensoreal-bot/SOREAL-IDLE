@@ -4,7 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "La carte « Es-tu assez costaud ? » compare aussi la régénération pour l’Auto-kill, au lieu d’annoncer « Prêt » sans elle.",
-    "Dans la barre des menus, l’icône de ce menu s’illumine maintenant quand une barbe pousse, même sans rien y placer."
+    "Plus de fenêtre « Deux parties différentes » à la connexion : la partie la plus avancée est reprise toute seule.",
+    "La partie gardée est celle qui a le plus progressé ; à progression égale, celle qui a le plus de temps de jeu."
   ] };
 })();

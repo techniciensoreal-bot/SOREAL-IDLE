@@ -20,10 +20,21 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'8.1',
+    courante:'8.2',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'8.2',
+        nom:'La bonne partie',
+        date:'2026-12-07',
+        groupes:[
+          {menu:'general', titre:'Général', points:[
+            'Plus de fenêtre « Deux parties différentes » à la connexion : la partie la plus avancée est reprise toute seule.',
+            'La partie gardée est celle qui a le plus progressé ; à progression égale, celle qui a le plus de temps de jeu.'
+          ]}
+        ]
+      },
       {
         version:'8.1',
         nom:'Sang et fenêtres',
