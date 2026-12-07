@@ -708,6 +708,7 @@ export function applyRebirthResetV56_(state,context,t,options={}) {
   state.challenge.hundredLevelsGained=0;
   /* Gros trolls : « until rebirth » -> les drapeaux tombent à chaque Rebirth (le chrono des trolls continue). */
   if(state.challenge.troll)state.challenge.troll.flags=createTrollStateV1().flags;
+  delete state.challenge.trollDiviseur;
   /* Sellout Shop : les potions beta sont perdues au Rebirth (wiki). */
   if (state.selloutEffects) state.selloutEffects.beta = {};
 
@@ -932,7 +933,7 @@ export function applyRebirthResetV56_(state,context,t,options={}) {
   const challengeAfter=options.challengeId!==undefined
     ?String(options.challengeId||"")
     :challengeBefore;
-  delete state.challenge.blindQuitAt;   /* abandon différé du Blind annulé par un nouveau Rebirth */
+  if(options.challengeId!==undefined)delete state.challenge.blindQuitAt;   /* lu dans le jeu (quitChallenge / delayedBlindQuit) : une Renaissance n'annule pas l'abandon différé du Blind */
   state.challenge.active=challengeAfter;
   state.challenge.startedAt=options.challengeId!==undefined
     ?(challengeAfter?t:0)
@@ -1313,6 +1314,8 @@ function difficultyAction(state, payload, context, t) {
   const requested = ["normal", "difficile", "extreme"].includes(payload.value) ? payload.value : null;
   if (!requested) throw new Error("DIFFICULTE_INVALIDE");
   if (requested === state.difficulty) throw new Error("DIFFICULTE_DEJA_ACTIVE");
+  /* Lu dans le jeu (Rebirth::setNormalNextRebirth, setEvil..., setSadistic...) : aucun changement de difficulté pendant un défi. */
+  if (state.challenge?.active) throw new Error("DEFI_DIFFICULTE_INTERDITE");
   if (requested !== "normal") {
     const req = idleNguDifficultyUnlockRequirementsV1(state, context);
     if (!req[requested].met) throw new Error("DIFFICULTE_VERROUILLEE");
@@ -1351,6 +1354,7 @@ export function rebirthIdleNguState(raw,context={},now=Date.now(),options={}) {
   if(runSeconds<minRebirthSecondsV1(state))throw new Error("REBIRTH_TROP_TOT");
   const requestedDifficulty=["normal","difficile","extreme"].includes(options.difficulty)?options.difficulty:state.difficulty;
   const changingDifficulty=requestedDifficulty!==state.difficulty;
+  if(changingDifficulty&&state.challenge?.active)throw new Error("DEFI_DIFFICULTE_INTERDITE");
   if(changingDifficulty&&requestedDifficulty!=="normal"){
     const req=idleNguDifficultyUnlockRequirementsV1(state,context);
     if(!req[requestedDifficulty].met)throw new Error("DIFFICULTE_VERROUILLEE");

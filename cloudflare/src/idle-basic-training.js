@@ -533,6 +533,16 @@ export function rebirthBasicTrainingStateV411(
   return after;
 }
 
+/* Défi Troll (Character::removeAllEnergy) : l'énergie placée dans l'Entraînement de base est prise aussi. Le moteur NGU compte les reprises ; chaque nouvelle reprise vide les placements ici. */
+export function repriseEnergieTrollBasicV1(stats){
+  if(!stats||!stats.metaNgu)return;
+  const n=int(stats.metaNgu.challenge&&stats.metaNgu.challenge.troll&&stats.metaNgu.challenge.troll.reprises,0);
+  if(n>int(stats.trollReprisesVues,0)&&stats.entrainementBase&&stats.entrainementBase.skills){
+    for(const skill of Object.values(stats.entrainementBase.skills))if(skill)skill.allocation=0;
+  }
+  if(n>0||stats.trollReprisesVues)stats.trollReprisesVues=n;
+}
+
 export function totalBasicTrainingAllocationV411(raw){
   const state=
     normalizeBasicTrainingStateV411(

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { normalizeIdleNguState } from "../src/idle-ngu-progression.js";
 import { nguFxV1, beardBonusMultiplier } from "../src/idle-ngu-bonus.js";
 import { wandoosCombatMultiplierV1 } from "../src/idle-ngu-etat.js";
-import { trollBossDividerV1, trollFlagsV1, trollNguOffV1 } from "../src/idle-ngu-systemes.js";
+import { diviserMultiplicateurBossTrollV1, trollBossDividerV1, trollFlagsV1, trollNguOffV1 } from "../src/idle-ngu-systemes.js";
 
 const T0 = 1_000_000_000_000;
 const s = normalizeIdleNguState({}, { bosses: 100 }, T0);
@@ -36,13 +36,19 @@ assert.ok(actif > 1, "Wandoos avec niveaux > 1 (" + actif + ")");
 assert.equal(wandoosCombatMultiplierV1(s), 1, "Wandoos éteint : x1");
 void avant;
 
-// diviseur de boss : 2 + complétions du Troll Challenge
-s.challenge.troll.flags.bossDivider = true;
+// diviseur de boss (divideBossMulti) : 2 + complétions NORMAL, même en Evil ; rien si le multiplicateur est trop petit
 for (const n of [0, 1, 6]) {
+  delete s.challenge.trollDiviseur;
+  s.difficulty = "difficile";
   s.challenge.completions = Object.assign({}, s.challenge.completions, { troll: n });
-  s.challenge.completionsTier = { normal: { troll: n }, difficile: {}, extreme: {} };
+  s.challenge.completionsTier = { normal: { troll: n }, difficile: { troll: 0 }, extreme: {} };
+  diviserMultiplicateurBossTrollV1(s, 40);
   assert.equal(trollBossDividerV1(s), 2 + n, "diviseur pour " + n + " complétion(s)");
 }
+delete s.challenge.trollDiviseur;
+diviserMultiplicateurBossTrollV1(s, 1);
+assert.equal(trollBossDividerV1(s), 1, "multiplicateur trop petit : rien n'est divisé");
+s.difficulty = "normal";
 
 // ne s'applique que pendant le défi
 s.challenge.active = "";

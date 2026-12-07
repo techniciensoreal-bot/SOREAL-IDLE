@@ -150,7 +150,7 @@
   },
   "entrainementAvance": {},
   "or": 43063184101900,
-  "energie": 13224868,
+  "energie": 14224868,
   "energieMax": 16724880,
   "magie": 3662161.44,
   "inventaire": {
@@ -171,7 +171,7 @@
   "systemes": {
    "achievements": "4eda027f31ff90e2",
    "dailySpin": "4f8a6f98b7595741",
-   "augmentations": "fb137388047351da",
+   "augmentations": "47b8b1d2788cde16",
    "timeMachine": "6ba44dde0a368394",
    "bloodMagic": "0fa73b9c64fdd01d",
    "wandoos": "f161ac2689deb7a9",
@@ -200,7 +200,7 @@
   },
   "augments": {
    "scissors": [
-    136,
+    0,
     0,
     0,
     0
@@ -243,8 +243,8 @@
    ]
   },
   "entrainementAvance": {},
-  "or": 44055466546900,
-  "energie": 13224868,
+  "or": 44055559696300,
+  "energie": 14224868,
   "energieMax": 16724880,
   "magie": 3683761.44,
   "inventaire": {
@@ -265,7 +265,7 @@
   "systemes": {
    "achievements": "4eda027f31ff90e2",
    "dailySpin": "4f8a6f98b7595741",
-   "augmentations": "a620d7b483d1293c",
+   "augmentations": "47b8b1d2788cde16",
    "timeMachine": "ba1e6f0a27210f1e",
    "bloodMagic": "ed010f34bcf5c36e",
    "wandoos": "f161ac2689deb7a9",
@@ -273,7 +273,7 @@
    "yggdrasil": "8b52f48635a7fc47",
    "moneyPit": "7ff5886ec0968f1a",
    "diggers": "b344b5012022661f",
-   "tower": "c443334a8075ef1c",
+   "tower": "c66f23a4901ae81f",
    "perks": "02b074d24928ea68",
    "challenges": "44136fa355b3678a",
    "titans": "23f01312dc00f38b",
@@ -294,7 +294,7 @@
   },
   "augments": {
    "scissors": [
-    156,
+    0,
     0,
     0,
     0
@@ -337,8 +337,8 @@
    ]
   },
   "entrainementAvance": {},
-  "or": 44331102106100,
-  "energie": 13224868,
+  "or": 44331224555500,
+  "energie": 14224868,
   "energieMax": 16724880,
   "magie": 3689761.44,
   "inventaire": {
@@ -359,7 +359,7 @@
   "systemes": {
    "achievements": "4eda027f31ff90e2",
    "dailySpin": "4f8a6f98b7595741",
-   "augmentations": "e6cb06fe54d9dd7e",
+   "augmentations": "47b8b1d2788cde16",
    "timeMachine": "4e0322093e1ea886",
    "bloodMagic": "4f843b816b4de5b1",
    "wandoos": "f161ac2689deb7a9",
@@ -367,7 +367,7 @@
    "yggdrasil": "f9f0ff2c180c3dfe",
    "moneyPit": "7ff5886ec0968f1a",
    "diggers": "b344b5012022661f",
-   "tower": "1dcd6df72f0f7c15",
+   "tower": "704291fade9827de",
    "perks": "02b074d24928ea68",
    "challenges": "44136fa355b3678a",
    "titans": "23f01312dc00f38b",
@@ -388,7 +388,7 @@
   },
   "augments": {
    "scissors": [
-    232,
+    0,
     0,
     0,
     0
@@ -431,8 +431,8 @@
    ]
   },
   "entrainementAvance": {},
-  "or": 45709248582100,
-  "energie": 13224868,
+  "or": 45709518851500,
+  "energie": 14224868,
   "energieMax": 16724880,
   "magie": 3719761.44,
   "inventaire": {
@@ -453,7 +453,7 @@
   "systemes": {
    "achievements": "4eda027f31ff90e2",
    "dailySpin": "4f8a6f98b7595741",
-   "augmentations": "d4a52fcd6c033444",
+   "augmentations": "47b8b1d2788cde16",
    "timeMachine": "50ddfebb3b83b472",
    "bloodMagic": "f90860f67d084956",
    "wandoos": "f161ac2689deb7a9",
@@ -461,7 +461,7 @@
    "yggdrasil": "ef61a8a8c64251e3",
    "moneyPit": "7ff5886ec0968f1a",
    "diggers": "b344b5012022661f",
-   "tower": "a5c1295984d2331e",
+   "tower": "e6832083a045e398",
    "perks": "02b074d24928ea68",
    "challenges": "44136fa355b3678a",
    "titans": "23f01312dc00f38b",
@@ -482,9 +482,9 @@
   },
   "augments": {
    "scissors": [
-    487,
     0,
-    0.16,
+    0,
+    0,
     0
    ],
    "milk": [
@@ -525,8 +525,8 @@
    ]
   },
   "entrainementAvance": {},
-  "or": 53997176656400,
-  "energie": 13224868,
+  "or": 53998369805700,
+  "energie": 14224868,
   "energieMax": 16724880,
   "magie": 3899761.44,
   "inventaire": {
@@ -547,7 +547,7 @@
   "systemes": {
    "achievements": "4eda027f31ff90e2",
    "dailySpin": "4f8a6f98b7595741",
-   "augmentations": "a1ed36bd903e4d56",
+   "augmentations": "47b8b1d2788cde16",
    "timeMachine": "e781868b3db9c311",
    "bloodMagic": "097b31881667b406",
    "wandoos": "f161ac2689deb7a9",
@@ -555,7 +555,7 @@
    "yggdrasil": "b4561bb64ef32c88",
    "moneyPit": "7ff5886ec0968f1a",
    "diggers": "b344b5012022661f",
-   "tower": "da1a1020fe0b7e5e",
+   "tower": "9cbd390daa3b41ad",
    "perks": "02b074d24928ea68",
    "challenges": "44136fa355b3678a",
    "titans": "23f01312dc00f38b",
@@ -576,9 +576,9 @@
   },
   "augments": {
    "scissors": [
-    1459,
     0,
-    0.160000000001,
+    0,
+    0,
     0
    ],
    "milk": [
@@ -640,8 +640,8 @@
     0
    ]
   },
-  "or": 137520188516000,
-  "energie": 13224868,
+  "or": 137530853806000,
+  "energie": 14224868,
   "energieMax": 16724880,
   "magie": 4275150,
   "inventaire": {
@@ -662,7 +662,7 @@
   "systemes": {
    "achievements": "4eda027f31ff90e2",
    "dailySpin": "4f8a6f98b7595741",
-   "augmentations": "440a6628b078920e",
+   "augmentations": "47b8b1d2788cde16",
    "advancedTraining": "35a4001ed556af66",
    "timeMachine": "6a8ee97cf6f76145",
    "bloodMagic": "763f396a13249a1a",
@@ -671,7 +671,7 @@
    "yggdrasil": "085c9cf65bcf3f8d",
    "moneyPit": "7ff5886ec0968f1a",
    "diggers": "b344b5012022661f",
-   "tower": "a3f2d5b5cff92040",
+   "tower": "bf3f7f08016b317c",
    "perks": "02b074d24928ea68",
    "challenges": "44136fa355b3678a",
    "titans": "23f01312dc00f38b",

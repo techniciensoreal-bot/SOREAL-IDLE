@@ -532,8 +532,13 @@ export function advanceWandoos(state, seconds, context, now) {
     const remaining = challengeHundredLevelsRemaining(state);
     if (energyGain + magicGain > remaining) {
       const total = energyGain + magicGain;
+      const energieVoulue = energyGain, magieVoulue = magicGain;
       energyGain = Math.floor(energyGain * remaining / total);
       magicGain = Math.floor(magicGain * remaining / total);
+      /* Les arrondis ne doivent pas laisser le dernier niveau du défi imprenable. */
+      let reste = Math.max(0, Math.floor(remaining - energyGain - magicGain));
+      const enPlus = Math.min(reste, Math.max(0, energieVoulue - energyGain)); energyGain += enPlus; reste -= enPlus;
+      magicGain += Math.min(reste, Math.max(0, magieVoulue - magicGain));
     }
     if (energyGain > 0) {
       s.data.dumpEnergyLevel = Math.max(0, num(s.data.dumpEnergyLevel, 0)) + energyGain;

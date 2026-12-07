@@ -75,8 +75,9 @@ const utiliser = (fruit, tier, mode = "eat", mutate) =>
   assert.throws(() => applyIdleNguAction(s, { action: "upgradeYggFruit", fruit: "numbers" }, ctx, 1), /FRUIT_NON_DEBLOQUE/);
   s.challenge.completions.troll = 5;
   const r = applyIdleNguAction(s, { action: "upgradeYggFruit", fruit: "numbers" }, ctx, 1);
-  assert.equal(r.state.systems.yggdrasil.data.fruits.numbers.tier, 1);
-  assert.equal(r.result.cost, 200, "T² x 200");
+  /* Le fruit arrive avec son premier palier (TrollChallengeController::complete) : le premier achat monte au palier 2. */
+  assert.equal(r.state.systems.yggdrasil.data.fruits.numbers.tier, 2);
+  assert.equal(r.result.cost, 800, "T² x 200");
 }
 
 // ---------- Paliers : 10 sans Troll 3, 24 avec ; coût T² x base (Watermelon tier 1 = 50 000) ----------

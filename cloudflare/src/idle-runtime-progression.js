@@ -3,7 +3,7 @@
  * Code extrait tel quel ; les fichiers voisins se référencent par import (les fonctions étant hissées, les imports circulaires entre ces fichiers sont sans danger :
  * aucun n'appelle les autres au chargement).
  */
-import { normalizeBasicTrainingStateV411, BASIC_TRAINING_V411, isBasicTrainingSkillUnlockedV411, totalBasicTrainingAllocationV411 } from "./idle-basic-training.js";
+import { normalizeBasicTrainingStateV411, BASIC_TRAINING_V411, isBasicTrainingSkillUnlockedV411, totalBasicTrainingAllocationV411, repriseEnergieTrollBasicV1 } from "./idle-basic-training.js";
 import { FENETRE_INSTANT_CLIC_MS_V1 } from "./idle-instant-clic-v1.js";
 import { enveloppeSpan } from "./idle-spans-v1.js";
 import { syncIdleNguState, idleNguEffectiveResourceStat, idleNguResourceGenerationPerSecond, normalizeIdleNguState, idleNguBonuses } from "./idle-ngu-progression.js";
@@ -538,6 +538,7 @@ function appliquerProgressionEnergieSorealIdle__p1(feuille, ligne){
 
   statsRessourceV55.metaNgu =
     metaNguRessourceV55;
+  repriseEnergieTrollBasicV1(statsRessourceV55);
 
   row[c.STATS_JSON - 1] =
     JSON.stringify(statsRessourceV55);

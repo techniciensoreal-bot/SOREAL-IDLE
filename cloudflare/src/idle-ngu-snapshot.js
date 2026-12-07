@@ -715,6 +715,7 @@ export function selectWandoosOs(state, osId) {
 export function setAugmentAllocationV214_(state,pairId,upgrade,value,context={}){
   const s=state.systems.augmentations;
   if(!s?.unlocked)throw new Error("SYSTEME_VERROUILLE");
+  if(state.challenge?.active==="noAugmentations"&&num(value,0)>0)throw new Error("DEFI_SANS_AUGMENTATIONS");
   const def=IDLE_NGU_AUGMENTATIONS.find(x=>x.id===pairId);
   if(!def)throw new Error("AUGMENT_INVALIDE");
   if(num(context.bosses,0)<def.unlockBoss||upgrade&&num(context.bosses,0)<def.upgrade.unlockBoss)throw new Error("AUGMENT_VERROUILLE");
@@ -1390,7 +1391,7 @@ function challengeUnlocked(def,state,context={}) {
   const highestBoss=Math.max(0,int(state.records.highestBoss,context.bosses||0));
   if(def.id==="basic")return highestBoss>=58;
   if(def.id==="noAugmentations")return highestBoss>=75;
-  if(def.id==="twentyFourHours")return num(state.challenge.bestMs?.basic,Infinity)<24*3600000;
+  if(def.id==="twentyFourHours")return Boolean(state.challenge.basicSous24h)||num(state.challenge.bestMs?.basic,Infinity)<24*3600000;
   if(def.id==="hundredLevels")return nguNormalLevelSumsV1(state).energy>=10;   /* lu dans le jeu (AllNGUController::unlocked100LevelChallenge) */
   /* Wiki Challenges : « Discover (NOT complete) every piece of the GRB set » -- les 7 pièces vues au moins une fois. */
   if(def.id==="noEquipment"){
@@ -1408,7 +1409,9 @@ function challengeUnlocked(def,state,context={}) {
 
 function challengeTargetBoss(def,completion) {
   if(!def||!def.targetBoss)return 0;
-  return Math.max(0,int(def.targetBoss,0)+Math.max(0,int(completion,0))*Math.max(0,int(def.targetStep,0)));
+  const cible=Math.max(0,int(def.targetBoss,0)+Math.max(0,int(completion,0))*Math.max(0,int(def.targetStep,0)));
+  /* Lu dans le jeu (Hour24ChallengeController::targetBoss) : plafonné au dernier boss. */
+  return def.id==="twentyFourHours"?Math.min(300,cible):cible;
 }
 
 /*
@@ -1434,8 +1437,11 @@ function challengeSnapshotDefinitions(state,context={}) {
     const completion=Math.max(0,int(completions?.[def.id],0));
     /* AP annoncé = AP crédité (AdventureController / *ChallengeController::expectedAPReward = Character::checkAPAdded, build 1260, IL, 2026-11-22) : base (x niveau si scaleByNumber) majorée par le bonus AP commun (apWithBonusV1) ; l'EXP « expected » reste la base. apBase = la base brute. */
     const apBase=Math.max(0,num(def.reward?.ap,0))*(def.reward?.scaleByNumber?completion+1:1);
+    /* L'EXP annoncée est celle qui sera créditée, comme l'AP (lu dans le jeu : showChallengeInfo -> Character::checkExpAdded). */
+    const experienceBase=Math.max(0,num(def.reward?.experience,0))*(def.reward?.scaleByNumber?completion+1:1);
+    const experience=Math.floor(experienceBase*Math.max(0,num(idleNguBonusesLectureV1(state).xpMultiplier,1)));
     return Object.assign({},clone(def),{
-      reward:Object.assign({},clone(def.reward||{}),{ap:apWithBonusV1(state,apBase),apBase}),
+      reward:Object.assign({},clone(def.reward||{}),{experience,experienceBase,ap:apWithBonusV1(state,apBase),apBase}),
       tier,
       completion,
       unlocked:challengeUnlocked(def,state,context),
@@ -1469,6 +1475,7 @@ export function autoCompleteChallengeV1(state, context, now) {
   /* Lu dans le jeu (Hour24ChallengeController::Update + challengeFailed, build 1260, 2026-11-17) : à 86400 s de défi (>=) il échoue tout seul, sans récompense. */
   if (active === "twentyFourHours" && num(state.challenge.startedAt, 0) > 0 && num(now, 0) - num(state.challenge.startedAt, 0) >= 24 * 3600000) {
     challengeAction(state, { mode: "stop" }, context || {}, now);
+    state.challenge.lastFailure = { id: active, seq: Math.max(0, int(state.challenge.lastFailure?.seq, 0)) + 1, at: now };
     return;
   }
   const done = Math.max(0, int(challengeCompletionsV1(state, tier)?.[active], 0));
@@ -1552,6 +1559,7 @@ export function challengeAction(state, payload, context, now) {
       /* Basic Challenge Sadistic : mayo de chaque type (page Challenges, idle-cards-v1.js). */
       if(tier==="extreme"&&id==="basic")idleCardsGrantChallengeMayoV1(state,completions[id]);
     }
+    if(id==="basic"&&elapsed<24*3600000)state.challenge.basicSous24h=true;
     if(tier==="normal"){
       const oldBest=num(state.challenge.bestMs?.[id],Infinity);
       state.challenge.bestMs[id]=Math.min(oldBest,elapsed);
@@ -1589,6 +1597,7 @@ export function challengeAction(state, payload, context, now) {
     challengeId:id
   });
   state.challenge.troll=createTrollStateV1();
+  state.challenge.launchedAt=now;
 
   return {
     started:id,

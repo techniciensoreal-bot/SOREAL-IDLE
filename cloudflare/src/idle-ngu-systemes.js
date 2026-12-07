@@ -17,7 +17,7 @@ import { perkBonusesV1 } from "./idle-perks-v1.js";
 import { idleLoginCalendarOctroiV1 } from "./idle-login-calendar-v1.js";
 import { acquerirSkinsV1 } from "./idle-daycare-skins-v1.js";
 import { acquerirPortraitsV1 } from "./idle-portraits-v1.js";
-import { idleYggFruitUnlockedV1, idleYggAutoActivateV1, idleYggActivationCostV1, idleYggSeedUnitV1, idleYggUsePoopV1, idleYggMayoFruitBaseV1, idleYggFruitOfQuirksQpV1, idleYggQuickActivationV1, idleYggTierSecondsV1, idleYggItopodPoopV1 } from "./idle-yggdrasil-extra-v1.js";
+import { idleYggFruitUnlockedV1, idleYggAutoActivateV1, idleYggActivationCostV1, idleYggSeedUnitV1, idleYggUsePoopV1, idleYggMayoFruitBaseV1, idleYggFruitOfQuirksQpV1, idleYggQuickActivationV1, idleYggTierSecondsV1, idleYggItopodPoopV1, IDLE_YGG_NUMBERS_TROLL_COMPLETIONS_V1 } from "./idle-yggdrasil-extra-v1.js";
 import { idleAdventureCubeDirectV1, idleEquipementEffectifLectureV1, idleAdventureBoostV1, zoneNormalePlusAvanceeV1, advanceTitanAutoKillV1, advanceAdventureZoneAutoFarmOfflineV1 } from "./idle-adventure-v47.js";
 import { idleCardsMayoFruitProgressV1, idleCardsMayoFruitApercuV1, advanceIdleCardsV1 } from "./idle-cards-v1.js";
 import { idleInventoryReceiveDropV1, idleInventoryIdsV1, idleInventoryProcessNewDropsV1, advanceIdleInventoryAutoV1 } from "./idle-inventory-auto-v1.js";
@@ -706,6 +706,9 @@ function advanceYggdrasil(state,seconds,now){
   idleYggAutoActivateV1(state,IDLE_NGU_YGG_FRUITS);
   if(now!=null)idleYggQuickActivationV1(state,now);
   /* « Every one full hour growing » ; « The Beast's Fertilizer » : 1 minute de moins par tier et par niveau. */
+  /* Lu dans le jeu (TrollChallengeController::complete, 5e réussite Normal) : le Fruit of Numbers arrive avec son premier palier. */
+  const fruitNombres=s.data.fruits.numbers;
+  if(fruitNombres&&int(state.challenge?.completions?.troll,0)>=IDLE_YGG_NUMBERS_TROLL_COMPLETIONS_V1&&!(fruitNombres.tier>0))fruitNombres.tier=1;
   const tierSeconds=idleYggTierSecondsV1(state);
   for(const def of IDLE_NGU_YGG_FRUITS){
     const f=s.data.fruits[def.id];
@@ -1727,6 +1730,8 @@ export function createTrollStateV1(raw) {
     timer: Math.max(0, num(raw?.timer, 0)),
     count: Math.max(0, int(raw?.count, 0)),
     flags: { ngu: Boolean(f.ngu), beards: Boolean(f.beards), wandoos: Boolean(f.wandoos), menu: Boolean(f.menu), bossDivider: Boolean(f.bossDivider) },
+    /* Nombre de reprises d'énergie : l'Entraînement de base (hors du moteur NGU) rend son énergie quand il augmente. */
+    ...(int(raw?.reprises, 0) > 0 ? { reprises: int(raw.reprises, 0) } : {}),
     last: last ? { id: String(last.id || ""), big: Boolean(last.big), seq: Math.max(0, int(last.seq, 0)) } : null,
     /* Les trolls déjà tombés en dernier (récents en fin de liste) : un troll ne retombe pas tout de suite (voir fireTrollV1). */
     hist: Array.isArray(raw?.hist) ? raw.hist.map((x) => String(x)).slice(-IDLE_TROLL_HIST_V1) : []
@@ -1760,7 +1765,8 @@ export function applyTrollEffectV1(state, id) {
     if (sp) sp.numberBoost = 1;
   } else if (id === "timeMachine") {
     const tm = state.systems.timeMachine?.data;
-    if (tm) { tm.speedLevel = 0; tm.speedProgress = 0; tm.goldLevel = 0; tm.goldProgress = 0; }
+    /* Lu dans le jeu (TimeMachineController::wipeTimeMachine) : les niveaux seulement, la progression des barres reste. */
+    if (tm) { tm.speedLevel = 0; tm.goldLevel = 0; }
     clearActiveDiggersV1(state);
   } else if (id === "gold") {
     state.currencies.gold = 0;
@@ -1769,6 +1775,8 @@ export function applyTrollEffectV1(state, id) {
     try { reclaimAllocatedResource(state, id); } catch (_e) { /* magie pas encore débloquée : rien d'alloué */ }
     const r = state.resources[id];
     if (r) { r.current = 0; r.fillProgress = 0; }
+    /* Lu dans le jeu (Character::removeAllEnergy) : les entraînements d'attaque et de défense rendent aussi leur énergie. */
+    if (id === "energy" && state.challenge?.troll) state.challenge.troll.reprises = Math.max(0, int(state.challenge.troll.reprises, 0)) + 1;
   } else if (id === "wandoos") {
     const w = state.systems.wandoos?.data;
     /* Troll « wipeWandoos » (méthode 2089) : les NIVEAUX seulement (la progression des barres reste), jamais l'installation (installSeconds). */
@@ -1776,12 +1784,30 @@ export function applyTrollEffectV1(state, id) {
   }
 }
 
-function fireTrollV1(state) {
+/* Gros troll « tout ruiner » : la Resource 3 quitte aussi les Hacks et les Wishes (lu dans le jeu : removeAllEnergyAndMagic -> removeAllR3 / removeAllRes3). La réserve n'est pas vidée. */
+function reprendreRes3TrollV1(state) {
+  const hacks = state.systems.hacks, wishes = state.systems.wishes;
+  let rendu = 0;
+  if (hacks?.allocation) { rendu += Math.max(0, num(hacks.allocation.r3, 0)); hacks.allocation.r3 = 0; for (const t of Object.values(hacks.data?.tracks || {})) t.r3 = 0; }
+  if (wishes?.allocation) { rendu += Math.max(0, num(wishes.allocation.r3, 0)); wishes.allocation.r3 = 0; for (const s of wishes.data?.slots || []) if (s?.allocation) s.allocation.r3 = 0; }
+  const r3 = state.resources?.r3;
+  if (r3 && rendu > 0) r3.current = Math.max(0, num(r3.current, 0)) + rendu;
+}
+
+/* Lu dans le jeu (divideBossMulti) : complétions NORMAL + 2 quelle que soit la difficulté ; divisé seulement si le multiplicateur dépasse alors le diviseur ; la division reste jusqu'à la Renaissance, abandon compris. */
+export function diviserMultiplicateurBossTrollV1(state, bosses) {
+  const diviseur = 2 + Math.max(0, int(state.challenge.completions?.troll, 0));
+  const base = state.difficulty === "extreme" ? 1.2 : state.difficulty === "difficile" ? 1.5 : 2;
+  if (Math.pow(base, Math.max(0, int(bosses, 0))) > diviseur) state.challenge.trollDiviseur = diviseur;
+}
+
+function fireTrollV1(state, context = {}) {
   const t = state.challenge.troll;
   t.count += 1;
   const big = t.count % 5 === 0;
   const complet = big ? IDLE_TROLL_BIG_V1 : IDLE_TROLL_SMALL_V1;
-  const possibles = complet.filter((x) => trollPossibleV1(state, x));
+  /* Lu dans le jeu (doBigTroll) : la division déjà subie n'est pas retirée une seconde fois. */
+  const possibles = complet.filter((x) => trollPossibleV1(state, x) && !(x === "bossDivider" && t.flags.bossDivider));
   /* Alternance (Norman, 2026-11-02 : « il me faut non stop le troll de me prendre mon énergie ; il doit y avoir une limite, ça empêche d'avancer ; il doit alterner ») : un troll qui vient de tomber ne retombe pas pendant les
      IDLE_TROLL_HIST_V1 tirages suivants ; s'il n'en reste aucun (peu de systèmes possédés), on évite au moins le dernier. */
   const base = possibles.length ? possibles : complet;
@@ -1795,19 +1821,21 @@ function fireTrollV1(state) {
   else if (id === "beards") { t.flags.beards = true; clearActiveDiggersV1(state); }
   else if (id === "menu") t.flags.menu = true;
   else if (id === "wandoosOff") t.flags.wandoos = true;
-  else if (id === "bossDivider") t.flags.bossDivider = true;
-  else if (id === "ruin") for (const sub of IDLE_TROLL_RUIN_V1) applyTrollEffectV1(state, sub);
+  else if (id === "bossDivider") {
+    t.flags.bossDivider = true;
+    diviserMultiplicateurBossTrollV1(state, context.bosses);
+  }
+  else if (id === "ruin") { for (const sub of IDLE_TROLL_RUIN_V1) applyTrollEffectV1(state, sub); reprendreRes3TrollV1(state); }
   else applyTrollEffectV1(state, id);
   t.last = { id, big, seq: (t.last?.seq || 0) + 1 };
 }
 
 /* Diviseur du multiplicateur de boss du prochain NUMBER : « divides boss multiplier for NUMBER by 2 + Troll Challenge completions ». */
 export function trollBossDividerV1(state) {
-  if (!trollFlagsV1(state).bossDivider) return 1;
-  return 2 + Math.max(0, int(challengeCompletionsV1(state, challengeTierV1(state))?.troll, 0));
+  return Math.max(1, num(state?.challenge?.trollDiviseur, 1));
 }
 
-function advanceTrollChallengeV1(state, seconds) {
+function advanceTrollChallengeV1(state, seconds, context = {}) {
   if (state.challenge?.active !== "troll" || !(seconds > 0)) return;
   if (!state.challenge.troll) state.challenge.troll = createTrollStateV1();
   const t = state.challenge.troll;
@@ -1816,7 +1844,7 @@ function advanceTrollChallengeV1(state, seconds) {
   let garde = 0;
   while (t.timer >= interval && garde++ < 20) {
     t.timer -= interval;
-    fireTrollV1(state);
+    fireTrollV1(state, context);
   }
 }
 
@@ -1871,6 +1899,7 @@ export function advanceIdleNguState(raw, seconds, context = {}, now = Date.now()
   if (IDLE_CHALLENGE_OFFLINE_DISABLED_IDS.includes(state.challenge?.active) && seconds > secs && state.challenge.startedAt > 0) state.challenge.startedAt += (clamp(seconds, 0, EARLY_GAME_MAX_OFFLINE_SECONDS) - secs) * 1000;
   /* Norman (2026-11-28) : « Facteur de temps de Renaissance » comptait aussi le temps passe hors ligne pendant un defi (100 niveaux, Troll, 24 Hour) alors que la progression hors ligne y est coupee : le temps non joue est retire du temps de la Renaissance en cours (le jeu n'ajoute rien a son compteur de Rebirth sans progression hors ligne). */
   if (IDLE_CHALLENGE_OFFLINE_DISABLED_IDS.includes(state.challenge?.active) && seconds > secs && state.runStartedAt > 0) state.runStartedAt = Math.min(nowMs(now), state.runStartedAt + (seconds - secs) * 1000);
+  if (state.challenge?.active === "blind" && seconds >= 5 * 60 && state.challenge.startedAt > 0) state.challenge.startedAt = Math.min(nowMs(now), state.challenge.startedAt + secs * 1000);
   state.records.playSeconds = num(state.records.playSeconds, 0) + secs;
 
   /*
@@ -1906,7 +1935,8 @@ export function advanceIdleNguState(raw, seconds, context = {}, now = Date.now()
   span("avance:avanceurAventure", () => advanceAdventureAdvancerV1(state, context, nowMs(now)));
   span("avance:r3", () => advanceR3NomV1(state));
   /* Les trolls tombent APRÈS la production de l'intervalle (Norman, 2026-11-02 : « il dit qu'il a volé mon or mais il est toujours là ») : sinon la production du reste de l'intervalle (jusqu'à 60 s hors ligne) remplissait de nouveau l'or / l'énergie / la magie juste après le vol. */
-  span("avance:troll", () => advanceTrollChallengeV1(state, secs));
+  /* Aucun troll pendant une absence (Character::addOfflineProgress sort tout de suite) ni dans une projection des statistiques (le tirage serait fictif). */
+  if (!(seconds > secs) && !context.sansTroll) span("avance:troll", () => advanceTrollChallengeV1(state, secs, context));
   /* Item Daycare : même delta en ligne et hors ligne (plafond 30 j / 60 s sous défi hors ligne interdit). */
   if (state.systems.daycare?.data?.slots?.length) span("avance:garderie", () => advanceIdleDaycareV1(state.systems.daycare.data, secs, daycareFactorsV1(state)));
   /* Auto Merge / Auto Boost : minuteurs communs (idle-inventory-auto-v1.js), bonus calculés seulement si un minuteur tourne. */

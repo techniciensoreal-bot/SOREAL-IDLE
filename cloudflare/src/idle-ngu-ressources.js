@@ -652,6 +652,7 @@ function advanceAugmentationTrackV214_(state,seconds,context,def,pair,upgrade){
 }
 
 export function advanceAugmentations(state, seconds, context) {
+  if (state.challenge?.active === "noAugmentations") return;
   const s=state.systems.augmentations;
   if(!s.unlocked||seconds<=0)return;
   /*

@@ -26,5 +26,5 @@ const etat = { adventure: adv, challenge: { active: "" } };
 assert.equal(JSON.stringify(idleEquipementEffectifLectureV1(etat)), JSON.stringify(idleEquipementEffectifV1(etat)));
 const sans = { adventure: adv, challenge: { active: "noEquipment" } };
 assert.equal(JSON.stringify(idleEquipementEffectifLectureV1(sans)), JSON.stringify(idleEquipementEffectifV1(sans)), "défi sans équipement : tout à zéro, comme avant");
-assert.equal(idleEquipementEffectifLectureV1(sans).power, 0);
+assert.equal(idleEquipementEffectifLectureV1(sans).power, Number(adv.setRewards?.adventurePower) || 0, "seules les stats permanentes de set restent");
 console.log("idle-equipement-lecture-gelee-v1: OK");

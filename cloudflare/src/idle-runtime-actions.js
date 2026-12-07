@@ -872,6 +872,9 @@ export function agirProgressionSorealIdle(
       row[c.BOSS_PV-1]=row[c.BOSS_PV_MAX-1];
       feuille.getRange(ligne,c.NIVEAU).setValue(1);
       feuille.getRange(ligne,c.BOSS_VAINCUS).setValue(0);
+      /* Un défi est une Renaissance : la colonne qui départage deux sauvegardes la compte, sinon la partie d'avant le lancement paraissait la plus avancée. */
+      row[c.RENAISSANCES-1]=Math.max(0,nombreSorealIdle_(stats.metaNgu&&stats.metaNgu.records&&stats.metaNgu.records.totalRebirths,0));
+      feuille.getRange(ligne,c.RENAISSANCES).setValue(row[c.RENAISSANCES-1]);
       feuille.getRange(ligne,c.BOSS_ACTUEL).setValue(row[c.BOSS_ACTUEL-1]);
       feuille.getRange(ligne,c.BOSS_PV_MAX).setValue(row[c.BOSS_PV_MAX-1]);
       feuille.getRange(ligne,c.BOSS_PV).setValue(row[c.BOSS_PV-1]);

@@ -1134,6 +1134,7 @@ function avancerTmProgressifV1(state, seconds) {
       if (!Number.isFinite(p.step) || tmTargetReached(d[p.cible], d[p.niv])) continue;
       if (d[p.prog] > 0 && d[p.prog] >= p.step - 1e-12) {
         d[p.prog] = 0;
+        if (bloqueDefi()) continue;   /* lu dans le jeu (advanceSpeedProgress) : canLevel est testé à la fin du niveau */
         d[p.niv] += 1;
         challengeHundredLevelsConsume(state, 1);
         p.step = pas(p);
@@ -1241,6 +1242,7 @@ function avancerTmGrossierV1(state, seconds, orDejaCredite = false) {
       if (t + 1e-9 < manque) { d[prog] += t; t = 0; break; }
       t = Math.max(0, t - manque);
       d[prog] = 0;
+      if (limiteDefi && challengeHundredLevelsRemaining(state) <= 0) break;
       d[niv] += 1;
       challengeHundredLevelsConsume(state, 1);
       step = dureeNiveauEnTicksV1(facteur * Math.max(1, d[niv] + 1));

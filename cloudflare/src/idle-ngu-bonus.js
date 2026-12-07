@@ -765,9 +765,7 @@ function idleNguBonusesSansMacguffinCoeurV1(state) {
   const nguFx = nguFxV1(state);
   const hackFx = hackFxV1(state);
   const equipmentDisabled = state.challenge.active === "noEquipment";
-  const adventureGear = equipmentDisabled
-    ? {power:0,toughness:0,hp:0,regen:0,specials:{}}
-    : idleAdventureEquipmentStatsLectureV47(state.adventure);   /* lecture seule : le calcul des bonus ne modifie jamais l'équipement */
+  const adventureGear = idleEquipementEffectifLectureV1(state);   /* lecture seule : le calcul des bonus ne modifie jamais l'équipement (No Equipment compris) */
   const adventurePermanent = state.adventure?.permanent || {};
   const diggers = diggerBonuses(state);
   const ygg = state.systems.yggdrasil?.data || createYggdrasilData();

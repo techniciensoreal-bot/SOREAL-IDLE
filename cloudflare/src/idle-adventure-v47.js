@@ -161,8 +161,19 @@ export function idleAdventureEquipmentStatsLectureV47(raw){
   }
   return idleAdventureEquipmentStatsMemoV47(raw,true);
 }
+/*
+ * Pendant le défi, ce ne sont pas des bonus d'objets, le jeu les garde : paliers du Cube sur le butin et l'or (infinityCubeTier lit le Cube sans la garde du défi), mode Idle du set et du défi Sadistic (idleAttackPower),
+ * stats permanentes de set ajoutées au personnage (AllItemListController::checkforBonuses). Audit des défis, 2026-12-07.
+ */
+export function idleEquipementSansObjetsV1(adv){
+  const set=adv&&adv.setRewards||{},palier=idleAdventureCubeTierV1(adv&&adv.cube||{});
+  return{
+    power:N(set.adventurePower),toughness:N(set.adventureToughness),hp:N(set.adventureHp),regen:N(set.adventureRegen),special:0,specialsByType:{},cubePowerContribution:0,cubeToughnessContribution:0,
+    specials:{dropChancePct:N(palier.dropChancePct),goldDropsPct:N(palier.goldDropsPct),idleAttack:Boolean(set.idleAttack),idleAttackMultiplier:(set.idleAttack?1.5:1.2)*(1+Math.max(0,N(adv&&adv.idleAttackBonus)))}
+  };
+}
 export function idleEquipementEffectifLectureV1(state){
-  if(state&&state.challenge&&state.challenge.active==="noEquipment")return{power:0,toughness:0,hp:0,regen:0,specials:{},specialsByType:{},cubePowerContribution:0,cubeToughnessContribution:0};
+  if(state&&state.challenge&&state.challenge.active==="noEquipment")return idleEquipementSansObjetsV1(state.adventure);
   return idleAdventureEquipmentStatsLectureV47(state&&state.adventure);
 }
 export function idleAdventureEquipmentStatsV47(raw){
@@ -218,7 +229,7 @@ function idleAdventureEquipmentStatsMemoV47(raw,lecture){
  * Toughness, ni PV, ni Regen, ni spéciaux, ni Cube), nulle part : combat, titans, ITOPOD, quêtes. Un seul point d'entrée pour tout le moteur.
  */
 export function idleEquipementEffectifV1(state){
-  if(state&&state.challenge&&state.challenge.active==="noEquipment")return{power:0,toughness:0,hp:0,regen:0,specials:{},specialsByType:{},cubePowerContribution:0,cubeToughnessContribution:0};
+  if(state&&state.challenge&&state.challenge.active==="noEquipment")return idleEquipementSansObjetsV1(state.adventure);
   return idleAdventureEquipmentStatsV47(state&&state.adventure);
 }
 function idleAdventureEquipmentStatsCalculV47(raw){

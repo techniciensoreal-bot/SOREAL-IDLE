@@ -15,7 +15,9 @@ assert.ok(reel.power > 0, "l'arme équipée donne de la Puissance : " + reel.pow
 // 1. Hors défi : l'équipement compte. Pendant le défi : zéro partout, même avec des pièces portées.
 assert.equal(idleEquipementEffectifV1({ adventure: adv.state, challenge: { active: "" } }).power, reel.power);
 const bloque = idleEquipementEffectifV1({ adventure: adv.state, challenge: { active: "noEquipment" } });
-assert.deepEqual([bloque.power, bloque.toughness, bloque.hp, bloque.regen, Object.keys(bloque.specials).length], [0, 0, 0, 0, 0], "le défi : aucune stat d'équipement");
+assert.deepEqual([bloque.power, bloque.toughness, bloque.hp, bloque.regen], [0, 0, 0, 0], "le défi : aucune stat d'objet");
+/* Restent seulement ce qui n'est pas un bonus d'objet : paliers du Cube (butin, or) et mode Idle. */
+assert.deepEqual(Object.keys(bloque.specials).sort(), ["dropChancePct", "goldDropsPct", "idleAttack", "idleAttackMultiplier"]);
 assert.equal(idleEquipementEffectifV1({ adventure: adv.state, challenge: { active: "noRebirth" } }).power, reel.power, "un autre défi ne touche pas à l'équipement");
 
 // 2. Pendant le défi on peut quand même équiper et retirer (le défi ne bloque plus le geste).
