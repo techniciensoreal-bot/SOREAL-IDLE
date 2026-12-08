@@ -478,7 +478,7 @@ export function applyIdleNguAction(raw, payload = {}, context = {}, now = Date.n
         r3Unlocked: Boolean(state.systems.hacks?.unlocked), wishesUnlocked: Boolean(state.systems.wishes?.unlocked), cardsUnlocked: Boolean(state.systems.cards?.unlocked)
       });
     } else {
-      result = idleSelloutShopBuyV1(state, payload.itemId);
+      result = idleSelloutShopBuyV1(state, payload.itemId, { expMultiplier: idleNguBonusesLectureV1(state).xpMultiplier });
     }
   } else if (action === "usePotion") {
     /* Une potion de la valise (haut du Coffre) : elle s'active maintenant. */

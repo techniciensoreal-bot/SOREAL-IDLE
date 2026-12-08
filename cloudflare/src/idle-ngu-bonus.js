@@ -318,6 +318,17 @@ export function apWithBonusV1(state, base) {
   return Math.max(0, Math.floor(Math.max(0, num(base, 0)) * apBonusMultiplierV1(state) + 1e-9));
 }
 
+/*
+ * EXP d'UN gain = partie entière de base x bonus d'EXP (Character::addExp, méthodes 2221 / 2222, build 1260 : NGU EXP, cœur rouge, équipement, atout 94, labos, hacks, souhaits, cuisine puis Math.Floor
+ * à CHAQUE appel). Toute source d'EXP passe par ici (ou par ce même arrondi) ; plusieurs gains identiques : nombre x expWithBonusV1(montant), jamais l'arrondi du total.
+ */
+export function expAvecMultiplicateurV1(base, multiplicateur) {
+  return Math.max(0, Math.floor(Math.max(0, num(base, 0)) * Math.max(0, num(multiplicateur, 1)) + 1e-9));
+}
+export function expWithBonusV1(state, base) {
+  return expAvecMultiplicateurV1(base, idleNguBonusesLectureV1(state).xpMultiplier);
+}
+
 export function nguSpeedMultiplierV1(state, resource) {
   const gear = state.challenge?.active === "noEquipment" ? null : idleAdventureEquipmentStatsLectureV47(state.adventure);   /* lecture seule */
   const perks = perkBonusesV1(idlePerkNiveauxV1(state));

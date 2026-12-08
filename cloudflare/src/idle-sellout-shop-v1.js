@@ -483,13 +483,21 @@ export function idleSelloutShopBuyV1(state, itemId, options = {}) {
   shop.purchases = purchases;
   state.selloutShop = shop;
 
+  let experienceGagnee;
   if (item.grant) {
-    state.currencies[item.grant.currency] = N(state.currencies[item.grant.currency], 0) + item.grant.amount;
+    /* EXP achetée : ArbitraryController::buy500ExpAP / buy200ExpAP / buy2KExpAP (méthodes 857, 859, 861) appellent Character::addExp, donc TOUS les bonus d'EXP puis la partie entière (options.expMultiplier, calculé par l'appelant). */
+    const montant = item.grant.currency === "experience"
+      ? Math.max(0, Math.floor(item.grant.amount * Math.max(0, N(options.expMultiplier, 1)) + 1e-9))
+      : item.grant.amount;
+    if (item.grant.currency === "experience") experienceGagnee = montant;
+    state.currencies[item.grant.currency] = N(state.currencies[item.grant.currency], 0) + montant;
   }
   idleSelloutApplyEffectV1(state, item.id, 1);
 
   /* Popup du client : seulement un effet appliqué tout de suite (une potion rangée dans la valise n'en a pas encore, une capacité passive non plus). */
   const effet = IDLE_POTIONS_STOCK_V1.includes(item.id) ? null : effetPourReponseV1(state, item.id);
   if (effet) return { itemId: item.id, cost, purchased: already + 1, max: item.max, effet, nom: item.name };
-  return { itemId: item.id, cost, purchased: already + 1, max: item.max };
+  const reponse = { itemId: item.id, cost, purchased: already + 1, max: item.max };
+  if (experienceGagnee !== undefined) reponse.experience = experienceGagnee;
+  return reponse;
 }
