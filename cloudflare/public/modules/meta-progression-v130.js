@@ -154,9 +154,16 @@
         return true;
       }
 
+      /* Annonces des labos : barbe d'or coupée = labos au repos (jeu : « Your Gold Diggers were turned off because you deactivated the Gold Beard. ») ; configuration enregistrée. */
+      function annoncerLabosIdleV1_(payload,resultat){
+        const m=resultat&&resultat.mineursArretes>0?'⚗️ Tes labos sont au repos : tu as coupé la barbe d’or.':payload&&payload.action==='saveDiggerLoadout'?'⚗️ Configuration des labos enregistrée.':'';
+        if(m)window.__SOREAL_IDLE_META_HOST_V130__.messageFlottantIdleV32_(m);
+      }
+
       function messageRefusLaboV1_(payload,brut){
-        if(!payload||!/^(toggleDigger|setDiggerLevel|upgradeDigger)$/.test(String(payload.action||'')))return '';
+        if(!payload||!/^(toggleDigger|setDiggerLevel|upgradeDigger|applyDiggerLoadout)$/.test(String(payload.action||'')))return '';
         const t=String(brut==null?'':brut);
+        if(/LABOS_CONFIG_VIDE/.test(t))return '⚗️ Aucune configuration enregistrée.';
         if(/GPS_INSUFFISANT/.test(t))return '⚗️ Pas assez d’or par seconde pour faire travailler ce labo à ce niveau : baisse son niveau ou mets un autre labo au repos.';
         if(/AUCUN_SLOT_DIGGER/.test(t))return '⚗️ Toutes tes places de labo sont prises : mets un labo au repos avant d’en faire travailler un autre.';
         if(/DIGGER_NON_ACHETE/.test(t))return '⚗️ Choisis d’abord un niveau pour ce labo (au moins 1).';
@@ -568,9 +575,7 @@
                   }catch(_e){}
                 }
 
-                /* Barbe d'or coupée : le moteur a mis les labos au repos (jeu : « Your Gold Diggers were turned off because you deactivated the Gold Beard. »). */
-                if(res.resultat&&res.resultat.mineursArretes>0)window.__SOREAL_IDLE_META_HOST_V130__.messageFlottantIdleV32_('⚗️ Tes labos sont au repos : tu as coupé la barbe d’or.');
-                /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-297 */
+                annoncerLabosIdleV1_(payload,res.resultat); /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-297 */
                 /* Copie de Wandoos 98 / XL utilisée (Norman, 2026-10-14) : on dit ce qui s'est passé. */
                 if(payload&&payload.action==='consumeWandoosCopy'){
                   /* Son « ordinateur positif » à chaque mise à jour de Wandoos (Norman, 2026-10-15) */

@@ -801,6 +801,53 @@ export function upgradeDigger(state,id){
   return {digger:id,maxLevel:d.maxLevel,cost};
 }
 
+/* Acheter d'un coup tous les niveaux payables (clic droit sur « monter » : DiggerLevelUpButton::OnPointerClick -> AllGoldDiggerController::upgradeMaxLevelFully, build 1260, 2026-12-08) : tant que l'or paie le niveau suivant et que le plafond n'est pas atteint. */
+export function upgradeDiggerMaxV1(state,id){
+  let niveaux=0,cost=0,dernier;
+  do{
+    try{dernier=upgradeDigger(state,id);}
+    catch(e){if(!niveaux)throw e;break;}
+    niveaux+=1;cost+=dernier.cost;
+  }while(true);
+  return {digger:id,maxLevel:dernier.maxLevel,niveaux,cost};
+}
+
+/*
+ * Configuration des mineurs (build 1260, 2026-12-08) : AllGoldDiggerController::setDiggerLoadout enregistre la liste des mineurs au travail ; applyDiggerLoadout passe cette liste du dernier au premier dans
+ * setLevelMaxAffordable (niveau au maximum que l'or supporte, mise au travail s'il reste une place). Les autres mineurs au travail ne sont pas arrêtés.
+ */
+export function saveDiggerLoadoutV1(state){
+  const s=state.systems.diggers;
+  if(!s?.unlocked)throw new Error("SYSTEME_VERROUILLE");
+  s.data.loadout=IDLE_NGU_DIGGERS.filter(x=>s.data.diggers[x.id]?.active).map(x=>x.id);
+  return{configEnregistree:s.data.loadout.length};
+}
+
+export function applyDiggerLoadoutV1(state){
+  const s=state.systems.diggers;
+  if(!s?.unlocked)throw new Error("SYSTEME_VERROUILLE");
+  const liste=Array.isArray(s.data.loadout)?s.data.loadout:[];
+  if(!liste.length)throw new Error("LABOS_CONFIG_VIDE");
+  for(let i=liste.length-1;i>=0;i--){
+    const d=s.data.diggers[liste[i]];
+    if(!d||!(d.maxLevel>0))continue;
+    const niveau=niveauMaxSupporteDiggerV1(state,liste[i],d.maxLevel);
+    if(niveau<=0)continue;
+    d.runLevel=niveau;
+    mettreAuTravailSiPlaceDiggerV1(state,liste[i]);
+  }
+  memoriserDiggersV1(state);
+  return{active:diggerActiveCount(state)};
+}
+
+/* AllGoldDiggerController::activateDigger : une place libre, un niveau d'au moins 1 et un or par seconde brut qui couvre toute la consommation ; sinon le mineur reste au repos. */
+function mettreAuTravailSiPlaceDiggerV1(state,id){
+  const d=state.systems.diggers.data.diggers[id];
+  if(d.active||!(d.runLevel>0)||diggerActiveCount(state)>=availableDiggerSlots(state))return;
+  d.active=true;
+  if(diggerDrainTotal(state)>idleNguTimeMachineGrossGoldPerSecond(state))d.active=false;
+}
+
 /*
  * Niveau « au maximum » d'un mineur (Norman, 2026-11-08 : « dans Mineurs, le bouton Maximum doit nous mettre au maximum que notre or peut supporter ») : avec ajuster, le niveau demandé est ramené au plus haut niveau (au plus le niveau demandé) dont la consommation d'or,
  * ajoutée à celle des AUTRES mineurs au travail, tient dans l'or par seconde brut de la Machine temporelle. La consommation croît avec le niveau : recherche par dichotomie. Aucun niveau ne tient : on garde l'état et on refuse comme avant (GPS_INSUFFISANT).
@@ -839,6 +886,8 @@ export function setDiggerLevel(state,id,level,ajuster){
     const gross=idleNguTimeMachineGrossGoldPerSecond(state);
     if(diggerDrainTotal(state)>gross){d.active=false;throw new Error("GPS_INSUFFISANT");}
   }
+  /* « Au maximum » met aussi le mineur au travail s'il reste une place (AllGoldDiggerController::setLevelMaxAffordable -> activateDigger, build 1260, 2026-12-08). */
+  if(ajuster&&!wasActive){mettreAuTravailSiPlaceDiggerV1(state,id);if(d.active)memoriserDiggersV1(state);}
   return {digger:id,runLevel:d.runLevel,active:d.active};
 }
 

@@ -1030,6 +1030,8 @@ function normalizeSystem(def, raw) {
     const data = src.data && typeof src.data === "object" ? src.data : {};
     s.data.slots=Math.max(1,int(data.slots,1));
     if(Array.isArray(data.lastActive))s.data.lastActive=data.lastActive.filter(x=>x&&IDLE_NGU_DIGGERS.some(d=>d.id===x.id)).slice(0,IDLE_NGU_DIGGERS.length).map(x=>({id:x.id,level:Math.max(0,int(x.level,0))}));
+    /* Configuration enregistrée par le joueur (saveDiggerLoadoutV1). */
+    if(Array.isArray(data.loadout))s.data.loadout=IDLE_NGU_DIGGERS.map(d=>d.id).filter(id=>data.loadout.includes(id));
     for(const defDigger of IDLE_NGU_DIGGERS){
       const rawDigger=data.diggers?.[defDigger.id]||{};
       s.data.diggers[defDigger.id]={

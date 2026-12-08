@@ -181,6 +181,7 @@
     var achetes=etages.some(function(e){return e.labos.some(function(l){return l.max>0;});});
     return {
       achetes:achetes,
+      config:Array.isArray(data.loadout)&&data.loadout.length>0,
       part:part,fort:part>.85,drain:nombre_(drain),brut:nombre_(brut),reste:nombre_(Math.max(0,brut-drain)),
       places:places,actifs:actifs,globalPct:(Number(vue.globalPct)||0).toLocaleString('fr-FR',{maximumFractionDigits:1}),
       etages:etages
@@ -198,7 +199,8 @@
       h('div',{class:'lp-pan'},h('h3',null,'Or par seconde'),
         h('div',{class:'lp-jauge'},h('i',{class:p.fort?'fort':'',style:{transform:'scaleX('+p.part.toFixed(3)+')'}})),
         h('div',{class:'lp-petit'},'Tes labos consomment ',h('b',null,p.drain),' sur ',h('b',null,p.brut),' produits par seconde.'),
-        h('div',{class:'lp-petit'},'Il te reste ',h('b',{class:'ok'},p.reste),' par seconde.')),
+        h('div',{class:'lp-petit'},'Il te reste ',h('b',{class:'ok'},p.reste),' par seconde.'),
+        h('div',{class:'lp-petit'},'Clic droit (ou appui long) sur « Ouvrir » ou « Améliorer le labo » : achète d’un coup tous les niveaux que ton or paie.')),
       h('div',{class:'lp-pan'},h('h3',null,'Emplacements'),h(Fioles_,{places:p.places,actifs:p.actifs}),
         h('div',{class:'lp-petit'},p.actifs+' labo'+(p.actifs>1?'s':'')+' au travail sur '+p.places+' place'+(p.places>1?'s':'')+'.'),
         h('div',{class:'lp-petit'},'Bonus de tous leurs niveaux : ',h('b',{class:'ok'},'+'+p.globalPct+' %'),' sur chaque effet.')));
@@ -224,7 +226,9 @@
         h('div',{class:'lp-ligne'},
           max>0?h('button',{type:'button',class:'lp-btn'+(on?'':' vert'),onClick:pont_('__toggleDiggerIdleV47__',id,!on)},on?'Mettre au repos':'Mettre au travail'):null,
           /* Or manquant : grisé mais CLIQUABLE (le moteur répond). `or` vient de la dernière synchro (jusqu'à ~4 s) et l'Or arrive en continu : un bouton `disabled` resterait bloqué à tort jusqu'au redessin suivant. Seul « au maximum » (plus de prochain coût) est réellement désactivé. */
-          h('button',{type:'button',class:'lp-btn'+(max>0?'':' vert')+(l.manque?' lp-manque':''),'aria-disabled':l.coutNul?'true':undefined,onClick:l.coutNul?undefined:function(){if(typeof window.__actionMetaV47__==='function')window.__actionMetaV47__({action:'upgradeDigger',digger:id});}},max>0?'Améliorer le labo':'Ouvrir le labo',h('small',null,l.coutTexte)))));
+          h('button',{type:'button',class:'lp-btn'+(max>0?'':' vert')+(l.manque?' lp-manque':''),'aria-disabled':l.coutNul?'true':undefined,
+            /* Clic droit du jeu (appui long sur téléphone) : tous les niveaux payables. */
+            onContextMenu:l.coutNul?undefined:function(e){e.preventDefault();if(typeof window.__actionMetaV47__==='function')window.__actionMetaV47__({action:'upgradeDigger',digger:id,all:true});},onClick:l.coutNul?undefined:function(){if(typeof window.__actionMetaV47__==='function')window.__actionMetaV47__({action:'upgradeDigger',digger:id});}},max>0?'Améliorer le labo':'Ouvrir le labo',h('small',null,l.coutTexte)))));
   }
   function Etage_(g){
     return h('div',{class:'lp-etage '+g.cls},h('div',{class:'lp-nometage'},g.titre),
@@ -235,12 +239,19 @@
     var eteindre=p.actifs>0;
     return h('button',{type:'button',class:'lp-btn lp-maitre'+(eteindre?'':' vert'),onClick:function(){if(typeof window.__actionMetaV47__==='function')window.__actionMetaV47__({action:'toggleAllDiggers',active:!eteindre});}},eteindre?'Désactiver tous les labos':'Activer tous les labos');
   }
+  /* Configuration du joueur (jeu : « save » puis « cap saved diggers ») : enregistre les labos au travail ; la recharger les met au maximum que l'or supporte. */
+  function Config_(p){
+    var envoyer=function(action){return function(){if(typeof window.__actionMetaV47__==='function')window.__actionMetaV47__({action:action});};};
+    return h('div',{class:'lp-ligne'},
+      h('button',{type:'button',class:'lp-btn',onClick:envoyer('saveDiggerLoadout')},'Enregistrer la configuration'),
+      p.config?h('button',{type:'button',class:'lp-btn',onClick:envoyer('applyDiggerLoadout')},'Recharger la configuration'):null);
+  }
   function Page_(p){
     return h(P_.Fragment,null,
       h('div',{class:'soreal-idle-page-head-v28'},
         h('div',{class:'soreal-idle-page-title-v28'},'Labos'),
         h('div',{class:'soreal-idle-page-sub-v28'},'Des savants fous brassent des potions avec l’or par seconde de ta machine temporelle : chaque labo au travail améliore quelque chose. Monte leur niveau maximum, puis choisis à quel niveau ils travaillent.')),
-      h('div',{class:'lp-page'},p.achetes?h(Maitre_,p):null,h(Haut_,p),h('div',{class:'lp-donjon'},p.etages.map(function(g){return h(Etage_,Object.assign({key:g.cls},g));}))));
+      h('div',{class:'lp-page'},p.achetes?h(Maitre_,p):null,p.achetes?h(Config_,p):null,h(Haut_,p),h('div',{class:'lp-donjon'},p.etages.map(function(g){return h(Etage_,Object.assign({key:g.cls},g));}))));
   }
   var VIDE_='<div class="soreal-idle-section-v8" style="text-align:center;padding:26px">Rien à afficher pour le moment.</div>';
   /* Entrée de la page : le modèle est confié au pont, qui rend le composant dans un conteneur persistant et rend ici la chaîne stable à mettre dans la page. Système verrouillé : le message d'attente, comme avant. */

@@ -36,11 +36,44 @@ assert.equal(r.runLevel, attendu, "Au maximum = niveau du jeu (un sous le plus h
 assert.equal(r.active, true, "il reste au travail");
 assert.ok(drain(r.runLevel) <= gross && drain(r.runLevel + 2) > gross, "deux niveaux de plus ne passeraient plus");
 
-// au repos : même niveau, sans le mettre au travail
+// au repos avec une place libre : « Au maximum » le met aussi au travail (AllGoldDiggerController::setLevelMaxAffordable, build 1260)
 const repos = applyIdleNguAction(state, { action: "toggleDigger", digger: "drop", active: false }, context, 1_000_000).state;
 const r2 = applyIdleNguAction(repos, { action: "setDiggerLevel", digger: "drop", level: 400, fit: true }, context, 1_000_000).state.systems.diggers.data.diggers.drop;
 assert.equal(r2.runLevel, attendu);
-assert.equal(r2.active, false);
+assert.equal(r2.active, true);
+// sans place libre : niveau réglé, il reste au repos
+{
+  const plein = JSON.parse(JSON.stringify(repos));
+  Object.assign(plein.systems.diggers.data.diggers.wandoos, { maxLevel: 1, runLevel: 1, active: true });
+  const apres = applyIdleNguAction(plein, { action: "setDiggerLevel", digger: "drop", level: 2, fit: true }, context, 1_000_000).state.systems.diggers.data.diggers.drop;
+  assert.equal(apres.runLevel, 2);
+  assert.equal(apres.active, false);
+}
+// Clic droit (upgradeMaxLevelFully) : tous les niveaux payables d'un coup, pas un de plus
+{
+  const riche = JSON.parse(JSON.stringify(state));
+  riche.systems.diggers.data.diggers.drop.maxLevel = 0;
+  riche.systems.diggers.data.diggers.drop.runLevel = 0;
+  riche.systems.diggers.data.diggers.drop.active = false;
+  const cout = (l) => def.unlockCost * Math.pow(def.growth, l - 1);
+  riche.currencies.gold = cout(1) + cout(2) + cout(3) + cout(4) / 2;
+  const tout = applyIdleNguAction(riche, { action: "upgradeDigger", digger: "drop", all: true }, context, 1_000_000);
+  assert.equal(tout.result.niveaux, 3);
+  assert.equal(tout.state.systems.diggers.data.diggers.drop.maxLevel, 3);
+  assert.ok(tout.state.currencies.gold < cout(4));
+  assert.throws(() => applyIdleNguAction(tout.state, { action: "upgradeDigger", digger: "drop", all: true }, context, 1_000_000), /OR_INSUFFISANT/);
+}
+// Configuration enregistrée puis rechargée au maximum (setDiggerLoadout / applyDiggerLoadout) ; elle survit à la sauvegarde
+{
+  assert.throws(() => applyIdleNguAction(state, { action: "applyDiggerLoadout" }, context, 1_000_000), /LABOS_CONFIG_VIDE/);
+  let s = applyIdleNguAction(state, { action: "saveDiggerLoadout" }, context, 1_000_000).state;
+  assert.deepEqual(s.systems.diggers.data.loadout, ["drop"]);
+  s = applyIdleNguAction(s, { action: "toggleAllDiggers", active: false }, context, 1_000_000).state;
+  s = normalizeIdleNguState(JSON.parse(JSON.stringify(s)), context, 1_000_000);
+  const x = applyIdleNguAction(s, { action: "applyDiggerLoadout" }, context, 1_000_000).state.systems.diggers.data.diggers.drop;
+  assert.equal(x.active, true);
+  assert.equal(x.runLevel, attendu);
+}
 
 // une demande plus basse que le supporté n'est pas relevée
 const bas = applyIdleNguAction(state, { action: "setDiggerLevel", digger: "drop", level: 2, fit: true }, context, 1_000_000).state.systems.diggers.data.diggers.drop;
