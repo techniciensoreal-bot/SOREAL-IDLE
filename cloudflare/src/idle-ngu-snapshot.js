@@ -828,6 +828,7 @@ function applyMoneyPitOneTimeBonusesV1(state) {
   const total = Math.max(0, num(state.systems.moneyPit?.data?.totalGoldTossed, 0));
   let mask = Math.max(0, int(state.records.moneyPitOneTimeMask, 0));
   const out = [];
+  let expVersee = 0;
   const adv = state.adventure && typeof state.adventure === "object" ? state.adventure : null;
   const permanent = adv ? (adv.permanent = adv.permanent && typeof adv.permanent === "object" ? adv.permanent : {}) : null;
   for (const b of MONEY_PIT_ONE_TIME_BONUSES_V1) {
@@ -846,11 +847,13 @@ function applyMoneyPitOneTimeBonusesV1(state) {
     if (b.adventureRegen) permanent.adventureRegen = Math.max(0, num(permanent.adventureRegen, 0)) + b.adventureRegen;
     if (b.energyBars) permanent.energyBarsFlat = Math.max(0, num(permanent.energyBarsFlat, 0)) + b.energyBars;
     if (b.magicBars) permanent.magicBarsFlat = Math.max(0, num(permanent.magicBarsFlat, 0)) + b.magicBars;
-    if (b.experience) state.currencies.experience = Math.max(0, num(state.currencies.experience, 0)) + b.experience;
+    /* PitController::tier4TotalReward (méthode 1611) : Character::addExp(100), donc avec les bonus d'EXP. */
+    if (b.experience) { expVersee = expWithBonusV1(state, b.experience); state.currencies.experience = Math.max(0, num(state.currencies.experience, 0)) + expVersee; }
     mask |= b.bit;
     out.push(b.gold);
   }
   state.records.moneyPitOneTimeMask = mask;
+  out.experience = expVersee;
   return out;
 }
 
@@ -1173,7 +1176,7 @@ export function tossMoneyPit(state, now, context) {
       totaux.adventureRegen += num(b.adventureRegen, 0);
       totaux.energyBars += num(b.energyBars, 0);
       totaux.magicBars += num(b.magicBars, 0);
-      totaux.experience += num(b.experience, 0);
+      if (b.experience) totaux.experience += num(oneTime.experience, 0);
     }
     s.data.rewardsTotal = totaux;
   }
