@@ -657,7 +657,7 @@
         });
 
         const api=window.__SOREAL_IDLE_RENAISSANCE_FENETRE_V1__;
-        const carteHtml=api&&typeof api.carte==='function'?api.carte({gain:gain,actuel:actuel,rapport:rapport,refermes:refermes,fmt:formatGrandNombreIdleV70_}):'';
+        const carteHtml=api&&typeof api.carte==='function'?api.carte({gain:gain,actuel:actuel,rapport:rapport,refermes:refermes,fmt:formatGrandNombreIdleV70_,rappels:((REG.idleEtat.systemes||{}).rebirth||{}).rappels}):'';
 
         fermerPopupRenaissanceIdleV63_();
 

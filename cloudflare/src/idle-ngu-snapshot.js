@@ -217,8 +217,26 @@ function champDifficultesRenaissanceV1(state, context) {
   return liste.length > 1 ? { difficultesRenaissance: liste } : {};
 }
 
-function construireSnapshotNguV1(state, context, now) {
+/*
+ * Rappels avant Renaissance, comme dans le jeu (RebirthReminders 2743 / 2745, relu 2026-12-08) : puits prêt (ouvert, pas servi ce run, plus de 1 000 Or, délai écoulé), fruit récoltable,
+ * Sang à dépenser (aucun sort automatique actif) et titans 1 à 3 disponibles. Anti-spoil (règle n°2) : uniquement des systèmes ouverts et des titans déjà accessibles dans la réponse.
+ */
+export function rappelsRenaissanceV1(state, titans, now) {
+  const instant = nowMs(now);
+  const puits = state.systems.moneyPit;
+  const ygg = state.systems.yggdrasil;
+  const sang = state.systems.bloodMagic;
+  const sorts = sang?.data?.spells || {};
   return {
+    puits: Boolean(puits?.unlocked) && Math.max(0, int(puits.data?.tossesThisRun, 0)) === 0 && num(state.currencies.gold, 0) > 1000 && instant >= Math.max(0, num(puits.data?.nextAt, 0)),
+    fruits: Boolean(ygg?.unlocked) && Object.values(ygg.data?.fruits || {}).some((x) => Boolean(x?.active) && num(x.growthHours, 0) >= 1),
+    sang: sang?.unlocked && !sorts.autoNumberBoost && !sorts.autoCounterfeitGold ? Math.max(0, num(state.currencies.blood, 0)) : 0,
+    titans: (Array.isArray(titans) ? titans : []).filter((t) => ["t1", "t2", "t3"].includes(t.id) && t.progressionUnlocked && instant >= num(t.state?.nextAt, 0)).map((t) => String(t.nomComplet || t.name))
+  };
+}
+
+function construireSnapshotNguV1(state, context, now) {
+  const vue = {
     version: state.version,
     saveSchema: state.saveSchema,
     resources: Object.fromEntries(Object.entries(clone(state.resources)).map(([id, r]) => [
@@ -554,6 +572,8 @@ function construireSnapshotNguV1(state, context, now) {
       state: ferme ? idleNguViderValeursV1(state.systems[def.id]) : (def.id === "cooking" ? idleCookingAjouterNomsV1(idleCookingSystemSnapshotV1(state, nowMs(now))) : clone(state.systems[def.id]))
     }; })
   };
+  vue.rebirth.rappels = rappelsRenaissanceV1(state, vue.adventure?.titans, now);
+  return vue;
 }
 
 /*

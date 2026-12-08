@@ -1,11 +1,21 @@
 /*
  * SOREAL IDLE — la carte de la fenêtre de Renaissance (Norman, 2026-11-07 : « plus belle, texturée, magique », horloge qui tourne à l'envers).
- * Sortie de ui-aventure-1-v1.js (audit d'architecture : fichier ≤ 2 700 lignes). window.__SOREAL_IDLE_RENAISSANCE_FENETRE_V1__.carte({gain,actuel,rapport,refermes,fmt}) injecte la feuille (une seule fois) et renvoie le HTML de la carte ;
+ * Sortie de ui-aventure-1-v1.js (audit d'architecture : fichier ≤ 2 700 lignes). window.__SOREAL_IDLE_RENAISSANCE_FENETRE_V1__.carte({gain,actuel,rapport,refermes,fmt,rappels}) injecte la feuille (une seule fois) et renvoie le HTML de la carte ;
  * l'ouverture, la fermeture et le voyage dans le temps restent dans ui-aventure-1-v1.js / ui-renaissance-v1.js.
  */
 (function(){
   'use strict';
   if(window.__SOREAL_IDLE_RENAISSANCE_FENETRE_V1__)return;
+  /* Rappels avant Renaissance, comme dans le jeu (RebirthReminders 2743) : le moteur ne signale que ce qui est ouvert (rappelsRenaissanceV1, idle-ngu-snapshot.js). */
+  function lignesRappels(r,fmt){
+    const lignes=[];
+    if(r.puits)lignes.push('Money Pit : il attend ton Or.');
+    if(r.fruits)lignes.push('Yggdrasil : des fruits sont prêts à être récoltés.');
+    if(Number(r.sang)>0)lignes.push('Blood Magic : il te reste '+fmt(r.sang)+' de Sang à dépenser.');
+    (r.titans||[]).forEach(function(n){lignes.push(String(n).replace(/[<>&]/g,'')+' est toujours disponible au combat.');});
+    if(!lignes.length)lignes.push('Rien d’autre à faire : tu peux renaître.');
+    return lignes;
+  }
   function carte(p){
     /* Changer de difficulté remet le Nombre à 1 (idle-ngu-actions.js) : la carte l'annonce au lieu de promettre un gain de force. */
     const choix=window.__SOREAL_IDLE_RENAISSANCE_DIFFICULTE_V1__,changement=choix?choix.changement():null;
@@ -24,6 +34,7 @@
       vite:svg('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>','#7be3a0'),
       zero:svg('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>','#ff9d7a'),
       ferme:svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>','#f0c8a0'),
+      rappel:svg('<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>','#ffd36a'),
       garde:svg('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>','#8fb2ff')
     };
 
@@ -90,6 +101,11 @@
       :'';
 
 
+    const blocRappels=p.rappels
+      ?'<div class="rn-bloc ferme">'+med(icones.rappel)+'<div><div class="rn-bloc-t">Avant de renaître</div>'+
+          lignesRappels(p.rappels,formatGrandNombreIdleV70_).map(function(l){return '<div class="rn-bloc-p">'+l+'</div>';}).join('')+'</div></div>'
+      :'';
+
     return '<div class="rn-card" role="dialog" aria-modal="true" aria-label="Confirmer la Renaissance">'+
         '<div class="rn-fond" aria-hidden="true">'+motes+'</div>'+
         '<i class="rn-coin a"></i><i class="rn-coin b"></i><i class="rn-coin c"></i><i class="rn-coin d"></i>'+
@@ -103,6 +119,7 @@
           '<div class="rn-nombres"><span>Aujourd’hui</span><b>'+formatGrandNombreIdleV70_(actuel,2)+'</b><span>→ après</span><b>'+formatGrandNombreIdleV70_(gain,2)+'</b></div>'+
         '</div>'+
         '<div class="rn-corps">'+
+          blocRappels+
           (changement?'':'<div class="rn-bloc vit">'+med(icones.vite)+'<div><div class="rn-bloc-t">Plus rapide</div><div class="rn-bloc-p">'+vitesse+'</div></div></div>')+
           '<div class="rn-bloc zero">'+med(icones.zero)+'<div><div class="rn-bloc-t">Tu repars de zéro</div><div class="rn-bloc-p">Or, énergie, magie, boss de la partie et Entraînement de base reviennent à zéro.</div></div></div>'+
           blocFerme+
