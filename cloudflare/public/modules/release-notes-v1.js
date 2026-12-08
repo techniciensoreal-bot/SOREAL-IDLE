@@ -53,6 +53,7 @@
             'Le survol de l’interrupteur AUTO indique le temps avant le prochain Nuke automatique.'
           ]},
           {menu:'aventure', titre:'Aventure', points:[
+            'Le compteur d’une attaque spéciale est de retour sur son bouton.',
             'Après une absence, l’Or et les AP gagnés par le combat automatique sont enfin versés.',
             'Plusieurs chances de butin ont été alignées sur le jeu d’origine, presque toutes à la hausse.',
             'Certains objets rares peuvent tomber avec un niveau de plus quand tu as la chance de niveau bonus.',
