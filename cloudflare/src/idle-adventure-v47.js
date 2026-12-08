@@ -359,7 +359,7 @@ export function snapshotItemAdventureV1(o){
     locked:Boolean(o&&o.locked)
   };
 }
-export function idleAdventureSnapshotV47(raw,bosses=0,difficulty,difficultyPeaks){const s=normalizeIdleAdventureStateV47(raw);repliZonesFermeesV1(s,bosses,difficulty,difficultyPeaks);return{version:s.version,revision:Math.max(0,I(s.revision)),visualSource:"avatar-level",selectedZone:s.selectedZone,advancerZone:s.advancerZone||"",retourSafe:s.retourSafe,lastCombatZone:s.lastCombatZone,zones:IDLE_ADVENTURE_ZONES.map(z=>({...z,unlocked:unlockedZone(z,bosses,difficulty,difficultyPeaks),visual:{source:"avatar-level",level:I(z.avatarLevel,1),fallback:"emoji"}})),/*
+export function idleAdventureSnapshotV47(raw,bosses=0,difficulty,difficultyPeaks){const s=normalizeIdleAdventureStateV47(raw);repliZonesFermeesV1(s,bosses,difficulty,difficultyPeaks);return{version:s.version,revision:Math.max(0,I(s.revision)),visualSource:"avatar-level",selectedZone:s.selectedZone,...(s.advancerZone?{advancerZone:s.advancerZone}:{}),retourSafe:s.retourSafe,lastCombatZone:s.lastCombatZone,zones:IDLE_ADVENTURE_ZONES.map(z=>({...z,unlocked:unlockedZone(z,bosses,difficulty,difficultyPeaks),visual:{source:"avatar-level",level:I(z.avatarLevel,1),fallback:"emoji"}})),/*
  * Bug trouvé en vérifiant le vrai NGU (Norman, 2026-09-10) : "je ne
  * pense pas qu'ils soient visibles dans un menu dès le début" —
  * progressionUnlocked ne vérifiait QUE la chaîne de prérequis entre
