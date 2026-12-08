@@ -3,6 +3,7 @@
  * Code extrait tel quel ; les fichiers voisins se référencent par import (les fonctions étant hissées, les imports circulaires entre ces fichiers sont sans danger :
  * aucun n'appelle les autres au chargement).
  */
+import { noterPlusGrosCoupV1 } from "./idle-totaux-v1.js";
 import { macguffinAdventureBeforeV1, macguffinAfterAdventureV1, applyMacguffinActionV1, macguffinApplyRebirthV1 } from "./idle-macguffins-v1.js";
 import { idleInventoryIdsV1, idleInventoryManualBoostBeforeV1, idleInventoryProcessNewDropsV1, idleInventoryManualBoostAfterV1, applyIdleInventoryAutoActionV1, idleInventoryBoostRecycleChanceV1, idleInventoryLoadoutSlotsV1 } from "./idle-inventory-auto-v1.js";
 import { idleAdventureInventoryUsedV1, idleAdventureInventoryCapacityV1, applyIdleAdventureActionV47, idleEquipementEffectifV1, idleAdventureSpecialItemV1, idleAdventureAddItemV1, idleAdventureTitanCooldownMsV1 } from "./idle-adventure-v47.js";
@@ -267,6 +268,8 @@ export function applyIdleNguAction(raw, payload = {}, context = {}, now = Date.n
      * déjà utilisée par Augmentations/Time Machine/Blood Magic).
      */
     crediterRecompensesAventure(state, avantRecompenses);
+    /* Plus gros coup du combat fini dans la page (page « Statistiques diverses », idle-totaux-v1.js). */
+    if (!applied.duplicate && (advActionInv === "resolveZoneFight" || advActionInv === "loseZoneFight")) noterPlusGrosCoupV1(state, advPayloadInv.plusGrosCoup);
     result = applied.result || {};
     if (advActionInv === "theEndPlay" && idleTheEndCompleteV1(state.adventure)) result = Object.assign({}, result, { text: IDLE_THE_END_TEXT_V1 });
     /*

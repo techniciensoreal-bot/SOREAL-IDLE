@@ -3,6 +3,7 @@
  * Code extrait tel quel ; les fichiers voisins se référencent par import (les fonctions étant hissées, les imports circulaires entre ces fichiers sont sans danger :
  * aucun n'appelle les autres au chargement).
  */
+import { gagnerOrV1 } from "./idle-totaux-v1.js";
 import { macguffinEffectMultiplierV1 } from "./idle-macguffins-v1.js";
 import { idleHeartsPinkCompleteV1 } from "./idle-hearts-v1.js";
 import { IDLE_TICK_SECONDS_V1, dureeNiveauEnTicksV1, niveauxEnTicksV1 } from "./idle-tick-v1.js";
@@ -1283,7 +1284,7 @@ function avancerTmProgressifV1(state, seconds) {
         if (d[p.prog] > 0 && d[p.prog] < p.step - 1e-12) d[p.prog] = Math.min(p.step, d[p.prog] + dt);
       }
       const gain = gpsMaintenant * dt;
-      state.currencies.gold += gain;
+      gagnerOrV1(state, gain);
       d.producedThisRun += gain;
       reste -= dt;
     }
@@ -1332,7 +1333,7 @@ export function crediterOrHorsLigneV1(state, seconds) {
   if (!s.unlocked || !(seconds > 0)) return;
   const gain = idleNguTimeMachineGoldPerSecond(state) * seconds;
   if (!(gain > 0)) return;
-  state.currencies.gold += gain;
+  gagnerOrV1(state, gain);
   s.data.producedThisRun += gain;
 }
 
@@ -1416,7 +1417,7 @@ function avancerTmGrossierV1(state, seconds, orDejaCredite = false) {
   if (!orDejaCredite) {
     const gps = idleNguTimeMachineGoldPerSecond(state);
     const gain = gps * seconds;
-    state.currencies.gold += gain;
+    gagnerOrV1(state, gain);
     d.producedThisRun += gain;
   }
   s.level = Math.floor(d.speedLevel + d.goldLevel);

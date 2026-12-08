@@ -3,6 +3,7 @@
  * Code extrait tel quel ; les fichiers voisins se référencent par import (les fonctions étant hissées, les imports circulaires entre ces fichiers sont sans danger :
  * aucun n'appelle les autres au chargement).
  */
+import { gagnerOrV1 } from "./idle-totaux-v1.js";
 import { nguActiveTiersV1, IDLE_NGU_TIERS_V1, IDLE_NGU_CATALOG_V1, nguParamsV1, IDLE_NGU_MAX_LEVEL_V1, nguEffectPctV1 } from "./idle-ngu-catalog-v1.js";
 import { span } from "./idle-spans-v1.js";
 import { IDLE_SELLOUT_SHOP_CATALOG_V1, idleSelloutShopEffectActiveV1, idleSelloutShopNextCostV1, idleSelloutShopLotV1, idleSelloutApplyEffectV1 } from "./idle-sellout-shop-v1.js";
@@ -1785,7 +1786,7 @@ export function crediterRecompensesAventure(state, avant) {
   if (state.adventure) delete state.adventure.expGainsV1;
   const expReste = gain("experience") - expNotee;
   if (expReste > 1e-9) state.currencies.experience += expWithBonusV1(state, expReste);
-  state.currencies.gold += gain("gold");
+  gagnerOrV1(state, gain("gold"));
   const perksGain = perkBonusesV1(idlePerkNiveauxV1(state));
   /*
    * "the final AP value is rounded down" (page Arbitrary Points). LIMITE : l'arrondi

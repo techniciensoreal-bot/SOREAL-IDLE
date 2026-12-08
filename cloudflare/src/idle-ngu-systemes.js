@@ -3,6 +3,7 @@
  * Code extrait tel quel ; les fichiers voisins se référencent par import (les fonctions étant hissées, les imports circulaires entre ces fichiers sont sans danger :
  * aucun n'appelle les autres au chargement).
  */
+import { gagnerOrV1 } from "./idle-totaux-v1.js";
 import { aleaV1 } from "./idle-alea-v1.js";
 import { quirkBonusesV1 } from "./idle-quirks-v1.js";
 import { ITOPOD_AUTOATTACK_REGEN_V1, itopodCycleV1, itopodDrawAiV1 } from "./idle-itopod-combat-v1.js";
@@ -585,7 +586,7 @@ export function useYggFruit(state,fruitId,mode="eat",options={}){
     if(def.effect==="gold"){
       /* Lu dans le jeu (FruitController::consumeGoldFruit, build 1260, 2026-11-16) : facteur x 1800 x GPS brut x bonus de récolte, SANS arrondi. */
       const gold=Math.max(0,idleNguTimeMachineGrossGoldPerSecond(state))*(factor*1800*firstHarvestMultiplier);
-      state.currencies.gold+=gold;
+      gagnerOrV1(state,gold);
       result.gold=gold;
     }else if(def.effect==="powerAlpha"){
       s.data.runPowerAlphaValue+=Math.ceil(factor*yieldFruit);

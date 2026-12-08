@@ -14,6 +14,7 @@
  * Forme : { diviseur, panneaux: { <id>: { t, sections: [ { t, base: {l, v, f}, lignes: [ {l, v, op?} ], total: {l, v, f}, note? } ] } } }
  *   f (format) : "n" nombre du jeu, "p" pourcentage (v = ratio : 2,5 → 250 %), "ps" pourcentage + secondes (respawn), "n1" nombre à une décimale.
  */
+import { bossVaincusTotalV1, titansVaincusV1, totalApGagneV1 } from "./idle-totaux-v1.js";
 import { idleNguBonusesLectureV1, nguFxV1, hackFxV1, gearSpecialsV1, gearPctV1, beardBonusMultiplier, atLevelV1, apBonusMultiplierV1 } from "./idle-ngu-bonus.js";
 import { idleNguEffectiveResourceStatV1 } from "./idle-ngu-ressources.js";
 import { challengePermanentBonuses, ressourceDecouverteV1, num, int, nowMs } from "./idle-ngu-catalogues.js";
@@ -368,28 +369,30 @@ function panneauAventure(c) {
 
 /* ---------- Page « Divers » (MiscStatsDisplay::updateMiscStats) ---------- */
 
-function panneauDivers(state) {
+function panneauDivers(state, partie) {
   const r = state.records || {};
   const lignes = [];
-  const rebirths = Math.max(0, num(r.totalRebirths, 0));
-  if (rebirths > 0) lignes.push({ l: "Renaissances totales", v: rebirths, f: "n" });
-  /* « Highest Boss Defeated » : le numéro seulement, jamais un total de boss (règle n°2). */
+  /* Dans l'ordre du jeu ; une ligne n'existe que si elle vaut quelque chose, donc jamais pour un système pas encore découvert (règle n°2). */
+  const ligne = (l, v, extra) => { if (v > 0) lignes.push({ l, v, f: "n", ...extra }); };
+  /* « Highest Boss Defeated » : le numéro (le nom est ajouté par la page, qui connaît les boss découverts), jamais un total de boss existants. */
   const boss = Math.max(0, int(r.highestBoss, 0));
-  if (boss > 0) lignes.push({ l: "Plus haut boss vaincu", v: boss, f: "n" });
-  const exp = Math.max(0, num(r.totalExpEarned, 0));
-  if (exp > 0) lignes.push({ l: "EXP totale gagnée", v: exp, f: "n" });
-  const titans = state.adventure && state.adventure.titans && typeof state.adventure.titans === "object" ? state.adventure.titans : {};
-  const vaincus = Object.values(titans).reduce((a, t) => a + Math.max(0, int(t && t.kills, 0)), 0);
-  if (vaincus > 0) lignes.push({ l: "Titans vaincus", v: vaincus, f: "n" });
+  ligne("Renaissances totales", Math.max(0, num(r.totalRebirths, 0)));
+  ligne("Boss vaincus au total", bossVaincusTotalV1(partie.victoiresBoss, boss));
+  ligne("Plus haut boss vaincu", boss, { boss: true });
+  ligne("Plus gros coup porté", Math.max(0, num(r.highestHit, 0)));
+  ligne("Titans vaincus", titansVaincusV1(state.adventure));
+  ligne("EXP totale gagnée", Math.max(0, num(r.totalExpEarned, 0)));
+  ligne("AP total gagné", totalApGagneV1(state));
+  ligne("Or total gagné", Math.max(0, num(r.totalGoldEarned, 0)));
   /* « Total Earned PP » (ITOPOD.lifetimePoints) : montré seulement quand il y en a, comme le jeu. */
-  const pp = Math.max(0, num(state.systems?.tower?.data?.lifetimePp, 0));
-  if (pp > 0) lignes.push({ l: "PP total gagné", v: pp, f: "n" });
+  ligne("PP total gagné", Math.max(0, num(state.systems?.tower?.data?.lifetimePp, 0)));
   return lignes.length ? { t: "Statistiques diverses", divers: lignes } : null;
 }
 
 /* ---------- Assemblage ---------- */
 
-export function idleStatsBreakdownV1(state) {
+/* partie : { victoiresBoss } (statistiques du joueur, hors de l'état avancé). */
+export function idleStatsBreakdownV1(state, partie = {}) {
   try {
     const c = contexteDe(state);
     const panneaux = {};
@@ -416,7 +419,7 @@ export function idleStatsBreakdownV1(state) {
     }
     panneaux.gains = panneauGains(c);
     if (num(state.records?.highestBoss, 0) >= 4) panneaux.aventure = panneauAventure(c);
-    const divers = panneauDivers(state);
+    const divers = panneauDivers(state, partie);
     if (divers) panneaux.divers = divers;
     return {
       /* Evil / Sadistic : le joueur est divisé par 1e30 (Character::difficultyModifier) : ligne « Difficulty DIVIDER » du détail Attack / Defense. */

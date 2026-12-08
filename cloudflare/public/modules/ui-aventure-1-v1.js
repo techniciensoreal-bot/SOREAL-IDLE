@@ -2053,7 +2053,7 @@
           idleNombre_(power)-idleNombre_(toughness)/2
         );
         /* Arrondi VERS LE BAS : EnemyAI::takeDamage / PlayerController::takeDamage font Floor (lu dans le jeu, build 1260). */
-        return Math.max(
+        const coup=Math.max(
           0,
           Math.floor(
             base*
@@ -2061,6 +2061,9 @@
             Math.max(.8,Math.min(1.2,idleNombre_(facteur)||1))
           )
         );
+        /* Plus gros coup (PlayerController::damageText : le coup entier, même au-delà de la vie qui restait) ; envoyé avec la fin du combat. */
+        if(typeof REG!=='undefined'&&coup>(REG.idlePlusGrosCoupV1||0))REG.idlePlusGrosCoupV1=coup;
+        return coup;
       }
 
       function degatsEnnemiAdventureIdleV2_(power,toughness,facteur,buffDefense,multCoup){
@@ -2134,9 +2137,10 @@
         const action=REG.idleAdventureResolutionPendingV2;
         actionMetaIdleV130_({
           action:'adventure',
-          adventure:{action:action,titanId:idleAdventureResolutionIdentiteV2.titanId,titanStartedAt:idleAdventureResolutionIdentiteV2.titanStartedAt,titanSansCoup:idleAdventureResolutionIdentiteV2.sansCoup===true,exploderSurvived:idleAdventureResolutionIdentiteV2.exploderSurvived===true,glopsUtilises:Math.max(0,Math.floor(Number(idleAdventureResolutionIdentiteV2.glopsUtilises)||0))}
+          adventure:{action:action,titanId:idleAdventureResolutionIdentiteV2.titanId,titanStartedAt:idleAdventureResolutionIdentiteV2.titanStartedAt,titanSansCoup:idleAdventureResolutionIdentiteV2.sansCoup===true,exploderSurvived:idleAdventureResolutionIdentiteV2.exploderSurvived===true,glopsUtilises:Math.max(0,Math.floor(Number(idleAdventureResolutionIdentiteV2.glopsUtilises)||0)),plusGrosCoup:Math.max(0,Number(REG.idlePlusGrosCoupV1)||0)}
         });
         if(metaOccupeIdleV130_()){
+          REG.idlePlusGrosCoupV1=0;
           REG.idleAdventureResolutionPendingV2='';
           return true;
         }

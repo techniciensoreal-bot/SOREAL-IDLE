@@ -18,6 +18,7 @@
  * ancien ou modifié tente d'envoyer directement sellShopBuy.
  */
 
+import { depenserApV1 } from "./idle-totaux-v1.js";
 import { idleHeartsConsumableFactorV1 } from "./idle-hearts-v1.js";
 import { idleYggPoopFactorV1 } from "./idle-yggdrasil-extra-v1.js";
 
@@ -494,7 +495,7 @@ export function idleSelloutShopBuyV1(state, itemId, options = {}) {
   if (!nombre) throw new Error("OBJET_AU_MAXIMUM");
   if (N(state.currencies.ap, 0) < cost) throw new Error("AP_INSUFFISANT");
 
-  state.currencies.ap -= cost;
+  depenserApV1(state, cost);
   purchases[item.id] = already + nombre;
   shop.purchases = purchases;
   state.selloutShop = shop;

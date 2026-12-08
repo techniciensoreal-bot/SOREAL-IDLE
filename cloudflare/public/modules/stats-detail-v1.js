@@ -161,7 +161,11 @@ function contenuPanneau(id){
   var h='<h3>'+esc(p.t)+'</h3>';
   if(p.divers){
     h+='<table>';
-    p.divers.forEach(function(x){h+='<tr><td>'+esc(x.l)+'</td><td class="v">'+grand(x.v)+'</td></tr>';});
+    p.divers.forEach(function(x){
+      /* Plus haut boss vaincu : son nom puis son numéro, comme le jeu (le catalogue ne contient que les boss découverts). */
+      var b=x.boss&&Array.isArray(e.bossCatalogue)?e.bossCatalogue.find(function(c){return c&&nb(c.numero)===nb(x.v);}):null;
+      h+='<tr><td>'+esc(x.l)+'</td><td class="v">'+(b&&b.nom?esc(b.nom)+' ('+grand(x.v)+')':grand(x.v))+'</td></tr>';
+    });
     h+='</table>';
     return h;
   }

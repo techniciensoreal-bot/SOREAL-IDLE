@@ -1756,7 +1756,7 @@ export function construireEtatJoueurSorealIdle_(
     );
 
   /* Panneaux « Stats Breakdown » (Énergie, Magie, vitesses, gains, Aventure) : un seul crochet, calculs dans idle-stats-breakdown-v1.js (jamais bloquant). */
-  if (combatPrincipalEtat.detailStats) combatPrincipalEtat.detailStats.panneauxStats = idleStatsBreakdownV1(statsEtat.metaNgu);
+  if (combatPrincipalEtat.detailStats) combatPrincipalEtat.detailStats.panneauxStats = idleStatsBreakdownV1(statsEtat.metaNgu, { victoiresBoss: statsEtat.victoiresBoss });
 
   return {
     

@@ -1,3 +1,4 @@
+import { suivreTotauxV1 } from "./idle-totaux-v1.js";
 import { wandoosAvancerTicksV1, wandoosHorsLigneV1 } from "./idle-tick-v1.js";
 /*
  * NGU : création, normalisation et migration de l'état (audit d'architecture, 2026-10-16 : découpage de idle-ngu-progression.js).
@@ -1458,6 +1459,7 @@ function trackLeaderboardStatsV1(state) {
   if (vue < 0) r.totalExpEarned = Math.max(num(r.totalExpEarned, 0), exp);
   else if (exp > vue) r.totalExpEarned = num(r.totalExpEarned, 0) + (exp - vue);
   r.expLastSeen = exp;
+  suivreTotauxV1(state);   /* Or et AP gagnés au total (idle-totaux-v1.js) */
   if (num(r.totalRebirths, 0) > 0) r.bestNumber = Math.max(num(r.bestNumber, 0), num(state.rebirth?.number, 0));
 }
 
