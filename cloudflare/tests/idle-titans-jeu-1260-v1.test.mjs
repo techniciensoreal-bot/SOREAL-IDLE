@@ -55,4 +55,16 @@ const FORT = { power: 1e40, toughness: 1e40, regen: 1e40 };
   assert.ok(/^t[0-9]$/.test(r.systems.timeMachine.data.bestGoldMob.titan), "le titan au plus gros butin est retenu");
 }
 
+// --- Les récompenses de l'Auto-Kill (EXP, AP, Or) arrivent dans les monnaies, en ligne comme au retour d'une absence (aucune n'est comptée deux fois). ---
+for (const secondes of [60, 36000]) {
+  const ctx = { bosses: 100, adventurePower: 1e9, adventureToughness: 1e9 };
+  const s = normalizeIdleNguState(null, ctx, 1000);
+  s.adventure.autoKillTitansEnabled = true;
+  const r = advanceIdleNguState(s, secondes, ctx, 1000 + secondes * 1000);
+  const p = r.adventure.permanent;
+  assert.ok(p.ap > 0 && r.currencies.ap === p.ap, "AP versés");
+  assert.equal(r.currencies.gold, p.gold, "Or versé");
+  assert.equal(r.currencies.experience, p.experience, "EXP versée une seule fois");
+}
+
 console.log("idle-titans-jeu-1260-v1 : OK");

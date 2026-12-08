@@ -1670,6 +1670,8 @@ function advanceLateSystems(state, seconds, context, now) {
   const combatAventure = idleAdventureCombatStatsV1(gearAventure, context, idleNguBonusesLectureV1(state));
   {
     const titanChallengeBonuses = challengePermanentBonuses(state);
+    /* Or, AP, QP et PP des victoires automatiques : à verser dans les monnaies, comme après un combat (2026-12-08 : ils restaient dans adventure.permanent, seule l'EXP arrivait). */
+    const avantTitansAuto = photoRecompensesAventure(state);
     /* Butin de l'auto-kill EN LIGNE : filtre de butin, cube, transformation automatique (Norman, 2026-11-06 : « je les loote quand même toutes les heures quand je tue auto GRB » : ce butin allait directement dans le sac, sans filtre). */
     const idsAvantTitansAuto = idleInventoryIdsV1(state.adventure);
     span("tardif:titans", () => advanceTitanAutoKillV1(state.adventure, Object.assign({}, context, {
@@ -1699,6 +1701,7 @@ function advanceLateSystems(state, seconds, context, now) {
       }
     }), seconds, now));
     idleInventoryProcessNewDropsV1(state.adventure, idsAvantTitansAuto, { ...inventoryAutoEnvV1(state), titanLoot: true });
+    crediterRecompensesAventure(state, avantTitansAuto);
   }
 
   /*
