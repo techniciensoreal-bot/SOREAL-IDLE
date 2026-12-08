@@ -1040,6 +1040,13 @@ export function applyIdleInventoryAutoActionV1(state, payload, env, rng = Math.r
     bumpRevisionV1(s);
     return { sorted: true };
   }
+  /* « Clear ALL filters » du jeu (AllItemListController::clearFilter, build 1260) : plus aucun objet précis filtré ; les cases par type restent. */
+  if (mode === "lootFilterClear") {
+    if (!env?.lootFilterImproved) throw new Error("FILTRE_AMELIORE_VERROUILLE");
+    const retires = Object.keys(cfg.lootItems).length;
+    cfg.lootItems = {};
+    return { retires };
+  }
   if (mode === "lootFilterItem") {
     if (!env?.lootFilterImproved) throw new Error("FILTRE_AMELIORE_VERROUILLE");
     const d = String(payload.definitionId || "");

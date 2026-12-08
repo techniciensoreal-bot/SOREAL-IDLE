@@ -294,6 +294,17 @@
   function zoneFiltre_(){var s=snap(dernierEtat);return s&&s.lootFilterZone?String(s.lootFilterZone):'';}
   window.__inventaireAutoFiltreTypeV1__=function(slot,v){var z=zoneFiltre_();var extra={slot:String(slot),filtered:Boolean(v)};if(z)extra.zone=z;envoyerFiable_('t:'+z+':'+slot,'lootFilterType',extra);};
   window.__inventaireAutoFiltreObjetV1__=function(def,v){var z=zoneFiltre_();(function(){var P=lireFiltre_();if(P===null){var sn=snap(dernierEtat);P=sn&&sn.lootFilter&&Array.isArray(sn.lootFilter.items)?sn.lootFilter.items.map(String):[];}var d=String(def),i=P.indexOf(d);if(v){if(i<0)P.push(d);}else if(i>=0)P.splice(i,1);ecrireFiltre_(P);})();var extra={definitionId:String(def),filtered:Boolean(v)};if(z)extra.zone=z;envoyerFiable_('i:'+z+':'+def,'lootFilterItem',extra);};
+  /* Vider d'un coup tous les objets filtrés (AllItemListController::startClearFilter : le jeu demande toujours confirmation). La liste du compte est vidée aussi, sinon elle les recocherait. */
+  window.__inventaireAutoFiltreViderV1__=function(){
+    var d=window.__SOREAL_IDLE_DIALOGUE_V1__;
+    if(!d)return;
+    d.confirmer('Vider tous tes filtres d’objets ?',{titre:'Filtre de butin',ok:'Vider',danger:true}).then(function(oui){
+      if(!oui)return;
+      ecrireFiltre_([]);
+      action('lootFilterClear',{});
+      apresAction_();
+    });
+  };
   function nomConfig_(i){var s=snap(dernierEtat),lo=s&&Array.isArray(s.loadouts)?s.loadouts[i]:null;return lo&&lo.name?String(lo.name):'';}
   function configVide_(i){var s=snap(dernierEtat),lo=s&&Array.isArray(s.loadouts)?s.loadouts[i]:null;return !lo||lo.vide||!(lo.items&&lo.items.length);}
   function apresAction_(){setTimeout(rafraichir,250);}
@@ -428,6 +439,7 @@
       /* « Filtrer les titans » : seulement quand un titan est déjà connu (anti-spoil). */
       (u.lootFilterBasic&&Array.isArray(a.titans)&&a.titans.some(function(t){return t&&t.progressionUnlocked!==false;})?'<div style="margin-top:8px">'+caseACocher('Filtrer aussi le butin des titans',voulu_('r:filterTitan',r.filterTitan===true),'window.__inventaireAutoReglageV1__(\'filterTitan\',this.checked)')+'</div>':'')+
       (u.lootFilterImproved?'<div class="soreal-idle-note-v4" style="margin-top:8px">Filtre amélioré : dans le Coffre, chaque objet découvert a son bouton pour ne plus le ramasser, dans toutes les zones.</div>':'')+
+      (u.lootFilterImproved&&s.lootFilter&&s.lootFilter.items&&s.lootFilter.items.length?'<button type="button" class="soreal-idle-expand-button-v25" style="margin-top:8px" onclick="window.__inventaireAutoFiltreViderV1__()">🧹 Vider tous les filtres d’objets</button>':'')+
       (u.filterBoostsIntoCube?'<div class="soreal-idle-note-v4" style="margin-top:8px">Les boosts filtrés partent dans le Cube de l’infini (sans recyclage).</div>':'');
     lignes.push(section('🧹 Filtre de butin'+(zoneNom?' <span style="font-size:14px;font-weight:600;color:#aeb5c8">· zone : '+html(zoneNom)+' (chaque zone a son filtre)</span>':''),
       contenuFiltre
