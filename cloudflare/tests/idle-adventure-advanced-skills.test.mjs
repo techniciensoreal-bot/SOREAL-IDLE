@@ -94,13 +94,15 @@ step=applyIdleAdventureActionV47(
 );
 state=step.state;
 assert.equal(state.unlockFlags.move69Unlocked,true);
+/* Minuteur d'une heure tenu par le moteur (Move69::Update, IL 608 ; 3600 s, IL 2187) : il part du déblocage. */
+assert.throws(()=>applyIdleAdventureActionV47(structuredClone(state),{action:"useMove69"},{bosses:999,difficulty:"extreme"},10),/MOVE_69_EN_ATTENTE/);
 
 for(let i=0;i<69;i+=1){
   step=applyIdleAdventureActionV47(
     state,
     {action:"useMove69"},
     {bosses:999,difficulty:"extreme"},
-    10+i
+    9+3600000*(i+1)
   );
   state=step.state;
 }

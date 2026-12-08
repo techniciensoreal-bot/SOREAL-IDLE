@@ -1019,13 +1019,15 @@ function retirerObjetAdventureV1(s,itemId){
   return o;
 }
 
-export function consumeAdventureSkillItemV1(s,itemId){
+export function consumeAdventureSkillItemV1(s,itemId,t=Date.now()){
   const o=s.inventory.find(x=>x.id===String(itemId||""));
   const flag=o&&ADVENTURE_SKILL_CONSUMABLES_V1[o.definitionId];
   if(!o||!o.consumable||!flag)throw Error("CONSOMMABLE_SKILL_INVALIDE");
   if(o.locked)throw Error("OBJET_VERROUILLE");
   retirerObjetAdventureV1(s,o.id);
   s.unlockFlags[flag]=true;
+  /* Le minuteur de Move 69 ne tourne qu'une fois débloqué, en partant de 0 (Move69::Update, IL 608) : une heure avant le premier usage. */
+  if(flag==="move69Unlocked")s.skillState.move69At=t;
   return{definitionId:o.definitionId,flag};
 }
 
@@ -1147,8 +1149,14 @@ export function setAutoKillTitanV1(s,id,enabled,ctx){
   return{id:d.id,autoKill:st.autoKill};
 }
 
-export function useMove69AdventureV1(s){
+/*
+ * Délai d'une heure (Character::move69Cooldown, IL 2187 : 3600 s, aucun bonus de recharge). Tenu par le moteur (dernier usage, move69At) : recharger la page ne le remet pas à zéro.
+ * 5 s de marge pour l'écart entre l'horloge de l'écran et celle du moteur.
+ */
+export function useMove69AdventureV1(s,t=Date.now()){
   if(!s.unlockFlags.move69Unlocked)throw Error("MOVE_69_VERROUILLE");
+  if(t-N(s.skillState.move69At)<3600000-5000)throw Error("MOVE_69_EN_ATTENTE");
+  s.skillState.move69At=t;
   s.skillState.move69Uses=C(I(s.skillState.move69Uses)+1,0,69);
   if(s.skillState.move69Uses>=69){s.skillState.endPiece481=true;idleTheEndGrantV1(s,481,Date.now())}
   return{uses:s.skillState.move69Uses,endPiece481:Boolean(s.skillState.endPiece481)};

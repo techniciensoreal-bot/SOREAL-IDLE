@@ -1592,7 +1592,7 @@
       function cooldownRestantAdventureIdleV3_(id,maintenant){
         return Math.max(
           0,
-          idleNombre_(REG.idleAdventureManualStateV3.cooldownUntil[id])-maintenant
+          idleNombre_(REG.idleAdventureManualStateV3.cooldownUntil[id])-maintenant,/* Move 69 : le délai suit le dernier usage gardé par le moteur, même après un rechargement. */id==='move69'?idleNombre_(((aventureMetaIdleV47_(REG.idleEtat)||{}).skillState||{}).move69At)+3600000-maintenant:0
         );
       }
 
@@ -1914,7 +1914,7 @@
             69,
             Math.max(0,idleEntier_(a.skillState.move69Uses))+1
           );
-          if(a.skillState.move69Uses>=69)a.skillState.endPiece481=true;
+          if(a.skillState.move69Uses>=69)a.skillState.endPiece481=true;a.skillState.move69At=maintenant;
           ajouterLogAventureIdleV1_(
             'system',
             (typeof window!=='undefined'&&window.__SOREAL_IDLE_JOURNAL_JEU_V1__||{l:function(a){return a;}}).l('Un million de réalités s’entrechoquent dans ton esprit, faisant résonner un message unifié : ','A million realities collide in your mind, echoing a unified message: ')+

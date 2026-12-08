@@ -136,3 +136,5 @@ const attaque = block(ui, "function attaqueManuelleAdventureIdleV3_(", "function
 assert.ok(attaque.includes("if(chargeMemorisee>0){") && attaque.includes("}else if(idleAdventureManualStateV3.charge){"), "Riposte : ne consomme pas la Charge courante");
 
 console.log("idle-adventure-combat-wiki-parity ok");
+/* Move 69 : le bouton suit le dernier usage gardé par le moteur (recharger la page ne le remet pas à zéro). */
+assert.ok(ui.includes("skillState||{}).move69At)+3600000-maintenant") && ui.includes("a.skillState.move69At=maintenant;"), "Move 69 : délai tenu par le moteur");

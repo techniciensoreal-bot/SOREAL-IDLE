@@ -58,7 +58,7 @@ function avecRandom(valeur, fn) {
 {
   let s = neuf();
   s.adventure.unlockFlags.move69Unlocked = true;
-  for (let i = 0; i < 69; i++) s = applyIdleNguAction(s, { action: "adventure", adventure: { action: "useMove69" } }, ctx, 1_000_000 + i).state;
+  for (let i = 0; i < 69; i++) s = applyIdleNguAction(s, { action: "adventure", adventure: { action: "useMove69" } }, ctx, 3_600_000 * (i + 1)).state;   /* une heure entre deux usages */
   assert.equal(has(s, 481), true);
 
   let a = neuf();
