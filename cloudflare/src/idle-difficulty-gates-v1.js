@@ -70,9 +70,30 @@ export function idlePerkNiveauxV1(state) {
   }
   return out;
 }
+/*
+ * Quirks lus BRUTS par le jeu (quirkLevel[i] sans test de quirkDifficultyReq ; IL build 1260, relu le 2026-12-08) : redescendre de difficulté ne retire ni leurs
+ * emplacements ni leurs effets. 14 et 89 (NGUController::updateNGU), 17 (entraînement de base), 18 (InventoryController::accessorySpaces 3576), 50 (macguffinSpaces
+ * 3577), 53 (BeastQuestPerkController::boost2Bonus), 54 (minWish1), 55 (totalInvMergeSlots), 56 (WishesController::curWishSlots), 57-60 et 174-175
+ * (HacksController::milestoneThreshold 3208), 90 (totalInventorySpaces). L'ACHAT reste réservé à la difficulté exigée. Les quirks de cartes lus bruts sont déjà
+ * traités par idle-cards-v1.js.
+ */
+export const IDLE_QUIRK_SANS_TEST_DIFFICULTE_V1 = Object.freeze([14, 17, 18, 50, 53, 54, 55, 56, 57, 58, 59, 60, 89, 90, 174, 175]);
 export function idleQuirkNiveauxV1(state) {
-  return idleNiveauxActifsV1(state?.systems?.quirks?.data?.levels, IDLE_QUIRK_DIFFICULTE_V1, state?.difficulty);
+  const levels = state?.systems?.quirks?.data?.levels;
+  const out = idleNiveauxActifsV1(levels, IDLE_QUIRK_DIFFICULTE_V1, state?.difficulty);
+  if (levels && typeof levels === "object") {
+    for (const id of IDLE_QUIRK_SANS_TEST_DIFFICULTE_V1) if (id in levels && !(id in out)) out[id] = levels[id];
+  }
+  return out;
 }
+
+/*
+ * Souhaits lus BRUTS par le jeu (Wish.level lu directement ; seul WishesController::wishEffect 4938 compare la difficulté ; relevé du 2026-12-08) : par exemple
+ * 7, 22, 57 (places d'inventaire, invSpace1-3 : 4944-4946), 109 (accessoire), 76-78 (jalons de Hacks). Les souhaits de cartes lus bruts sont déjà traités par
+ * idle-cards-v1.js.
+ */
+export const IDLE_WISH_SANS_TEST_DIFFICULTE_V1 = Object.freeze([2, 3, 4, 7, 8, 20, 22, 23, 24, 25, 28, 40, 41, 45, 46, 57, 58, 73, 74, 76, 77, 78, 100, 109, 187, 190, 204]);
+const SOUHAITS_BRUTS_V1 = new Set(IDLE_WISH_SANS_TEST_DIFFICULTE_V1);
 
 /* Souhaits : id -> rang de difficulté exigé (1 = Evil, 2 = Sadistic). */
 export const IDLE_WISH_DIFFICULTE_V1 = tableV1(
@@ -80,7 +101,7 @@ export const IDLE_WISH_DIFFICULTE_V1 = tableV1(
   "79,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,104,106,107,108,109,111,112,113,114,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,156,157,158,159,160,161,162,163,165,166,167,168,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230"
 );
 
-/* Souhaits actifs (id -> { level, ... }) : ceux dont la difficulté exigée est atteinte. Les niveaux déjà obtenus ne sont jamais perdus. */
+/* Souhaits actifs (id -> { level, ... }) : ceux dont la difficulté exigée est atteinte, plus ceux que le jeu lit sans la tester. Les niveaux déjà obtenus ne sont jamais perdus. */
 /*
  * Performance (Norman, 2026-10-02 : « le jeu est très lent par moment ») : cette fonction était appelée ~700 fois par requête serveur, chaque fois en testant
  * l'accessibilité de chaque souhait. Seule la LISTE des souhaits accessibles est gardée en mémoire (par objet « tracks », selon difficulté, Troll Challenge Evil
@@ -95,7 +116,7 @@ export function idleWishTracksActifsV1(state) {
   const cle = String(state?.difficulty) + "|" + Math.floor(Number(state?.challenge?.completionsTier?.difficile?.troll) || 0) + "|" + ids.length;
   let accessibles = cacheSouhaitsAccessiblesV1.get(tracks);
   if (!accessibles || accessibles.cle !== cle) {
-    accessibles = { cle, ids: ids.filter((id) => idleWishAccessibleV1(state, id)) };
+    accessibles = { cle, ids: ids.filter((id) => SOUHAITS_BRUTS_V1.has(Number(id)) || idleWishAccessibleV1(state, id)) };
     cacheSouhaitsAccessiblesV1.set(tracks, accessibles);
   }
   for (const id of accessibles.ids) if (id in tracks) out[id] = tracks[id];
