@@ -1,3 +1,4 @@
+import { createIdleAdventureStateV47, idleAdventureSnapshotV47 } from "../src/idle-adventure-v47.js";
 import assert from "node:assert/strict";
 import {
   IDLE_NGU_META_VERSION,
@@ -202,18 +203,26 @@ console.log("idle-itopod-floor-tracking: défaut 0/20 OK");
 }
 console.log("idle-itopod-floor-tracking: Shifter OK");
 
-// Adventure Advancer (Boutique AP) : à 20 s de run, depuis la Zone sûre, passage sur la zone normale la plus avancée ouverte ; une seule fois par run, jamais si une zone est déjà choisie.
+// Adventure Advancer (Boutique AP, IL 135 / 714) : entre 20 et 30 s, vers la zone maximale réglée (la première tant que rien n'est réglé), bornée à la plus avancée ouverte ; une seule fois par run, où que soit le joueur.
 {
   const ctxBoss = { adventurePower: 1e6, adventureToughness: 1e6, bosses: 60 };
   const run = 1_000_000;
-  const mk = (achete, zone) => {
+  const mk = (achete, zone, max) => {
     const st = baseState();
     st.runStartedAt = run;
     st.selloutShop = { purchases: achete ? { adventureAdvancer: 1 } : {}, unlockedEver: true };
-    st.adventure = { selectedZone: zone, fight: { active: false } };
+    st.adventure = { ...createIdleAdventureStateV47(), selectedZone: zone, advancerZone: max };
     return st;
   };
-  let st = advanceIdleNguState(mk(true, "safe"), 5, ctxBoss, run + 10_000);
+  assert.equal(advanceIdleNguState(mk(true, "safe"), 25, ctxBoss, run + 25_000).adventure.selectedZone, "tutorial", "rien de réglé : la première zone");
+  assert.equal(advanceIdleNguState(mk(true, "safe", "forest"), 25, ctxBoss, run + 25_000).adventure.selectedZone, "forest", "zone maximale réglée");
+  assert.equal(advanceIdleNguState(mk(true, "safe", "chocolate"), 25, ctxBoss, run + 25_000).adventure.selectedZone, "hsb", "borné à la plus avancée ouverte (boss 60)");
+  assert.equal(advanceIdleNguState(mk(true, "cave", "forest"), 25, ctxBoss, run + 25_000).adventure.selectedZone, "forest", "où que soit le joueur");
+  const regle = applyIdleNguAction(mk(true, "cave"), { action: "adventure", adventure: { action: "setAdvancerZone" } }, ctxBoss, run + 1000).state;
+  assert.equal(regle.adventure.advancerZone, "cave");
+  assert.equal(idleAdventureSnapshotV47(regle.adventure, 60).advancerZone, "cave", "envoyée à l'écran");
+  assert.throws(() => applyIdleNguAction(mk(true, "safe"), { action: "adventure", adventure: { action: "setAdvancerZone" } }, ctxBoss, run + 1000), /ZONE_AVANCEMENT_IMPOSSIBLE/);
+  let st = advanceIdleNguState(mk(true, "safe", "chocolate"), 5, ctxBoss, run + 10_000);
   assert.equal(st.adventure.selectedZone, "safe", "avant 20 s : rien");
   st = advanceIdleNguState(st, 15, ctxBoss, run + 25_000);
   assert.notEqual(st.adventure.selectedZone, "safe", "à 20 s : une zone ouverte est choisie (" + st.adventure.selectedZone + ")");

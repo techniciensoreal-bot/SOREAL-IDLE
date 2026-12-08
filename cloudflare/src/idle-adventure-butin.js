@@ -51,10 +51,23 @@ export function unlockedZone(z,bosses,difficulty,difficultyPeaks){
   return difficulty===z.requiredDifficulty&&I(bosses)>=I(z.boss)
 }
 
-/* Zone NORMALE (sans difficulté requise) la plus avancée que le joueur peut atteindre maintenant, ou "safe" si aucune n'est ouverte (Adventure Advancer, Boutique AP). */
-export function zoneNormalePlusAvanceeV1(bosses,difficulty,difficultyPeaks){
-  const ouvertes=IDLE_ADVENTURE_ZONES.filter(z=>z.id!=="safe"&&!z.requiredDifficulty&&unlockedZone(z,bosses,difficulty,difficultyPeaks));
+/*
+ * Zone visée par l'Adventure Advancer (ZoneForwardClick::goToMaxZone, IL 714) : la plus avancée des zones ouvertes sans dépasser la zone maximale réglée par le joueur
+ * (Arbitrary.advAdvancerZone, 0 = la première zone tant que rien n'est réglé). Les zones de titan du jeu sont sautées ; ici les titans ne sont pas des zones. "safe" si aucune n'est ouverte.
+ */
+export function zoneAvancementV1(zoneMax,bosses,difficulty,difficultyPeaks){
+  const combat=IDLE_ADVENTURE_ZONES.filter(z=>z.id!=="safe");
+  const max=Math.max(0,combat.findIndex(z=>z.id===zoneMax));
+  const ouvertes=combat.filter((z,i)=>i<=max&&unlockedZone(z,bosses,difficulty,difficultyPeaks));
   return ouvertes.length?ouvertes[ouvertes.length-1].id:"safe";
+}
+
+/* Réglage de la zone maximale (AdventureController::setNewMaxZone, IL 229) : la zone choisie en ce moment (envoyée par l'écran) ; jamais la Zone sûre. */
+export function setAdvancerZoneV1(s,zone){
+  const z=IDLE_ADVENTURE_ZONES.find(x=>x.id===(zone||s.selectedZone));
+  if(!z||z.id==="safe")throw Error("ZONE_AVANCEMENT_IMPOSSIBLE");
+  s.advancerZone=z.id;
+  return {advancerZone:z.id};
 }
 
 /*

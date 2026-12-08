@@ -666,7 +666,7 @@
         fasterWishes:{name:'Wishes plus rapides',effect:'Accélère les Wishes de 25 %.'},
         inventoryMergeSlots:{name:'Emplacements de fusion d’inventaire',effect:'Débloque un emplacement supplémentaire de fusion d’inventaire.'},
         adventureLight:{name:'Alerte Adventure',effect:'Fait s’illuminer le bouton Adventure lorsque tu es dans une Safe Zone.'},
-        adventureAdvancer:{name:'Avancement Adventure',effect:'Au bout de 20 secondes d’un Rebirth, te déplace vers la zone normale la plus avancée que tu peux atteindre.'},
+        adventureAdvancer:{name:'Avancement Adventure',effect:'Au bout de 20 secondes d’un Rebirth, te déplace vers la zone maximale réglée sur la page Aventure, ou vers la plus avancée ouverte avant elle.'},
         goToQuestZoneButton:{name:'Bouton « Aller à la zone de quête »',effect:'Débloque un bouton qui t’envoie directement dans la zone Adventure de ta quête.'},
 
         extraDeckSize:{name:'Taille de deck supplémentaire',effect:'Augmente la taille du deck pour pouvoir conserver davantage de cartes.'},

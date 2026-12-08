@@ -18,7 +18,7 @@ import { idleLoginCalendarOctroiV1 } from "./idle-login-calendar-v1.js";
 import { acquerirSkinsV1 } from "./idle-daycare-skins-v1.js";
 import { acquerirPortraitsV1 } from "./idle-portraits-v1.js";
 import { idleYggFruitUnlockedV1, idleYggAutoActivateV1, idleYggActivationCostV1, idleYggSeedUnitV1, idleYggUsePoopV1, idleYggMayoFruitBaseV1, idleYggFruitOfQuirksQpV1, idleYggQuickActivationV1, idleYggTierSecondsV1, idleYggItopodPoopV1, IDLE_YGG_NUMBERS_TROLL_COMPLETIONS_V1 } from "./idle-yggdrasil-extra-v1.js";
-import { idleAdventureCubeDirectV1, idleEquipementEffectifLectureV1, idleAdventureBoostV1, zoneNormalePlusAvanceeV1, advanceTitanAutoKillV1, advanceAdventureZoneAutoFarmOfflineV1 } from "./idle-adventure-v47.js";
+import { idleAdventureCubeDirectV1, idleEquipementEffectifLectureV1, idleAdventureBoostV1, zoneAvancementV1, advanceTitanAutoKillV1, advanceAdventureZoneAutoFarmOfflineV1 } from "./idle-adventure-v47.js";
 import { idleCardsMayoFruitProgressV1, idleCardsMayoFruitApercuV1, advanceIdleCardsV1 } from "./idle-cards-v1.js";
 import { idleInventoryReceiveDropV1, idleInventoryIdsV1, idleInventoryProcessNewDropsV1, advanceIdleInventoryAutoV1 } from "./idle-inventory-auto-v1.js";
 import { idleHeartsConsumableFactorV1 } from "./idle-hearts-v1.js";
@@ -1525,8 +1525,8 @@ export function towerRebirthResetV1(state) {
 }
 
 /*
- * Adventure Advancer (Boutique AP, 65 000 AP ; Norman, 2026-10-12) : « Advances you to the furthest normal zone you can reach at the 20s mark of a rebirth. » (wiki NGU Idle, 4G's Sellout Shop). Une seule fois par run : dès que
- * le run a 20 s, si le joueur est encore en Zone sûre (aucun combat en cours), il passe sur la zone normale la plus avancée ouverte ; s'il a déjà choisi une zone ou combat, rien n'est touché.
+ * Adventure Advancer (Boutique AP, 65 000 AP ; Norman, 2026-10-12). Lu dans le jeu (AdventureController::Update, IL 135) : une seule fois par run, entre 20 et 30 s, le joueur est déplacé vers la zone maximale
+ * qu'il a réglée (ou la plus avancée ouverte avant elle), où qu'il soit : le combat en cours est abandonné comme à tout changement de zone.
  */
 function advanceAdventureAdvancerV1(state, context, now) {
   if (!state.selloutShop?.purchases?.adventureAdvancer) return;
@@ -1538,10 +1538,10 @@ function advanceAdventureAdvancerV1(state, context, now) {
   adv.advancerRun = run;
   /* lu dans le jeu, build 1260, 2026-11-17 : AdventureController::Update ne saute que si rebirthTime est entre 20 s et 30 s (une seule fois par Rebirth, didAdvAdvance) ; passé 30 s, la fenêtre est perdue. */
   if ((now - run) / 1000 > 30) return;
-  if (adv.fight && adv.fight.active) return;
-  if (String(adv.selectedZone || "safe") !== "safe") return;
-  const zone = zoneNormalePlusAvanceeV1(num(context.bosses, 0), state.difficulty, state.difficultyPeaks);
-  if (zone && zone !== "safe") adv.selectedZone = zone;
+  const zone = zoneAvancementV1(adv.advancerZone, num(context.bosses, 0), state.difficulty, state.difficultyPeaks);
+  if (zone === "safe") return;
+  if (adv.fight && adv.fight.active && (adv.fight.zone !== zone || adv.fight.titanId)) adv.fight = { active: false };
+  adv.selectedZone = zone;
 }
 
 /*

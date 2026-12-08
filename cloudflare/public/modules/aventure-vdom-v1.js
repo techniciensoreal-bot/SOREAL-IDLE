@@ -70,7 +70,10 @@
                 h('span',null,o.nom),
                 o.actif?h('span',{class:'team-sort-option-arrow'},'✓'):null);
             }))),
-        h('button',{type:'button',class:'soreal-idle-zone-arrow-v1','aria-label':'Zone suivante',onClick:function(){appeler_('__zoneAdventureSuivanteV1__');}},'▶')));
+        h('button',{type:'button',class:'soreal-idle-zone-arrow-v1','aria-label':'Zone suivante',onClick:function(){appeler_('__zoneAdventureSuivanteV1__');}},'▶')),
+      props.avance?h('button',{type:'button',class:'soreal-idle-expand-button-v25'+(props.avance.actif?' actif':''),style:'display:block;margin:8px auto 0','aria-pressed':props.avance.actif?'true':'false',
+        title:'À 20 secondes d’un Rebirth, tu vas jusqu’à cette zone, ou jusqu’à la plus avancée ouverte avant elle.',onClick:reglerAvancement_},
+        props.avance.actif?'✓ Avancement auto jusqu’ici':'⏩ Avancement auto : jusqu’à cette zone'):null);
   }
 
   /* « Un objet t'attend : ton sac est plein ». props : {lignes:[{id,nom,systeme}]} */
@@ -96,9 +99,32 @@
     return '';
   }
   /* Zones : seules les zones DÉBLOQUÉES sont listées (règle n°2). formater = formatGrandNombreIdleV70_. */
+  /* Adventure Advancer : bouton seulement si l'achat est possédé (règle n°2) et hors Zone sûre (AdventureController::updateTitanDifficultyUI et setNewMaxZone, IL 181 et 229). */
+  var dernieresZones=null;
+  function avancement_(selected){
+    var R=window.__SOREAL_IDLE_REG__,j=R&&R.idleEtat,achats=j&&j.systemes&&j.systemes.selloutShop&&j.systemes.selloutShop.purchases;
+    if(!achats||!(Number(achats.adventureAdvancer)>0)||!selected||selected==='safe')return null;
+    var a=R.aventureMetaIdleV47_(j);
+    return {actif:Boolean(a&&a.advancerZone===selected)};
+  }
+  function reglerAvancement_(){
+    var R=window.__SOREAL_IDLE_REG__,a=R&&R.aventureMetaIdleV47_(R.idleEtat);
+    if(!a)return;
+    var zone=String(a.selectedZone||'safe'),essais=0;
+    a.advancerZone=zone;
+    if(dernieresZones)zones_.apply(null,dernieresZones);
+    /* Le canal d'action abandonne un envoi fait pendant un autre : on attend qu'il soit libre. */
+    (function envoyer(){
+      var m=window.__SOREAL_IDLE_META_V130__;
+      if(m&&m.estOccupeIdleV130_&&m.estOccupeIdleV130_()&&essais++<80){setTimeout(envoyer,120);return;}
+      R.actionAdventureIdleV47_({action:'setAdvancerZone',zone:zone});
+    })();
+  }
   function zones_(zones,selected,zone,formater){
+    dernieresZones=[zones,selected,zone,formater];
     var perso=window.__SOREAL_IDLE_ZONES_STYLE_V1__;
     return pont_().monter('aventure-zones',Zones,{
+      avance:avancement_(selected),
       nom:String((zone&&(zone.name||zone.id))||'—'),
       styleDeclencheur:perso&&zone?perso.style(zone.id,false):'',
       iconeHtml:perso&&zone?perso.icone(zone.id):'',
