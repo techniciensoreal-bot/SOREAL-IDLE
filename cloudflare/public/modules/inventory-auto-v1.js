@@ -124,20 +124,16 @@
    * vraiment absorbés, (2) à dire pourquoi rien n'a été absorbé quand le serveur répond « 0 ».
    */
   function prevoirBoosts_(cibleId){
-    var a=aventure(dernierEtat),s=snap(dernierEtat);
+    var a=aventure(dernierEtat);
     var inv=a&&Array.isArray(a.inventory)?a.inventory:[];
     var cible=inv.find(function(o){return String(o.id)===String(cibleId);});
-    var r={ok:[],incertains:0,verrouilles:0,automerge:0,pleins:{},total:0,cible:cible||null};
+    var r={ok:[],incertains:0,verrouilles:0,pleins:{},total:0,cible:cible||null};
     if(!cible||cible.kind==='boost')return r;
-    var k=Math.max(0,entier(s&&s.mergeSlots));
-    var rangesAutomerge={};
-    (Array.isArray(a.inventorySlots)?a.inventorySlots.slice(0,k):[]).forEach(function(id){if(id)rangesAutomerge[String(id)]=true;});
     var q=1+Math.max(0,Math.min(100,Number(cible.level)||0))/100;
     inv.forEach(function(o){
       if(!o||o.kind!=='boost')return;
       r.total+=1;
       if(o.locked){r.verrouilles+=1;return;}
-      if(rangesAutomerge[String(o.id)]){r.automerge+=1;return;}
       var type=String(o.boostType||'');
       if(type==='power'||type==='toughness'){
         var base=Number(type==='power'?cible.basePower:cible.baseToughness)||0;
@@ -170,7 +166,6 @@
     var noms={power:'Power',toughness:'Toughness',special:'Special'};
     Object.keys(p.pleins).forEach(function(t){raisons.push(p.pleins[t]+' boost '+noms[t]+' : '+noms[t]+' déjà au maximum');});
     if(p.verrouilles)raisons.push(p.verrouilles+' protégé'+(p.verrouilles>1?'s':''));
-    if(p.automerge)raisons.push(p.automerge+' dans les cases d’automerge');
     if(p.ok.length)raisons.push('l’état affiché était peut-être en retard, réessaie');
     return '🪄 '+nom+' : aucun boost absorbé'+(raisons.length?' ('+raisons.join(' · ')+')':'')+'.';
   }

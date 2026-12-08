@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 /*
  * A + clic sur une arme équipée (Norman, 2026-10-02 : « mes items ne sont pas aspirés alors qu'il y a de la place sur mon marteau ») :
- * le client prévoit ce que le serveur absorbera (mêmes règles : verrouillés et cases d'automerge exclus, marge de stat requise), n'efface à
+ * le client prévoit ce que le serveur absorbera (mêmes règles : verrouillés exclus, cases d'automerge comprises, marge de stat requise), n'efface à
  * l'écran que ces boosts-là, et explique la raison quand rien n'est absorbé.
  */
 const code = readFileSync("cloudflare/public/modules/inventory-auto-v1.js", "utf8");
@@ -37,7 +37,7 @@ const etat = {
       inventorySlots: ["b0", "b1", "b2", "b3", "b4", "b5", "b6"],
       inventory: [
         { id: "m", kind: "equipment", name: "Marteau", level: 1, power: 100, toughness: 50, basePower: 100, baseToughness: 60 }, // plafond du jeu floor(x 1,01) : power 100 < 101, toughness 50 < 60 (floor(60,6))
-        { id: "b0", kind: "boost", boostType: "power" },                  // case d'automerge : exclu
+        { id: "b0", kind: "boost", boostType: "power" },                  // case d'automerge : consommé comme les autres (jeu : applyAllBoosts)
         { id: "b1", kind: "boost", boostType: "power", locked: true },    // verrouillé : exclu
         { id: "b2", kind: "boost", boostType: "power" },                  // marge : absorbé
         { id: "b3", kind: "boost", boostType: "toughness" },              // 50 < 60 : absorbé
@@ -57,9 +57,8 @@ rendu();
 await new Promise((r) => setImmediate(r));
 
 let p = API.prevoirBoosts("m");
-assert.equal(JSON.stringify(p.ok), JSON.stringify(["b2", "b3"]), "seuls les boosts qui entrent");
+assert.equal(JSON.stringify(p.ok), JSON.stringify(["b0", "b2", "b3"]), "seuls les boosts qui entrent");
 assert.equal(p.verrouilles, 1);
-assert.equal(p.automerge, 1);
 assert.equal(p.incertains, 1);
 
 // Plus de marge : rien ne doit être effacé, et la raison est donnée.
@@ -69,11 +68,11 @@ rendu();
 await new Promise((r) => setImmediate(r));
 p = API.prevoirBoosts("m");
 assert.equal(p.ok.length, 0);
-assert.equal(p.pleins.power, 1);
+assert.equal(p.pleins.power, 2);
 assert.equal(p.pleins.toughness, 1);
 const phrase = API.expliquerAucunBoost("m");
 assert.ok(/Marteau/.test(phrase) && /Power déjà au maximum/.test(phrase) && /Toughness déjà au maximum/.test(phrase), phrase);
-assert.ok(/protégé/.test(phrase) && /automerge/.test(phrase), phrase);
+assert.ok(/protégé/.test(phrase) && !/automerge/.test(phrase), phrase);
 
 // Le serveur ignore un objet équipé sans boost : message simple.
 etat.systemes.adventure.inventory = etat.systemes.adventure.inventory.filter((o) => o.kind !== "boost");

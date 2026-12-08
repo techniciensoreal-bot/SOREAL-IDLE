@@ -59,9 +59,9 @@
  * Choix non chiffrés (aucune valeur inventée, mais le wiki ne tranche pas) :
  *  - réductions de minuteur combinées de façon multiplicative (No Equipment x 1/2 Sellout) : la
  *    combinaison additive donnerait 0 minute avec les deux au maximum (-50 % et -50 %) ;
- *  - un boost recyclé garde sa case et repart au niveau 0 ; les boosts rangés dans un slot
- *    d'automerge (cibles de fusion) et les boosts protégés ne sont jamais consommés par A+clic/Auto
- *    Boost ; un objet sans plafond publié (Special inconnu) n'est pas une cible d'Auto Boost ;
+ *  - un boost recyclé garde sa case et repart au niveau 0 ; les boosts protégés ne sont jamais consommés
+ *    par A+clic/Auto Boost (ceux des slots d'automerge le sont, comme dans le jeu : applyAllBoosts 3663,
+ *    infinityCubeAll 3687) ; un objet sans plafond publié (Special inconnu) n'est pas une cible d'Auto Boost ;
  *  - un loadout dont un objet a disparu (fusionné, jeté, en garderie) laisse ce slot inchangé.
  *
  * Réglage « consommer ou non les boosts recyclés » (2026-09-24) : « Build History 2018 », build .367
@@ -394,13 +394,12 @@ function boostInfoV1(s, id) {
 }
 
 /*
- * Boosts utilisables par A + clic / Auto Boost : ni protégés, ni rangés dans un slot d'automerge, ni
+ * Boosts utilisables par A + clic / Auto Boost : toutes les cases du sac, slots d'automerge compris (jeu, build 1260 : applyAllBoosts 3663 et infinityCubeAll 3687), ni protégés, ni
  * recyclés pendant la passe en cours quand le réglage « consumeRecycled » est coupé (`pass.skip`).
  */
 function usableBoostIdsV1(s, pass) {
-  const merge = new Set(mergeSlotIdsV1(s));
   const skip = pass?.skip;
-  return bagItemsInOrderV1(s).filter((o) => o.kind === "boost" && !o.locked && !merge.has(String(o.id)) && !(skip && skip.has(String(o.id)))).map((o) => String(o.id));
+  return bagItemsInOrderV1(s).filter((o) => o.kind === "boost" && !o.locked && !(skip && skip.has(String(o.id)))).map((o) => String(o.id));
 }
 
 /* État d'une passe A + clic / Auto Boost. */
