@@ -491,7 +491,7 @@ export const IDLE_ADVENTURE_ZONE_LOOT_PROFILE_V2=Object.freeze({
   },
   typozone:{
     normal:{
-      boosts:[{strength:1000,chance:0.000022,cap:0.08},{strength:2000,chance:0.000022,cap:0.08}],
+      boosts:[{strength:1000,chance:0.000022,cap:0.09},{strength:2000,chance:0.000022,cap:0.09}], /* LootDrop::zone27Drop (build 1260, 2026-12-08) : plafond 9 % (l'infobulle du jeu écrit 8 %) */
       equipment:[{chance:0.000009,cap:0.04,set:"typo",level:1}],
       specials:[{id:"throOdignslug",chance:0.000004,cap:0.017,level:1}] /* wiki, section Loot > Normal enemy (audit 2026-09-23) */
     },
@@ -506,7 +506,7 @@ export const IDLE_ADVENTURE_ZONE_LOOT_PROFILE_V2=Object.freeze({
   },
   fadlands:{
     normal:{
-      boosts:[{strength:2000,chance:0.000018,cap:0.08},{strength:5000,chance:0.000018,cap:0.08}],
+      boosts:[{strength:2000,chance:0.000018,cap:0.10},{strength:5000,chance:0.000018,cap:0.10}], /* LootDrop::zone28Drop (build 1260, 2026-12-08) : plafond 10 % (l'infobulle du jeu écrit 8 %) */
       equipment:[{chance:0.000007,cap:0.04,set:"fad",level:1}],
       specials:[{id:"linkCable",chance:0.0000025,cap:0.017,level:1}] /* wiki, section Loot > Normal enemy (audit 2026-09-23) */
     },
@@ -565,7 +565,7 @@ export const IDLE_ADVENTURE_ZONE_LOOT_PROFILE_V2=Object.freeze({
   westworld:{
     normal:{
       boosts:[{strength:5000,chance:2.5e-7,cap:0.15},{strength:10000,chance:2.5e-7,cap:0.15}],
-      equipment:[{chance:1e-7,cap:0.05,set:"western",level:1}],
+      equipment:[{chance:1e-7,cap:0.04,set:"western",level:1}], /* LootDrop::zone33Drop (build 1260, 2026-12-08) : plafond 4 % (l'infobulle du jeu écrit 5 %) */
       specials:[{id:"beretta9mm",chance:2e-8,cap:0.12,level:1,requiresCompletedSet:"western"}] /* wiki, section Loot > Normal enemy (audit 2026-09-23) */
     },
     boss:{

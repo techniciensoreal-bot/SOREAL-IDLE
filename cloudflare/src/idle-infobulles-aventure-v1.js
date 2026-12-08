@@ -7,7 +7,7 @@
  *    quand le produit l'atteint (Character::lootChanceDisplay / lootChanceDisplayRooted : sans argument de plafond, 100 %). Les lignes « Normal Loot / Rare Loot » de Jake, UUG et Walderp
  *    viennent de AdventureController::zoneDescriptions (zones 11, 14 et 16 du jeu = les zones de ces titans).
  *  - ZONES : AdventureController::zoneDescriptions (« Boost Drop Chance », « Normal Mob Drop Chance », « Boss Drop Chance »). Les chiffres des zones sont ceux du moteur
- *    (IDLE_ADVENTURE_ZONE_LOOT_PROFILE_V2), contrôlés contre le jeu par le test idle-infobulles-aventure-v1 (une seule différence connue : JRPGVille, voir DIFFERENCES_JEU_V1).
+ *    (IDLE_ADVENTURE_ZONE_LOOT_PROFILE_V2), contrôlés contre le jeu par le test idle-infobulles-aventure-v1 (différences entre l'infobulle du jeu et son tirage réel : voir DIFFERENCES_JEU_V1).
  *  - ÉQUIPEMENT : Equipment::tooltipText : « Stats (X%) » avec X = min(1, boss effectif / bossRequired) x 100 (format « ##.# »), Power et Toughness mis à l'échelle floor(valeur x X), Max Health = Power
  *    mis à l'échelle x 3, Health Regen = Toughness mis à l'échelle x 0,03, chaque Special mis à l'échelle de la même façon (idle-adventure-boss-requis-v1.js).
  *
@@ -108,10 +108,14 @@ export const IDLE_INFOBULLES_ZONES_V1 = Object.freeze({
 });
 
 /*
- * Écart connu entre le jeu (IL) et le moteur, affiché tel que le MOTEUR tire (l'infobulle ne doit jamais promettre autre chose que ce qui tombe) et signalé à Norman : JRPGVille, boosts :
- * le jeu écrit 0,0000015 (1,5e-6) avec plafond 8 %, le moteur tire 0,000015 (1,5e-5) avec plafond 10 % (profil du 2026-09-23, d'après le wiki).
+ * Dans le jeu, l'infobulle (AdventureController::zoneDescriptions) annonce trois plafonds différents de ceux que le tirage applique (LootDrop::zone27Drop, zone28Drop, zone33Drop, build 1260, 2026-12-08).
+ * Le moteur suit le TIRAGE, et l'infobulle SOREAL affiche ce que le moteur tire (elle ne doit jamais promettre autre chose que ce qui tombe). « jeu » = valeur écrite dans l'infobulle du jeu.
  */
-export const DIFFERENCES_JEU_V1 = Object.freeze({}); /* plus aucun écart : JRPGVille aligné sur le jeu le 2026-11-22 */
+export const DIFFERENCES_JEU_V1 = Object.freeze({
+  "typozone:boost": { moteur: { base: 0.000022, cap: 0.09 }, jeu: { base: 0.000022, cap: 0.08 } },
+  "fadlands:boost": { moteur: { base: 0.000018, cap: 0.10 }, jeu: { base: 0.000018, cap: 0.08 } },
+  "westworld:mob": { moteur: { base: 1e-7, cap: 0.04 }, jeu: { base: 1e-7, cap: 0.05 } }
+});
 
 function definitionLigneZone(zoneId, cle) {
   const p = IDLE_ADVENTURE_ZONE_LOOT_PROFILE_V2[zoneId];

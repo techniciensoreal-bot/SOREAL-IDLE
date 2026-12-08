@@ -41,7 +41,7 @@ const ouvertes = new Set(loin.zones.filter((z) => z.unlocked).map((z) => z.id));
 for (const id of Object.keys(loin.infobulles.zones)) assert.ok(ouvertes.has(id), "ligne pour une zone fermée : " + id);
 assert.ok(!("aethereansea" in loin.infobulles.zones) && !("netherregions" in loin.infobulles.zones), "zones Sadistic fermées : rien");
 
-// Contrôle contre le jeu (IL, build 1260) : [boost, mob, boss] = [base, plafond %] ; null = ligne absente. Une seule différence connue (DIFFERENCES_JEU_V1).
+// Contrôle contre le jeu (IL, build 1260) : [boost, mob, boss] = [base, plafond %] ; null = ligne absente. Différences infobulle / tirage du jeu : DIFFERENCES_JEU_V1.
 const JEU = {
   "2d": [[0.07, 15]], ancient: [[0.06, 20]], avsp: [[0.03, 25]], mega: [[0.011, 15]], beardverse: [[0.0035, 25], null, [0.01, 100]],
   badly: [[0.001, 20], [0.00006, 5], [0.00018, 15]], boring: [[0.00012, 20], [0.00003, 4], [0.00009, 10]],
@@ -67,6 +67,7 @@ for (const [id, lignes] of Object.entries(JEU)) {
     const diff = DIFFERENCES_JEU_V1[id + ":" + cles[i]];
     if (diff) {
       assert.equal(m.chance, diff.moteur.base, id + " : écart connu (moteur)");
+      assert.equal(m.cap, diff.moteur.cap, id + " : écart connu (plafond du tirage)");
       assert.ok(Math.abs(l[0] - diff.jeu.base) < 1e-15 && Math.abs(l[1] - diff.jeu.cap * 100) < 1e-9, id + " : écart connu (jeu)");
       return;
     }
@@ -74,7 +75,7 @@ for (const [id, lignes] of Object.entries(JEU)) {
     assert.ok(Math.abs(capMoteur - l[1]) < 1e-9, id + " " + cles[i] + " : plafond moteur " + capMoteur + " <> jeu " + l[1]);
   });
 }
-assert.deepEqual(Object.keys(DIFFERENCES_JEU_V1), [], "plus aucun écart avec le jeu (JRPGVille aligné, 2026-11-22)");
+assert.deepEqual(Object.keys(DIFFERENCES_JEU_V1), ["typozone:boost", "fadlands:boost", "westworld:mob"], "seuls écarts : les trois plafonds où le tirage du jeu diffère de son infobulle");
 
 // Client : texte ajouté à l'infobulle (title) de la zone, vide si rien ; branché dans les deux rendus de la liste de zones.
 const ctx = { window: {}, document: {} };
