@@ -71,7 +71,7 @@ assert.ok(ui.includes("buffDefenseCoup=multiplicateurToughnessManuelAdventureIdl
 proche(basique(api.attaqueTitan("t2", e, 2000, 2.5 / 7), e), 1.5, "puissante x1,5");
 proche(basique(api.attaqueTitan("t2", e, 2000, 5.5 / 7), e), 1, "base");
 assert.equal(api.multDegatsJoueur("t1", api.neuf(), 0), 1);
-assert.ok(ui.includes("titanMultDegatsJoueurIdleV1_(fight,maintenant)") && ui.includes("titanMultDegatsJoueurIdleV1_(fight,momentEvenement,true)"), "Idle : ignore les facteurs d'attaque du titan ; capacités manuelles : les subissent");
+assert.ok(ui.includes("titanMultDegatsJoueurIdleV1_(fight,maintenant,!(def&&(def.id==='regular'||def.id==='parry')))") && ui.includes("titanMultDegatsJoueurIdleV1_(fight,momentEvenement,true)"), "Idle : ignore les facteurs d'attaque du titan ; capacités manuelles : les subissent");
 assert.ok(ui.includes("multiplicateurPowerManuelAdventureIdleV3_(momentEvenement,a,true)") && ui.includes("function multiplicateurPowerManuelAdventureIdleV3_(maintenant,a,idle){") && ui.includes("if(!idle){\n          if(REG.idleAdventureManualStateV3.offensiveBuffUntil") || ui.includes("if(!idle){\n          if(idleAdventureManualStateV3.offensiveBuffUntil"), "C4 : les buffs offensifs manuels ne s'appliquent pas au coup Idle");
 // Jake : 1re attaque = battement de chemise (remplace l'attaque, désactive Ultimate), puis toutes les 20 ; ordre du wiki ; sauterelles 1/5 si 10 attaques d'écart ; puissante 2/5 x1,5.
 e = api.neuf();

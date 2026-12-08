@@ -7,7 +7,7 @@
  * Tous les nombres ci-dessous sont des littéraux de l'IL du jeu : aucune constante inventée (voir design/audit-code-jeu/ia-ennemis-titans.md, sections 1 et 3).
  *
  * Gordon Ramsay Bolton (theButcherAI) : tirage 1..7 : 1-2 base, 3-4 puissante x2, 5 paralysie (4 s, seulement si au moins 10 attaques depuis la dernière, sinon coup de base ; le tour de paralysie n'attaque PAS), 6-7 saignement (coup de base ET `bleedDamage += 2` : la régénération du joueur baisse de 2 PV/s PAR cumul, valeur absolue, jusqu'à la fin du combat) ;
- * Grand Corrupted Tree (corruptedTreeAI) : tirage 1..7 : 1-2 et 7 base, 3-4 puissante x1,5, 5 nuage des bras (tes dégâts MANUELS divisés par 1,5 pendant 15 s, seulement s'il n'est pas déjà actif, sinon coup de base ; le tour du nuage n'attaque pas),
+ * Grand Corrupted Tree (corruptedTreeAI) : tirage 1..7 : 1-2 et 7 base, 3-4 puissante x1,5, 5 nuage des bras (ton Attaque et la riposte de Parade divisées par 1,5 pendant 15 s, seulement s'il n'est pas déjà actif, sinon coup de base ; le tour du nuage n'attaque pas),
  *  6 nuage d'énergie (`debuffDefense(1,5 ; 15)` : ta Robustesse x 2/3 ET tes dégâts subis x 1,5 pendant 15 s, idem) ;
  * Jake (jakeAI) : tirage 1..5 : 1-2 base, 3-4 puissante x1,5, 5 sauterelles (si au moins 10 attaques depuis les dernières, sinon base ; le tour de lancement n'attaque pas, puis 10 coups x0,5 à `attackRate x 0,15`) ;
  * UUG (uugAI) : tirage 1..4 : 1-2 base, 3-4 puissante x1,5 ; sans Anneau d'Apathie il devient invincible dès sa 1re attaque et n est multiplié par 2 après chaque attaque (+400) ; avec l'anneau de niveau L < 100, n = ceil((n + 100 - L) x (2 - L/100)) ; à 100 il n'y a que le +1 par attaque.
@@ -21,7 +21,7 @@
  *  Le compteur « 10 attaques » (paralyzeEffect) est incrémenté AVANT le test : la première paralysie est possible dès la 10e attaque.
  *
  * Grand Corrupted Tree (https://ngu-idle.fandom.com/wiki/Grand_Corrupted_Tree, « Titan Skills »), valeurs du jeu :
- *  - bras lourds : `debuffAttack(1,5 ; 15)` ; le facteur n'est lu que par les capacités MANUELLES (attack, strong, pierce, ultimate), jamais par le coup de l'Idle Mode (PlayerController::idleAttack) ;
+ *  - bras lourds : `debuffAttack(1,5 ; 15)` ; le facteur n'est lu que par PlayerController::attack (riposte de Parade) et regularAttack (Attaque), IL 681-682 ; ni Forte, ni Perçante, ni Ultime (683-685), ni le coup de l'Idle Mode ;
  *  - énergie : `debuffDefense(1,5 ; 15)` : le facteur sert deux fois, à la Robustesse effective (EnemyAI::baseDamage) et au dégât reçu (PlayerController::takeDamage).
  *
  * Jake From Accounting (https://ngu-idle.fandom.com/wiki/Jake_From_Accounting, « Titan skills ») :
@@ -80,7 +80,7 @@
   };
 
   TITANS.t2={
-    note:'Simulées dans le combat : les deux nuages de spores (tes dégâts manuels à 2/3 pendant 15 s ; ta Robustesse à 2/3 et tes dégâts subis x1,5 pendant 15 s), l’Attaque puissante (x1,5) et la croissance de 1 % de force par attaque (commune à tous les titans).',
+    note:'Simulées dans le combat : les deux nuages de spores (ton Attaque et la riposte de Parade à 2/3 pendant 15 s ; ta Robustesse à 2/3 et tes dégâts subis x1,5 pendant 15 s), l’Attaque puissante (x1,5) et la croissance de 1 % de force par attaque (commune à tous les titans).',
     /* Tirage sur 7 : [0,1) spores des bras, [1,2) spores d'énergie, [2,4) puissante, le reste base. */
     tirer:function(e,tirage,maintenant){
       var t=tirage*7;
@@ -239,10 +239,10 @@
     }
   };
 
-  /* AMALGAMATE (amalgamateAI), niveau v = 1 à 4. v = 4 : mécanique de l'Anneau d'Apathie (comme UUG). growCount % 20 == 3 ET v >= 2 : deux debuffAttack(1,3 ; 12) (tes dégâts manuels / 1,69 pendant 12 s) ;
+  /* AMALGAMATE (amalgamateAI), niveau v = 1 à 4. v = 4 : mécanique de l'Anneau d'Apathie (comme UUG). growCount % 20 == 3 ET v >= 2 : deux debuffAttack(1,3 ; 12) (ton Attaque et la riposte de Parade / 1,69 pendant 12 s) ;
    * % 20 == 10 (tous niveaux) : paralysie 4 s ; % 20 == 15 ET v >= 3 : désactive une de tes capacités (même ordre que Jake). Ces tours n'attaquent pas. Sinon tirage 0..4 : 0-2 base ; 3-4 puissante x1,5. */
   TITANS.amalgamate={
-    note:'Simulées dans le combat : affaiblissement de tes dégâts manuels, paralysie de 4 s, désactivation de capacités, invincibilité sans Anneau d’Apathie (dernier niveau), Attaque puissante.',
+    note:'Simulées dans le combat : affaiblissement de ton Attaque et de la riposte de Parade, paralysie de 4 s, désactivation de capacités, invincibilité sans Anneau d’Apathie (dernier niveau), Attaque puissante.',
     ordre:['ultimate','heal','piercing','ultimateBuff','strong','offensiveBuff'],
     tour:function(e,tirage,maintenant,def){
       var v=Math.max(1,Math.min(4,e.niveau||1));
@@ -410,15 +410,15 @@
     return etat.defenseFin>0?(etat.defenseFacteur||1):1;
   }
 
-  /* Multiplicateur appliqué aux dégâts du joueur : 0 (titan invincible, bouclier du Traître), /3 (armure de métal de The Beast), facteur d'attaque posé par le titan (bras lourds, Amalgamate : capacités MANUELLES seulement, `idle` vrai pour le coup de l'Idle Mode qui l'ignore). */
-  function multDegatsJoueur(id,etat,maintenantMs,idle){
+  /* Multiplicateur appliqué aux dégâts du joueur : 0 (titan invincible, bouclier du Traître), /3 (armure de métal de The Beast), facteur d'attaque posé par le titan (bras lourds, Amalgamate : Attaque et riposte de Parade seulement ; `sansAffaiblissement` vrai pour Forte, Perçante, Ultime et le coup de l'Idle Mode, qui l'ignorent). */
+  function multDegatsJoueur(id,etat,maintenantMs,sansAffaiblissement){
     var def=TITANS[String(id||'')];
     if(!etat)return 1;
     if(def&&def.invincible&&etat.anneau==null&&etat.attaques>=1)return 0;
     if(etat.invincible||etat.bouclierCoups>0)return 0;
     var m=1;
     if(String(id)==='t6'&&etat.aura===3)m/=3;
-    if(!idle){echeances(etat,maintenantMs);if(etat.offenseFacteur&&etat.offenseFacteur!==1)m*=etat.offenseFacteur;}
+    if(!sansAffaiblissement){echeances(etat,maintenantMs);if(etat.offenseFacteur&&etat.offenseFacteur!==1)m*=etat.offenseFacteur;}
     return m;
   }
 

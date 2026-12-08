@@ -295,7 +295,7 @@ function etats(f){
   if(e.saignements>0&&api&&api.regenRetireeSaignement)out.push('<span class="tcv-etat mal">🩸 Saignement ×'+e.saignements+' · régénération −'+Math.round(api.regenRetireeSaignement(f.titanId,e))+' PV/s</span>');
   var force=(e.gc>0&&String(f.titanId)!=='t4')?e.gc:e.attaques;   /* growCount du jeu (le Traître, IT HUNGERS... le font monter autrement que de 1 par attaque) */
   if(force>1)out.push('<span class="tcv-etat">📈 Force du titan +'+Math.round(force-1)+' %</span>');
-  if(e.affaibliJusqua>maintenant||e.offenseFin>maintenant)out.push('<span class="tcv-etat mal">☁️ Tes dégâts manuels sont réduits</span>');
+  if(e.affaibliJusqua>maintenant||e.offenseFin>maintenant)out.push('<span class="tcv-etat mal">☁️ Ton Attaque et ta riposte sont affaiblies</span>');
   if(e.draineJusqua>maintenant)out.push('<span class="tcv-etat mal">☁️ Tu subis plus de dégâts</span>');
   if(e.aura===1||e.aura===1000)out.push('<span class="tcv-etat">🔥 Aura du titan active</span>');
   if(e.aura===3)out.push('<span class="tcv-etat">🪨 Armure de métal : tes dégâts ÷3</span>');

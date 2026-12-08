@@ -1352,9 +1352,9 @@
         try{fx.jouer(cible,type,texte);}catch(e){}
       }
 
-      function titanMultDegatsJoueurIdleV1_(fight,maintenant,idle){
+      function titanMultDegatsJoueurIdleV1_(fight,maintenant,sansAffaiblissement){
         const api=window.SorealTitanComportementsV1;
-        return api&&REG.idleTitanEtatV1&&fight&&fight.titanId?api.multDegatsJoueur(fight.titanId,REG.idleTitanEtatV1,maintenant,Boolean(idle)):1;
+        return api&&REG.idleTitanEtatV1&&fight&&fight.titanId?api.multDegatsJoueur(fight.titanId,REG.idleTitanEtatV1,maintenant,Boolean(sansAffaiblissement)):1;
       }
       function titanCompetenceDesactiveeIdleV1_(competence){
         const api=window.SorealTitanComportementsV1;
@@ -1775,7 +1775,8 @@
           Math.max(0,idleNombre_(fight.mobToughness))*
           (def&&def.pierce?1-Math.max(0,Math.min(.99,def.pierce)):1);
         const avant=Math.max(0,idleNombre_(fight.monsterHp));
-        const multTitanManuel=titanMultDegatsJoueurIdleV1_(fight,maintenant);
+        /* Affaiblissement d'attaque d'un titan : lu par la riposte et l'Attaque seulement (PlayerController::attack et regularAttack, IL 681-682). */
+        const multTitanManuel=titanMultDegatsJoueurIdleV1_(fight,maintenant,!(def&&(def.id==='regular'||def.id==='parry')));
         const degats=Math.min(
           avant,
           degatsJoueurAdventureIdleV2_(
