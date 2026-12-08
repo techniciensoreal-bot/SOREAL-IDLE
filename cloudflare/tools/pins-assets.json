@@ -160,8 +160,8 @@
   "sha": "8e6e6d3b425266ad258c4058151888ebfc086843"
  },
  "/modules/boutique-exp-page-v1.js": {
-  "pin": 16,
-  "sha": "c0f982e2219901ba816a6e53be3df53af7e6665d"
+  "pin": 17,
+  "sha": "65d2184cfa452306ece63fdb3e643503a9feefe5"
  },
  "/modules/boutique-info-i-v1.js": {
   "pin": 4,
@@ -246,6 +246,10 @@
  "/modules/competence-debloquee-v1.js": {
   "pin": 1,
   "sha": "6ff5cc7dacd3a4fee0497b7dac3d5864fd4870d5"
+ },
+ "/modules/confirmations-depense-v1.js": {
+  "pin": 1,
+  "sha": "51f9bf7df8306579037652e2a4e85faec545f887"
  },
  "/modules/connexion-recompense-v1.js": {
   "pin": 6,
@@ -448,12 +452,12 @@
   "sha": "82c1710ecb539ba9d9da0468070211749858867d"
  },
  "/modules/inventory-auto-v1.js": {
-  "pin": 37,
-  "sha": "4f9ff8239da2907c3e83315898a7c851de8895a0"
+  "pin": 38,
+  "sha": "f3bb94faa2535a58b12b73e9b87227e18a9033a0"
  },
  "/modules/inventory-configs-v1.js": {
-  "pin": 7,
-  "sha": "0929229d08fa9024ad7477f5fb14b79326e5ba85"
+  "pin": 8,
+  "sha": "58be6017761dc24625676b1cf8573ab6580aba48"
  },
  "/modules/inventory-presentation-v1.js": {
   "pin": 2,
@@ -500,8 +504,8 @@
   "sha": "476443f433fa5bb3552449d25ff4e013c49d6e55"
  },
  "/modules/itopod-perks-page-v1.js": {
-  "pin": 15,
-  "sha": "5986569eca6546cc9ff4dcedd86b9948651e739e"
+  "pin": 16,
+  "sha": "99fa9e2e1514832894fdbdf489c2d263f7d92433"
  },
  "/modules/itopod-scene-v1.js": {
   "pin": 23,
@@ -588,8 +592,8 @@
   "sha": "a5688fb34e5b915f8804f5ecf9859ca24923f0d9"
  },
  "/modules/meta-progression-v130.js": {
-  "pin": 202610205,
-  "sha": "da05405015947b13dab097d0db21765ae78dc1be"
+  "pin": 202610206,
+  "sha": "229356d8ffbe862ccb59628fec2ebb3753505f2d"
  },
  "/modules/mobs-types-v1.js": {
   "pin": 9,
@@ -624,8 +628,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 414,
-  "sha": "881a8563b8c6555b08652f713159f471d18581f0"
+  "pin": 415,
+  "sha": "728059121c7ff355771bb705a5d66b0d57ba2a6c"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -652,8 +656,8 @@
   "sha": "28018cd5a0cbb9c4ca00d4fd000dbeaad694312c"
  },
  "/modules/number-format-v1.js": {
-  "pin": 4,
-  "sha": "1cb08c893170d9cef1c29400521319c8cc3406f9"
+  "pin": 5,
+  "sha": "623d27af9d86d79bc546012e4c5b446286938d85"
  },
  "/modules/orage-v1.js": {
   "pin": 20,
@@ -715,6 +719,14 @@
   "pin": 8,
   "sha": "710aaaf63192cebc97a9ebbe668c769dc01ad463"
  },
+ "/modules/raccourcis-clavier-v1.js": {
+  "pin": 1,
+  "sha": "1d7ac4b50784f627937ab91bcb4e95d71c2c4e18"
+ },
+ "/modules/raccourcis-inventaire-v1.js": {
+  "pin": 1,
+  "sha": "288c5beb5e7641fb6a928f8a6836ff4401f15f0a"
+ },
  "/modules/reapparitions-v1.js": {
   "pin": 8,
   "sha": "54a255e14267565bae830a4cf3fb315e104c61c6"
@@ -730,6 +742,10 @@
  "/modules/regen-ressources-v1.js": {
   "pin": 2,
   "sha": "43aeb5c44931e3e9f421fefd751c41e80c85214a"
+ },
+ "/modules/reglages-confort-v1.js": {
+  "pin": 1,
+  "sha": "07823dde639e31adb268de02f29a9673c6b2100a"
  },
  "/modules/reglages-design-v1.js": {
   "pin": 7,
@@ -756,8 +772,8 @@
   "sha": "ae2c52599631da7b58feaf520ad095774fe92ac9"
  },
  "/modules/roue-journaliere-v1.js": {
-  "pin": 4,
-  "sha": "0cdf44f93a15090cec2ac0c78490ae3193a265f5"
+  "pin": 5,
+  "sha": "17bb3d2bf1acd9c5eb0ef66f1703952992dd6393"
  },
  "/modules/runtime.js": {
   "pin": 5,
@@ -772,8 +788,8 @@
   "sha": "6d1a0324269c5de5095e2bcd802a7c20e6ae7210"
  },
  "/modules/sans-bulles-v1.js": {
-  "pin": 2,
-  "sha": "7b4d6094b02b443fcc8b4dae48704cdbbbfd0037"
+  "pin": 3,
+  "sha": "fcd3725b7d4bee6dad6dd2a173241d4db203a447"
  },
  "/modules/scummvm-page-v1.js": {
   "pin": 69,
@@ -800,8 +816,8 @@
   "sha": "262cb0aa68ff6a9db937d3614dd1fdae44fe51b2"
  },
  "/modules/stats-detail-v1.js": {
-  "pin": 6,
-  "sha": "7316c2fd2a9a52706c052a4a25f6c9e10da7cd06"
+  "pin": 7,
+  "sha": "0b7a13e417ab2db060a45c3fad8d22573707d8bd"
  },
  "/modules/steam-v1.js": {
   "pin": 2,
@@ -924,16 +940,16 @@
   "sha": "bfec2a1a193656f3d89656844a7bccf85cb7280d"
  },
  "/modules/ui-aventure-2-v1.js": {
-  "pin": 72,
-  "sha": "c2c97ef5bd5060f551a2f3dc3fc0cc8a7ed3ec51"
+  "pin": 73,
+  "sha": "1afab614212b29ee480c45b1cd88db4858cc26d7"
  },
  "/modules/ui-boucle-v1.js": {
   "pin": 48,
   "sha": "e7192c6121d37d335c8232b7d4d16204eb9ba824"
  },
  "/modules/ui-boutique-v1.js": {
-  "pin": 7,
-  "sha": "1c7c402d5a1089675d1530ddcfba88f32f0bcfa7"
+  "pin": 8,
+  "sha": "166c13a5b6614b671728cf3714dd2d69bd7d019e"
  },
  "/modules/ui-chroniques-v1.js": {
   "pin": 15,
@@ -964,8 +980,8 @@
   "sha": "429975d99bd22b9c64c6141c7c46f8b405f8dfe5"
  },
  "/modules/ui-magie-energie-v1.js": {
-  "pin": 8,
-  "sha": "ff29258fbc753af634e3fd29f298a44663be0e18"
+  "pin": 9,
+  "sha": "192a5f17ecb39c5ad715a80f69e01f6ac741bfe0"
  },
  "/modules/ui-menus-v1.js": {
   "pin": 37,
@@ -984,8 +1000,8 @@
   "sha": "e72753f4bb2478369408c7ef13d9f85fb31ae510"
  },
  "/modules/ui-reglages-v1.js": {
-  "pin": 28,
-  "sha": "73c927113657496a4f3a25009b9be3083a994e82"
+  "pin": 29,
+  "sha": "bf15f654dac04fcafc9830f35bb2ced16cbfbc86"
  },
  "/modules/ui-renaissance-v1.js": {
   "pin": 19,
@@ -1008,8 +1024,8 @@
   "sha": "f7a9b8da917ba811684f796174047b6fd276c0eb"
  },
  "/modules/valise-v1.js": {
-  "pin": 72,
-  "sha": "80ec14a22c11a4e4cdb64c62bcb3d9bd0ec45389"
+  "pin": 73,
+  "sha": "621a4288968432b802de9e75822b9a9fe9d4612d"
  },
  "/modules/vdom-pont-v1.js": {
   "pin": 4,
