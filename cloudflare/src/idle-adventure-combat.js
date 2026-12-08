@@ -707,7 +707,7 @@ function rollTitanLootV1(s,id,tierKey,bonus,dropMult,out,alea=Math.random){
    */
   const titanEvil=(setId,tauxPiece,tous,normal,dur,brutal)=>{
     for(const slot of SETS[setId].slots)if(chanceEvil(tauxPiece,.25))equip(setId,slot,Math.min(MAX,4+bonus));
-    const tirer=liste=>{for(const [defId,lvl,p,cap] of liste)if(chanceEvil(p,cap))objetB(defId,lvl)};
+    const tirer=liste=>{for(const [defId,lvl,p,cap,niveauFixe] of liste)if(chanceEvil(p,cap))(niveauFixe?objet:objetB)(defId,lvl)};
     tirer(tous);
     if(palierNormal)tirer(normal);
     if(palierDur)tirer(dur);
@@ -764,9 +764,9 @@ function rollTitanLootV1(s,id,tierKey,bonus,dropMult,out,alea=Math.random){
     objet("uugHair",Math.min(MAX,bonus));
     const anneaux=["ringGreed","ringMight","ringUtility","ringEnergy","ringMagic"];
     const premier=!s.itemList["uug:ringGreed"]?.seen;
-    for(const slot of anneaux){
-      if((premier&&slot==="ringGreed")||chance(.02))equip("uug",slot,Math.min(MAX,4+bonus));
-    }
+    /* LootDrop::zone14Drop (build 1260, 2026-12-08) : l'anneau garanti de la première victoire n'empêche pas son propre tirage à 2 % (on peut en recevoir deux). */
+    if(premier)equip("uug","ringGreed",Math.min(MAX,4+bonus));
+    for(const slot of anneaux)if(chance(.02))equip("uug",slot,Math.min(MAX,4+bonus));
     // wiki : "UUG's 'Special' Ring lvl 4 (UUG's rings (set) completed, 0.1% base chance)"
     /* IL zone14Drop : UUG Special Ring (149) à 4+titanLevelBonus ; Forest Pendant d'UUG = makeTitanLoot(53) : niveau 0 SANS bonus. */
     if(s.completedSets.uug&&chance(.001))objetB("uugSpecialRing",4);
@@ -806,7 +806,7 @@ function rollTitanLootV1(s,id,tierKey,bonus,dropMult,out,alea=Math.random){
     objet("incriminatingEvidence",Math.min(MAX,1+bonus));
     // wiki : "Guaranteed one of" les 5 pièces du set + An Ordinary Calculator + Anime Figurine, lvl 4
     const garanti=pick([...cinq.map(slot=>"greasynerd:"+slot),"ordinaryCalculator","animeFigurine"]);
-    if(garanti.startsWith("greasynerd:"))equip("greasynerd",garanti.slice(11),Math.min(MAX,4+bonus));else objet(garanti,4);
+    if(garanti.startsWith("greasynerd:"))equip("greasynerd",garanti.slice(11),Math.min(MAX,4+bonus));else objetB(garanti,4);/* LootDrop::zone23Drop : les sept choix garantis sont à 4 + titanLevelBonus (2026-12-08). */
     titanEvil("greasynerd",.00035,
       /* IL zone23Drop : An Ordinary Calculator (242) = Min(0,00023 x lfRooted, 0,25) ; les pièces 237-241 et la Figurine (243) restent à 0,00035. */
       [["ordinaryCalculator",4,.00023,.25],["animeFigurine",4,.00035,.25],["ascendedX4Pendant",4,.00035,.25]],
@@ -818,7 +818,8 @@ function rollTitanLootV1(s,id,tierKey,bonus,dropMult,out,alea=Math.random){
     /* IL : makeTitanLevelledLoot(343, 1) : niveau 1 FIXE, sans bonus No Rebirth. */
     objet("severedUnicornHead",1);
     titanEvil("mobster",.0001,
-      [["ascendedX4Pendant",8,.0001,.25],["kingLooty",8,.0001,.25]],
+      /* LootDrop::zone26Drop (build 1260, 2026-12-08) : KING LOOTY (169) = niveau 8 FIXE, sans bonus No Rebirth (5e valeur « true »). */
+      [["ascendedX4Pendant",8,.0001,.25],["kingLooty",8,.0001,.25,true]],
       [["violinCase",4,.000075,.25],["molotovCocktail",4,.000075,.25]],
       [["godmothersRing",4,.00006,.25],["godmothersWand",4,.00006,.25]],
       [["leftFairyWing",4,.000045,.25],["rightFairyWing",4,.000045,.25]]);

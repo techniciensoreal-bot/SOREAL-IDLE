@@ -29,4 +29,28 @@ assert.match(src, /objetB\("stapler",4\)/); assert.match(src, /objetB\("ascended
 assert.match(src, /\["ordinaryCalculator",4,\.00023,\.25\]/); assert.match(src, /\["animeFigurine",4,\.00035,\.25\]/);
 assert.match(src, /objet\("severedUnicornHead",1\)/); assert.match(src, /canneWalderpV1\(bonus=0\)/);
 assert.match(src, /const objetB=/); assert.ok(src.includes("chance(.2)?4+I(Math.random()*4):3+I(Math.random()*5)"));
+/* Compléments du 2026-12-08 (IL build 1260). */
+// UUG (LootDrop::zone14Drop) : l'anneau garanti de la première victoire ne remplace pas son tirage à 2 %.
+{
+  const etat = normalizeIdleAdventureStateV47({});
+  etat.unlockFlags.diggers = true; etat.unlockFlags.ringOfApathyMaxed = true; etat.titans.t3 = { kills: 28, nextAt: 0 };
+  const r = combat(etat, "t4", { bosses: 100, stats: { power: 1e6, toughness: 1e6 } }, [0]);
+  assert.equal(copies(r, "uug:ringGreed").length, 2, "première victoire, tirage réussi : deux Anneaux de Cupidité");
+}
+const evil = { bosses: 300, difficulty: "difficile", stats: { power: 1e30, toughness: 1e30 }, titanLootLevelBonus: 1 };
+// Greasy Nerd (zone23Drop) : l'objet garanti hors set est aussi à 4 + bonus (aléa .999999 : le 7e choix, la Figurine).
+{
+  const etat = normalizeIdleAdventureStateV47({});
+  etat.unlockFlags.titan7Unlocked = true;
+  const r = combat(etat, "nerd", evil, [.999999]);
+  assert.equal(copies(r, "animeFigurine")[0].level, 5, "objet garanti du Nerd : 4 + bonus");
+}
+// Godmother (zone26Drop) : KING LOOTY niveau 8 fixe ; le pendentif x4 reste à 8 + bonus.
+{
+  const etat = normalizeIdleAdventureStateV47({});
+  etat.unlockFlags.titan8Unlocked = true;
+  const r = combat(etat, "godmother", evil, [0]);
+  assert.equal(copies(r, "kingLooty")[0].level, 8, "KING LOOTY : niveau fixe");
+  assert.equal(copies(r, "ascendedX4Pendant")[0].level, 9, "pendentif : 8 + bonus");
+}
 console.log("idle-titan-butin-niveau-bonus-v1 OK");
