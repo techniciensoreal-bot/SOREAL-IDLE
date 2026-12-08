@@ -162,6 +162,19 @@
         if(m)window.__SOREAL_IDLE_META_HOST_V130__.messageFlottantIdleV32_(m);
       }
 
+      /* Bonus uniques du trou (PitController::totalReward) : le jeu l'écrit à la suite du lot ; ici, la fenêtre du site, avec ce qui vient d'être reçu (jamais les seuils suivants : règle n°2). */
+      const IDLE_PIT_BONUS_UNIQUES_V1={
+        '100000000':'+10 Puissance et +10 Robustesse d’Aventure, +100 PV max et +1 de régénération.',
+        '10000000000':'+1 barre d’Énergie et +1 barre de Magie.',
+        '100000000000':'Looty McLootFace sort du trou et rejoint ton sac.',
+        '1000000000000':'Un bonus d’EXP.'
+      };
+      function annoncerBonusUniqueTrouIdleV1_(resultat){
+        const d=window.__SOREAL_IDLE_DIALOGUE_V1__,liste=resultat&&Array.isArray(resultat.oneTime)?resultat.oneTime:[];
+        const textes=liste.map(function(seuil){return IDLE_PIT_BONUS_UNIQUES_V1[String(seuil)];}).filter(Boolean);
+        if(d&&textes.length)d.alerter(textes.join('\n'),{titre:'Bonus unique du trou !'});
+      }
+
       function messageRefusLaboV1_(payload,brut){
         if(!payload||!/^(toggleDigger|setDiggerLevel|upgradeDigger|applyDiggerLoadout)$/.test(String(payload.action||'')))return '';
         const t=String(brut==null?'':brut);
@@ -588,6 +601,7 @@
                       :'💾 Wandoos : niveau d’OS '+window.__SOREAL_IDLE_META_HOST_V130__.idleEntier_(res.resultat.osLevel)+' ('+(res.resultat.source==='consumedXl'?'copie de Wandoos XL':'copie de Wandoos 98')+')'
                   );
                 }
+                if(payload&&payload.action==='moneyPit')annoncerBonusUniqueTrouIdleV1_(res.resultat);
                 if(payload&&payload.action==='moneyPit'&&res.resultat.rien){
                   window.__SOREAL_IDLE_META_HOST_V130__.toastIdleV5_('Tu te sens bien plus pauvre… mais rien ne s’est passé :c. Peut-être qu’il faut jeter plus d’or ?');
                 }

@@ -935,6 +935,8 @@ function moneyPitAjouterBonusUniquesV1(totaux, oneTime) {
     if (!b) continue;
     totaux.adventureHp += num(b.adventureHp, 0);
     totaux.adventureRegen += num(b.adventureRegen, 0);
+    totaux.adventurePower += num(b.adventurePower, 0);
+    totaux.adventureToughness += num(b.adventureToughness, 0);
     totaux.energyBars += num(b.energyBars, 0);
     totaux.magicBars += num(b.magicBars, 0);
     if (b.experience) totaux.experience += num(oneTime.experience, 0);

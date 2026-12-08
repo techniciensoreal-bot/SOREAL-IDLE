@@ -25,7 +25,7 @@ function jeter(s, gold, t, alea) {
   // palier 3 (2e9 d or, 9 lots du jeu), tirage 5,5/9 = « +5 Puissance »
   for (let i = 0; i < 25; i++) s = jeter(s, 2e9, 10_000_000 + i * 30 * H, 5.5 / 9);
   const t = s.systems.moneyPit.data.rewardsTotal;
-  assert.equal(t.adventurePower, 25 * 5, "25 jets x 5 : les totaux les gardent tous");
+  assert.equal(t.adventurePower, 25 * 5 + 10, "25 jets x 5, plus le +10 du bonus unique 1E8 : les totaux les gardent tous");
   assert.ok(t.ap >= 25 * 5, "AP du jet cumulés");
   assert.equal(s.systems.moneyPit.data.history.length, 25, "l'historique garde jusqu'à 100 lignes (5 pages de 20)");
   // bonus uniques (1E8 cumulés) : +100 PV max
@@ -36,7 +36,7 @@ function jeter(s, gold, t, alea) {
   assert.equal(u.systems.moneyPit.data.rewardsTotal.adventureHp, 100, "le bonus unique du seuil 1E8 est compté");
   // survit à une normalisation
   const re = normalizeIdleNguState(JSON.parse(JSON.stringify(s)), { bosses: 100 }, 20_000_000);
-  assert.equal(re.systems.moneyPit.data.rewardsTotal.adventurePower, 125);
+  assert.equal(re.systems.moneyPit.data.rewardsTotal.adventurePower, 135);
   // sauvegarde d'avant : les totaux partent de l'historique disponible
   const ancien = JSON.parse(JSON.stringify(s));
   delete ancien.systems.moneyPit.data.rewardsTotal;
