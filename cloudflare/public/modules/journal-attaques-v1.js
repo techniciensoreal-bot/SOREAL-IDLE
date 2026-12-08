@@ -34,7 +34,7 @@ var JOURNAL=[
   {id:'hyperRegen',k:'avancee',t:'Hyper Regen',i:'💚',cd:'35 s',d:'Applique tout de suite ta régénération accumulée puis la renforce pendant <b>5 s</b>.'},
   {id:'beastMode',k:'avancee',t:'Beast Mode',i:'🐲',cd:'15 s',d:'Active ou coupe le mode Bête : ta Puissance <b>× 1,4</b>.'},
   {id:'megaBuff',k:'avancee',t:'Mega Buff',i:'🌟',cd:'50 s',d:'Active d’un coup les trois bonus de puissance et de défense, avec un bonus de <b>× 1,2</b> de plus sur la Puissance et l’Endurance, pendant 15 s. Ces trois bonus passent en recharge.'},
-  {id:'ohShit',k:'avancee',t:'Oh Shit',i:'🚨',cd:'35 s',d:'Le bouton de panique : <b>te soigne, paralyse l’ennemi et accélère ta régénération</b> d’un coup (ces trois capacités passent en recharge).'},
+  {id:'ohShit',k:'avancee',t:'Oh Shit',i:'🚨',cd:'50 s',d:'Le bouton de panique : <b>te soigne, paralyse l’ennemi et accélère ta régénération</b> d’un coup (ces trois capacités passent en recharge).'},
   {id:'move69',k:'avancee',t:'Move 69',i:'🎲',cd:'1 h',d:'Un mouvement spécial, utilisable <b>une fois par heure</b>.'}
 ];
 var GENERAL=[
