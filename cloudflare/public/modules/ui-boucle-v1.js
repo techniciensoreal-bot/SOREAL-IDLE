@@ -631,7 +631,9 @@
               const recusParSec=degatsNetsBossParSecondeIdleV1_(effetsMagie,maintenantTick);
               const tempsAvantMortJoueur=recusParSec>0?idleNombre_(REG.idleEtat.pvJoueur)/recusParSec:Infinity;
               const tempsAvantMortBoss=bossAvant/dps;
-              const dtJoueurFrappe=tempsAvantMortJoueur<tempsAvantMortBoss?Math.min(dt,tempsAvantMortJoueur):dt;
+              /* Égalité (les deux tomberaient au même instant) : défaite, comme le jeu (fight 1542) ; le boss garde les dégâts d'un tick. */
+              const egaliteMortelle=Math.abs(tempsAvantMortJoueur-tempsAvantMortBoss)<1e-9;
+              const dtJoueurFrappe=tempsAvantMortJoueur<tempsAvantMortBoss||egaliteMortelle?Math.min(dt,Math.max(0,tempsAvantMortJoueur-(egaliteMortelle?0.02:0))):dt;
               const degatsBoss=
                 Math.min(
                   bossAvant,

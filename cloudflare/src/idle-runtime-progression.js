@@ -1275,6 +1275,15 @@ function appliquerProgressionEnergieSorealIdle__p6(bossBattusMaintenant, bossBlo
      */
     if(bossPv<=1e-9)bossPv=0;
     if(pvJoueur<=1e-9)pvJoueur=0;
+    /*
+     * Boss et joueur à 0 au même instant : DÉFAITE, comme le jeu (fight 1542 : les dégâts au joueur sont traités en premier et le tick s'arrête là, le boss ne reçoit pas les siens).
+     * Le boss garde donc les dégâts d'un tick (0,02 s).
+     */
+    if(bossPv===0&&pvJoueur===0&&dommageBoss>0&&segment>0){
+      const dernierTick=dommageBoss*Math.min(1,0.02/segment);
+      bossPv=dernierTick;
+      dommageBoss-=dernierTick;
+    }
 
     degatsInfliges += dommageBoss;
     degatsRecus += dommageJoueur;
@@ -1450,8 +1459,6 @@ function appliquerProgressionEnergieSorealIdle__p6(bossBattusMaintenant, bossBlo
 
 /* Étape extraite de appliquerProgressionEnergieSorealIdle_ (découpage d'une très grande fonction, 2026-10-16) : 19 lignes. */
 function appliquerProgressionEnergieSorealIdle__p7(bossCombatIndex, combatBossActif, joueurBattu, koSubis, pvJoueur, statsCombat){
-  /* Audit Fight Boss (2026-11-27) : boss et joueur a 0 PV dans le meme segment = victoire (p6 a deja arrete le combat) : pas de defaite en plus. */
-  joueurBattu = joueurBattu && combatBossActif;
   if (joueurBattu) {
       /*
        * Défaite Fight Boss façon NGU :

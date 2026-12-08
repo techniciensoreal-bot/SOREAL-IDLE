@@ -5,13 +5,13 @@ import fs from "node:fs";
  * Audit Fight Boss (2026-11-27), cas rares du moteur :
  * (1) le segment qui TUE le boss (ou le joueur) enleve exactement les PV restants : plus de reste flottant (boss vivant a « 0 % ») pour des PV > ~1e7 ;
  * (2) un boss ou un joueur vivant avec moins de 0,5 PV garde 1 PV a l'ecriture (plus arrondi a 0) ;
- * (3) boss et joueur a 0 PV dans le meme segment : victoire, pas de defaite comptee en plus.
+ * (3) boss et joueur a 0 PV dans le meme segment : defaite (jeu, fight 1542 : les degats au joueur passent en premier ; relu 2026-12-08).
  */
 const src = fs.readFileSync("cloudflare/src/idle-runtime-progression.js", "utf8");
 assert.ok(src.includes("segment === tempsPourBoss\n        ? bossPv"), "(1) le segment qui tue enleve exactement bossPv");
 assert.ok(src.includes("segment === tempsPourDefaite\n        ? pvJoueur"), "(1) idem pour le joueur");
 assert.ok(src.includes("setValue(pvEntierVivantSorealIdleV1_(bossPv))") && src.includes("setValue(pvEntierVivantSorealIdleV1_(pvJoueur))"), "(2) ecriture des PV par pvEntierVivant");
-assert.ok(src.includes("joueurBattu = joueurBattu && combatBossActif;") && src.includes("if (joueurBattu) {"), "(3) victoire prioritaire sur la defaite du meme segment (le combat deja arrete par la victoire ne compte plus de defaite)");
+assert.ok(src.includes("if(bossPv===0&&pvJoueur===0&&dommageBoss>0&&segment>0){") && !src.includes("joueurBattu = joueurBattu && combatBossActif;"), "(3) egalite : le boss reste en vie, c'est une defaite");
 
 /* Le calcul de (1), tel qu'il est ecrit, sur beaucoup de valeurs : l'ancienne formule laisse un reste, la nouvelle jamais. */
 let resteAncien = 0, resteNouveau = 0;

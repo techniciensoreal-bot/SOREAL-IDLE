@@ -2407,7 +2407,7 @@ function prevoirCombatBossV1(e){
     var net=Math.max(0,ph[i].a-def)-regJ,d=dps>1e-6?ph[i].span/dps:Infinity;   /* net > 0 : le joueur perd cette vie par seconde ; net < 0 : il en regagne */
     if(net>1e-6){
       var tm=hp/net;
-      if(tm<d)return avecMarge({issue:'defaite',secondes:Math.round((t+tm)*1000)/1000},Math.max(0,pv-dps*(t+tm))/pvm);   /* marge : part de la vie MAX du boss qui lui reste quand le joueur tombe */
+      if(tm<=d)return avecMarge({issue:'defaite',secondes:Math.round((t+tm)*1000)/1000},Math.max(0,pv-dps*(t+tm))/pvm);   /* marge : part de la vie MAX du boss qui lui reste quand le joueur tombe */
       hp-=net*d;
     }else if(isFinite(d))hp=Math.min(cap,hp-net*d);
     if(!isFinite(d))return inconnu;   /* le boss ne perd plus de vie et le joueur tient : le combat ne se termine pas */
