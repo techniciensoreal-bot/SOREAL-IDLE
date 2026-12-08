@@ -34,15 +34,15 @@ function toss(gold, random) {
   } finally { Math.random = old; }
 }
 {
-  // palier 8 (1e21) : 11 cas sans garderie (non débloquée) ; Cube +50 Puissance = le 1er
-  const r = toss(1e21, 0.5 / 11);
+  // palier 8 (1e21) : 12 cas, garderie comprise même fermée ; Cube +50 Puissance = le 1er
+  const r = toss(1e21, 0.5 / 12);
   assert.equal(r.result.tier, 8);
   assert.equal(r.state.adventure.cube.power, 50);
   assert.equal(r.state.adventure.cube.toughness, 0);
 }
 {
-  // palier 11 (1e30) : +300 Puissance = le 7e cas des 11 (garderie non débloquée)
-  const r = toss(1e30, 6.5 / 11);
+  // palier 11 (1e30) : +300 Puissance = le 7e cas des 12
+  const r = toss(1e30, 6.5 / 12);
   assert.equal(r.result.tier, 11);
   assert.equal(r.state.adventure.permanent.adventurePower, 310, "300 du lot + 10 du palier 1E8 (code du jeu)");
   assert.equal(r.state.adventure.permanent.adventureToughness, 10, "le lot est Puissance seule : la Robustesse ne reçoit que le palier 1E8");

@@ -240,6 +240,8 @@
           const nom=type==='power'?'Puissance':(type==='toughness'?'Endurance':(type==='special'?'Spécial':type));
           return 'Le Trou rote et recrache un Boost '+nom+' '+nb(entree.boost.strength||0)+' !';
         }
+        /* Graines d'un système fermé (le moteur ne les compte pas) : la même graine qui rebondit. */
+        if(entree&&entree.graineEnfuie)return 'Une énorme graine verte jaillit du Trou et atterrit à vos pieds ! Avant que vous puissiez l’attraper, elle rebondit dans le Trou ! C’était QUOI, ça ?!';
         if(reward.seeds){
           const ygg=systemeMetaParIdIdleV130_(j,'yggdrasil');
           const debloque=Boolean(ygg&&(ygg.unlocked||(ygg.state&&ygg.state.unlocked)));

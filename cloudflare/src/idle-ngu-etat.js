@@ -1063,7 +1063,8 @@ function normalizeSystem(def, raw) {
               :{},
             boost:entry?.boost&&typeof entry.boost==="object"
               ?clone(entry.boost)
-              :null
+              :null,
+            ...(entry?.graineEnfuie ? { graineEnfuie: true } : {})
           }))
         :[]
     };

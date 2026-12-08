@@ -6,7 +6,7 @@
  * La liste prend, dans la carte d'action du trou, la place que la légende de la roue prend dans la carte d'action de la roue (même gabarit .rb-legende / .rb-leg). Les lots viennent du moteur
  * (state.systemes.puitRecompenses = { tier, min, suivant, lots, ap }, idle-ngu-snapshot.js, moneyPitSnapshotV1) : rien n'est recopié ici.
  * Fidélité (règle n°1) : le wiki NGU Idle (page Money Pit) liste les lots de chaque palier mais NE PUBLIE AUCUNE probabilité : aucun pourcentage n'est écrit ni déduit.
- * Anti-spoil (règle n°2) : le moteur n'envoie que les lots de systèmes déjà débloqués ; aucun total, aucune case « ??? », et `suivant` / `min` ne sont jamais affichés (ils servent seulement au guetteur de money-pit-page-v1.js
+ * Anti-spoil (règle n°2) : le moteur ne décrit que les lots de systèmes déjà débloqués (les autres sont réunis dans « Rien », avec leur nombre de cas dans `cas`) ; aucun total, aucune case « ??? », et `suivant` / `min` ne sont jamais affichés (ils servent seulement au guetteur de money-pit-page-v1.js
  * pour redemander une synchro quand l'Or franchit un palier).
  * Règle n°4 : aucun état d'animation ici ; le rendu est une fonction pure de l'état (le morph ne trouve rien à changer).
  */
@@ -70,10 +70,12 @@
     if(!d)return '';
     const tete='<div class="rb-jackpot-detail" data-trou-v1="1" data-mp-palier="'+d.tier+'"><b>Récompenses possibles avec ton Or actuel</b></div>';
     if(!d.lots.length)return tete+'<div class="rb-legende"><div class="rb-leg"><span>Avec l’Or que tu as, le trou ne te donnera rien.</span></div></div>';
-    /* Un seul lot est tiré, au hasard parmi ces lots (wiki : « a random chance between all available rewards » ; tirage du moteur : moneyPitLotsDisponiblesV1) : chacun a 1 chance sur N (Norman, 2026-11-03 : afficher le % de chance). */
-    const pct=(Math.round(1000/d.lots.length)/10).toString().replace('.',',')+' %';
+    /* Un seul cas est tiré, au hasard parmi tous les cas du palier : un lot vaut 1 cas, « Rien » peut en réunir plusieurs (`cas`) (Norman, 2026-11-03 : afficher le % de chance). */
+    const nbCas=function(l){return Math.max(1,Math.floor(Number(l.cas)||1));};
+    const total=d.lots.reduce(function(t,l){return t+nbCas(l);},0);
     return tete+'<div class="rb-legende">'+d.lots.map(function(l){
       const s=decrire(l);
+      const pct=(Math.round(1000*nbCas(l)/total)/10).toString().replace('.',',')+' %';
       return '<div class="rb-leg">'+iconeSvg(s.icon)+'<span>'+esc(s.name)+'</span><em class="rb-pct">'+pct+'</em></div>';
     }).join('')+'</div><div class="rb-jackpot-detail">Un seul de ces lots est tiré. <b>En plus</b> : '+esc(nb(d.ap))+' AP.</div>';
   }
