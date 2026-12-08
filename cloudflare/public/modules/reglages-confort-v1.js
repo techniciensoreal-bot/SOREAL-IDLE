@@ -25,8 +25,25 @@
       '<span>'+texte+'</span></label>';
   }
 
-  /* Chaque réglage : visible(j), lire(), ecrire(v), texte. */
+  function confirmations(){return window.__SOREAL_IDLE_CONFIRMATIONS_V1__;}
+
+  /* Chaque réglage : visible(j), lire(), ecrire(v), titre, texte (chaîne, ou fonction de j). */
   var REGLAGES={
+    achatsExp:{
+      visible:function(j){return possede('spendExp',j)&&Boolean(confirmations());},
+      lire:function(){return confirmations().active('exp');},
+      ecrire:function(v){confirmations().definir('exp',v);},
+      titre:'🛒 Confirmer les achats EXP',
+      texte:'Demander une confirmation avant de dépenser de l’EXP.'
+    },
+    atouts:{
+      visible:function(j){return (possede('tower',j)||possede('quirks',j))&&Boolean(confirmations());},
+      lire:function(){return confirmations().active('atouts');},
+      ecrire:function(v){confirmations().definir('atouts',v);},
+      titre:'⭐ Confirmer les atouts',
+      /* anti-spoil : les quirks ne sont nommés que si le joueur les a déjà */
+      texte:function(j){return possede('quirks',j)?'Demander une confirmation avant de monter un atout ou un quirk.':'Demander une confirmation avant de monter un atout.';}
+    },
     inventaire:{
       visible:function(j){return possede('aventure',j)&&Boolean(window.__SOREAL_IDLE_RACCOURCIS_INVENTAIRE_V1__);},
       lire:function(){return window.__SOREAL_IDLE_RACCOURCIS_INVENTAIRE_V1__.simples();},
@@ -45,7 +62,7 @@
   function html(j){
     return Object.keys(REGLAGES).map(function(cle){
       var r=REGLAGES[cle];
-      return r.visible(j)?section(r.titre,caseACocher(cle,r.lire(),r.texte)):'';
+      return r.visible(j)?section(r.titre,caseACocher(cle,r.lire(),typeof r.texte==='function'?r.texte(j):r.texte)):'';
     }).join('');
   }
 

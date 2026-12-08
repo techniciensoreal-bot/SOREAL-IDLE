@@ -112,6 +112,8 @@
         if(idleMetaFileV1.length&&!idleMetaTimerFileV1)idleMetaTimerFileV1=setTimeout(viderFileActionsMetaV1_,60);
       }
       function actionMetaIdleV130_(payload){
+        /* Confirmation avant dépense, comme le jeu (confirmations-depense-v1.js) : l'action repasse ici après le « oui ». */
+        if(window.__SOREAL_IDLE_CONFIRMATIONS_V1__&&window.__SOREAL_IDLE_CONFIRMATIONS_V1__.retenir(payload,actionMetaIdleV130_))return;
         /* Instant du clic des répartitions d'énergie / de magie (voir envoyerAllocRapideV1_ ; Norman, 2026-11-05). */
         if(payload&&typeof payload==='object'&&/^(allocate|clear[A-Za-z]*Allocations$|reclaimResource$|toggle$|toggleDigger$|setDiggerLevel$|selectRitual$|selectTrack$)/.test(String(payload.action||''))&&payload.clientAt===undefined)payload.clientAt=typeof window.__SOREAL_IDLE_HEURE_V1__==='function'?window.__SOREAL_IDLE_HEURE_V1__():Date.now();
         if(idleMetaBusyV130&&SOREAL_SESSION&&!actionCombatZoneMetaV1_(payload)){

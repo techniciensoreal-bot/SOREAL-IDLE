@@ -825,6 +825,7 @@
     pageSpendExpIdleV1_:pageSpendExpIdleV1_,
     pageBoutiqueIdleV28_:pageBoutiqueIdleV28_,
     achatsApParCategorieIdleV1_:achatsApParCategorieIdleV1_,
+    traductionSelloutIdleV210_:traductionSelloutIdleV210_,
     pageSelloutShopIdleV1_:pageSelloutShopIdleV1_
   });
 })();

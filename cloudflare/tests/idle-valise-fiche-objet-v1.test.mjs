@@ -25,7 +25,7 @@ for (const [id, cle] of [["energyPotionAlpha", "energyPotionAlpha"], ["magicPoti
 // Marquage des objets et branchement du clic.
 for (const g of ["potion", "actif", "reserve"]) assert.ok(v.includes("data-vl-genre=\"" + g + "\""), "objets marqués : " + g);
 assert.ok(v.includes("var objet=t.closest('.vl-art[data-vl-art]');") && v.includes("ouvrirFiche(objet.getAttribute('data-vl-genre')"), "un objet de la langue ouvre sa fiche");
-assert.ok(v.includes("data-vl-fiche-utiliser") && v.includes("action:'usePotion',itemId:idF"), "une potion peut être utilisée depuis sa fiche (même action que le bouton de la langue)");
+assert.ok(v.includes("data-vl-fiche-utiliser") && v.includes("boire(idF,null)") && v.includes("{action:'usePotion',itemId:id}"), "une potion peut être utilisée depuis sa fiche (même action que le bouton de la langue)");
 assert.ok(v.includes("ev.key==='Escape'&&document.getElementById('soreal-idle-valise-fiche')"), "Échap ferme la fiche");
 assert.ok(v.includes("clic hors de la fiche : elle se ferme"), "un clic à côté la ferme");
 assert.ok(v.includes("z-index:100000") && v.includes("backdrop-filter:blur(6px)"), "au-dessus de l'interface, fond flouté comme la carte de boss");

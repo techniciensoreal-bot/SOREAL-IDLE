@@ -379,7 +379,7 @@ function acheterPerkIdleV1_(perkId){
       }
       window.__acheterPerkIdleV1__=acheterPerkIdleV1_;
 
-/* « Tout » : dépense tout ce qui est possible sur cet atout (ItopodPerkController::tryLevelAll, clic droit dans le jeu). Pas de confirmation d'achat (PlayerSettings.itopodConfirmation non reprise). */
+/* « Tout » : dépense tout ce qui est possible sur cet atout (ItopodPerkController::tryLevelAll, clic droit dans le jeu). Confirmation d'achat (PlayerSettings.itopodConfirmation) : confirmations-depense-v1.js. */
 function acheterPerkToutIdleV1_(perkId){
         actionMetaIdleV130_({action:'buyPerkMax',perkId:Number(perkId)});
       }

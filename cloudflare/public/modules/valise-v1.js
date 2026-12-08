@@ -755,6 +755,16 @@ html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-coffre-v1.v
   }
   setInterval(pas,PAS);
 
+  /* « Utiliser » : la valise demande d'abord (confirmations-depense-v1.js), le glouglou et le saut ne partent qu'après le « oui ». */
+  function boire(id,art){
+    function avaler(p){
+      if(art){art.classList.add('vl-glou');}
+      son('valisePotion');sauter();
+      if(typeof window.__actionMetaIdleV130__==='function')window.__actionMetaIdleV130__(p);
+    }
+    var p={action:'usePotion',itemId:id},c=window.__SOREAL_IDLE_CONFIRMATIONS_V1__;
+    if(!c||!c.retenir(p,avaler))avaler(p);
+  }
   document.addEventListener('click',function(ev){
     var t=ev.target&&ev.target.closest?ev.target:null;
     if(!t)return;
@@ -762,10 +772,7 @@ html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-coffre-v1.v
     if(u){
       ev.preventDefault();ev.stopPropagation();
       var id=u.getAttribute('data-vl-utiliser');
-      var art=u.closest('.vl-art');
-      if(art){art.classList.add('vl-glou');}
-      son('valisePotion');sauter();
-      if(typeof window.__actionMetaIdleV130__==='function')window.__actionMetaIdleV130__({action:'usePotion',itemId:id});
+      boire(id,u.closest('.vl-art'));
       return;
     }
     if(t.closest('[data-vl-fiche-fermer]')){ev.preventDefault();ev.stopPropagation();fermerFiche();return;}
@@ -773,8 +780,7 @@ html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-coffre-v1.v
     if(fu){
       ev.preventDefault();ev.stopPropagation();
       var idF=fu.getAttribute('data-vl-fiche-utiliser');
-      fermerFiche();son('valisePotion');sauter();
-      if(typeof window.__actionMetaIdleV130__==='function')window.__actionMetaIdleV130__({action:'usePotion',itemId:idF});
+      fermerFiche();boire(idF,null);
       return;
     }
     if(document.getElementById('soreal-idle-valise-fiche')){if(!t.closest('.vl-fiche-carte')){ev.preventDefault();ev.stopPropagation();fermerFiche();}return;}   /* clic hors de la fiche : elle se ferme, et c'est tout */
