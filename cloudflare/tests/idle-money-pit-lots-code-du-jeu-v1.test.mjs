@@ -36,6 +36,7 @@ function jeter(s, or, alea) {
   assert.ok(arme, "le Cube de départ existe");
   arme.kind = "equipment";
   arme.definitionId = "sewers:ring";
+  arme.slot = "ring";   /* un cube a la case « special », jamais portée pour un autre objet (divers du jeu) */
   s.adventure.equipment.accessories = [arme.id];
   arme.level = 99;
   const r = jeter(s, 1e13, 3.5 / 10);
