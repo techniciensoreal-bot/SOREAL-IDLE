@@ -195,7 +195,7 @@ const produit = (s) => s.lignes.reduce((a, x) => a * (x.op === "/" ? 1 / x.v : x
   st.records.totalRebirths = 7; st.records.totalExpEarned = 123456;
   st.adventure.titans = { t1: { kills: 2 }, t2: { kills: 1 } };
   const d = idleStatsBreakdownV1(st).panneaux.divers.divers;
-  assert.deepEqual(d.map((x) => [x.l, x.v]), [["Renaissances totales", 7], ["EXP totale gagnée", 123456], ["Titans vaincus", 3]]);
+  assert.deepEqual(d.map((x) => [x.l, x.v]), [["Renaissances totales", 7], ["Titans vaincus", 3], ["EXP totale gagnée", 123456]]);   /* ordre du jeu */
 }
 
 // 7. Difficulty DIVIDER (Evil / Sadistic) : annoncé par le serveur
@@ -209,7 +209,7 @@ const produit = (s) => s.lignes.reduce((a, x) => a * (x.op === "/" ? 1 / x.v : x
 // 8. Réponse du serveur : combatPrincipal.detailStats.panneauxStats, un seul crochet, une erreur ne casse jamais la réponse
 {
   const etat = readFileSync("cloudflare/src/idle-runtime-etat.js", "utf8");
-  assert.ok(etat.includes("detailStats.panneauxStats = idleStatsBreakdownV1(statsEtat.metaNgu)"));
+  assert.ok(etat.includes("detailStats.panneauxStats = idleStatsBreakdownV1(statsEtat.metaNgu, { victoiresBoss: statsEtat.victoiresBoss })"));
   const src = readFileSync("cloudflare/src/idle-stats-breakdown-v1.js", "utf8");
   assert.ok(/catch \(_e\) \{\s*return null;/.test(src), "jamais bloquant");
   assert.equal(/Date\.now|new Date|Math\.random/.test(src), false, "aucun champ horodaté ni aléatoire");
