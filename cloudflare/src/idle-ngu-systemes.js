@@ -293,7 +293,7 @@ const BLOOD_SPELL_MINIMUMS_V1 = Object.freeze({
  * (11,5 / 23,5 / 47,5 h selon la difficulté) avait attribué les recharges des deux sorts
  * MacGuffin à l'Iron Pill en Evil / Sadistic. Aucune page ne publie d'autre recharge.
  */
-const IRON_PILL_COOLDOWN_MS_V1 = Object.freeze({ normal: 11.5 * 3600000, difficile: 11.5 * 3600000, extreme: 11.5 * 3600000 });
+export const IRON_PILL_COOLDOWN_MS_V1 = Object.freeze({ normal: 11.5 * 3600000, difficile: 11.5 * 3600000, extreme: 11.5 * 3600000 });
 
 /* « En direct » (Norman, 2026-10-04 : « quand quelqu'un effectue un rituel blood, ça s'écrit dans En direct ») : compteur de sorts lancés + dernier sort (rang dans la liste), lus par idle-flux-v1.js. */
 const BLOOD_SPELLS_FLUX_V1 = Object.freeze(["numberBoost", "ironPill", "bloodSpaghetti", "counterfeitGold", "leeches"]);

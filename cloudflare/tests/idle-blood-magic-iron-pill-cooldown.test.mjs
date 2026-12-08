@@ -18,4 +18,15 @@ for (const difficulty of ["normal", "difficile", "extreme"]) {
   assert.equal(r.difficulty, difficulty);
   assert.equal(r.systems.bloodMagic.data.spells.ironPillReadyAt, 1_000_000 + 11.5 * H, `Iron Pill : 11,5 h en ${difficulty}`);
 }
+/* Partie neuve (BloodMagic::.ctor : adventureSpellTime = 0) : premier lancer après la recharge complète ; une partie existante garde son état. */
+{
+  const neuve = normalizeIdleNguState(undefined, {}, 1_000_000);
+  assert.equal(neuve.systems.bloodMagic.data.spells.ironPillReadyAt, 1_000_000 + 11.5 * H);
+  const relue = normalizeIdleNguState(JSON.parse(JSON.stringify(neuve)), {}, 2_000_000);
+  assert.equal(relue.systems.bloodMagic.data.spells.ironPillReadyAt, 1_000_000 + 11.5 * H, "pas repoussée à chaque lecture");
+  const ancienne = JSON.parse(JSON.stringify(neuve));
+  delete ancienne.systems.bloodMagic.data.spells.ironPillReadyAt;
+  assert.ok(!(normalizeIdleNguState(ancienne, {}, 2_000_000).systems.bloodMagic.data.spells.ironPillReadyAt > 0), "partie existante : inchangée");
+}
+
 console.log("idle-blood-magic-iron-pill-cooldown: OK");

@@ -26,7 +26,7 @@ import { idleTheEndGrantV1, idleTheEndHasV1, idleTheEndDataV1, IDLE_THE_END_FINA
 import { atLevelV1, beardBonusMultiplier, createNguDataV1, gearPctV1, gearSpecialsV1, nguFxV1, normalizeNguDataV1, syncNguAllocationTotalsV1 } from "./idle-ngu-bonus.js";
 import { CHALLENGE_TIER_KEYS_V1, IDLE_NGU_AUGMENTATIONS, IDLE_NGU_BLOOD_RITUALS, IDLE_NGU_DIGGERS, IDLE_NGU_META_VERSION, IDLE_NGU_NORMAL_CHALLENGES, IDLE_NGU_SAVE_SCHEMA, IDLE_NGU_SYSTEMS, IDLE_NGU_TRACKS, IDLE_NGU_YGG_FRUITS, IDLE_WISH_MAX_SLOTS_V1, MIN_REBIRTH_SECONDS, RESOURCE_KEYS, challengePermanentBonuses, clamp, clone, createChallengeTiersV1, int, nowMs, num } from "./idle-ngu-catalogues.js";
 import { appliquerConsommablesSetsAventureV1, challengeHundredLevelsConsume, challengeHundredLevelsRemaining, moneyPitTotauxNormalisesV1, roueTotauxNormalisesV1, wishLevelV1, wishLevelBrutV1 } from "./idle-ngu-snapshot.js";
-import { IDLE_MONEY_PIT_HISTORIQUE_MAX_V1, createTrollStateV1, diggerBonuses, normaliserR3NomV1, trollFlagsV1 } from "./idle-ngu-systemes.js";
+import { IDLE_MONEY_PIT_HISTORIQUE_MAX_V1, IRON_PILL_COOLDOWN_MS_V1, createTrollStateV1, diggerBonuses, normaliserR3NomV1, trollFlagsV1 } from "./idle-ngu-systemes.js";
 import { daycareBaseInputsV1, expShopPurchasedV1 } from "./idle-ngu-actions.js";
 import { reconcileResourceCurrents, refreshRebirthState } from "./idle-ngu-ressources.js";
 import { HACK_HARD_CAP_V1 } from "./idle-ngu-pistes.js";
@@ -1327,6 +1327,9 @@ export function normalizeIdleNguState(raw, context = {}, now = Date.now()) {
       }
     }
   }
+
+  /* Partie NEUVE : la Pilule de fer attend sa recharge complète avant le premier lancer (lu dans le jeu, build 1260, 2026-12-08 : BloodMagic::.ctor crée adventureSpellTime à 0 ; RebirthPowerSpell::castAdventurePowerupSpell refuse tant qu'il n'a pas atteint la recharge). Les parties existantes ne changent pas. */
+  if (!raw) state.systems.bloodMagic.data.spells.ironPillReadyAt = t + IRON_PILL_COOLDOWN_MS_V1.normal;
 
   /* Jalons V51 (réserve d'énergie libre persistée) et V52 (fin des réservations d'Yggdrasil), puis étiquette etatVersion : entrées du registre, phase « normalise ». */
   migrerEtatV1(state, { now: t, jeu: context, phase: "normalise" });
