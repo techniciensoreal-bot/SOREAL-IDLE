@@ -29,6 +29,13 @@
 
   /* Chaque réglage : visible(j), lire(), ecrire(v), titre, texte (chaîne, ou fonction de j). */
   var REGLAGES={
+    bulles:{
+      visible:function(){return Boolean(window.__SOREAL_IDLE_SANS_BULLES_V1__&&window.__SOREAL_IDLE_SANS_BULLES_V1__.aideActive);},
+      lire:function(){return window.__SOREAL_IDLE_SANS_BULLES_V1__.aideActive();},
+      ecrire:function(v){window.__SOREAL_IDLE_SANS_BULLES_V1__.definirAide(v);},
+      titre:'💬 Bulles d’aide',
+      texte:'Afficher les bulles d’aide au survol. Les fiches d’objets s’affichent toujours.'
+    },
     achatsExp:{
       visible:function(j){return possede('spendExp',j)&&Boolean(confirmations());},
       lire:function(){return confirmations().active('exp');},

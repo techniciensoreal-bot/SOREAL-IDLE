@@ -22,5 +22,12 @@
   ['mouseover','pointerover','pointerdown','focusin','touchstart'].forEach(function(nom){
     document.addEventListener(nom,retirer,{capture:true,passive:true});
   });
-  window.__SOREAL_IDLE_SANS_BULLES_V1__={retirer:retirer};
+  /*
+   * Interrupteur « bulles d'aide » du jeu (TooltipToggle / PlayerSettings.tooltipsOn, build 1260, Norman 2026-12-08) : coupe les bulles au survol du jeu lui-même (ressources, configurations d'équipement).
+   * Les fiches d'objets restent (le jeu : « except equipment tooltips »). Préférence de COMPTE (règle n°6), activée par défaut.
+   */
+  var CLE_AIDE='soreal_idle_bulles_aide_v1';
+  function aideActive(){try{return window.localStorage.getItem(CLE_AIDE)!=='0';}catch(_e){return true;}}
+  function definirAide(v){try{window.localStorage.setItem(CLE_AIDE,v?'1':'0');}catch(_e){}}
+  window.__SOREAL_IDLE_SANS_BULLES_V1__={retirer:retirer,aideActive:aideActive,definirAide:definirAide};
 })();

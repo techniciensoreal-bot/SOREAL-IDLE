@@ -422,6 +422,8 @@
       }
 
       function ouvrirInfobulleEnergieIdleV1_(ancre,ressource){
+        const aide=window.__SOREAL_IDLE_SANS_BULLES_V1__;
+        if(aide&&aide.aideActive&&!aide.aideActive()){fermerInfobulleEnergieIdleV1_();return;}   /* bulles d'aide coupées (Réglages) */
         const texte=texteInfobulleRessourceIdleV1_(ressource);
         if(!texte||!ancre)return;
         fermerInfobulleEnergieIdleV1_();

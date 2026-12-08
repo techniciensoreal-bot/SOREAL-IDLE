@@ -167,6 +167,8 @@
 
   /* ---------- bande des configurations (dans le bloc de modules/inventory-auto-v1.js) ---------- */
   function bulle(i,lo,vide,libelle){
+    var aide=window.__SOREAL_IDLE_SANS_BULLES_V1__;
+    if(aide&&aide.aideActive&&!aide.aideActive())return '';   /* bulles d'aide coupées (Réglages) */
     return '<div class="ic-bulle" role="tooltip"><b>'+(i+1)+'. '+html(libelle)+'</b>'+(vide?'vide':html((lo.items||[]).map(function(x){return x.name||'objet absent';}).join(', ')))+totalHtml(lo&&lo.total)+'</div>';
   }
   /* Bloc FERMÉ (Norman, 2026-11-12 : « une ligne fine avec les cases à cocher et les icônes, en plus petit ») : une petite icône par configuration, plus UN seul « + » (la première case libre). Toucher une icône équipe ; le détail (noms, crayon, totaux) est dans le bloc ouvert. */
