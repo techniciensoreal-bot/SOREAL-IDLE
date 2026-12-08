@@ -659,7 +659,7 @@ export function advanceAdventureZoneAutoFarmOfflineV1(s,ctx,seconds,t){
  * Butin des titans -- sections "Loot" des pages wiki (miroir local NGU-Wiki,
  * 2026-09-23). Les taux "base chance" sont multipliés par le multiplicateur de
  * drop comme partout ailleurs. "lvl a-b" = niveau tiré uniformément entre a et
- * b (lecture de la notation du wiki). Le bonus de niveau des défis No Rebirth (LootDrop::titanLevelBonus, IL build 1260, 2026-11-22) s'ajoute aux pièces de set ET aux objets spéciaux et pendentifs (makeTitanLevelledLoot(id, niveau + bonus) : objetB()) ; il ne s'applique pas aux makeTitanLoot (niveau 0 : A Number, Forest Pendant d'UUG), au Forest Pendant du GRB (20 fixe), ni aux niveaux fixes (Wandoos 98 niveau 1 du GRB, Unicorn Head 1). Voir rollTitanLootV1 : chaque ligne porte sa méthode IL.
+ * b (lecture de la notation du wiki). Le bonus de niveau des défis No Rebirth (LootDrop::titanLevelBonus, IL build 1260, 2026-11-22) s'ajoute aux pièces de set ET aux objets spéciaux et pendentifs (makeTitanLevelledLoot(id, niveau + bonus) : objetB()) ; il ne s'applique pas aux makeTitanLoot (niveau 0 : A Number, Forest Pendant d'UUG), au Forest Pendant du GRB (20 fixe), ni aux niveaux fixes (Wandoos 98 niveau 1 du GRB, Unicorn Head 1, King Looty 8 de la Godmother). Voir rollTitanLootV1 : chaque ligne porte sa méthode IL.
  *
  * Titans Evil/Sadistic (Greasy Nerd, Godmother, Exile, IT HUNGERS, ROCK
  * LOBSTER, AMALGAMATE) : "Only cube root of loot chance bonus applies" (en
