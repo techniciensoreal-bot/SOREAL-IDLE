@@ -1663,8 +1663,22 @@ export function appliquerConsommablesSetsAventureV1(state) {
   state.adventure.pendingSetConsumablesV1 = {};
 }
 
+/*
+ * Tutorial Cube au niveau 100 : 10 000 AP (AllItemListController::checkforBonuses, méthode 3406, build 1260 : tutorialCubeComplete puis Character::addAP(10000), donc avec le bonus d'AP).
+ * Le moteur d'Aventure ne pose que unlockFlags.tutorialCubeMaxed (jusqu'au 2026-12-08 les AP n'étaient jamais versés) : le versement se fait ICI, une seule fois par partie (records.apTutorialCubeV1),
+ * ce qui rattrape aussi les parties qui avaient déjà fini le cube, à leur première synchro.
+ */
+export function crediterApTutorialCubeV1(state) {
+  if (!state.adventure?.unlockFlags?.tutorialCubeMaxed || num(state.records?.apTutorialCubeV1, 0) >= 1) return 0;
+  const ap = apWithBonusV1(state, 10000);
+  state.currencies.ap += ap;
+  state.records.apTutorialCubeV1 = 1;
+  return ap;
+}
+
 export function crediterRecompensesAventure(state, avant) {
   appliquerConsommablesSetsAventureV1(state);
+  crediterApTutorialCubeV1(state);
   const p = state.adventure?.permanent || {};
   const gain = (cle) => Math.max(0, num(p[cle], 0) - num(avant[cle], 0));
   /*
