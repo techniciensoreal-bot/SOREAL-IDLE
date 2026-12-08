@@ -181,9 +181,24 @@
     return '<div class="rb-roue" data-roue-v1="1"><div class="rb-roue-int"><div class="rb-titre">Roue journalière</div>'+svgRoue(e.liste,e.rot,e.gagnant)+'</div></div>';
   }
   /* Le bouton de la roue puis la légende de ses chances (affichés dans la carte « Roue journalière ! », sous la roue). */
+  /* « Prochain palier dans N tours » (DailyRewardController::spinsToNextTier, build 1260) : paliers à 7, 14, 30, 60, 120, 180 et 365 tours ; plus rien au dernier palier. */
+  const PALIERS=[7,14,30,60,120,180,365];
+  function toursAvantPalier(total){
+    const n=Math.max(0,Math.floor(Number(total)||0));
+    for(let i=0;i<PALIERS.length;i++)if(n<PALIERS[i])return PALIERS[i]-n;
+    return 0;
+  }
+  function textePalier(st){
+    const data=st&&st.data||{};
+    const reste=toursAvantPalier(data.totalSpins!==undefined?data.totalSpins:st&&st.level);
+    return reste===0?'Dernier palier de récompenses atteint.':reste===1?'Prochain palier de récompenses au prochain tour.':'Prochain palier de récompenses dans '+reste+' tours.';
+  }
   function rendreControles(st,j,boutonHtml){
     const e=etatAffiche(j,st);
-    return boutonHtml+(e?legende(e.liste,e.gagnant):'');
+    if(!e)return boutonHtml;
+    /* Tirage sans animation (DailyRewardController::startNoBullshitSpin) : le bouton n'existe que lorsqu'un tour est disponible. */
+    const rapide=!anim&&infos(j,st).pret?'<button type="button" class="rb-bouton" onclick="window.__lancerRoueIdleV1__(true)">Tirer sans animation</button>':'';
+    return boutonHtml+rapide+'<div class="soreal-idle-note-v4 rb-palier">'+textePalier(anim?anim.stAvant:st)+'</div>'+legende(e.liste,e.gagnant);
   }
 
   /* ---------- lancement : le MOTEUR d'abord, la roue ensuite ---------- */
@@ -193,13 +208,13 @@
     if(g)g.style.transform='rotate('+anim.rot.toFixed(3)+'deg)';
   }
   function copie(o){try{return JSON.parse(JSON.stringify(o));}catch(_e){return o;}}
-  function lancer(){
+  function lancer(sansAnimation){
     if(anim||!memo.st)return;
     const f=infos(memo.j,memo.st);
     if(!f.pret||!f.r||!Array.isArray(f.r.table))return;
-    anim={phase:'attente',fige:{table:copie(f.r.table),tier:f.r.tier},rot:repos.tier===f.r.tier?repos.rot:0,stAvant:copie(memo.st),prixAvant:prixMemo,totalAvant:totalMemo};
+    anim={phase:'attente',fige:{table:copie(f.r.table),tier:f.r.tier},rot:repos.tier===f.r.tier?repos.rot:0,stAvant:copie(memo.st),prixAvant:prixMemo,totalAvant:totalMemo,rapide:sansAnimation===true};
     /* le son de la roue (cliquets) est joué par recevoir() ; ce drapeau évite le jingle de réponse */
-    window.__roueSonneeIdleV1__=true;
+    window.__roueSonneeIdleV1__=!anim.rapide;   /* sans animation : pas de cliquets, le jingle de réponse suffit */
     clearTimeout(minuterieSecours);
     minuterieSecours=setTimeout(function(){if(anim&&anim.phase==='attente')echec();},9000);
     redessiner();
@@ -252,7 +267,7 @@
       redessiner();
       if(typeof fn==='function')try{fn();}catch(_e){}
     };
-    if(reduit){anim.rot=r0+delta;terminer();return true;}
+    if(reduit||anim.rapide){anim.rot=r0+delta;terminer();return true;}
     try{
       const audio=window.__SOREAL_IDLE_AUDIO_V199__;
       if(audio&&typeof audio.roueCliquets==='function')audio.roueCliquets(instantsCliquets(liste,r0,delta),DUREE_MS/1000);
@@ -284,6 +299,6 @@
     totalAvant:function(){return anim?anim.totalAvant:null;},
     prixAvant:function(){return anim?anim.prixAvant:null;},
     memoPrix:function(prix,total){if(!anim){prixMemo=prix;totalMemo=total;}},
-    secteurs:secteurs,secteurDepuisLot:secteurDepuisLot,NOMS:NOMS,ICONES:ICONES,DUREE_MS:DUREE_MS,TOURS:TOURS,ease:ease
+    secteurs:secteurs,secteurDepuisLot:secteurDepuisLot,toursAvantPalier:toursAvantPalier,NOMS:NOMS,ICONES:ICONES,DUREE_MS:DUREE_MS,TOURS:TOURS,ease:ease
   };
 })();
