@@ -1019,7 +1019,7 @@ function retirerObjetAdventureV1(s,itemId){
   return o;
 }
 
-export function consumeAdventureSkillItemV1(s,itemId,t=Date.now()){
+export function consumeAdventureSkillItemV1(s,itemId,t){
   const o=s.inventory.find(x=>x.id===String(itemId||""));
   const flag=o&&ADVENTURE_SKILL_CONSUMABLES_V1[o.definitionId];
   if(!o||!o.consumable||!flag)throw Error("CONSOMMABLE_SKILL_INVALIDE");
@@ -1153,7 +1153,7 @@ export function setAutoKillTitanV1(s,id,enabled,ctx){
  * Délai d'une heure (Character::move69Cooldown, IL 2187 : 3600 s, aucun bonus de recharge). Tenu par le moteur (dernier usage, move69At) : recharger la page ne le remet pas à zéro.
  * 5 s de marge pour l'écart entre l'horloge de l'écran et celle du moteur.
  */
-export function useMove69AdventureV1(s,t=Date.now()){
+export function useMove69AdventureV1(s,t){
   if(!s.unlockFlags.move69Unlocked)throw Error("MOVE_69_VERROUILLE");
   if(t-N(s.skillState.move69At)<3600000-5000)throw Error("MOVE_69_EN_ATTENTE");
   s.skillState.move69At=t;
