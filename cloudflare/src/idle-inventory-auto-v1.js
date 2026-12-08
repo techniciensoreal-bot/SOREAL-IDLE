@@ -116,7 +116,7 @@ export const IDLE_INVENTORY_LOADOUTS_MAX_V1 = 10;
 export const IDLE_BOOST_RECYCLE_EXP_STEP_V1 = 0.10;
 export const IDLE_BOOST_RECYCLE_EXP_CAP_V1 = 0.50;
 /* Page Experience : « Basic Loot Filter — Allows to filter items by type: head, chest, legs, boots, weapon and accessory ». */
-export const IDLE_LOOT_FILTER_TYPES_V1 = Object.freeze(["head", "chest", "legs", "boots", "weapon", "accessory"]);
+export const IDLE_LOOT_FILTER_TYPES_V1 = Object.freeze(["head", "chest", "legs", "boots", "weapon", "accessory", "boostPower", "boostToughness", "boostSpecial", "misc"]);
 /* Page Inventory, Inventory Shortcuts : « Q for Power, W for Toughness, and E for Special ». */
 export const IDLE_BOOST_TYPES_V1 = Object.freeze(["power", "toughness", "special"]);
 
@@ -210,6 +210,8 @@ export function normalizeIdleInventoryAutoV1(raw) {
     lootFilters,
     lootItems,
     loadouts,
+    /* « Filtrer les titans » (PlayerSettings.filterTitan, éteint par défaut dans le jeu) : le filtre par type ne touche le butin des titans que si allumé. Absent quand éteint. */
+    ...(src.filterTitan ? { filterTitan: true } : {}),
     /* Norman (2026-11-14) : pièces équipées par une configuration qui venaient du COFFRE ; au changement de configuration elles y retournent (jamais dans le sac). Absent quand vide : une sauvegarde sans coffre garde exactement le même état qu'avant. */
     ...(coffreEquipesV1(src.coffreEquipes).length ? { coffreEquipes: coffreEquipesV1(src.coffreEquipes) } : {}),
     /* Set actif (Norman, 2026-11-15) : { index, avant (équipement d'avant l'activation), coffre (pièces tirées du coffre) } ; absent quand aucun set n'est actif (états d'avant inchangés). */
@@ -643,11 +645,26 @@ function filterToEditV1(cfg, zone) {
   return cfg.lootFilters[zone];
 }
 
+/*
+ * Type d'un objet pour le filtre (jeu, build 1260 : ItemNameDesc::makeLoot 3811 et suivantes) : 0 à 5 = armure, arme, accessoire ; 6, 7, 8 = boosts Power, Toughness, Special ; 10 = divers (consommables,
+ * objets de déblocage, objets de quête, A Scrap of Paper) ; 11 = MacGuffin, jamais filtré par type. Le tri du sac garde basicFilterTypeV1.
+ */
+const BOOST_FILTER_TYPE_V1 = Object.freeze({ power: "boostPower", toughness: "boostToughness", special: "boostSpecial" });
+function filterTypeV1(o) {
+  if (!o || o.kind === "macguffin") return "";
+  if (o.kind === "boost") return BOOST_FILTER_TYPE_V1[o.boostType] || "";
+  if (o.kind === "cube") return "accessory";
+  if (o.kind === "quest" || o.consumable || o.slot === "special" || o.slot === "consumable" || o.slot === "paper") return "misc";
+  return basicFilterTypeV1(o);
+}
+
 function filteredV1(cfg, env, o, zone) {
   if (!o) return false;
   const filtre = lootFilterOfZoneV1(cfg, zone);
   if (env?.lootFilterImproved && cfg.lootItems[String(o.definitionId)]) return true;
-  const t = basicFilterTypeV1(o);
+  /* Butin d'un titan : le filtre amélioré s'applique toujours, le filtre par type seulement avec « filtrer les titans ». */
+  if (env?.titanLoot && !cfg.filterTitan) return false;
+  const t = filterTypeV1(o);
   if (env?.lootFilterBasic && t && filtre.types[t]) return true;
   return false;
 }
@@ -960,6 +977,10 @@ export function applyIdleInventoryAutoActionV1(state, payload, env, rng = Math.r
     if (payload.mergeSlotsMerge !== undefined) cfg.mergeSlotsMerge = out.mergeSlotsMerge = Boolean(payload.mergeSlotsMerge);
     if (payload.mergeSlotsBoost !== undefined) cfg.mergeSlotsBoost = out.mergeSlotsBoost = Boolean(payload.mergeSlotsBoost);
     if (payload.consumeRecycled !== undefined) cfg.consumeRecycled = out.consumeRecycled = Boolean(payload.consumeRecycled);
+    if (payload.filterTitan !== undefined) {
+      if (payload.filterTitan && !env?.lootFilterBasic) throw new Error("FILTRE_BASIQUE_VERROUILLE");
+      cfg.filterTitan = out.filterTitan = Boolean(payload.filterTitan);
+    }
     if (payload.autoTransform !== undefined) {
       const t = String(payload.autoTransform || "");
       if (t && !IDLE_BOOST_TYPES_V1.includes(t)) throw new Error("TYPE_BOOST_INVALIDE");
@@ -1088,7 +1109,8 @@ export function idleInventoryAutoSnapshotV1(s, env) {
       mergeSlotsMerge: cfg.mergeSlotsMerge,
       mergeSlotsBoost: cfg.mergeSlotsBoost,
       consumeRecycled: cfg.consumeRecycled,
-      autoTransform: cfg.autoTransform
+      autoTransform: cfg.autoTransform,
+      ...(cfg.filterTitan ? { filterTitan: true } : {})
     },
     intervalSeconds: interval,
     mergeRemainingSeconds: cfg.autoMerge ? Math.max(0, interval - cfg.mergeElapsed) : null,

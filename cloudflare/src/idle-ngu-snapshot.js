@@ -1963,7 +1963,7 @@ export function titanFight(state, context, now) {
   state.adventure = applied.state;
   /* Butin du titan : filtre de butin / cube / transformation automatique (idle-inventory-auto-v1.js). */
   if (!applied.duplicate) {
-    const filtrage = idleInventoryProcessNewDropsV1(state.adventure, idsAvantTitan, inventoryAutoEnvV1(state));
+    const filtrage = idleInventoryProcessNewDropsV1(state.adventure, idsAvantTitan, { ...inventoryAutoEnvV1(state), titanLoot: true });
     marquerDropsFiltresV1(applied.result, filtrage.filteredIds);
   }
   crediterRecompensesAventure(state, avantRecompenses);

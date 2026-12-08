@@ -206,6 +206,7 @@ export function applyIdleNguAction(raw, payload = {}, context = {}, now = Date.n
     const advActionInv = String(advPayloadInv.action || advPayloadInv.mode || "");
     const idsAvantAventure = idleInventoryIdsV1(state.adventure);
     const boostManuelAvant = idleInventoryManualBoostBeforeV1(state.adventure, advPayloadInv);
+    const combatTitanInv = advActionInv === "titan" || (advActionInv === "resolveZoneFight" && Boolean(state.adventure?.fight?.titanId));
     const applied = applyIdleAdventureActionV47(
       state.adventure,
       payload.adventure && typeof payload.adventure === "object" ? payload.adventure : payload,
@@ -251,7 +252,7 @@ export function applyIdleNguAction(raw, payload = {}, context = {}, now = Date.n
       if (advActionInv === "zoneKill" || advActionInv === "resolveZoneFight" || advActionInv === "titan") {
         /* Le filtre est celui de la zone où le kill a EU LIEU (résultat du kill, sinon la zone envoyée), jamais celui d'une zone gardée en mémoire (2026-11-21). */
         if (advActionInv !== "titan") { const zoneKill = String(applied.result?.zone || advPayloadInv.zone || ""); if (zoneKill) invEnv.filterZone = zoneKill; }
-        const filtrage = idleInventoryProcessNewDropsV1(state.adventure, idsAvantAventure, invEnv);
+        const filtrage = idleInventoryProcessNewDropsV1(state.adventure, idsAvantAventure, { ...invEnv, titanLoot: combatTitanInv });
         marquerDropsFiltresV1(applied.result, filtrage.filteredIds);
       }
       boostRecycleInv = idleInventoryManualBoostAfterV1(state.adventure, boostManuelAvant, invEnv);

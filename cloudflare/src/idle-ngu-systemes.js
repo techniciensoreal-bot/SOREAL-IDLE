@@ -1689,7 +1689,7 @@ function advanceLateSystems(state, seconds, context, now) {
       titanCooldownReductionEvilMs: titanChallengeBonuses.titanRespawnReductionEvilMs,
       titanCooldownReductionSadisticMs: titanChallengeBonuses.titanRespawnReductionSadisticMs
     }), seconds, now));
-    idleInventoryProcessNewDropsV1(state.adventure, idsAvantTitansAuto, inventoryAutoEnvV1(state));
+    idleInventoryProcessNewDropsV1(state.adventure, idsAvantTitansAuto, { ...inventoryAutoEnvV1(state), titanLoot: true });
   }
 
   /*

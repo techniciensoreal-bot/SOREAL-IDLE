@@ -211,7 +211,7 @@
     if(e.mode==='lootFilterType'&&e.extra.zone&&s.lootFilterZone&&e.extra.zone!==s.lootFilterZone)return valeurVoulue_(e);
     if(e.mode==='lootFilterType')return Boolean(s.lootFilter&&s.lootFilter.types&&s.lootFilter.types[e.extra.slot]);
     if(e.mode==='lootFilterItem')return Boolean(s.lootFilter&&Array.isArray(s.lootFilter.items)&&s.lootFilter.items.indexOf(e.extra.definitionId)!==-1);
-    if(e.mode==='settings'){var cle=Object.keys(e.extra)[0];return s.settings?s.settings[cle]:undefined;}
+    if(e.mode==='settings'){var cle=Object.keys(e.extra)[0];if(cle==='filterTitan')return Boolean(s.settings&&s.settings.filterTitan);/* absent = éteint */return s.settings?s.settings[cle]:undefined;}
     return undefined;
   }
   function valeurVoulue_(e){
@@ -319,7 +319,7 @@
   };
 
   /* ---------- panneau ---------- */
-  var NOMS_TYPES={head:'Casque',chest:'Torse',legs:'Jambes',boots:'Bottes',weapon:'Arme',accessory:'Accessoire'};
+  var NOMS_TYPES={head:'Casque',chest:'Torse',legs:'Jambes',boots:'Bottes',weapon:'Arme',accessory:'Accessoire',boostPower:'Boost de puissance',boostToughness:'Boost d’endurance',boostSpecial:'Boost spécial',misc:'Divers'};
 
   /*
    * Interrupteur à bascule (Norman, 2026-10-07 : « des boutons qu'on bascule vers le haut pour activer, vers le bas pour désactiver, avec une petite lumière verte quand c'est activé »).
@@ -428,6 +428,8 @@
     var contenuFiltre=(u.lootFilterBasic?'<div style="display:flex;gap:12px;flex-wrap:wrap">'+types.map(function(t){
         return caseACocher(NOMS_TYPES[t]||t,voulu_('t:'+zoneFiltre_()+':'+t,s.lootFilter&&s.lootFilter.types&&s.lootFilter.types[t]),'window.__inventaireAutoFiltreTypeV1__(\''+html(t)+'\',this.checked)');
       }).join('')+'</div>':'')+
+      /* « Filtrer les titans » : seulement quand un titan est déjà connu (anti-spoil). */
+      (u.lootFilterBasic&&Array.isArray(a.titans)&&a.titans.some(function(t){return t&&t.progressionUnlocked!==false;})?'<div style="margin-top:8px">'+caseACocher('Filtrer aussi le butin des titans',voulu_('r:filterTitan',r.filterTitan===true),'window.__inventaireAutoReglageV1__(\'filterTitan\',this.checked)')+'</div>':'')+
       (u.lootFilterImproved?'<div class="soreal-idle-note-v4" style="margin-top:8px">Filtre amélioré : dans le Coffre, chaque objet découvert a son bouton pour ne plus le ramasser, dans toutes les zones.</div>':'')+
       (u.filterBoostsIntoCube?'<div class="soreal-idle-note-v4" style="margin-top:8px">Les boosts filtrés partent dans le Cube de l’infini (sans recyclage).</div>':'');
     lignes.push(section('🧹 Filtre de butin'+(zoneNom?' <span style="font-size:14px;font-weight:600;color:#aeb5c8">· zone : '+html(zoneNom)+' (chaque zone a son filtre)</span>':''),
