@@ -43,35 +43,54 @@ const looty = (s) => s.adventure.inventory.filter((o) => o.definitionId === "loo
   assert.equal(perm(s).adventureHp, 100, "bonus 1E8 versé une seule fois");
 }
 
-// Un seul gros jet : tous les seuils franchis d'un coup.
+// Un seul bonus par jet (PitController::totalReward, méthode 1590), dans l'ordre des paliers.
 {
   let s = neuf();
-  const expAvant = s.currencies.experience;
   s = jeter(s, 1e12, 10_000_000);
+  assert.equal(s.records.moneyPitOneTimeMask, 1, "premier jet : le seul palier 1E8");
+  assert.equal(perm(s).adventureHp, 100);
+  assert.equal(perm(s).energyBarsFlat || 0, 0);
+  s = jeter(s, 1e5, 10_000_000 + 10 * H);
+  assert.equal(s.records.moneyPitOneTimeMask, 3);
   assert.equal(perm(s).energyBarsFlat, 1, "1E10 : +1 Energy Bar");
   assert.equal(perm(s).magicBarsFlat, 1, "1E10 : +1 Magic Bar");
+  assert.equal(looty(s).length, 0);
+  s = jeter(s, 1e5, 10_000_000 + 20 * H);
   assert.equal(looty(s).length, 1, "1E11 : Looty McLootFace");
   assert.equal(looty(s)[0].level, 0);
+  const expAvant = s.currencies.experience;
+  s = jeter(s, 1e5, 10_000_000 + 30 * H);
   assert.equal(s.currencies.experience - expAvant, 100, "1E12 : +100 EXP (le jet du palier, colonne 0, n'en donne pas)");
   assert.equal(s.records.moneyPitOneTimeMask, 15);
-  s = jeter(s, 1e12, 10_000_000 + 2 * H);
+  s = jeter(s, 1e12, 10_000_000 + 40 * H);
   assert.equal(looty(s).length, 1, "pas de second Looty");
   assert.equal(perm(s).energyBarsFlat, 1);
 }
 
-// Sac plein : le Looty n'est pas perdu, il est versé au jet suivant.
+// L'or d'un jet sous 100 000 compte dans le total et peut franchir un palier.
 {
   let s = neuf();
-  s.adventure.inventory = [];
+  s.systems.moneyPit.data.totalGoldTossed = 1e8 - 1000;
+  s.currencies.gold = 40000;
+  const r = applyIdleNguAction(s, { action: "moneyPit" }, { bosses: 100 }, 10_000_000);
+  assert.equal(r.result.rien, true);
+  assert.deepEqual([...r.result.oneTime], [1e8]);
+  assert.equal(perm(r.state).adventureHp, 100);
+  assert.equal(r.state.systems.moneyPit.data.rewardsTotal.adventureHp, 100);
+}
+
+// Sac plein : le Looty n'est pas perdu, et les paliers suivants attendent qu'il soit versé.
+{
+  let s = neuf();
+  s.records.moneyPitOneTimeMask = 3;
   const plein = [];
   for (let i = 0; i < 200; i += 1) plein.push({ id: `b${i}`, kind: "boost", boostType: "power", strength: 1, level: 0, name: "Power Boost" });
   s.adventure.inventory = plein;
-  s = jeter(s, 2e11, 10_000_000);
+  s = jeter(s, 2e12, 10_000_000);
   assert.equal(looty(s).length, 0, "sac plein : pas de Looty");
-  assert.equal(s.records.moneyPitOneTimeMask & 4, 0, "palier Looty non marqué versé");
-  assert.equal(s.records.moneyPitOneTimeMask & 3, 3, "les autres paliers sont versés");
+  assert.equal(s.records.moneyPitOneTimeMask, 3, "ni le Looty ni le palier suivant");
   s.adventure.inventory = [];
-  s = jeter(s, 1e5, 10_000_000 + 2 * H);
+  s = jeter(s, 1e5, 10_000_000 + 10 * H);
   assert.equal(looty(s).length, 1, "Looty versé dès qu'il y a de la place");
 }
 

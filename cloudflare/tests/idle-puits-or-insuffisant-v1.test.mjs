@@ -26,7 +26,7 @@ function depart(or) {
   assert.equal(d.nextAt, 5000 + 2 * 3600000, "le délai du trou est utilisé (2 h après le premier jet)");
   assert.equal(d.tossesThisRun, 1);
   assert.equal(JSON.stringify(d.history), histAvant, "rien dans l'historique des lots");
-  assert.equal(d.totalGoldTossed, totalAvant, "pas compté dans le total d'or jeté");
+  assert.equal(d.totalGoldTossed, totalAvant + 40000, "compté dans le total d'or jeté (PitController::engage, méthode 1587)");
   // un nouveau jet est refusé tant que le délai court
   state.currencies.gold = 100000;
   assert.throws(() => applyIdleNguAction(state, { action: "moneyPit" }, ctx, 5001), /PUITS_EN_RECHARGE/);

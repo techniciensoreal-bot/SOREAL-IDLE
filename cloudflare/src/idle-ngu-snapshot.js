@@ -857,6 +857,10 @@ const MONEY_PIT_ONE_TIME_BONUSES_V1 = Object.freeze([
   Object.freeze({ bit: 8, gold: 1e12, experience: 100 })
 ]);
 
+/*
+ * PitController::totalReward (méthode 1590) : à chaque jet, UN SEUL bonus unique, le premier palier atteint pas encore versé. Le palier 1E11 (un objet) sans place dans le sac arrête l'examen : les paliers
+ * suivants attendent aussi. (Le jeu l'arrête également quand son filtre d'accessoires est coché ; les filtres SOREAL sont par zone : condition non reprise.)
+ */
 function applyMoneyPitOneTimeBonusesV1(state) {
   const total = Math.max(0, num(state.systems.moneyPit?.data?.totalGoldTossed, 0));
   let mask = Math.max(0, int(state.records.moneyPitOneTimeMask, 0));
@@ -867,12 +871,12 @@ function applyMoneyPitOneTimeBonusesV1(state) {
   for (const b of MONEY_PIT_ONE_TIME_BONUSES_V1) {
     if (total < b.gold || (mask & b.bit)) continue;
     if (b.item) {
-      if (!adv) continue;
+      if (!adv) break;
       const def = IDLE_ADVENTURE_SPECIALS[b.item];
       const livre = idleAdventureAddItemV1(adv, idleAdventureSpecialItemV1(b.item, int(def?.dropLevel, 0)));
-      if (!livre) continue;
+      if (!livre) break;
     } else if (!permanent) {
-      continue;
+      break;
     }
     if (b.adventureHp) permanent.adventureHp = Math.max(0, num(permanent.adventureHp, 0)) + b.adventureHp;
     if (b.adventurePower) permanent.adventurePower = Math.max(0, num(permanent.adventurePower, 0)) + b.adventurePower;
@@ -884,6 +888,7 @@ function applyMoneyPitOneTimeBonusesV1(state) {
     if (b.experience) { expVersee = expWithBonusV1(state, b.experience); state.currencies.experience = Math.max(0, num(state.currencies.experience, 0)) + expVersee; }
     mask |= b.bit;
     out.push(b.gold);
+    break;
   }
   state.records.moneyPitOneTimeMask = mask;
   out.experience = expVersee;
@@ -901,6 +906,19 @@ function moneyPitTotalsVideV1() {
   const t = {};
   for (const k of MONEY_PIT_TOTAL_KEYS_V1) t[k] = 0;
   return t;
+}
+
+/* Bonus uniques versés par un jet, ajoutés aux totaux affichés (l'EXP : celle réellement versée). */
+function moneyPitAjouterBonusUniquesV1(totaux, oneTime) {
+  for (const seuil of oneTime) {
+    const b = MONEY_PIT_ONE_TIME_BONUSES_V1.find(x => x.gold === seuil);
+    if (!b) continue;
+    totaux.adventureHp += num(b.adventureHp, 0);
+    totaux.adventureRegen += num(b.adventureRegen, 0);
+    totaux.energyBars += num(b.energyBars, 0);
+    totaux.magicBars += num(b.magicBars, 0);
+    if (b.experience) totaux.experience += num(oneTime.experience, 0);
+  }
 }
 
 function moneyPitAjouterTotauxV1(totals, reward, boost) {
@@ -1063,7 +1081,7 @@ export function tossMoneyPit(state, now, context) {
   /*
    * Moins que le minimum (Norman, 2026-10-08, capture du vrai jeu : « You feel a lot poorer... but nothing happened :c. Maybe you need to throw more gold? ») : le trou PREND quand même
    * tout l'or, sans récompense, ET le jet consomme le délai du trou comme un vrai jet (précisé par Norman après vérification dans NGU Idle). Même règle d'attente que plus bas (k + 1 heures après le k-ième jet) ;
-   * le jet ne compte ni dans l'historique ni dans le total d'or jeté (aucune récompense, aucun palier de bonus unique).
+   * le jet ne compte pas dans l'historique des lots. L'or jeté compte en revanche dans le total (PitController::engage, méthode 1587 : totalGold avant les récompenses, pour tout jet), donc aussi pour les bonus uniques.
    */
   if (cost < 1) throw new Error("OR_INSUFFISANT");
   if (cost < 100000) {
@@ -1075,6 +1093,14 @@ export function tossMoneyPit(state, now, context) {
     /* Lu dans le jeu (PitController::oneTossReward, build 1260, 2026-11-15) : les AP (partie entière du logarithme de l'Or jeté, avec les bonus d'AP) sont versés pour TOUT jet, avant le test du minimum de 100 000 : sous ce minimum seul le lot manque (« nothing happened »). */
     const ap = cost >= 10 ? apWithBonusV1(state, Math.floor(Math.log10(cost))) : 0;
     if (ap > 0) state.currencies.ap = Math.max(0, num(state.currencies.ap, 0)) + ap;
+    s.data.totalGoldTossed = Math.max(0, num(s.data.totalGoldTossed, 0)) + cost;
+    const uniques = applyMoneyPitOneTimeBonusesV1(state);
+    if (uniques.length) {
+      const totaux = moneyPitTotauxNormalisesV1(s.data.rewardsTotal, s.data.history);
+      moneyPitAjouterBonusUniquesV1(totaux, uniques);
+      s.data.rewardsTotal = totaux;
+      return { rien: true, orPerdu: cost, ap, oneTime: uniques };
+    }
     return { rien: true, orPerdu: cost, ap };
   }
   const tier = moneyPitTierV48_(cost, state);
@@ -1202,15 +1228,7 @@ export function tossMoneyPit(state, now, context) {
   {
     const totaux = moneyPitTotauxNormalisesV1(s.data.rewardsTotal, s.data.history);
     moneyPitAjouterTotauxV1(totaux, reward, boostGrant);
-    for (const seuil of oneTime) {
-      const b = MONEY_PIT_ONE_TIME_BONUSES_V1.find(x => x.gold === seuil);
-      if (!b) continue;
-      totaux.adventureHp += num(b.adventureHp, 0);
-      totaux.adventureRegen += num(b.adventureRegen, 0);
-      totaux.energyBars += num(b.energyBars, 0);
-      totaux.magicBars += num(b.magicBars, 0);
-      if (b.experience) totaux.experience += num(oneTime.experience, 0);
-    }
+    moneyPitAjouterBonusUniquesV1(totaux, oneTime);
     s.data.rewardsTotal = totaux;
   }
 
