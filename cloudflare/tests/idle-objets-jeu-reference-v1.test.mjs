@@ -19,6 +19,7 @@ const ref = JSON.parse(readFileSync(new URL("./references/objets-jeu-v1.json", i
 const proche = (a, b) => Math.abs(a - b) <= 2e-5 * Math.max(1, Math.abs(b));
 const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const parNom = new Map(); for (const o of ref.objets) if (!parNom.has(norm(o.nom))) parNom.set(norm(o.nom), o);
+const parId = new Map(ref.objets.map((o) => [o.id, o]));   /* par identifiant : par nom, les cœurs et les « Bar Bar » échappaient à la comparaison */
 
 /* 1. le plafond du jeu (floor, float32) */
 const plafond = base.idleAdventurePlafondNiveauV1;
@@ -48,7 +49,7 @@ const listeDef = [];
 for (const [setId, s] of Object.entries(sets.SETS)) for (const slot of s.slots) listeDef.push({ def: `${setId}:${slot}`, nom: noms[`${setId}:${slot}`], item: () => inv.idleAdventureItemAtLevelV47(`${setId}:${slot}`, 0) });
 for (const [id, d] of Object.entries(sets.SPECIALS_EN_V1)) listeDef.push({ def: id, nom: d.name, item: () => obj.idleAdventureSpecialItemV1(id, 0) });
 for (const { def, nom, item } of listeDef) {
-  const g = parNom.get(norm(nom)); if (!g || !g.spec.length) continue;
+  const g = parId.get(sets.IDLE_ADVENTURE_WIKI_ITEM_IDS_V1[def]); if (!g || !g.spec.length || g.type > 5) continue;
   const lignes = obj.idleAdventureSpecialsListV1(item()); if (!lignes.length) continue;
   const groupes = obj.idleAdventureSpecialsGroupesV1(def, lignes.length);
   assert.equal(groupes.length, g.spec.length, `${def} (${g.nom}) : ${g.spec.length} ligne(s) de Specials dans le jeu, ${groupes.length} chez SOREAL`);
@@ -62,6 +63,25 @@ for (const { def, nom, item } of listeDef) {
   specialsComparees++;
 }
 assert.ok(specialsComparees >= 340, "au moins 340 objets à Specials comparés, trouvé " + specialsComparees);
+
+/* 3 bis. Chaque ligne porte le bon EFFET (types du jeu : InventoryController::effectName 3675) : cœurs et Bar Bar compris, dont l'ordre diffère de la fiche */
+const EFFET = { 24: "expPct", 25: "apPct", 41: "dropChancePct", 42: "beardSpeedPct", 5: "dropChancePct", 7: "goldDropsPct", 23: "respawnReductionPct", 15: "seedGainPct", 33: "energyPowerPct", 34: "magicPowerPct", 35: "energyBarsPct", 36: "magicBarsPct", 37: "energyCapPct", 38: "magicCapPct", 39: "nguSpeedPct", 44: "daycareSpeedPct", 45: "questDropsPct", 48: "r3BarsPct", 49: "r3CapPct", 51: "wishSpeedPct" };
+for (const def of ["heartRed", "heartYellow", "heartBrown", "heartGreen", "heartBlue", "heartPurple", "heartOrange", "heartGrey", "heartPink", "energyBarBarAccessory", "magicBarBarAccessory"]) {
+  const g = parId.get(sets.IDLE_ADVENTURE_WIKI_ITEM_IDS_V1[def]);
+  const lignes = obj.idleAdventureSpecialsListV1(obj.idleAdventureSpecialItemV1(def, 0));
+  obj.idleAdventureSpecialsGroupesV1(def, lignes.length).forEach((grp, k) => {
+    const t = g.spec[k][0];
+    for (const i of grp) assert.ok(JUMELLES[t] ? JUMELLES[t].includes(lignes[i].type) : lignes[i].type === EFFET[t], `${def} ligne ${k + 1} (type ${t} du jeu) : ${lignes[i].type}`);
+  });
+}
+{
+  /* Special Boost sur le cœur rouge de niveau 100 : la 1re ligne du jeu est l'EXP, la Drop Chance n'est touchée qu'ensuite */
+  const o = obj.idleAdventureSpecialItemV1("heartRed", 100);
+  obj.idleAdventureApplySpecialPointsV1(o, 75000);
+  const l = Object.fromEntries(obj.idleAdventureSpecialsListV1(o).map((x) => [x.type, x.value]));
+  assert.equal(l.expPct, 10, "EXP : 25 000 -> 100 000 points");
+  assert.equal(l.dropChancePct, 0, "Drop Chance intacte");
+}
 
 /* 4. Comportements : loot, boost, fusion */
 const etat = () => { const s = obj.createIdleAdventureStateV47(); s.inventory = []; return s; };
