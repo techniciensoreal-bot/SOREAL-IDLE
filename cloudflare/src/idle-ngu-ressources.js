@@ -781,7 +781,7 @@ export function setAugmentAdvanceV1(state, enabled, context = {}) {
 
 export function idleNguAugmentationMultiplier(raw) {
   const state = raw && raw.version === IDLE_NGU_META_VERSION ? raw : normalizeIdleNguState(raw);
-  if(state.challenge?.active==="noAugmentations")return 1;
+  /* Aucun test du défi No Augmentations ici : le jeu garde (1 + somme) x (1 + 0,25 x réussites) x NGU Augments (AllAugsController::totalBonus 1049, relu 2026-12-08). Dans le défi la somme vaut 0 : aucun chemin n'y place d'énergie et les niveaux sont repartis à zéro. */
   let additive = 0;
   const laserStep = challengePermanentBonuses(state).laserSwordExponentStep;
   const pairs = state.systems.augmentations.data.pairs;

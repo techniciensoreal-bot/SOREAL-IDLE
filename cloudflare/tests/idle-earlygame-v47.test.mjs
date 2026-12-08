@@ -813,8 +813,10 @@ const fresh=(context={}, now=1_000_000)=>
   // Existing challenge restrictions are now authoritative, not UI-only.
   let aug=fresh({bosses:75},0);
   aug=applyIdleNguAction(aug,{action:"challenge",mode:"start",challenge:"noAugmentations"},{bosses:75},10_000).state;
-  aug.systems.augmentations.data.pairs.scissors.level=999;
-  assert.equal(idleNguAugmentationMultiplier(aug),1);
+  assert.equal(idleNguAugmentationMultiplier(aug),1);   // départ du défi : niveaux à zéro, aucune réussite
+  // Jeu (1049) : le défi garde le +25 % par réussite et le NGU Augments, il n'efface pas le multiplicateur (2026-12-08)
+  aug.challenge.completions.noAugmentations=2;
+  assert.ok(Math.abs(idleNguAugmentationMultiplier(aug)-1.5)<1e-12);
   assert.throws(()=>applyIdleNguAction(aug,{action:"allocate",system:"augmentations",resource:"energy",value:1},{bosses:30},20_000),/DEFI_SANS_AUGMENTATIONS/);  // le menu se rouvre au boss voulu DU RUN (voir idle-relock-rebirth-v1), puis le défi l'interdit
 
   let tm=fresh({bosses:100},0);
