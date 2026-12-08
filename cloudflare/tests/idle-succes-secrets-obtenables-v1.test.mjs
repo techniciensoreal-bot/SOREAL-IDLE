@@ -77,6 +77,13 @@ function combatZone(type) {
   let c = combatZone("exploder");
   c = agir(c, { action: "resolveZoneFight" }, 20_000).state;
   assert.ok(!c.unlockFlags.exploderSurvived, "sans annonce de survie : pas de drapeau");
+  // Survie puis défaite : le jeu a déjà donné le succès au moment de l'explosion (EnemyAI::explode).
+  let d = combatZone("exploder");
+  d = agir(d, { action: "loseZoneFight", exploderSurvived: true }, 20_000).state;
+  assert.equal(d.unlockFlags.exploderSurvived, true, "survie à l'explosion gardée malgré la défaite");
+  let dp = combatZone("poison");
+  dp = agir(dp, { action: "loseZoneFight", exploderSurvived: true }, 20_000).state;
+  assert.ok(!dp.unlockFlags.exploderSurvived, "défaite contre un ennemi non explosif : ignorée");
 }
 
 // 4. Les mesures et les succès : chaque drapeau débloque son trophée.

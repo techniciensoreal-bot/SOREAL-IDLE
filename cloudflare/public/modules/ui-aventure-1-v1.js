@@ -2243,7 +2243,7 @@
             'enemy',
             window.__SOREAL_IDLE_JOURNAL_JEU_V1__.defaite(nom)
           );
-          idleAdventureResolutionIdentiteV2={titanId:String(fight.titanId||''),titanStartedAt:idleNombre_(fight.titanStartedAt),glopsUtilises:REG.idleTitanEtatV1?(REG.idleTitanEtatV1.glopsUtilises||0):0};
+          idleAdventureResolutionIdentiteV2={titanId:String(fight.titanId||''),titanStartedAt:idleNombre_(fight.titanStartedAt),/* l'explosion survécue compte même si le combat est perdu ensuite */exploderSurvived:Boolean(REG.idleExploderSurvivedV1),glopsUtilises:REG.idleTitanEtatV1?(REG.idleTitanEtatV1.glopsUtilises||0):0};
           REG.idleAdventureResolutionPendingV2='loseZoneFight';
         }
 

@@ -1632,7 +1632,7 @@
           if(window.SorealMobTypesV1&&!fight.titanId&&window.SorealMobTypesV1.types(fight).exploder){
             const issueExplosion=explosionEnnemiAdventureIdleV1_(fight,degatsEnnemiAdventureIdleV2_(fight.mobPower,toughnessEffectif,facteurAleaDegats,buffDefenseCoup,window.SorealMobTypesV1.constantes.explosionMult));
             if(issueExplosion==='mort'){terminerCombatAdventureLocalV2_(fight,false);return;}
-            if(issueExplosion==='survie'){REG.idleExploderSurvivedV1=true;modifie=true;evenements+=1;continue;}   /* il survit à son explosion et recommence au prochain attackRate */
+            if(issueExplosion==='survie'){if(fight.playerHp>1)REG.idleExploderSurvivedV1=true;modifie=true;evenements+=1;continue;}   /* il survit à son explosion et recommence au prochain attackRate */
           }
           /* Types d'ennemis (mobs-types-v1.js) : cycles lus dans le jeu (poison, chargeur, paralysie, rapide, grandisseur) ; certains tours l'ennemi n'attaque pas. */
           let tourMob=null;
