@@ -37,10 +37,12 @@
 
   function lire_(){try{var o=JSON.parse(localStorage.getItem(CLE)||'{}');return o&&typeof o==='object'?o:{};}catch(_e){return {};}}
   function ecrire_(o){try{localStorage.setItem(CLE,JSON.stringify(o));}catch(_e){}}
-  function bornes_(v){var n=Number(String(v).replace(',','.'));return Number.isFinite(n)?Math.max(1,Math.min(100,Math.round(n*10)/10)):null;}
+  function bornes_(v,max){var n=Number(String(v).replace(',','.'));return Number.isFinite(n)?Math.max(1,Math.min(max||100,Math.round(n*10)/10)):null;}
+  /* NGU Cap Modifier : lu dans le jeu, build 1260, 2026-12-08 : AllNGUController::parseNGUModInput / parseNGUModInputMagic bornent la saisie de 1 à 300 %, arrondie à 0,1 (les boutons de pourcentage restent à 100). */
+  var NGU_MAX=300;
   function pourcentage(slot){var v=bornes_(lire_()[slot]);return v==null?DEFAUT:v;}
-  function definir(slot,valeur){var v=bornes_(valeur);if(v==null||(!SLOTS[slot]&&slot!=='nguCap'))return false;var o=lire_();o[slot]=v;ecrire_(o);return true;}
-  function pourcentNgu_(){var v=bornes_(lire_().nguCap);return v==null?100:v;}
+  function definir(slot,valeur){var v=bornes_(valeur,slot==='nguCap'?NGU_MAX:100);if(v==null||(!SLOTS[slot]&&slot!=='nguCap'))return false;var o=lire_();o[slot]=v;ecrire_(o);return true;}
+  function pourcentNgu_(){var v=bornes_(lire_().nguCap,NGU_MAX);return v==null?100:v;}
   /* Pourcentage du plafond que place le bouton Cap d'un NGU (PlayerSettings.nguCapModifier) : 100 tant que le NGU Cap Modifier n'est pas acheté. */
   function pourcentNguEffectif(){return possede_(NGU_ACHAT)?pourcentNgu_():100;}
   function etat_(){var h=window.__SOREAL_IDLE_META_HOST_V130__;return h&&h.getIdleEtat?h.getIdleEtat():null;}
@@ -142,8 +144,8 @@
 
   function editer(slot){
     var cible=slot==='nguCap'?pourcentNgu_():pourcentage(slot);
-    demander_({icone:'%',titre:slot==='nguCap'?'Cap des NGU':'Pourcentage du bouton',aide:slot==='nguCap'?'Pourcentage du plafond placé par les boutons Cap et Cap all des NGU (1 à 100).':'Part placée par ce bouton (1 à 100 %).',valeur:String(cible).replace('.',','),
-      valider:function(rep){return definir(slot,rep);},erreur:'Entre un nombre entre 1 et 100.',apres:function(){decorer(true);}});
+    demander_({icone:'%',titre:slot==='nguCap'?'Cap des NGU':'Pourcentage du bouton',aide:slot==='nguCap'?'Pourcentage du plafond placé par les boutons Cap et Cap all des NGU (1 à 300 %).':'Part placée par ce bouton (1 à 100 %).',valeur:String(cible).replace('.',','),
+      valider:function(rep){return definir(slot,rep);},erreur:slot==='nguCap'?'Entre un nombre entre 1 et 300.':'Entre un nombre entre 1 et 100.',apres:function(){decorer(true);}});
   }
 
   /* Écrit le montant dans l'Input comme Max, 1/2 et 1/4 (menu NGU : son propre calcul). */

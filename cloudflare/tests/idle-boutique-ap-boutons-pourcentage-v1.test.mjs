@@ -32,6 +32,10 @@ assert.equal(api.definir("em1", "abc"), false, "valeur invalide refusée");
 assert.equal(api.definir("slotInconnu", "5"), false);
 assert.equal(api.definir("nguCap", "40,5"), true);
 assert.equal(api.pourcentNgu(), 40.5);
+/* AllNGUController::parseNGUModInput : 1 à 300 %, arrondi à 0,1 (seul le NGU Cap Modifier dépasse 100 %) */
+assert.equal(api.definir("nguCap", "250,26"), true); assert.equal(api.pourcentNgu(), 250.3);
+assert.equal(api.definir("nguCap", "999"), true); assert.equal(api.pourcentNgu(), 300);
+assert.equal(api.definir("nguCap", "0"), true); assert.equal(api.pourcentNgu(), 1);
 api.definir("em2", "30");
 api.appliquer("energy", "cap", "em2");
 assert.deepEqual([...appels.pop()], ["energy", "cap", 0.3], "le bouton écrit 30 % du plafond");

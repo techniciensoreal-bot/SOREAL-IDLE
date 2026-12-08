@@ -149,7 +149,7 @@ export function nguPlafondAllocationV1(baseCost, level, power, speed) {
  * « Cap all » énergie / magie (Norman, 2026-11-17). Lu dans le jeu, build 1260, 2026-11-17 : AllNGUController::capAllEnergy / capAllMagic : (1) NGUController::removeAll sur TOUS les NGU de la ressource (leur allocation
  * revient au libre) ; (2) dans l'ordre de la liste, pour chaque NGU dont AllNGUController::reachedTarget est faux (palier actif : Target -1 = ignoré, Target 0 = jamais atteint, niveau >= Target = atteint), NGUController::cap
  * avec l'énergie restante. NGUController::cap : n = ceil(plafond / libre) ; part = plafond / n (division entière) ; montant = (long)(float(part) x 1,0000020265579224), +1 si pas de dépassement, borné au libre.
- * Plafond = AllNGUController::energyNGUCapAmount x PlayerSettings.nguCapModifier (réglage du joueur, passé par le client : `modifier`, 0 à 1), borné à Character::hardCap (9e18) et au moins 1.
+ * Plafond = AllNGUController::energyNGUCapAmount x PlayerSettings.nguCapModifier (réglage du joueur, passé par le client : `modifier`, 0,01 à 3 : AllNGUController::parseNGUModInput, 1 à 300 %), borné à Character::hardCap (9e18) et au moins 1.
  * Boutons visibles seulement si PlayerSettings.beastOn (Questing débloqué), comme le bouton Cap de chaque NGU : AllNGUController::updateCapMods.
  */
 export function nguPlafondBrutV1(baseCost, level, power, speed) {
@@ -170,7 +170,7 @@ export function capAllNguV1(state, resource, modifierBrut, context = {}) {
   if (resource !== "energy" && resource !== "magic") throw new Error("RESSOURCE_INVALIDE");
   if (resource === "magic" && !ressourceDecouverteV1(state, "magic")) throw new Error("MAGIC_VERROUILLEE");
   if (!state.systems.questing?.unlocked) throw new Error("SYSTEME_VERROUILLE");
-  const modifier = Number.isFinite(Number(modifierBrut)) ? Math.max(0.01, Math.min(1, Number(modifierBrut))) : 1;
+  const modifier = Number.isFinite(Number(modifierBrut)) ? Math.max(0.01, Math.min(3, Number(modifierBrut))) : 1;
   const tier = s.data.tier;
   const defs = IDLE_NGU_CATALOG_V1.filter(d => d.resource === resource);
   for (const def of defs) setNguAllocationV1(state, def.id, 0, context);

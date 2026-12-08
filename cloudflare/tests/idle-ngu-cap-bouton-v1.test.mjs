@@ -79,6 +79,11 @@ assert.ok(Object.values(d).includes("Place this NGU's cap: the energy or magic t
   assert.ok(Math.abs(ligne(t, "gold").secondsPerLevel - 1 / 50) < 1e-4, "l'allocation précédente a été reprise puis replacée au plafond");
   const moitie = applyIdleNguAction(a1, { action: "capAllNgu", resource: "energy", modifier: 0.5 }, context, 1_000_000).state;
   assert.ok(ligne(moitie, "augments").allocation < ligne(t, "augments").allocation * 0.51, "NGU Cap Modifier 50 %");
+  // AllNGUController::parseNGUModInput : jusqu'à 300 % du plafond ; au-delà, ramené à 300 %.
+  const triple = applyIdleNguAction(a1, { action: "capAllNgu", resource: "energy", modifier: 3 }, context, 1_000_000).state;
+  assert.ok(ligne(triple, "augments").allocation > ligne(t, "augments").allocation * 2.9, "NGU Cap Modifier 300 %");
+  const trop = applyIdleNguAction(a1, { action: "capAllNgu", resource: "energy", modifier: 10 }, context, 1_000_000).state;
+  assert.equal(ligne(trop, "augments").allocation, ligne(triple, "augments").allocation, "borné à 300 %");
   // Target -1 : ignoré (reachedTarget vrai), Target 0 : plafonné
   const sans = applyIdleNguAction(a1, { action: "setNguTarget", ngu: "augments", value: -1 }, context, 1_000_000).state;
   const u = applyIdleNguAction(sans, { action: "capAllNgu", resource: "energy", modifier: 1 }, context, 1_000_000).state;
