@@ -60,10 +60,8 @@ assert.ok(
   source.includes('flubber:{name:"The Lonely Flubber",zone:"tutorial",slot:"accessory",set:"training",dropLevel:10,p:0,t:0,customDropRoll:true}'),
   "flubber doit porter customDropRoll:true pour être exclu du pool générique 4% (candidates plus bas), et dropLevel:10 (wiki : 'lvl 10 in Tutorial Zone')."
 );
-assert.ok(
-  source.includes("!d.bossOnly&&!d.customDropRoll&&I(ctx.bosses)>=I(d.requiresBoss)"),
-  "Le filtre du pool générique (candidates) doit exclure les SPECIALS customDropRoll, pas seulement bossOnly -- sinon un objet avec sa propre formule dédiée (ex. flubber) reste EN PLUS éligible au pool générique, cumulant les deux et tombant bien avant son vrai seuil."
-);
+/* Le pool générique ~4 % (ancien butin de repli, inatteignable) a été retiré le 2026-12-08. */
+assert.ok(!source.includes("rollLegacyZoneLootAdventureV2"), "plus de pool générique qui pourrait redonner flubber");
 
 /*
  * Correctif 2026-09-18 (Norman, en direct : "le drop était beaucoup trop

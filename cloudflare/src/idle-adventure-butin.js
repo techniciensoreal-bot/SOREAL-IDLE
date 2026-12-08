@@ -3,7 +3,7 @@
  * Code extrait tel quel ; les fichiers voisins se référencent par import (les fonctions étant hissées, les imports circulaires entre ces fichiers sont sans danger :
  * aucun n'appelle les autres au chargement).
  */
-import { BOOSTS, C, I, N } from "./idle-adventure-base.js";
+import { C, I, N } from "./idle-adventure-base.js";
 import { exileWahweeV1 } from "./idle-antlers-v1.js";
 import { glopIngredientButinV1 } from "./idle-glop-v1.js";
 import { marraineMortCibleV1 } from "./idle-marraine-secrete-v1.js";
@@ -92,7 +92,6 @@ export function repliZonesFermeesV1(s,bosses,difficulty,difficultyPeaks){
   return s;
 }
 
-function setDrop(s,setId,lv=0){const d=SETS[setId],slot=d.slots[I(Math.random()*d.slots.length)];return rollFreshEquipmentStatsV1(item(`i${s.serial++}`,setId,slot,lv))}
 
 /*
  * Or d'Aventure (Norman, 2026-09-11, "ça doit être identique à NGU IDLE" +
@@ -804,34 +803,6 @@ function rollProfileLootAdventureV2(s,z,boss,dropMult,mobName){
   return out;
 }
 
-/* Fallback legacy uniquement pour les zones Evil/Sadistic non auditées. */
-function rollLegacyZoneLootAdventureV2(s,z,dropMult,ctx){
-  const out=[];
-  if(z.set&&Math.random()<idleAdventureDropChanceV2(.22,.95,dropMult,z)){
-    const o=add(s,setDrop(s,z.set,dropLevelAdventureV2(s,z.dropLevel)));
-    if(o)out.push(o);
-  }
-  if(Math.random()<idleAdventureDropChanceV2(.12,.85,dropMult,z)){
-    const o=add(
-      s,
-      boost(
-        ["power","toughness","special"][I(Math.random()*3)],
-        BOOSTS[Math.min(BOOSTS.length-1,I(Math.log2(1+Math.max(0,I(ctx.bosses))/10)))]
-      )
-    );
-    if(o)out.push(o);
-  }
-  const candidates=Object.entries(SPECIALS).filter(([,d])=>
-    d.zone===z.id&&!d.bossOnly&&!d.customDropRoll&&I(ctx.bosses)>=I(d.requiresBoss)
-  );
-  if(candidates.length&&Math.random()<idleAdventureDropChanceV2(.04,.5,dropMult,z)){
-    const pair=candidates[I(Math.random()*candidates.length)];
-    const o=add(s,special(pair[0],pair[1].dropLevel||0));
-    if(o)out.push(o);
-  }
-  return out;
-}
-
 export function rollKill(s,ctx){
   const z=IDLE_ADVENTURE_ZONES.find(x=>x.id===s.selectedZone)||IDLE_ADVENTURE_ZONES[0];
   if(!unlockedZone(z,ctx.bosses,ctx.difficulty,ctx.difficultyPeaks))throw Error("ZONE_VERROUILLEE");
@@ -850,8 +821,8 @@ export function rollKill(s,ctx){
     (ctx.dropMultiplierIncludesGear?1:(1+idleAdventureCubeTierV1(s.cube).dropChancePct/100)*idleAdventureSetRewardProductV1(s,"drop"))
   );
 
-  const exact=rollProfileLootAdventureV2(s,z,boss,dropMult,ctx.forceMobName);
-  const out=exact===null?rollLegacyZoneLootAdventureV2(s,z,dropMult,ctx):exact;
+  /* Toute zone de combat a son profil de butin exact ; la Zone sûre n'en a pas et ne donne rien. */
+  const out=rollProfileLootAdventureV2(s,z,boss,dropMult,ctx.forceMobName)||[];
   /* Ingrédients de la GLOP (quête d'IT HUNGERS, LootDrop::zone7Drop, 15, 20, 22, 29) : tirage plat par ennemi nommé, une fois la quête démarrée (idle-glop-v1.js). */
   glopIngredientButinV1(s,z.id,ctx.forceMobName,aleaV1(ctx),out);
   /* Chaîne de la Marraine (LootDrop::zone2Drop, 4, 9, 10, 15) : tuer un des cinq ennemis nommés raye son nom sur la Death Note, une fois la quête commencée (idle-marraine-secrete-v1.js). */
