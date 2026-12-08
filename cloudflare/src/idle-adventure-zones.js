@@ -532,19 +532,18 @@ export const IDLE_ADVENTURE_TITANS=Object.freeze([
  * volontairement absent sur t7 plus bas, jamais inventé.
  */
 {id:"t1",name:"GRB",boss:58,cooldown:H,p:1300,t:1300,idleP:2300,idleT:2100,autoKillP:3000,autoKillT:2500,drop:"aNumber",unlock:"ngu",avatarLevel:3},
-{id:"t2",name:"Grand Corrupted Tree",boss:66,cooldown:H,p:5000,t:4000,idleP:6000,idleT:5000,autoKillP:9000,autoKillT:7000,drop:"giantSeed",unlock:"yggdrasil",avatarLevel:4,requiresTitan:"t1",requiresKills:24,requiresUnlock:"ngu"},
-{id:"t3",name:"Jake From Accounting",boss:82,cooldown:2*H,p:14000,t:12000,idleP:22000,idleT:14000,autoKillP:25000,autoKillT:15000,drop:"scrapPaper",unlock:"diggers",avatarLevel:5,requiresTitan:"t2",requiresKills:24,requiresUnlock:"yggdrasil"},
-{id:"t4",name:"UUG",boss:100,cooldown:2*H,p:400000,t:300000,idleP:600000,idleT:400000,autoKillP:800000,autoKillT:400000,autoKillR:14000,drop:"uugHair",unlock:"beards",flag:"ringOfApathyMaxed",avatarLevel:6,requiresTitan:"t3",requiresKills:28,requiresUnlock:"diggers"},
+{id:"t2",name:"Grand Corrupted Tree",boss:66,cooldown:H,p:5000,t:4000,idleP:6000,idleT:5000,autoKillP:9000,autoKillT:7000,drop:"giantSeed",unlock:"yggdrasil",avatarLevel:4},
+{id:"t3",name:"Jake From Accounting",boss:82,cooldown:2*H,p:14000,t:12000,idleP:22000,idleT:14000,autoKillP:25000,autoKillT:15000,drop:"scrapPaper",unlock:"diggers",avatarLevel:5},
+{id:"t4",name:"UUG",boss:100,cooldown:2*H,p:400000,t:300000,idleP:600000,idleT:400000,autoKillP:800000,autoKillT:400000,autoKillR:14000,drop:"uugHair",unlock:"beards",flag:"ringOfApathyMaxed",avatarLevel:6},
 /*
  * V144 — Norman (2026-09-11) : "pas le choix", suite du monde Normal
  * après les 4 zones simples. Manual P/T (Form 1 pour Walderp, 4 paliers
  * réels pour The Beast) et cooldown copiés du wiki (vérifiés au
- * navigateur). requiresTitan/requiresKills/requiresUnlock (chaîne
- * anti-skip t1→t4) est une invention SOREAL déjà assumée (cf. commentaire
- * V49 plus bas, "100 hours of Titan cooldown") pour RALENTIR la
- * progression — jamais un blocage du vrai NGU. Ne pas inventer un
- * nouveau palier pour t5/t6 sans confirmation de Norman : gate laissé au
- * seul seuil de boss réel.
+ * navigateur). Les titans 1 à 4 ne demandent que leur boss, comme le jeu
+ * (AdventureController::constructDropdown, IL 170, effectiveBossID 58 / 66 /
+ * 82 / 100 ; même chose pour la flèche de zone, IL 711, et l'auto-kill,
+ * IL 142). L'ancienne chaîne SOREAL (24 / 24 / 28 victoires sur le titan
+ * précédent et un système débloqué) a été retirée le 2026-12-08.
  *
  * Walderp : Norman (2026-09-11) a confirmé que ce n'est "pas vraiment
  * un minijeu... il faut juste aller à certains endroits et faire

@@ -82,7 +82,7 @@ assert.equal(b.state.fight.mobAttackRate, 1.9);
 assert.equal(b.state.fight.titanTier, "hard");
 
 // 8. Snapshot : stats et capacités seulement pour les titans débloqués (anti-spoil).
-const vue = idleAdventureSnapshotV47(normalizeIdleAdventureStateV47({}), 70);
+const vue = idleAdventureSnapshotV47(normalizeIdleAdventureStateV47({}), 65);   /* boss 65 : GRB (58) ouvert, le titan 2 (66) pas encore */
 const t1 = vue.titans.find((t) => t.id === "t1");
 const t2 = vue.titans.find((t) => t.id === "t2");
 assert.ok(t1.combat && t1.combat[""].hp === 300000 && t1.capacites.length >= 3 && t1.nomComplet === "Gordon Ramsay Bolton", "titan débloqué : stats + capacités");

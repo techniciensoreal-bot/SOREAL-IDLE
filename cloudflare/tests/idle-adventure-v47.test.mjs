@@ -27,7 +27,7 @@ assert.deepEqual(IDLE_ADVENTURE_TITANS.map(x=>x.cooldown/3600000),[1,1,2,2,3,3.5
 assert.deepEqual(IDLE_ADVENTURE_ZONES.map(x=>x.avatarLevel),[1,1,1,2,2,3,3,4,4,5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6]);
 assert.deepEqual(IDLE_ADVENTURE_TITANS.map(x=>x.avatarLevel),[3,4,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6]); /* + GREASY NERD'S MOM (chaîne du Greasy Nerd, 2026-11-20) ; + THE CONSIGLIERE (chaîne de la Marraine, 2026-11-20) : 5 h, niveau d'avatar 6 */
 assert.deepEqual(IDLE_ADVENTURE_TITANS.slice(1).map(x=>[x.requiresTitan,x.requiresKills,x.requiresUnlock]),[
-  ["t1",24,"ngu"],["t2",24,"yggdrasil"],["t3",28,"diggers"],
+  [undefined,undefined,undefined],[undefined,undefined,undefined],[undefined,undefined,undefined], // t2, t3, t4 : le seul boss, comme le jeu (2026-12-08)
   [undefined,undefined,undefined],[undefined,undefined,"titan6Unlocked"],[undefined,undefined,"titan9Unlocked"], // t6 : la Bête n'existe qu'une fois le secret trouvé ; t7 : l'Exilé n'existe qu'une fois assemblé (2026-11-16)
   [undefined,undefined,"titan7Unlocked"],[undefined,undefined,"titan8Unlocked"],[undefined,undefined,undefined],[undefined,undefined,undefined],[undefined,undefined,undefined], // nerd (n'existe qu'une fois le cadenas de sa Maman ouvert, 2026-11-20), godmother (n'existe qu'une fois la chaîne du Consigliere faite, 2026-11-20), hungers, lobster, amalgamate
   [undefined,undefined,undefined],["tippi",1,undefined], // TIPPI, THE TRAITOR (2026-09-25)
@@ -115,27 +115,20 @@ assert.doesNotThrow(()=>
 
 
 
-// V49 pacing: a fresh save cannot skip the NGU -> Yggdrasil -> Diggers chain.
-// 24 GRB kills, 24 Tree kills and 28 Jake kills imply 100 hours of Titan
-// cooldown between the first GRB and eligibility for UUG, before gear farming.
-s=normalizeIdleAdventureStateV47({});s.inventory=s.inventory.filter(function(i){return i.definitionId!=="tutorialCube";});assert.throws(
-  ()=>applyIdleAdventureActionV47(s,{action:"titan",titan:"t2"},{bosses:100,stats:{power:1e9,toughness:1e9}},1),
-  /PROGRESSION_TITAN_REQUISE/
-);
-s.unlockFlags.ngu=true;
-s.titans.t1={kills:23,nextAt:0};
-assert.throws(
-  ()=>applyIdleAdventureActionV47(s,{action:"titan",titan:"t2"},{bosses:100,stats:{power:1e9,toughness:1e9}},1),
-  /PROGRESSION_TITAN_REQUISE/
-);
-s.titans.t1.kills=24;
+// Titans 2 et 3 : le seul boss suffit (AdventureController::constructDropdown, IL 170), sans victoire ni système préalable.
+s=normalizeIdleAdventureStateV47({});s.inventory=s.inventory.filter(function(i){return i.definitionId!=="tutorialCube";});
 assert.doesNotThrow(
-  ()=>applyIdleAdventureActionV47(s,{action:"titan",titan:"t2"},{bosses:100,stats:{power:1e9,toughness:1e9}},1)
+  ()=>applyIdleAdventureActionV47(structuredClone(s),{action:"titan",titan:"t2"},{bosses:66,stats:{power:1e9,toughness:1e9}},1)
 );
-const visualSnap=idleAdventureSnapshotV47(s,100);
+assert.throws(
+  ()=>applyIdleAdventureActionV47(structuredClone(s),{action:"titan",titan:"t2"},{bosses:65,stats:{power:1e9,toughness:1e9}},1),
+  /TITAN_VERROUILLE/
+);
+const visualSnap=idleAdventureSnapshotV47(s,82);
 assert.equal(visualSnap.visualSource,"avatar-level");
 assert.equal(visualSnap.zones.find(x=>x.id==="mega").visual.level,6);
-assert.equal(visualSnap.titans.find(x=>x.id==="t3").progressionUnlocked,false);
+assert.equal(visualSnap.titans.find(x=>x.id==="t3").progressionUnlocked,true);
+assert.equal(visualSnap.titans.find(x=>x.id==="t4").progressionUnlocked,false,"UUG : boss 100");
 
 /*
  * Bug trouvé en vérifiant le vrai NGU (Norman, 2026-09-10) : GRB (t1)
