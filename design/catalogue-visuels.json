@@ -2627,6 +2627,7 @@
     "modules/moteur-local-v1.js",
     "modules/ngu-labo-v1.js",
     "modules/nombres-couleur-v1.js",
+    "modules/perso-boutons-v1.js",
     "modules/profil-badavatar-editeur-v1.js",
     "modules/rebirth-live-v1.js",
     "modules/release-notes-anciennes-1-v1.js",

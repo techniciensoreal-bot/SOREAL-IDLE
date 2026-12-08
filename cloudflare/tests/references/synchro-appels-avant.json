@@ -2,45 +2,45 @@
  "partie-reference-1": {
   "obtenirEtat": {
    "synchros": 3,
-   "reponse": "813d127065c64d97856ecadc",
-   "ligne": "d98dd39934eced14819f21ca"
+   "reponse": "1d6e332a84571a6cf3a87d7f",
+   "ligne": "03c141e186c8a9c96392e3b1"
   },
   "agirProgression": {
    "synchros": 4,
-   "reponse": "461ccd063f479fc8fa67f24c",
-   "ligne": "e9eedb7e7fdc4ac6f93aa0e2"
+   "reponse": "4a82796daf5f4f8090319559",
+   "ligne": "8dfac3d678d9009efd0984a0"
   },
   "synchroniser": {
    "synchros": 3,
-   "reponse": "44c89a705ed74cbebca0547a",
-   "ligne": "225d15c82d167bbeb3e9bf75"
+   "reponse": "cc9f6a8ef0d5ec9298a62fab",
+   "ligne": "fd337700289e8910d1dbe971"
   },
   "battement": {
    "synchros": 0,
    "reponse": "b312b36544ecc75887cdca3d",
-   "ligne": "225d15c82d167bbeb3e9bf75"
+   "ligne": "fd337700289e8910d1dbe971"
   }
  },
  "partie-reference-2": {
   "obtenirEtat": {
    "synchros": 3,
-   "reponse": "fde4bc527c65dae9c9c63a37",
-   "ligne": "d7d157181d87a0933de384d2"
+   "reponse": "6064553a9d07104f06ace708",
+   "ligne": "0aa488790c2ba31e18e60098"
   },
   "agirProgression": {
    "synchros": 4,
-   "reponse": "a55ac85f91564eea115d6c89",
-   "ligne": "b213102007bbe619cee63a02"
+   "reponse": "98375e73245bc4fb9d7758f1",
+   "ligne": "ae1a92ecd6d402688e100a35"
   },
   "synchroniser": {
    "synchros": 3,
-   "reponse": "31403df3da1af8a3f96cb91a",
-   "ligne": "059911c84abccaae528d51e0"
+   "reponse": "c3216eb21d7bccded375b6de",
+   "ligne": "7eb77213b88b9bb04474b7f0"
   },
   "battement": {
    "synchros": 0,
    "reponse": "a1cf4ad0296f8a8a7d2d10bc",
-   "ligne": "059911c84abccaae528d51e0"
+   "ligne": "7eb77213b88b9bb04474b7f0"
   }
  }
 }

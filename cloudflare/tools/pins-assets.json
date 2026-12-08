@@ -92,16 +92,16 @@
   "sha": "171dea1e1f4b302d065032efc1e8dabcb96dae89"
  },
  "/modules/augmentations-page-v1.js": {
-  "pin": 77,
-  "sha": "4e420bb1a3d1c42f603f089a6f8c476784d59abf"
+  "pin": 78,
+  "sha": "6d641ccb4b943c92ce576ceb05981107d7a5ea15"
  },
  "/modules/augmentations-vdom-v1.js": {
-  "pin": 1,
-  "sha": "002eb17a6391cea65a900e53097a93852e7d6f5f"
+  "pin": 2,
+  "sha": "95f476eb8c43888d4586f355dedff8b6ff21f0a7"
  },
  "/modules/aventure-vdom-v1.js": {
-  "pin": 4,
-  "sha": "749353567c329556563973d012c5e327a9ebd67e"
+  "pin": 5,
+  "sha": "59688099f793f6c0435bcd7a4d68c898c432d778"
  },
  "/modules/barbes-dessins-v1.js": {
   "pin": 12,
@@ -128,12 +128,12 @@
   "sha": "6a92bf269fc1b49f17497cc69eeeca3cff34ca05"
  },
  "/modules/blood-magic-v1.js": {
-  "pin": 45,
-  "sha": "aef09d5d3f02a7ecf35efd3bc17ac605c61c12ed"
+  "pin": 46,
+  "sha": "5381cc9eff4fbd0ce8438de6b8efa093cda2ba77"
  },
  "/modules/blood-magic-vdom-v1.js": {
-  "pin": 7,
-  "sha": "9960221fcf1b9c5846ead27f33f0f327320958ae"
+  "pin": 8,
+  "sha": "0a65db531087a1a560efb376526d8c18170404ad"
  },
  "/modules/borne-bandes-sync-v1.js": {
   "pin": 2,
@@ -144,12 +144,12 @@
   "sha": "21cbbadf75dc045c9cacd3bb1324a99a6054f644"
  },
  "/modules/borne-led-v1.js": {
-  "pin": 199,
-  "sha": "b7fec27501a35aa7f0603c123773d761d12fb1a9"
+  "pin": 200,
+  "sha": "67d24179b28df266d405a2957aac2081314b7e8d"
  },
  "/modules/borne-nuke-auto-v1.js": {
-  "pin": 1,
-  "sha": "ace3064f79ec17f50d594da8369837eab45efccc"
+  "pin": 2,
+  "sha": "cc87bde561c245c58ade5fb5f8a663fcf2ff0fa3"
  },
  "/modules/borne-yeux-v1.js": {
   "pin": 24,
@@ -160,8 +160,8 @@
   "sha": "8e6e6d3b425266ad258c4058151888ebfc086843"
  },
  "/modules/boutique-exp-page-v1.js": {
-  "pin": 15,
-  "sha": "1a42c090697f8f68b3615cb54cab586696317700"
+  "pin": 16,
+  "sha": "c0f982e2219901ba816a6e53be3df53af7e6665d"
  },
  "/modules/boutique-info-i-v1.js": {
   "pin": 4,
@@ -448,8 +448,8 @@
   "sha": "82c1710ecb539ba9d9da0468070211749858867d"
  },
  "/modules/inventory-auto-v1.js": {
-  "pin": 36,
-  "sha": "a93e356585a068b41eced3ba571d06310164d727"
+  "pin": 37,
+  "sha": "4f9ff8239da2907c3e83315898a7c851de8895a0"
  },
  "/modules/inventory-configs-v1.js": {
   "pin": 7,
@@ -500,8 +500,8 @@
   "sha": "476443f433fa5bb3552449d25ff4e013c49d6e55"
  },
  "/modules/itopod-perks-page-v1.js": {
-  "pin": 14,
-  "sha": "4f349f397bc4b188a111d00f1ff7885dc3017873"
+  "pin": 15,
+  "sha": "5986569eca6546cc9ff4dcedd86b9948651e739e"
  },
  "/modules/itopod-scene-v1.js": {
   "pin": 23,
@@ -512,8 +512,8 @@
   "sha": "658934cdb0e6d6ac5b54aa6679e6b243ab9aabc8"
  },
  "/modules/journal-attaques-v1.js": {
-  "pin": 5,
-  "sha": "3496ca127b40e6cba99b541b72708d9a7673a861"
+  "pin": 6,
+  "sha": "55c29c2409e23f4dc885c6193b5f74974fd0fb2c"
  },
  "/modules/journal-fleches-v1.js": {
   "pin": 1,
@@ -528,8 +528,8 @@
   "sha": "ec318946571a1a131982d6b1c21eae94e7a343a8"
  },
  "/modules/labos-page-v1.js": {
-  "pin": 12,
-  "sha": "7d8e31713134b0d71a79673f0fea89a9687de2fe"
+  "pin": 13,
+  "sha": "f0c6f5f876538a765d72f8773af048eb7862abe9"
  },
  "/modules/labos-savants-v1.js": {
   "pin": 1,
@@ -588,8 +588,8 @@
   "sha": "a5688fb34e5b915f8804f5ecf9859ca24923f0d9"
  },
  "/modules/meta-progression-v130.js": {
-  "pin": 202610204,
-  "sha": "094131a9b901f351939662924db6a4ea8632f37a"
+  "pin": 202610205,
+  "sha": "da05405015947b13dab097d0db21765ae78dc1be"
  },
  "/modules/mobs-types-v1.js": {
   "pin": 9,
@@ -624,8 +624,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 413,
-  "sha": "79de5edcab89f05035f5b10da70640368584f9f1"
+  "pin": 414,
+  "sha": "881a8563b8c6555b08652f713159f471d18581f0"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -668,8 +668,8 @@
   "sha": "25872a549af6da0a037b02ed5bcbcd6d60905c27"
  },
  "/modules/perso-boutons-v1.js": {
-  "pin": 24,
-  "sha": "bb9e237ac989e9022f79e38537e884c40b4e1125"
+  "pin": 25,
+  "sha": "b74a95836d8aa3511fe611177f51920ea191d9b3"
  },
  "/modules/phrases-coffre-valise-v1.js": {
   "pin": 8,
@@ -708,12 +708,12 @@
   "sha": "1a6678da0cba1fe79db3cc1dbafb93be59412896"
  },
  "/modules/purchase-sound-v1.js": {
-  "pin": 6,
-  "sha": "a686c9cd9e39e71bcf5b12e38d7e15f4a4a9b8ff"
+  "pin": 7,
+  "sha": "2fcd6831e50b4a1ce72b2ba09d780a760dc40284"
  },
  "/modules/questing-v1.js": {
-  "pin": 7,
-  "sha": "49aaf770a9c0a7833459311c7d39ef035e628351"
+  "pin": 8,
+  "sha": "710aaaf63192cebc97a9ebbe668c769dc01ad463"
  },
  "/modules/reapparitions-v1.js": {
   "pin": 8,
@@ -752,8 +752,8 @@
   "sha": "8b1796659e6e315acd666d70f5289eb208645cf9"
  },
  "/modules/renaissance-fenetre-v1.js": {
-  "pin": 4,
-  "sha": "288dee3bdf30fb33ba87e379efd007f2e9a4db31"
+  "pin": 5,
+  "sha": "ae2c52599631da7b58feaf520ad095774fe92ac9"
  },
  "/modules/roue-journaliere-v1.js": {
   "pin": 4,
@@ -800,8 +800,8 @@
   "sha": "262cb0aa68ff6a9db937d3614dd1fdae44fe51b2"
  },
  "/modules/stats-detail-v1.js": {
-  "pin": 5,
-  "sha": "8383455fecf04920dc9ec07ced67d60b681911a4"
+  "pin": 6,
+  "sha": "7316c2fd2a9a52706c052a4a25f6c9e10da7cd06"
  },
  "/modules/steam-v1.js": {
   "pin": 2,
@@ -844,16 +844,16 @@
   "sha": "8b1943a4002d3e5db7912a15b1d60c3375a48225"
  },
  "/modules/titans-combat-ecran-v1.js": {
-  "pin": 24,
-  "sha": "3b2384dc7c27977d9be93f952620bd8b948e874d"
+  "pin": 25,
+  "sha": "f2f4cab113ea7e07c6bc7ce17d385ed336dbc38c"
  },
  "/modules/titans-comportements-v1.js": {
-  "pin": 15,
-  "sha": "39cb8fb9ea1b5db3a19bbd6e7247e0443f2a98a8"
+  "pin": 16,
+  "sha": "1c6ea6d973c940775122f45ed57da1a54f71dbec"
  },
  "/modules/titans-v1.js": {
-  "pin": 29,
-  "sha": "a471c9d09905abc226295faba4f25397f15e478a"
+  "pin": 30,
+  "sha": "c237917488d4f9f0941a24ac84d9ae0d281bbf4d"
  },
  "/modules/tm-bulles-canvas-v1.js": {
   "pin": 5,
@@ -916,24 +916,24 @@
   "sha": "842f859ac3ab20f0a1ee7d6c142c959fbe6df312"
  },
  "/modules/ui-amorcage-v1.js": {
-  "pin": 25,
-  "sha": "dae15d6d07b6aac8fa6ca6eafef9a4ba19f81da9"
+  "pin": 26,
+  "sha": "b17cb99116199d91a1950c201df2451be6ebb5fa"
  },
  "/modules/ui-aventure-1-v1.js": {
-  "pin": 65,
-  "sha": "2ef9f7c794df327478be22a6664fb661456634f0"
+  "pin": 66,
+  "sha": "bfec2a1a193656f3d89656844a7bccf85cb7280d"
  },
  "/modules/ui-aventure-2-v1.js": {
-  "pin": 71,
-  "sha": "883959883fb007aa7a57aa0897bbe68e0c2e5e63"
+  "pin": 72,
+  "sha": "c2c97ef5bd5060f551a2f3dc3fc0cc8a7ed3ec51"
  },
  "/modules/ui-boucle-v1.js": {
-  "pin": 47,
-  "sha": "51b697d11f7f3294a08f32e5ee43b4f393bd1c85"
+  "pin": 48,
+  "sha": "e7192c6121d37d335c8232b7d4d16204eb9ba824"
  },
  "/modules/ui-boutique-v1.js": {
-  "pin": 6,
-  "sha": "171fd63ff4cbbc3e263f9f41bcbd2fda179ba4b9"
+  "pin": 7,
+  "sha": "1c7c402d5a1089675d1530ddcfba88f32f0bcfa7"
  },
  "/modules/ui-chroniques-v1.js": {
   "pin": 15,
@@ -944,20 +944,20 @@
   "sha": "bfcfb7dc8bf6ca57ea3fb37ef81334d6481b1bf3"
  },
  "/modules/ui-combat-2-v1.js": {
-  "pin": 68,
-  "sha": "bb851f5da2ac736330c5f4e483941ce2d6c637bb"
+  "pin": 69,
+  "sha": "378d63c8cf194684a518d9ea27f9960eb1ce292e"
  },
  "/modules/ui-divers-v1.js": {
   "pin": 1,
   "sha": "e96957a354877249aa733e57f01ce4a2d00a230c"
  },
  "/modules/ui-entrainement-v1.js": {
-  "pin": 23,
-  "sha": "a65e4c639f0ac48f9871169cc65751dc3b25de86"
+  "pin": 24,
+  "sha": "d49511783c7687bbd25b65dcfb4cfe11764818f0"
  },
  "/modules/ui-inventaire-v1.js": {
-  "pin": 28,
-  "sha": "f90b7d714684b2e59dcd291a098ed04067ab0ee8"
+  "pin": 29,
+  "sha": "ec0e40935d643a382323be1c3c4eb422888e513a"
  },
  "/modules/ui-machine-temporelle-v1.js": {
   "pin": 28,
@@ -1008,8 +1008,8 @@
   "sha": "f7a9b8da917ba811684f796174047b6fd276c0eb"
  },
  "/modules/valise-v1.js": {
-  "pin": 71,
-  "sha": "4c1bdef684b1d38b9740dc4dcd544fa02434b7dc"
+  "pin": 72,
+  "sha": "80ec14a22c11a4e4cdb64c62bcb3d9bd0ec45389"
  },
  "/modules/vdom-pont-v1.js": {
   "pin": 4,
@@ -1044,16 +1044,16 @@
   "sha": "1a316dbc51031b101a4e6d8778d26b5c6dd7fcf7"
  },
  "/modules/wishes-page-v1.js": {
-  "pin": 2,
-  "sha": "aae8e2ca113df910284550ddba6164f0df6345df"
+  "pin": 3,
+  "sha": "92a6c3c645b912b515bc22d4a1e34b2b777b5655"
  },
  "/modules/yggdrasil-diggers-page-v1.js": {
   "pin": 5,
   "sha": "b70d0a1cc9d37c6be0bf093744c101b7cd4e3483"
  },
  "/modules/yggdrasil-elfes-v1.js": {
-  "pin": 109,
-  "sha": "3f253a6892572faa0a9aa25f151fe1d8bb091519"
+  "pin": 110,
+  "sha": "20f839b1bee164d66298f6edc9313b535e2fe934"
  },
  "/modules/yggdrasil-sons-v1.js": {
   "pin": 19,
@@ -1232,8 +1232,8 @@
   "sha": "641afef7c8f970f61f7c11d896d95dfe32146496"
  },
  "/soreal-idle-ui.js": {
-  "pin": 670,
-  "sha": "675b98069877e3d91df6497fa858ec26798d0746"
+  "pin": 671,
+  "sha": "ebc512c1168d2de48955ebe8abea20bb188ebb77"
  },
  "/standalone-bridge.js": {
   "pin": 29,

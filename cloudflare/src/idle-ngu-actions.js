@@ -503,11 +503,9 @@ export function applyIdleNguAction(raw, payload = {}, context = {}, now = Date.n
   } else if (action === "consumeWandoosCopy") {
     /* Copie "A busted copy of Wandoos 98/XL" : +1 niveau d'OS ou déblocage de Wandoos XL (idle-wandoos-os-v1.js). */
     result = idleWandoosConsumeCopyV1(state, String(payload.itemId || payload.id || ""));
-  } else if (action === "consumeGiantSeed") {
-    /* A Giant Seed réutilisée : max(1, ⌊L + L²/100⌋) graines (idle-yggdrasil-extra-v1.js). */
+  } else if (action === "consumeGiantSeed") {   /* A Giant Seed réutilisée : max(1, ⌊L + L²/100⌋) graines (idle-yggdrasil-extra-v1.js). */
     result = idleYggConsumeGiantSeedV1(state, String(payload.itemId || payload.id || ""));
-  } else if (action === "scummvmProgres" || action === "scummvmTrophees" || action === "scummvmReinitialiser") {
-    /* Énigmes (ScummVM) : AP BRUT par progrès (scummvmProgres) ou par trophée du jeu (scummvmTrophees), plafond par jeu (idle-scummvm-progres-v1.js ; décision de Norman, 2026-11-22). */
+  } else if (action === "scummvmProgres" || action === "scummvmTrophees" || action === "scummvmReinitialiser") {   /* Énigmes (ScummVM) : AP BRUT par progrès (scummvmProgres) ou par trophée du jeu (scummvmTrophees), plafond par jeu (idle-scummvm-progres-v1.js ; décision de Norman, 2026-11-22). */
     result = action === "scummvmProgres" ? idleScummvmProgresV1(state, payload) : action === "scummvmTrophees" ? idleScummvmTropheesV1(state, payload) : idleScummvmReinitialiserV1(state, payload);   /* scummvmReinitialiser : remise à zéro d'un jeu (AP retiré, enregistrement effacé) */
   } else if (action === "buyQuirk" || action === "buyQuirkMax") {
     result = action === "buyQuirk" ? buyQuirkV1(state, payload.quirkId) : buyQuirkMaxV1(state, payload.quirkId);
@@ -548,14 +546,11 @@ export function applyIdleNguAction(raw, payload = {}, context = {}, now = Date.n
       state.records.portraitManuel = 1;
     }
     result = { portrait: state.records.portrait, manuel: state.records.portraitManuel > 0 };
-  } else if (action === "daycareSkin") {
-    /* Apparence du chat de la Garderie (cosmétique) ; seuls les skins possédés sont acceptés (idle-daycare-skins-v1.js). */
+  } else if (action === "daycareSkin") {   /* Apparence du chat de la Garderie (cosmétique) ; seuls les skins possédés sont acceptés (idle-daycare-skins-v1.js). */
     result = { skin: choisirSkinV1(state, payload.id, daycareSkinsEnvV1(state)) };
-  } else if (action === "portraitVu") {
-    /* Annonce d'un portrait acquis (Halloween) validée (« Cool ») : mémorisée sur le compte (records.portraitsVus), refus d'un portrait non acquis. */
+  } else if (action === "portraitVu") {   /* Annonce d'un portrait acquis (Halloween) validée (« Cool ») : mémorisée sur le compte (records.portraitsVus), refus d'un portrait non acquis. */
     result = { portrait: marquerPortraitVuV1(state, payload.id, portraitEnvV1(state)) };
-  } else if (action === "daycareSkinVu") {
-    /* Annonce d'un nouveau skin validée (« Cool ») : mémorisée sur le COMPTE (records.daycareSkinsVus), refus d'un skin non possédé. */
+  } else if (action === "daycareSkinVu") {   /* Annonce d'un nouveau skin validée (« Cool ») : mémorisée sur le COMPTE (records.daycareSkinsVus), refus d'un skin non possédé. */
     result = { skin: marquerSkinVuV1(state, payload.id, daycareSkinsEnvV1(state)) };
   } else if (action === "specialPrize") {
     /*
@@ -568,8 +563,7 @@ export function applyIdleNguAction(raw, payload = {}, context = {}, now = Date.n
     state.records.specialPrizeChoice = payload.choice === "kitty" ? 2 : 1;
     state.currencies.ap += IDLE_SPECIAL_PRIZE_AP_V1;
     result = { ap: IDLE_SPECIAL_PRIZE_AP_V1, choice: state.records.specialPrizeChoice === 2 ? "kitty" : "ap" };
-  } else if (action === "daycarePlace" || action === "daycareRemove") {
-    /* Item Daycare : placer un objet de l'inventaire / le reprendre avec ses niveaux gagnés. */
+  } else if (action === "daycarePlace" || action === "daycareRemove") {   /* Item Daycare : placer un objet de l'inventaire / le reprendre avec ses niveaux gagnés. */
     if (!state.systems.daycare?.unlocked) throw new Error("SYSTEME_VERROUILLE");
     const factors = daycareFactorsV1(state);
     const itemId = String(payload.itemId || payload.id || "");
@@ -590,8 +584,7 @@ export function applyIdleNguAction(raw, payload = {}, context = {}, now = Date.n
       if (carte && carte.theEnd && idleAdventureInventoryUsedV1(state.adventure) >= idleAdventureInventoryCapacityV1(state.adventure)) throw new Error("INVENTAIRE_PLEIN");
     }
     result = idleCardsActionV1(state, payload);
-  } else if (action === "inventoryAuto") {
-    /* Auto Merge/Auto Boost, A/D + clic, transformation de boost, loadouts, filtre de butin (idle-inventory-auto-v1.js). */
+  } else if (action === "inventoryAuto") {   /* Auto Merge/Auto Boost, A/D + clic, transformation de boost, loadouts, filtre de butin (idle-inventory-auto-v1.js). */
     const avantInventaireAuto = photoRecompensesAventure(state);
     /* Changement de configuration avec « retirer les ressources » (éteint par défaut, comme le jeu) : on retire AVANT de changer les pièces (equipLoadout 3686). */
     const retirer = String(payload.mode || "") === "loadoutApply" && Boolean(state.adventure?.inventoryAuto?.unassignWhenSwapping);
