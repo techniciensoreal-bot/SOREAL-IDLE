@@ -186,6 +186,9 @@
 
       const NOMS_OBJETS_ROUE_V1={energyPotionAlpha:'Potion Energy α',energyPotionBeta:'Potion Energy β',energyPotionDelta:'Potion Energy δ',magicPotionAlpha:'Potion Magic α',magicPotionBeta:'Potion Magic β',magicPotionDelta:'Potion Magic δ',luckyCharm:'Lucky Charm',superLuckyCharm:'Super Lucky Charm',energyBarBar:'Energy Bar Bar',magicBarBar:'Magic Bar Bar',littleBluePill1000:'× 1000 Little Blue Pill',poop:'Caca',beastButter:'Beast Butter',macguffinMuffin:'MacGuffin Muffin'};
 
+      /* Lot tiré qui n'avait rien à donner (Norman, 2026-12-08 : le lot est toujours nommé). */
+      const LOTS_NULS_TROU_V1={garderie:'Niveaux de garderie (garderie vide)',pilule:'Pilule de fer (sans sang, aucun effet)',equipement:'Niveau d’équipement (aucun objet à monter)'};
+
       function libelleRecompenseMetaV206_(entree){
         if(!entree)return '—';
         const morceaux=[];
@@ -206,6 +209,7 @@
         }
         if(reward.adventurePower)morceaux.push('+'+window.__SOREAL_IDLE_META_HOST_V130__.formatGrandNombreIdleV70_(reward.adventurePower)+' Puissance Aventure');
         if(reward.adventureToughness)morceaux.push('+'+window.__SOREAL_IDLE_META_HOST_V130__.formatGrandNombreIdleV70_(reward.adventureToughness)+' Endurance Aventure');
+        if(entree.lotNul&&LOTS_NULS_TROU_V1[entree.lotNul])morceaux.push(LOTS_NULS_TROU_V1[entree.lotNul]);
         if(reward.pilule)morceaux.push('+'+window.__SOREAL_IDLE_META_HOST_V130__.formatGrandNombreIdleV70_(reward.pilule,2)+' aux stats d’Aventure (pilule)');
         if(reward.levelUps)morceaux.push('+'+window.__SOREAL_IDLE_META_HOST_V130__.formatGrandNombreIdleV70_(reward.levelUps)+' niveau(x) d’équipement');
         if(reward.adventureHp){
@@ -242,13 +246,8 @@
         }
         /* Graines d'un système fermé (le moteur ne les compte pas) : la même graine qui rebondit. */
         if(entree&&entree.graineEnfuie)return 'Une énorme graine verte jaillit du Trou et atterrit à vos pieds ! Avant que vous puissiez l’attraper, elle rebondit dans le Trou ! C’était QUOI, ça ?!';
-        if(reward.seeds){
-          const ygg=systemeMetaParIdIdleV130_(j,'yggdrasil');
-          const debloque=Boolean(ygg&&(ygg.unlocked||(ygg.state&&ygg.state.unlocked)));
-          return debloque
-            ?choisir('Une graine jaillit du Trou et vous atterrit sur le pied : +'+nb(reward.seeds)+' graines !','Le Trou vous crache une poignée de graines à la figure : +'+nb(reward.seeds)+' graines !')
-            :'Une énorme graine verte jaillit du Trou et atterrit à vos pieds ! Avant que vous puissiez l’attraper, elle rebondit dans le Trou ! C’était QUOI, ça ?!';
-        }
+        if(reward.seeds)return choisir('Une graine jaillit du Trou et vous atterrit sur le pied : +'+nb(reward.seeds)+' graines !','Le Trou vous crache une poignée de graines à la figure : +'+nb(reward.seeds)+' graines !');
+        if(entree&&entree.lotNul&&LOTS_NULS_TROU_V1[entree.lotNul])return 'Le Trou rote : '+LOTS_NULS_TROU_V1[entree.lotNul];
         if(Object.prototype.hasOwnProperty.call(reward,'wandoosLevels')&&!reward.wandoosLevels)return 'Le Trou rote… et ça sent affreusement mauvais.';
         if(reward.wandoosLevels)return choisir('Le Trou rote et ça sent le vieil ordinateur : +'+reward.wandoosLevels+' niveau(x) Wandoos !','Le Trou ronronne comme un vieux disque dur : +'+reward.wandoosLevels+' niveau(x) Wandoos !');
         if(reward.adventureStats)return choisir('Le Trou rote un grand coup et vous voilà plus costaud : +'+nb(reward.adventureStats)+' Puissance et Endurance !','Le Trou vous crache de la force brute sur les bottes : +'+nb(reward.adventureStats)+' Puissance et Endurance !');
@@ -258,7 +257,7 @@
         if(reward.levelUps)return choisir('Le Trou envoie une onde d’énergie : votre équipement gagne en puissance (+'+nb(reward.levelUps)+' niveau(x)) !','Une onde d’énergie traverse vos objets : +'+nb(reward.levelUps)+' niveau(x) d’équipement !');
         if(reward.adventureHp)return choisir('Le Trou gargouille et vous gonfle les muscles : +'+nb(reward.adventureHp)+' PV max !','Le Trou hoquette et vous voilà bien plus solide : +'+nb(reward.adventureHp)+' PV max !');
         if(reward.adventureRegen)return choisir('Le Trou soupire un air tiède qui referme vos petits bobos : +'+nb(reward.adventureRegen,2)+' de régénération !','Le Trou tousse un nuage réparateur : +'+nb(reward.adventureRegen,2)+' de régénération !');
-        if(reward.cubePower||reward.cubeToughness||reward.cubeBoth)return choisir('Le Trou crache un truc brillant qui se met à vibrer dans votre sac !','Le Trou rote et quelque chose de mystérieux se met à briller de bonheur !');
+        if(reward.cubePower||reward.cubeToughness||reward.cubeBoth)return choisir('Le Trou crache un truc brillant qui se met à vibrer dans votre sac !','Le Trou rote et quelque chose de mystérieux se met à briller de bonheur !')+' '+(reward.cubePower?'+'+nb(reward.cubePower)+' Cube Puissance':reward.cubeToughness?'+'+nb(reward.cubeToughness)+' Cube Endurance':'+'+nb(reward.cubeBoth)+' Cube Puissance et Endurance');
         if(reward.experience)return choisir('Le Trou tousse un petit nuage d’expérience : +'+nb(reward.experience)+' EXP !','Le Trou recrache un sac brillant : +'+nb(reward.experience)+' EXP !');
         return 'Le Trou rote… et ne recrache rien de reconnaissable.';
       }

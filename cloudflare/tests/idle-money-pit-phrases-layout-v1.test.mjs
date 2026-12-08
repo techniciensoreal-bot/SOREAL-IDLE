@@ -30,8 +30,9 @@ const phrase = new Function("window", "systemeMetaParIdIdleV130_", src + "\nretu
 assert.equal(phrase({ at: 0, boost: { type: "toughness", strength: 1 }, reward: { ap: 5 } }), "Le Trou rote et recrache un Boost Endurance 1 !");
 assert.equal(phrase({ at: 1, boost: { type: "power", strength: 5 }, reward: {} }), "Le Trou rote et recrache un Boost Puissance 5 !");
 assert.equal(phrase({ at: 0, reward: { wandoosLevels: 0, ap: 15 } }), "Le Trou rote… et ça sent affreusement mauvais.");
-assert.ok(phrase({ at: 0, reward: { seeds: 10 } }).startsWith("Une énorme graine verte jaillit du Trou"), "graine avant le déblocage : la phrase du wiki, sans nommer le système");
-assert.equal(phrase({ at: 0, reward: { seeds: 10 } }).includes("Yggdrasil"), false);
+/* Norman (2026-12-08) : les graines sont annoncées même avant le déblocage ; seul un ancien jet (graineEnfuie) garde la phrase de la graine qui rebondit. */
+assert.ok(phrase({ at: 0, reward: { seeds: 10 } }).includes("+10 graines"));
+assert.ok(phrase({ at: 0, reward: {}, graineEnfuie: true }).startsWith("Une énorme graine verte jaillit du Trou"));
 ygg = { unlocked: true };
 assert.ok(phrase({ at: 0, reward: { seeds: 10 } }).includes("+10 graines"));
 for (const reward of [{ adventureStats: 2 }, { adventureHp: 20 }, { adventureRegen: 0.2 }, { experience: 3 }, { cubePower: 5 }, { wandoosLevels: 1 }]) {

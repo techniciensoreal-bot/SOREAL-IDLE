@@ -6,7 +6,7 @@
  * La liste prend, dans la carte d'action du trou, la place que la légende de la roue prend dans la carte d'action de la roue (même gabarit .rb-legende / .rb-leg). Les lots viennent du moteur
  * (state.systemes.puitRecompenses = { tier, min, suivant, lots, ap }, idle-ngu-snapshot.js, moneyPitSnapshotV1) : rien n'est recopié ici.
  * Fidélité (règle n°1) : le wiki NGU Idle (page Money Pit) liste les lots de chaque palier mais NE PUBLIE AUCUNE probabilité : aucun pourcentage n'est écrit ni déduit.
- * Anti-spoil (règle n°2) : le moteur ne décrit que les lots de systèmes déjà débloqués (les autres sont réunis dans « Rien », avec leur nombre de cas dans `cas`) ; aucun total, aucune case « ??? », et `suivant` / `min` ne sont jamais affichés (ils servent seulement au guetteur de money-pit-page-v1.js
+ * Tous les lots du palier sont décrits, même ceux d'un système pas encore ouvert (Norman, 2026-12-08 : exception à la règle n°2) ; `suivant` / `min` ne sont jamais affichés (ils servent seulement au guetteur de money-pit-page-v1.js
  * pour redemander une synchro quand l'Or franchit un palier).
  * Règle n°4 : aucun état d'animation ici ; le rendu est une fonction pure de l'état (le morph ne trouve rien à changer).
  */
@@ -36,7 +36,7 @@
   /* Un lot du moteur -> { icon, name }. Les noms sont ceux du reste de la page (libelleRecompenseMetaV206_). */
   function decrire(l){
     if(l.adventureStats)return {icon:'stats',name:'+'+nb(l.adventureStats)+' Puissance et Endurance d’Aventure'};
-    if(l.pilule!==undefined)return {icon:'stats',name:'+'+nb(l.pilule,2)+' aux stats d’Aventure (pilule de fer)'};
+    if(l.pilule!==undefined)return {icon:'stats',name:l.pilule>0?'+'+nb(l.pilule,2)+' aux stats d’Aventure (pilule de fer)':'Pilule de fer (stats d’Aventure, selon ton sang)'};
     if(l.adventurePower)return {icon:'stats',name:'+'+nb(l.adventurePower)+' Puissance d’Aventure'};
     if(l.adventureToughness)return {icon:'stats',name:'+'+nb(l.adventureToughness)+' Endurance d’Aventure'};
     if(l.levelUpRandom)return {icon:'xp',name:'+1 niveau sur un équipement porté (au hasard)'+(l.levelUpRandom>1?', '+nb(l.levelUpRandom)+' fois':'')};
@@ -51,7 +51,7 @@
     if(l.cubeBoth)return {icon:'cube',name:'+'+nb(l.cubeBoth)+' Cube Puissance et Endurance'};
     if(l.experience)return {icon:'xp',name:'+'+nb(l.experience)+' EXP'};
     if(l.wandoos)return {icon:'wandoos',name:'+'+nb(l.wandoos)+' niveau(x) Wandoos'};
-    if(l.seeds)return {icon:'seed',name:'+'+nb(l.seeds)+' graines'};
+    if(l.seeds!==undefined)return {icon:'seed',name:'+'+nb(l.seeds)+' graines'};
     return {icon:'ap',name:'Récompense'};
   }
 
@@ -70,7 +70,7 @@
     if(!d)return '';
     const tete='<div class="rb-jackpot-detail" data-trou-v1="1" data-mp-palier="'+d.tier+'"><b>Récompenses possibles avec ton Or actuel</b></div>';
     if(!d.lots.length)return tete+'<div class="rb-legende"><div class="rb-leg"><span>Avec l’Or que tu as, le trou ne te donnera rien.</span></div></div>';
-    /* Un seul cas est tiré, au hasard parmi tous les cas du palier : un lot vaut 1 cas, « Rien » peut en réunir plusieurs (`cas`) (Norman, 2026-11-03 : afficher le % de chance). */
+    /* Un seul cas est tiré, au hasard parmi tous les cas du palier (Norman, 2026-11-03 : afficher le % de chance). */
     const nbCas=function(l){return Math.max(1,Math.floor(Number(l.cas)||1));};
     const total=d.lots.reduce(function(t,l){return t+nbCas(l);},0);
     return tete+'<div class="rb-legende">'+d.lots.map(function(l){

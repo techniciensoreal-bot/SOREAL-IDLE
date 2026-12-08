@@ -608,13 +608,8 @@
                   payload&&payload.action==='moneyPit'&&
                   res.resultat.reward
                 ){
-                  const libelleBoost=res.resultat.boost
-                    ?'Boost '+window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(res.resultat.boost.type)+' +'+window.__SOREAL_IDLE_META_HOST_V130__.idleEntier_(res.resultat.boost.strength)+' · '
-                    :'';
                   window.__SOREAL_IDLE_META_HOST_V130__.toastIdleV5_(
-                    '🕳️ Lot remporté : '+
-                    libelleBoost+
-                    formaterRecompenseIdleV1_(res.resultat.reward)
+                    '🕳️ Lot remporté : '+formaterRecompenseIdleV1_(res.resultat)
                   );
                 }
                 if(
@@ -626,7 +621,7 @@
                   const annonceRoueV1=function(){
                     window.__SOREAL_IDLE_META_HOST_V130__.toastIdleV5_(
                       '🎡 Lot remporté : '+
-                      formaterRecompenseIdleV1_(res.resultat.reward)
+                      formaterRecompenseIdleV1_(res.resultat)
                     );
                   };
                   if(!(window.__SOREAL_IDLE_ROUE_V1__&&window.__SOREAL_IDLE_ROUE_V1__.recevoir(res.resultat,annonceRoueV1)))annonceRoueV1();
@@ -749,15 +744,9 @@
 
 
       /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-298 */
-      const IDLE_LIBELLES_MONNAIE_RECOMPENSE_V1={
-        gold:'🪙 Or',experience:'⭐ EXP',ap:'💠 AP',pp:'🔷 PP',
-        seeds:'🌱 Graines',blood:'🩸 Sang'
-      };
-      function formaterRecompenseIdleV1_(reward){
-        return Object.keys(reward||{}).map(function(cle){
-          return '+'+window.__SOREAL_IDLE_META_HOST_V130__.formatGrandNombreIdleV70_(window.__SOREAL_IDLE_META_HOST_V130__.idleNombre_(reward[cle]))+' '+
-            (IDLE_LIBELLES_MONNAIE_RECOMPENSE_V1[cle]||cle);
-        }).join(' · ')||'rien';
+      /* Bulle « Lot remporté » : les mêmes noms que l'historique de la page (money-pit-page-v1.js), jamais une clé technique. */
+      function formaterRecompenseIdleV1_(entree){
+        return window.__SOREAL_IDLE_MONEY_PIT_V1__.aides.libelleRecompense(entree);
       }
 
       function libelleRessourceMetaIdleV130_(id){const api=window.__SOREAL_IDLE_TEXT_HELPERS_V1__;return api&&typeof api.libelleRessource==='function'?api.libelleRessource(id):String(id||'');}

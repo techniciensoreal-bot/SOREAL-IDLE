@@ -592,16 +592,16 @@
   "sha": "a5688fb34e5b915f8804f5ecf9859ca24923f0d9"
  },
  "/modules/meta-progression-v130.js": {
-  "pin": 202610206,
-  "sha": "229356d8ffbe862ccb59628fec2ebb3753505f2d"
+  "pin": 202610208,
+  "sha": "b79b85f54c3342e24d194faa6fe7a41e6cdc2cba"
  },
  "/modules/mobs-types-v1.js": {
   "pin": 9,
   "sha": "c99f4c8293b9b3793b8a06f2d2eafd8790f6d54d"
  },
  "/modules/money-pit-page-v1.js": {
-  "pin": 39,
-  "sha": "739678a2215a20b9713cd819958699249e49418d"
+  "pin": 40,
+  "sha": "b70d37d3a99b2410627a65917c05bb5490c8df61"
  },
  "/modules/money-pit-vdom-v1.js": {
   "pin": 5,
@@ -628,8 +628,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 417,
-  "sha": "34ddf52501416bba9ae7a7e72c2c33e683308cec"
+  "pin": 418,
+  "sha": "95289438cb6c56388692fc8d73d2bacfee66a1d7"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -760,12 +760,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 529,
-  "sha": "ee6dac9a0dbdce0901ddb9473d4e2269cfe70342"
+  "pin": 531,
+  "sha": "d9c045a8137419e5b2c3c7e88d668b4440540d93"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1177,
-  "sha": "fc08dda41e4b2c54980466c79405e2d61df787c7"
+  "pin": 1179,
+  "sha": "96a874378b9b8ecbc617588ad9727b2db76240c3"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -880,12 +880,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1249,
-  "sha": "ffb04a3b567c689992a7c3e4c66a98f6ae5d4dc4"
+  "pin": 1251,
+  "sha": "d4e12f54a3f507aaaeb5297cdf968d0e05cd7742"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1069,
-  "sha": "ec9de048411590a3a84b7a93d6653e95a3a36100"
+  "pin": 1071,
+  "sha": "0aa6b81e096a2e322e7cfed0494dfaf967705636"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -904,8 +904,8 @@
   "sha": "9b5516aea7f5dc123506aa6ccea9c78b94de160c"
  },
  "/modules/trou-recompenses-v1.js": {
-  "pin": 6,
-  "sha": "557fe5c2bb95668befa843fbe10fe7845331ba4c"
+  "pin": 7,
+  "sha": "6785f95968b59dacbfb2453c91bd9f11d7631f60"
  },
  "/modules/tutorial-framing-v1.js": {
   "pin": 4,

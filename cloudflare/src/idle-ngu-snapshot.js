@@ -574,7 +574,7 @@ function construireSnapshotNguV1(state, context, now) {
             : state.systems[def.id].data.activeTrack === track.id
       })),
       /* Cooking : vue publique, sans les cibles secrètes du repas. */
-      state: ferme ? idleNguViderValeursV1(state.systems[def.id]) : (def.id === "cooking" ? idleCookingAjouterNomsV1(idleCookingSystemSnapshotV1(state, nowMs(now))) : def.id === "moneyPit" ? moneyPitDonneesVisiblesV1(state, state.systems.moneyPit) : clone(state.systems[def.id]))
+      state: ferme ? idleNguViderValeursV1(state.systems[def.id]) : (def.id === "cooking" ? idleCookingAjouterNomsV1(idleCookingSystemSnapshotV1(state, nowMs(now))) : clone(state.systems[def.id]))
     }; })
   };
   vue.rebirth.rappels = rappelsRenaissanceV1(state, vue.adventure?.titans, now);
@@ -1044,20 +1044,10 @@ export function moneyPitLotConcretV1(state, context, lot, jetsAvant) {
 }
 
 /*
- * Lu dans le jeu (PitController::tier1Reward à tier16Reward, build 1260, méthodes 1592 à 1607, relu le 2026-12-08) : le tirage porte sur TOUS les cas du palier, que le système soit ouvert ou non. Seules les graines sont
- * perdues sans Yggdrasil (PlayerSettings.yggdrasilOn) ; le Cube et le niveau d'OS sont crédités quand même ; la garderie vide et la pilule sans sang ne donnent rien.
- * Anti-spoil (règle n°2) : ce que le joueur voit d'un lot d'un système fermé ne le nomme jamais (résultat et historique sans la ligne, totaux masqués, liste annoncée : « Rien »).
+ * Lu dans le jeu (PitController::tier1Reward à tier16Reward, build 1260, méthodes 1592 à 1607, relu le 2026-12-08) : le tirage porte sur TOUS les cas du palier, que le système soit ouvert ou non.
+ * Norman (2026-12-08 : « je ne veux pas qu'il dise Rien, je veux qu'il donne l'objet même si c'est un spoil ») : pas d'anti-spoil pour le Trou sans fond (huitième exception à la règle n°2) ; chaque lot est
+ * annoncé par son nom et donné. Écart voulu avec le jeu : les graines sont données même sans Yggdrasil (le jeu les perd). Une garderie vide ou une pilule sans sang n'ont rien à donner : le lot est quand même nommé (lotNul).
  */
-export function moneyPitLotFermeV1(state, choix) {
-  const ouvert = (id) => Boolean(state.systems[id] && state.systems[id].unlocked);
-  if (choix.cubePower || choix.cubeToughness || choix.cubeBoth) return !ouvert("infinityCube");
-  if (choix.wandoos) return !ouvert("wandoos");
-  if (choix.seeds || choix.seedsPit !== undefined) return !ouvert("yggdrasil");
-  if (choix.levelUpDaycare) return !ouvert("daycare");
-  if (choix.pilule !== undefined) return !ouvert("bloodMagic");
-  return false;
-}
-
 export function moneyPitLotsDuPalierV1(tier) {
   return IDLE_MONEY_PIT_REWARDS_V1[Math.min(tier, IDLE_MONEY_PIT_REWARDS_V1.length - 1)];
 }
@@ -1169,13 +1159,12 @@ export function tossMoneyPit(state, now, context) {
   s.data.nextAt = now + cooldownHours * 3600000;
   s.level = Math.max(0, int(s.level, 0)) + 1;
 
-  /* Un cas du palier, au hasard parmi tous (voir moneyPitLotFermeV1). Les graines d'un Yggdrasil fermé rebondissent dans le Trou : rien. */
+  /* Un cas du palier, au hasard parmi tous. */
   const candidats = moneyPitLotsDuPalierV1(tier);
   const choixBrut = candidats.length ? candidats[Math.floor(Math.random() * candidats.length)] : {};
-  const ferme = moneyPitLotFermeV1(state, choixBrut);
-  const graineEnfuie = ferme && (choixBrut.seeds !== undefined || choixBrut.seedsPit !== undefined);
-  const sansEffet = ferme && (graineEnfuie || choixBrut.levelUpDaycare !== undefined || choixBrut.pilule !== undefined);
-  const choix = sansEffet ? {} : moneyPitLotConcretV1(state, context, choixBrut, tosses);
+  const choix = moneyPitLotConcretV1(state, context, choixBrut, tosses);
+  /* Lot tiré qui n'a rien pu donner (garderie vide, pilule sans sang, aucun objet à monter) : nommé quand même. */
+  let lotNul = "";
 
   const reward = {};
   let boostGrant = null;
@@ -1200,9 +1189,11 @@ export function tossMoneyPit(state, now, context) {
       p.adventureHp = Math.max(0, num(p.adventureHp, 0)) + v * 3;
       p.adventureRegen = Math.max(0, num(p.adventureRegen, 0)) + v * 0.03;
       reward.pilule = (reward.pilule || 0) + v;
+      if (!(v > 0)) lotNul = "pilule";
     } else if (k === "levelUpRandom" || k === "levelUpAll" || k === "levelUpDaycare") {
       const n = moneyPitMonterNiveauxV1(state, k, v);
       reward.levelUps = (reward.levelUps || 0) + n;
+      if (!n) lotNul = k === "levelUpDaycare" ? "garderie" : "equipement";
     } else if (k === "adventureStats") {
       state.adventure.permanent.adventurePower =
         Math.max(0, num(state.adventure.permanent.adventurePower, 0)) + v;
@@ -1243,22 +1234,11 @@ export function tossMoneyPit(state, now, context) {
   // Wiki (page Money Pit) : AP fixe en plus du tirage, floor(log10(gold)).
   // Bonus AP commun appliqué comme aux autres sources (page Arbitrary Points), arrondi inférieur.
   reward.ap = apWithBonusV1(state, Math.floor(Math.log10(cost)));
-  /* Gain d'un système fermé (Cube, niveau d'OS) : crédité et compté dans les totaux, jamais annoncé. */
-  const gainCache = {};
-  if (ferme) {
-    for (const k of ["cubePower", "cubeToughness", "cubeBoth", "wandoosLevels"]) {
-      if (reward[k] === undefined) continue;
-      gainCache[k] = reward[k];
-      delete reward[k];
-    }
-  }
-
   const oneTime = applyMoneyPitOneTimeBonusesV1(state);
   /* Totaux depuis le début : le jet, puis les bonus uniques versés par ce jet. */
   {
     const totaux = moneyPitTotauxNormalisesV1(s.data.rewardsTotal, s.data.history);
     moneyPitAjouterTotauxV1(totaux, reward, boostGrant);
-    moneyPitAjouterTotauxV1(totaux, gainCache, null);
     moneyPitAjouterBonusUniquesV1(totaux, oneTime);
     s.data.rewardsTotal = totaux;
   }
@@ -1280,7 +1260,7 @@ export function tossMoneyPit(state, now, context) {
   };
   // Seuils d'or total des One-Time Bonuses versés par ce jet (hors `reward`, qui ne décrit que le tirage).
   if (oneTime.length) resultat.oneTime = oneTime;
-  if (graineEnfuie) resultat.graineEnfuie = true;
+  if (lotNul) resultat.lotNul = lotNul;
 
   const historique=Array.isArray(s.data.history)?s.data.history:[];
   historique.unshift({
@@ -1289,7 +1269,7 @@ export function tossMoneyPit(state, now, context) {
     tier,
     reward:Object.assign({},reward),
     boost:resultat.boost,
-    ...(graineEnfuie ? { graineEnfuie: true } : {})
+    ...(lotNul ? { lotNul } : {})
   });
   s.data.history=historique.slice(0,IDLE_MONEY_PIT_HISTORIQUE_MAX_V1);
 
@@ -1303,7 +1283,7 @@ export const IDLE_MONEY_PIT_SEUILS_V1 = Object.freeze([1e5, 1e7, 1e9, 1e11, 1e13
  * Récompenses POSSIBLES du palier que l'Or EN STOCK atteindrait (Norman, 2026-11-02 : « suivant ce que le joueur a en stock, montre-lui les récompenses possibles pour son palier »), pour l'AFFICHAGE du Trou sans fond.
  * Lu ICI, à la source du tirage (IDLE_MONEY_PIT_REWARDS_V1), jamais recopié côté client. Le wiki NGU Idle (page Money Pit) liste les lots de chaque palier mais NE PUBLIE AUCUNE probabilité (« hidden reward index ») :
  * aucun pourcentage n'est envoyé ; le moteur tire un lot parmi la liste du palier (tossMoneyPit), la liste envoyée est donc l'ensemble exact des tirages possibles.
- * Anti-spoil (règle n°2) : un lot d'un système fermé n'est jamais décrit ; ces lots sont réunis avec le cas « rien » en une seule entrée { rien: 1, cas: nombre de cas }, pour que les chances restent vraies.
+ * Tous les lots du palier sont décrits, même ceux d'un système pas encore ouvert (Norman, 2026-12-08) ; « rien » n'est que le cas du jeu au palier 1.
  * `min` / `suivant` ne servent qu'au client pour redemander une synchro quand l'Or franchit un palier (jamais affichés).
  */
 export function moneyPitSnapshotV1(state, context) {
@@ -1314,15 +1294,12 @@ export function moneyPitSnapshotV1(state, context) {
   const xp = Math.max(0, num(idleNguBonusesLectureV1(state).xpMultiplier, 1));
   const lots = [];
   if (tier > 0) {
-    let sansRien = 0;
     for (const choix of moneyPitLotsDuPalierV1(tier)) {
-      if (choix.rien || moneyPitLotFermeV1(state, choix)) { sansRien += 1; continue; }
       const lot = Object.assign({}, moneyPitLotConcretV1(state, context, choix, int(s.data.tossesThisRun, 0)));
       /* Wiki : « EXP rewards are affected by EXP bonus » : on montre ce que le tirage donnerait vraiment. */
       if (lot.experience) lot.experience = expAvecMultiplicateurV1(lot.experience, xp);
       lots.push(lot);
     }
-    if (sansRien) lots.push(sansRien > 1 ? { rien: 1, cas: sansRien } : { rien: 1 });
   }
   return {
     tier,

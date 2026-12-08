@@ -2,8 +2,9 @@
 // Le moteur envoie state.systemes.puitRecompenses = { tier, min, suivant, lots, ap } : palier de l'Or EN STOCK, lots lus à la source du tirage, aucune probabilité (le wiki n'en publie pas), anti-spoil (règle n°2).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import vm from "node:vm";
 import { normalizeIdleNguState, applyIdleNguAction } from "../src/idle-ngu-progression.js";
-import { IDLE_MONEY_PIT_REWARDS_V1, IDLE_MONEY_PIT_SEUILS_V1, moneyPitSnapshotV1, moneyPitDonneesVisiblesV1 } from "../src/idle-ngu-snapshot.js";
+import { IDLE_MONEY_PIT_REWARDS_V1, IDLE_MONEY_PIT_SEUILS_V1, moneyPitSnapshotV1 } from "../src/idle-ngu-snapshot.js";
 
 function etat(gold, debloques = []) {
   const s = normalizeIdleNguState({}, { bosses: 100 }, 1_000_000);
@@ -49,19 +50,12 @@ for (let tier = 1; tier <= 11; tier += 1) {
   }
 }
 
-// 3. anti-spoil : aucun lot d'un système non débloqué (Cube de l'Infini, Wandoos, Yggdrasil), aucun total
+// 3. pas d'anti-spoil ici (Norman, 2026-12-08) : tous les lots du palier sont envoyés, que les systèmes soient ouverts ou non
 {
-  const sn = moneyPitSnapshotV1(etat(1e30, []));
-  assert.ok(sn.lots.length > 0, "les lots d'Aventure et d'EXP restent");
-  for (const l of sn.lots) {
-    assert.ok(!l.cubePower && !l.cubeToughness && !l.cubeBoth && !l.wandoos && !l.seeds && !l.levelUpDaycare, "aucun lot de système verrouillé : " + JSON.stringify(l));
-  }
-  const avecCube = moneyPitSnapshotV1(etat(1e30, ["infinityCube"]));
-  assert.ok(avecCube.lots.some((l) => l.cubePower) && !avecCube.lots.some((l) => l.seeds || l.wandoos), "seul le Cube est débloqué");
-  const avecYgg = moneyPitSnapshotV1(etat(1e30, ["yggdrasil"]));
-  assert.ok(avecYgg.lots.some((l) => l.seeds) && !avecYgg.lots.some((l) => l.cubePower || l.wandoos), "seul Yggdrasil est débloqué");
-  const avecWan = moneyPitSnapshotV1(etat(1e30, ["wandoos"]));
-  assert.ok(avecWan.lots.some((l) => l.wandoos) && !avecWan.lots.some((l) => l.cubePower || l.seeds), "seul Wandoos est débloqué");
+  const sans = moneyPitSnapshotV1(etat(1e30, [])).lots;
+  assert.equal(sans.length, IDLE_MONEY_PIT_REWARDS_V1[11].length, "une ligne par cas du palier");
+  assert.ok(sans.some((l) => l.cubePower) && sans.some((l) => l.seeds) && sans.some((l) => l.wandoos) && sans.some((l) => l.levelUpDaycare), "Cube, graines, Wandoos et garderie sont nommés");
+  assert.ok(!sans.some((l) => l.rien), "plus de ligne « Rien » de remplacement");
 }
 
 // 4. fidélité (règle n°1) : aucune probabilité inventée dans la réponse ; sous 100 000 Or ou Money Pit verrouillé : rien à montrer
@@ -84,37 +78,47 @@ assert.ok(snap.includes("puitRecompenses: moneyPitSnapshotV1(state, context),"),
 
 console.log("idle-trou-recompenses-possibles-v1 : OK");
 
-// 6. comme le jeu (PitController::tier1Reward à tier16Reward) : le tirage porte sur TOUS les cas du palier ; un système fermé ne change pas les chances et n'est jamais nommé
+// 6. comme le jeu, le tirage porte sur TOUS les cas du palier ; le lot est annoncé et donné même si le système est fermé
 function jeterCas(s, tier, k) {
   const old = Math.random; Math.random = () => (k + 0.5) / IDLE_MONEY_PIT_REWARDS_V1[tier].length;
   try { return applyIdleNguAction(s, { action: "moneyPit" }, { bosses: 100 }, 10_000_000); } finally { Math.random = old; }
 }
 {
-  const lots = moneyPitSnapshotV1(etat(1e30, [])).lots;
-  const rien = lots.filter((l) => l.rien);
-  assert.equal(rien.length, 1, "une seule ligne « Rien »");
-  assert.equal(lots.length - 1 + rien[0].cas, IDLE_MONEY_PIT_REWARDS_V1[11].length, "les chances portent sur tous les cas du palier");
-  assert.ok(!JSON.stringify(lots).match(/cube|wandoos|seeds|Daycare/i), "aucun système fermé nommé");
-
   IDLE_MONEY_PIT_REWARDS_V1[11].forEach((lot, k) => {
     if (!(lot.cubePower || lot.cubeToughness || lot.cubeBoth || lot.wandoos || lot.seeds || lot.levelUpDaycare)) return;
     const s = etat(1e30, []);
-    const avant = { cube: Number(s.adventure.cube.power) || 0, os: Number(s.systems.wandoos.data.osLevels?.moneyPit) || 0, graines: Number(s.currencies.seeds) || 0 };
+    const avant = { cube: Number(s.adventure.cube.power) || 0, graines: Number(s.currencies.seeds) || 0 };
     const r = jeterCas(s, 11, k);
-    assert.deepEqual(Object.keys(r.result.reward).filter((x) => x !== "ap" && r.result.reward[x]), [], "lot fermé : rien d'annoncé " + JSON.stringify(lot));
-    if (lot.cubePower) assert.equal(r.state.adventure.cube.power, avant.cube + lot.cubePower, "Cube crédité quand même");
-    if (lot.wandoos) assert.equal(r.state.systems.wandoos.data.osLevels.moneyPit, avant.os + lot.wandoos, "niveau d'OS crédité quand même");
+    const g = r.result.reward;
+    if (lot.cubePower) { assert.equal(g.cubePower, lot.cubePower, "Cube annoncé"); assert.equal(r.state.adventure.cube.power, avant.cube + lot.cubePower); }
+    if (lot.wandoos) assert.equal(g.wandoosLevels, lot.wandoos, "niveau d'OS annoncé");
     if (lot.seeds) {
-      assert.equal(Number(r.state.currencies.seeds) || 0, avant.graines, "graines perdues");
-      assert.equal(r.result.graineEnfuie, true);
-      assert.equal(r.state.systems.moneyPit.data.history[0].graineEnfuie, true);
+      assert.equal(g.seeds, lot.seeds, "graines annoncées");
+      assert.equal(Number(r.state.currencies.seeds), avant.graines + lot.seeds, "graines données");
+      assert.equal(r.result.graineEnfuie, undefined);
+    }
+    if (lot.levelUpDaycare) {
+      assert.equal(r.result.lotNul, "garderie", "garderie vide : lot nommé");
+      assert.equal(r.state.systems.moneyPit.data.history[0].lotNul, "garderie");
     }
   });
-  /* totaux : comptés dans l'état, masqués dans la réponse tant que le système est fermé */
+  /* totaux : envoyés tels quels */
   const r = jeterCas(etat(1e30, []), 11, 0);
   assert.equal(r.state.systems.moneyPit.data.rewardsTotal.cubePower, 200);
-  assert.equal(moneyPitDonneesVisiblesV1(r.state, r.state.systems.moneyPit).data.rewardsTotal.cubePower, 0);
-  r.state.systems.infinityCube.unlocked = true;
-  assert.equal(moneyPitDonneesVisiblesV1(r.state, r.state.systems.moneyPit).data.rewardsTotal.cubePower, 200);
 }
-console.log("idle-trou-recompenses-possibles-v1 (systèmes fermés) : OK");
+
+// 7. la bulle « Lot remporté » nomme tout en clair, jamais une clé technique
+{
+  /* Le VRAI module, chargé, et la bulle appelée par le même chemin que dans la page. */
+  const window = { __SOREAL_IDLE_META_HOST_V130__: { formatGrandNombreIdleV70_: String }, document: { querySelector() { return null; } } };
+  window.window = window;
+  vm.runInNewContext(readFileSync("cloudflare/public/modules/money-pit-page-v1.js", "utf8"), window);
+  const metaSrc = readFileSync("cloudflare/public/modules/meta-progression-v130.js", "utf8").split(String.fromCharCode(13)).join("");
+  const debut = metaSrc.indexOf("function formaterRecompenseIdleV1_(entree){");
+  assert.ok(debut > 0, "la fonction de la bulle existe");
+  const libelle = new Function("window", metaSrc.slice(debut, metaSrc.indexOf("function libelleRessourceMetaIdleV130_", debut)) + "return formaterRecompenseIdleV1_;")(window);
+  const cles = ["adventurePower", "adventureToughness", "adventureHp", "adventureRegen", "levelUps", "experience", "seeds", "cubePower", "cubeToughness", "cubeBoth", "wandoosLevels", "ap"];
+  for (const k of cles) assert.ok(!libelle({ reward: { [k]: 7 } }).includes(k), "clé brute affichée : " + k);
+  assert.equal(libelle({ reward: { levelUps: 0 }, lotNul: "garderie" }), "Niveaux de garderie (garderie vide)");
+}
+console.log("idle-trou-recompenses-possibles-v1 (tous les lots nommés) : OK");

@@ -73,10 +73,10 @@ function jeter(s, or, alea) {
   /* 5 cas ; EXP 3000 x (jets du run + 1) ; le palier 13 : fractions 0,25 / 0,025 */
   const exp = sn.lots.find((l) => l.experience);
   assert.equal(exp.experience, 3000, "premier jet du run : facteur 1");
-  /* lots concrets : graines de grenade (Yggdrasil débloqué) > 0 ; pilule absente tant que Blood Magic n'est pas débloquée */
+  /* lots concrets : graines de grenade > 0 ; la pilule est annoncée même avant Blood Magic (Norman, 2026-12-08) */
   assert.ok(sn.lots.find((l) => l.seeds).seeds > 0, "graines de grenade : valeur concrète");
   avec.systems.bloodMagic.unlocked = false;
-  assert.ok(!moneyPitSnapshotV1(avec, ctx).lots.some((l) => l.pilule !== undefined), "pas de pilule sans Blood Magic");
+  assert.ok(moneyPitSnapshotV1(avec, ctx).lots.some((l) => l.pilule !== undefined), "la pilule est nommée même sans Blood Magic");
   avec.systems.bloodMagic.unlocked = true;
   const avecSang = moneyPitSnapshotV1(avec, ctx).lots;
   assert.ok(avecSang.some((l) => l.pilule !== undefined), "la pilule apparaît avec Blood Magic");

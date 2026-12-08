@@ -79,7 +79,7 @@
             'Un choix apparaît sur l’écran de Renaissance quand une autre difficulté est à ta portée.'
           ]},
           {menu:'moneyPit', titre:'Trou sans fond', points:[
-            'Les chances des lots sont celles du jeu d’origine ; il arrive que le trou ne donne rien de visible.',
+            'Le trou nomme et donne maintenant tous ses lots, avec les chances du jeu d’origine.',
             'Un seul bonus unique par jet, annoncé et compté dans les totaux ; l’or des petits jets compte aussi.',
             'Une pièce montée à 100 par le trou entre dans ta collection.',
             'La roue indique le prochain palier et peut tirer sans animation.'
