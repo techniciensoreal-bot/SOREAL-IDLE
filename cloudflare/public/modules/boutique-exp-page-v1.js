@@ -121,6 +121,9 @@
 
       function idleExpLireNombreSaisieIdleV1_(texte){
         const brut=String(texte==null?'':texte).trim().replace(/\s+/g,'');
+        /* Formats « ingénieur » et « scientifique » (Réglages) : « 1,5E+6 » se tape aussi. */
+        const e=/^([0-9]+(?:[.,][0-9]+)?)[eE]\+?([0-9]+)$/.exec(brut);
+        if(e)return Number(e[1].replace(',','.')+'e'+e[2]);
         const m=/^([0-9]+(?:[.,][0-9]+)?)([A-Za-z]*)$/.exec(brut);
         if(!m)return NaN;
         const base=Number(m[1].replace(',','.'));
@@ -298,7 +301,8 @@
           if(plafond>0)qty=Math.min(qty,Math.floor((plafond-actuel)/gain+1e-9));
           qty=Math.max(1,qty);
         }else qty=Math.max(1,qty+sens);
-        input.value=H.formatGrandNombreIdleV70_(Math.round(qty*gain*1e6)/1e6,2);
+        const lettres=window.__SOREAL_IDLE_NUMBER_FORMAT_V1__&&window.__SOREAL_IDLE_NUMBER_FORMAT_V1__.enLettres;
+        input.value=(lettres||H.formatGrandNombreIdleV70_)(Math.round(qty*gain*1e6)/1e6,2);   /* toujours en lettres : le champ est relu */
         input.dataset.qtxt=input.value;
         input.dataset.qty=String(qty);
         window.__idleExpShopApercuLotPersonnalise__(res,stat,cout);

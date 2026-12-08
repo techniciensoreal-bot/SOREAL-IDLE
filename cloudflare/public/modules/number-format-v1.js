@@ -24,7 +24,37 @@
     if(m){const i=(m[1].toUpperCase().charCodeAt(0)-65)*26+(m[2].toUpperCase().charCodeAt(0)-65);return NOMMEES.length+i;}
     return -1;
   }
+  /*
+   * Format des grands nombres choisi par le joueur, comme le jeu (NumberDisplaySettings : suffixMode / engiMode / sciMode ; lu dans l'IL, build 1260, NumberOutput::engineerFormat et sciFormat) :
+   * « ingenieur » et « scientifique » écrivent le nombre en entier sous le million, puis « 12.345E+6 » ou « 1.235E+007 ». Préférence de COMPTE (règle n°6) ; « lettres » par défaut.
+   */
+  const CLE_FORMAT='soreal_idle_format_nombres_v1';
+  function mode(){
+    try{
+      const v=window.localStorage.getItem(CLE_FORMAT);
+      return v==='ingenieur'||v==='scientifique'?v:'lettres';
+    }catch(_e){return 'lettres';}
+  }
+  function definirMode(v){try{window.localStorage.setItem(CLE_FORMAT,v==='ingenieur'||v==='scientifique'?v:'lettres');}catch(_e){}}
+  function exposant(n,quel){
+    if(Math.abs(n)<1e6)return entierLisible(Math.sign(n)*Math.round(Math.abs(n)));
+    if(quel==='ingenieur'){
+      const e=Math.floor(Math.log10(Math.abs(n))/3+1e-9)*3;
+      return (n/Math.pow(10,e)).toFixed(3)+'E+'+e;
+    }
+    const parts=n.toExponential(3).split('e+');
+    return parts[0]+'E+'+('00'+parts[1]).slice(-Math.max(3,parts[1].length));
+  }
   function grandNombre(valeur,decimales){
+    const n=nombre(valeur);
+    if(Number.isFinite(n)&&Math.abs(n)>=1000){
+      const choisi=mode();
+      if(choisi!=='lettres')return exposant(n,choisi);
+    }
+    return enLettres(valeur,decimales);
+  }
+  /* Toujours avec les lettres : pour remplir un champ de saisie, relu ensuite. */
+  function enLettres(valeur,decimales){
     const n=nombre(valeur),abs=Math.abs(n);
     if(!Number.isFinite(n))return '∞';
     if(abs<1000)return decimales===undefined?String(Math.round(n)):n.toFixed(Math.max(0,entier(decimales))).replace(/\.0+$/,'').replace(/(\.\d*?)0+$/,'$1');
@@ -51,5 +81,5 @@
     if(/e/i.test(chiffres))return signe+chiffres;
     return signe+chiffres.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
   }
-  window.__SOREAL_IDLE_NUMBER_FORMAT_V1__={grandNombre,combat,entierLisible,suffixe,rangDe};
+  window.__SOREAL_IDLE_NUMBER_FORMAT_V1__={grandNombre,enLettres,combat,entierLisible,suffixe,rangDe,mode,definirMode};
 })();

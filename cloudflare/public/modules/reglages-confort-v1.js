@@ -53,6 +53,25 @@
     }
   };
 
+  /* Format des grands nombres (NumberDisplaySettings) : trois boutons radio ; rien à débloquer. */
+  var FORMATS=[['lettres','Lettres (1.5M)'],['ingenieur','Ingénieur (1.500E+6)'],['scientifique','Scientifique (1.500E+006)']];
+  function choisirFormat(v){
+    var f=window.__SOREAL_IDLE_NUMBER_FORMAT_V1__;
+    if(!f||!f.definirMode)return;
+    f.definirMode(v);
+    redessiner();
+  }
+  function htmlFormat(){
+    var f=window.__SOREAL_IDLE_NUMBER_FORMAT_V1__;
+    if(!f||!f.mode)return '';
+    var choisi=f.mode();
+    return section('🔢 Format des nombres',FORMATS.map(function(o){
+      return '<label style="display:flex;align-items:center;gap:10px;font-size:14px;color:#dce5f3;margin-bottom:8px">'+
+        '<input type="radio" name="soreal-idle-format-nombres" '+(o[0]===choisi?'checked ':'')+'onchange="window.__SOREAL_IDLE_REGLAGES_CONFORT_V1__.choisirFormat(\''+o[0]+'\')">'+
+        '<span>'+o[1]+'</span></label>';
+    }).join(''));
+  }
+
   function basculer(cle,v){
     if(!REGLAGES[cle])return;
     REGLAGES[cle].ecrire(Boolean(v));
@@ -60,11 +79,11 @@
   }
 
   function html(j){
-    return Object.keys(REGLAGES).map(function(cle){
+    return htmlFormat()+Object.keys(REGLAGES).map(function(cle){
       var r=REGLAGES[cle];
       return r.visible(j)?section(r.titre,caseACocher(cle,r.lire(),typeof r.texte==='function'?r.texte(j):r.texte)):'';
     }).join('');
   }
 
-  window.__SOREAL_IDLE_REGLAGES_CONFORT_V1__={html:html,basculer:basculer,reglages:REGLAGES,section:section,caseACocher:caseACocher,possede:possede,redessiner:redessiner};
+  window.__SOREAL_IDLE_REGLAGES_CONFORT_V1__={html:html,basculer:basculer,choisirFormat:choisirFormat,reglages:REGLAGES,section:section,caseACocher:caseACocher,possede:possede,redessiner:redessiner};
 })();

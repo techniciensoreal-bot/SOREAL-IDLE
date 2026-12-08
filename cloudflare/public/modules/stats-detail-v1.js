@@ -22,6 +22,8 @@ function grand(n){
   n=nb(n);
   var a=Math.abs(n);
   if(a<1000)return String(Math.round(n*100)/100).replace('.',',');
+  var f=window.__SOREAL_IDLE_NUMBER_FORMAT_V1__;
+  if(f&&f.mode&&f.mode()!=='lettres')return f.grandNombre(n);   /* format ingénieur / scientifique (Réglages) */
   var suffixes=['K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
   var i=-1;
   while(a>=1000&&i<suffixes.length-1){a/=1000;i++;}
