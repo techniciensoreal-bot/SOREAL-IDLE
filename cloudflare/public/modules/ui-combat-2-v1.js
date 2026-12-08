@@ -1229,7 +1229,25 @@
         return degats*Math.max(0,1-Math.max(0,e.blockReduction))/charge;
       }
 
-      /* Dégâts subis directement par le joueur hors du rythme de l'ennemi (explosion de Walderp, réflexion de The Beast) : Robustesse et buffs manuels, blocage, Beast Mode ; jamais la parade (non simulée ici). `mult` : multiplicateur du coup (1000 pour l'explosion) ; `fixes` : dégâts déjà calculés (réflexion), sans Puissance de l'ennemi. */
+      /*
+       * Coup paré (PlayerController::takeDamage, IL 674) : dégât / (parryMulti 2 x chargeFactor), la parade tombe, la riposte (PlayerController::attack, IL 681) part avec la MÊME Charge, qui est ensuite consommée.
+       * `riposte` : 0 sans parade armée, sinon le multiplicateur de Charge de la riposte (1 sans Charge). Après un Block du même coup la Charge est déjà dépensée.
+       */
+      function paradeCoupAdventureIdleV1_(a,degats){
+        const e=REG.idleAdventureManualStateV3;
+        if(!e.parryArmed)return {degats:degats,riposte:0};
+        const charge=e.charge?multiplicateurChargeAdventureIdleV3_(a):1;
+        e.parryArmed=false;
+        e.charge=false;
+        return {degats:degats/(2*charge),riposte:charge};
+      }
+
+      /* Riposte automatique de la parade (voir utiliserCompetenceAdventureIdleV3_), seulement si le combat continue. */
+      function riposterParadeAdventureIdleV1_(a,fight,maintenant,riposte){
+        if(riposte>0&&fight.active)attaqueManuelleAdventureIdleV3_(definitionCompetenceAdventureIdleV3_('parry'),a,fight,maintenant,riposte);
+      }
+
+      /* Dégâts subis directement par le joueur hors du rythme de l'ennemi (explosion de Walderp, réflexion de The Beast) : Robustesse et buffs manuels, blocage, parade (et sa riposte), Beast Mode : tous passent par takeDamage dans le jeu. `mult` : multiplicateur du coup (1000 pour l'explosion) ; `fixes` : dégâts déjà calculés (réflexion), sans Puissance de l'ennemi. */
       function titanCoupDirectSurJoueurIdleV1_(a,fight,maintenant,mult,fixes){
         if(!fight||!fight.active)return 0;
         const api=window.SorealTitanComportementsV1;
@@ -1238,24 +1256,28 @@
         const toughness=Math.max(0,idleNombre_(a&&a.stats&&a.stats.toughness))*buff;
         const avant=idleNombre_(fight.playerHp);
         let degats;
+        let riposte=0;
         if(fixes!=null){
           /*
            * Dégâts FIXES (réflexion de The Beast : EnemyAI::reflectDamage = PlayerController::takeDamage(dégâts du joueur / 50)) : takeDamage applique, dans CET ordre et sans arrondi intermédiaire, le blocage (division par le bonus de Block),
            * le Beast Mode (x3), puis la division par les facteurs de défense (buff / débuff) et un SEUL Mathf.Floor ; la Robustesse du joueur n'entre pas dans ce calcul (audit 2026-11-16).
            */
           let brut=Math.max(0,idleNombre_(fixes));
-          brut=blocageCoupAdventureIdleV1_(a,brut,maintenant);
+          const pare=paradeCoupAdventureIdleV1_(a,blocageCoupAdventureIdleV1_(a,brut,maintenant));
+          brut=pare.degats;riposte=pare.riposte;
           if(beastModeActifAdventureIdleV4_(a))brut*=3;
           degats=Math.floor(brut/Math.max(1e-9,buff));
         }else{
           degats=degatsEnnemiAdventureIdleV2_(fight.mobPower,toughness,facteurAleatoireDegatsAdventureIdleV2_(),buff,mult);
-          degats=Math.max(0,Math.round(blocageCoupAdventureIdleV1_(a,degats,maintenant)));
+          const pare=paradeCoupAdventureIdleV1_(a,blocageCoupAdventureIdleV1_(a,degats,maintenant));
+          riposte=pare.riposte;degats=Math.max(0,Math.round(pare.degats));
           if(beastModeActifAdventureIdleV4_(a))degats=Math.max(0,Math.round(degats*3));
         }
         degats=Math.min(avant,degats);
         fight.playerHp=Math.max(0,avant-degats);
         fxIdleV1_('joueur',fixes!=null?'degats':'puissante',degats>0?'-'+idleEntier_(degats):'');
         if(fight.playerHp<=0)terminerCombatAdventureLocalV2_(fight,false);
+        else riposterParadeAdventureIdleV1_(a,fight,maintenant,riposte);
         return degats;
       }
 
@@ -1656,13 +1678,8 @@
               );
             }
           }
-          let riposteParryMult=0;
-          if(REG.idleAdventureManualStateV3.parryArmed){
-            degats=Math.max(0,Math.round(degats*.5));
-            REG.idleAdventureManualStateV3.parryArmed=false;
-            riposteParryMult=Math.max(1,idleNombre_(REG.idleAdventureManualStateV3.parryChargeMult)||1);
-            REG.idleAdventureManualStateV3.parryChargeMult=1;
-          }
+          const pare=paradeCoupAdventureIdleV1_(a,degats);
+          if(pare.riposte>0)degats=Math.max(0,Math.round(pare.degats));
           if(beastModeActifAdventureIdleV4_(a)){
             degats=Math.max(0,Math.round(degats*3));
           }
@@ -1700,17 +1717,8 @@
             terminerCombatAdventureLocalV2_(fight,false);
             return;
           }
-          /* Riposte automatique de la parade (voir utiliserCompetenceAdventureIdleV3_). */
-          if(riposteParryMult>0){
-            attaqueManuelleAdventureIdleV3_(
-              definitionCompetenceAdventureIdleV3_('parry'),
-              a,
-              fight,
-              momentEvenement,
-              riposteParryMult
-            );
-            if(!fight.active)return;
-          }
+          riposterParadeAdventureIdleV1_(a,fight,momentEvenement,pare.riposte);
+          if(!fight.active)return;
         }
 
         /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-207 */

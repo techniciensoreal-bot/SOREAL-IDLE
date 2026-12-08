@@ -1755,7 +1755,7 @@
         }
         /* Wiki Skills : Parry x1 (x3 avec le set Slimy complété). */
         if(def&&def.id==='parry'&&a&&a.completedSets&&a.completedSets.slimy)multiplier=3;
-        /* Riposte de Parry : Charge consommée au lancement de la parade, jamais la Charge courante. */
+        /* Riposte de Parry : la Charge prise au coup paré est transmise ici ; la Charge courante n'est alors pas touchée. */
         if(chargeMemorisee>0){
           multiplier*=chargeMemorisee;
         }else if(REG.idleAdventureManualStateV3.charge){
@@ -1832,15 +1832,10 @@
              * attacks » ; set Slimy : « Parry's reflected attack » ; The Beast :
              * le renvoi de dégâts « will activate Parry ». La riposte part donc
              * quand la prochaine attaque ennemie est parée (parade pré-lançable
-             * avant le combat), pas au lancement. Parry est « Affected by Charge » :
-             * la Charge active est consommée ici et mémorisée pour la riposte.
+             * avant le combat), pas au lancement. La Charge n'est pas touchée ici :
+             * le jeu la prend au coup paré (paradeCoupAdventureIdleV1_).
              */
             REG.idleAdventureManualStateV3.parryArmed=true;
-            REG.idleAdventureManualStateV3.parryChargeMult=1;
-            if(REG.idleAdventureManualStateV3.charge){
-              REG.idleAdventureManualStateV3.parryChargeMult=multiplicateurChargeAdventureIdleV3_(a);
-              REG.idleAdventureManualStateV3.charge=false;
-            }
           }else{
             attaqueManuelleAdventureIdleV3_(def,a,fight,maintenant);
           }

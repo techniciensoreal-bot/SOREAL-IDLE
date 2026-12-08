@@ -1567,8 +1567,7 @@
         enemyParalyzedUntil:0,
         hyperRegenUntil:0,
         charge:false,
-        parryArmed:false,
-        parryChargeMult:1
+        parryArmed:false
       };
 
 

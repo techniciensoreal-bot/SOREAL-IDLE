@@ -30,4 +30,17 @@ const usage = extraireFonction(ui, "utiliserCompetenceAdventureIdleV3_");
 const lancementBlock = usage.slice(usage.indexOf("def.id==='block'"), usage.indexOf("def.id==='defensiveBuff'"));
 assert.ok(!lancementBlock.includes(".charge"), "appui sur Block : la Charge n'est ni lue ni consommée");
 
+const parade = fonction("paradeCoupAdventureIdleV1_");
+e = etat({ parryArmed: true });
+assert.deepEqual(parade({}, 1000), { degats: 500, riposte: 1 }, "Parade : la moitié du coup, riposte normale");
+assert.equal(e.parryArmed, false);
+e = etat({ parryArmed: true, charge: true });
+assert.deepEqual(parade({}, 1000), { degats: 250, riposte: 2 }, "Parade + Charge : dégât / 4, riposte x2");
+assert.equal(e.charge, false, "Charge consommée au coup paré");
+e = etat({ charge: true });
+assert.deepEqual(parade({}, 1000), { degats: 1000, riposte: 0 }, "sans parade armée : rien");
+assert.equal(e.charge, true);
+e = etat({ blockUntil: 3000, parryArmed: true, charge: true });
+assert.deepEqual(parade({}, bloc({}, 1000, 0)), { degats: 125, riposte: 1 }, "Block puis Parade : la Charge ne sert qu'au Block (ordre de takeDamage)");
+
 console.log("idle-block-parade-charge-v1 ok");

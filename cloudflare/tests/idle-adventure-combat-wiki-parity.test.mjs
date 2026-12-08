@@ -103,18 +103,19 @@ assert.ok(ui.includes("(idleAdventureIdleModeV3?1.2:1)"), "Idle Mode : HP regen 
 /*
  * --- Parry : « Blocks 50% of incoming damage and automatically attacks »
  * (Skills), « Parry's reflected attack » (Slimy set). La riposte part sur
- * l'attaque ennemie parée, pas au lancement ; la Charge est mémorisée.
+ * l'attaque ennemie parée, pas au lancement ; la Charge est prise à ce moment-là
+ * (jeu, PlayerController::takeDamage, IL 674).
  */
 const lancementParry = block(usage, "if(def.id==='parry'){", "}else{");
 assert.ok(!lancementParry.includes("attaqueManuelleAdventureIdleV3_("), "Parry : aucune attaque au lancement");
 assert.ok(lancementParry.includes("parryArmed=true"), "Parry : parade armée (pré-lançable)");
-assert.ok(lancementParry.includes("parryChargeMult=multiplicateurChargeAdventureIdleV3_(a)") && lancementParry.includes("charge=false"), "Parry : Charge consommée au lancement");
+assert.ok(!lancementParry.includes(".charge"), "Parry : Charge ni lue ni consommée au lancement");
 const tick = block(ui, "function progresserZoneFightLocalIdleV1_(", "function impactMonstreAdventureIdleV1_(");
 const coupEnnemi = tick.slice(tick.indexOf("idleAdventureFightNextEnemyHitV2+="));
-assert.ok(coupEnnemi.includes("degats=Math.max(0,Math.round(degats*.5));"), "Parry : 50 % du coup paré");
-const iRiposte = coupEnnemi.indexOf("definitionCompetenceAdventureIdleV3_('parry')");
+assert.ok(coupEnnemi.includes("paradeCoupAdventureIdleV1_(a,degats)"), "Parry : le coup passe par la parade");
+const iRiposte = coupEnnemi.indexOf("riposterParadeAdventureIdleV1_(");
 assert.ok(iRiposte > coupEnnemi.indexOf("terminerCombatAdventureLocalV2_(fight,false)"), "Parry : riposte après le coup paré, si le joueur survit");
-assert.ok(coupEnnemi.slice(iRiposte, iRiposte + 200).includes("riposteParryMult"), "Parry : riposte avec la Charge mémorisée");
+assert.ok(coupEnnemi.slice(iRiposte, iRiposte + 100).includes("pare.riposte"), "Parry : riposte avec la Charge du coup paré");
 const attaque = block(ui, "function attaqueManuelleAdventureIdleV3_(", "function utiliserCompetenceAdventureIdleV3_(");
 assert.ok(attaque.includes("if(chargeMemorisee>0){") && attaque.includes("}else if(idleAdventureManualStateV3.charge){"), "Riposte : ne consomme pas la Charge courante");
 
