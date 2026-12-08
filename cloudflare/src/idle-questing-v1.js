@@ -67,6 +67,9 @@ export const IDLE_QUEST_ACTIVE_REWARD_FACTOR_V1 = 2;
 /* Questing : "collect between 50-59 of a specific quest item (Fibonacci perk Level 610 reward sets it to 50 items every time)". */
 export const IDLE_QUEST_ITEMS_MIN_V1 = 50;
 export const IDLE_QUEST_ITEMS_SPREAD_V1 = 10;
+/* Character::questingOfflineProgress 2238 : coût d'une quête enchaînée hors ligne ; une absence commence à 5 minutes (comme le reste du moteur). */
+export const IDLE_QUEST_OFFLINE_ITEMS_PER_QUEST_V1 = 60;
+export const IDLE_QUEST_OFFLINE_SECONDS_V1 = 5 * 60;
 /* Questing : "The base drop chance for quest items is 5% from all enemies." */
 export const IDLE_QUEST_BASE_DROP_CHANCE_V1 = 0.05;
 /* Questing, Idle questing : "idle quest divider (8 by default, can be reduced to 3 by upgrades)". */
@@ -439,6 +442,8 @@ export function normalizeIdleQuestingDataV1(raw) {
     quest: normalizeQuestV1(src.quest),
     idle: Boolean(src.idle),
     preferMajor: src.preferMajor !== false,
+    /* Case « autocycle » du jeu (PlayerSettings.idleQuestAutocycle, cochée par défaut) : lue avec l'atout 104. */
+    autocycle: src.autocycle !== false,
     /* Lu dans le jeu (BeastQuest::.ctor) : 3 Major en banque au départ. */
     majorsBanked: src.majorsBanked === undefined ? 3 : Math.max(0, I(src.majorsBanked)),
     majorProgressSeconds: Math.max(0, N(src.majorProgressSeconds)),
@@ -592,6 +597,46 @@ function autoStartV1(state, d, now, rng) {
 /* ---------- Crochets appelés par idle-ngu-progression.js ---------- */
 
 /*
+ * Enchaînement automatique HORS LIGNE, lu dans le jeu (build 1260, relu le 2026-12-08 : Character::questingOfflineProgress 2238) : la quête en cours se termine au compte
+ * exact, puis chaque quête suivante coûte 60 objets, quelle que soit sa taille (50 à 59) ; le reste devient la progression de la dernière quête ouverte.
+ */
+function enchainerHorsLigneV1(state, d, env, secondes, perItem, now, rng) {
+  let q = d.quest;
+  const premier = (1 - q.idleBar) * perItem;
+  if (secondes < premier) {
+    q.idleBar = Math.min(0.999999999999, q.idleBar + secondes / perItem);
+    return;
+  }
+  q.progress += 1;
+  q.usedIdle = true;
+  q.idleBar = 0;
+  let objets = (secondes - premier) / perItem;
+  if (q.progress + Math.floor(objets) < q.required) {
+    q.progress += Math.floor(objets);
+    q.idleBar = Math.min(0.999999999999, objets - Math.floor(objets));
+    return;
+  }
+  const terminer = () => {
+    d.quest.progress = d.quest.required;
+    d.quest.usedIdle = true;
+    completeQuestV1(state, d, env, true);
+    return autoStartV1(state, d, now, rng);
+  };
+  objets -= q.required - q.progress;
+  if (!terminer()) return;
+  for (let garde = 0; objets >= IDLE_QUEST_OFFLINE_ITEMS_PER_QUEST_V1 && garde < 100000; garde++) {
+    objets -= IDLE_QUEST_OFFLINE_ITEMS_PER_QUEST_V1;
+    if (!terminer()) return;
+  }
+  q = d.quest;
+  if (objets >= 1) {
+    q.progress = Math.min(q.required, Math.floor(objets));
+    q.usedIdle = true;
+  }
+  q.idleBar = Math.min(0.999999999999, Math.max(0, objets - Math.floor(objets)));
+}
+
+/*
  * Tick : Major Quests gagnées avec le temps (jusqu'au plafond de la banque), set Fad, et
  * progression d'idle. "Truly Idle Questing" (Perk 104) : "when you are in idle mode quests will be
  * handed in and new ones started automatically". lu dans le jeu, build 1260, 2026-11-17 : BeastQuestController::startQuest : la quête relancée est une Major si
@@ -623,14 +668,20 @@ export function advanceIdleQuestingV1(state, seconds, env = {}, now = Date.now()
   if (!d.idle) return;
   const bonus = idleQuestBonusTotalsV1(state);
   const perItem = idleQuestIdleSecondsPerItemV1(idleQuestIdleDividerV1(bonus), env, idleQuestDropMultiplierV1(bonus, env));
+  /* Remise et nouvelle quête automatiques : atout 104 ET case cochée (updateIdleQuest 1257). */
+  const enchaine = bonus.trulyIdle && d.autocycle;
   let remaining = secs;
   for (let guard = 0; guard < 2000; guard++) {
     if (!d.quest) {
-      if (!bonus.trulyIdle || !autoStartV1(state, d, now, rng)) break;
+      if (!enchaine || !autoStartV1(state, d, now, rng)) break;
     }
     const q = d.quest;
+    if (enchaine && secs >= IDLE_QUEST_OFFLINE_SECONDS_V1 && q.progress < q.required) {
+      enchainerHorsLigneV1(state, d, env, remaining, perItem, now, rng);
+      break;
+    }
     if (q.progress >= q.required) {
-      if (!bonus.trulyIdle) break;
+      if (!enchaine) break;
       completeQuestV1(state, d, env, true);
       continue;
     }
@@ -712,7 +763,8 @@ export function applyIdleQuestingActionV1(state, action, payload = {}, env = {},
     }
     case "questPrefs":
       if (payload.preferMajor !== undefined) d.preferMajor = Boolean(payload.preferMajor);
-      return { preferMajor: d.preferMajor };
+      if (payload.autocycle !== undefined) d.autocycle = Boolean(payload.autocycle);
+      return { preferMajor: d.preferMajor, autocycle: d.autocycle };
     default:
       throw new Error("ACTION_QUETE_INCONNUE");
   }
@@ -779,6 +831,8 @@ export function idleQuestingSnapshotV1(state, env = {}) {
     handInBonusLevel: bonus.handInBonusLevel,
     handInDivider: toutRemettreAuNiveau || I(idlePerkNiveauxV1(state)[145]) > 0 ? bonus.handInRatio : null,
     trulyIdle: bonus.trulyIdle,
+    /* Case « autocycle » : envoyée seulement avec l'atout (règle n°2). */
+    ...(bonus.trulyIdle ? { autocycle: d.autocycle } : {}),
     fixedItems: bonus.fixedItems,
     rewardPreview: { major: preview(true), minor: preview(false) },
     goToQuestZone: I(state?.selloutShop?.purchases?.goToQuestZoneButton) > 0,

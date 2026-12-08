@@ -106,7 +106,9 @@
         (data.dropMultiplier!=null?'<div class="soreal-idle-note-v4" style="margin-top:3px">Modificateur de butin de quête : <b>'+pct(data.dropMultiplier,1)+'</b></div>':'')+
       '</div>'+
       '<div class="soreal-idle-section-v8"><div class="soreal-idle-window-title-v31">💤 Mode idle</div>'+
-        '<div class="soreal-idle-note-v4">'+(data.idle?'Actif':'Inactif')+' — progression sans être dans la zone, 1 objet toutes les '+duree(data.idleSecondsPerItem)+' (diviseur '+ent(data.idleDivider)+'). Les objets ne tombent plus pendant l’idle, et une quête dont la barre d’idle s’est remplie n’est pas doublée.'+(data.trulyIdle?' Truly Idle Questing : remise et nouvelle quête automatiques.':'')+'</div>'+
+        '<div class="soreal-idle-note-v4">'+(data.idle?'Actif':'Inactif')+' — progression sans être dans la zone, 1 objet toutes les '+duree(data.idleSecondsPerItem)+' (diviseur '+ent(data.idleDivider)+'). Les objets ne tombent plus pendant l’idle, et une quête dont la barre d’idle s’est remplie n’est pas doublée.'+(data.trulyIdle&&data.autocycle!==false?' Truly Idle Questing : remise et nouvelle quête automatiques.':'')+'</div>'+
+        /* Case « autocycle » du jeu : seulement avec l'atout (règle n°2) ; gardée sur le compte (état du jeu). */
+        (data.trulyIdle?'<label class="soreal-idle-note-v4" style="display:flex;align-items:center;gap:8px;margin-top:7px"><input type="checkbox"'+(data.autocycle!==false?' checked':'')+' onchange="window.__questingIdleV1__.prefs({autocycle:this.checked})"> Enchaîner les quêtes automatiquement</label>':'')+
         '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px">'+
           bouton(data.idle?'⏸️ Désactiver l’idle':'▶️ Activer l’idle','window.__questingIdleV1__.idle('+(!data.idle)+')',false)+
           bouton(data.preferMajor?'Relance auto : majeure d’abord':'Relance auto : mineure','window.__questingIdleV1__.prefs({preferMajor:'+(!data.preferMajor)+'})',false)+

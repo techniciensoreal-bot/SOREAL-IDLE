@@ -191,9 +191,9 @@ let enQuete;
   s.systems.perks.data = { levels: { 104: 1 } };
   s.systems.questing.data = { idle: true, majorsBanked: 2 };
   const mineures = JSON.parse(JSON.stringify(s));
-  s = avecAleatoire(0, () => advanceIdleNguState(s, 3 * 50 * 800 + 1, ctx, T0 + (3 * 50 * 800 + 1) * 1000));
+  s = avecAleatoire(0, () => advanceIdleNguState(s, (50 + 2 * 60) * 800 + 1, ctx, T0 + ((50 + 2 * 60) * 800 + 1) * 1000));
   const d = s.systems.questing.data;
-  /* 120 001 s : la banque gagne aussi 4 Majors (7 h 50) pendant ce temps. */
+  /* 136 001 s hors ligne : 50 objets puis 60 par quête enchaînée (IL 2238) ; la banque gagne aussi 4 Majors (7 h 50). */
   assert.equal(d.stats.majorCompleted, 3, "Majors d'abord tant que la banque en contient");
   assert.equal(d.stats.minorCompleted, 0);
   assert.equal(d.stats.qpEarned, 3 * 50, "idle : 50 QP par Major");
@@ -201,7 +201,7 @@ let enQuete;
   assert.ok(d.quest && d.quest.major, "une nouvelle Major est lancée");
 
   mineures.systems.questing.data.preferMajor = false;
-  const m = avecAleatoire(0, () => advanceIdleNguState(mineures, 3 * 50 * 800 + 1, ctx, T0 + (3 * 50 * 800 + 1) * 1000)).systems.questing.data;
+  const m = avecAleatoire(0, () => advanceIdleNguState(mineures, (50 + 2 * 60) * 800 + 1, ctx, T0 + ((50 + 2 * 60) * 800 + 1) * 1000)).systems.questing.data;
   assert.equal(m.stats.minorCompleted, 3);
   assert.equal(m.stats.qpEarned, 3 * 10);
   assert.equal(m.majorsBanked, 6, "les Majors restent en banque");
