@@ -911,6 +911,9 @@ function idleNguBonusesSansMacguffinCoeurV1(state) {
     equipement: {
       power: num(adventureGear.objetsPower, 0),
       toughness: num(adventureGear.objetsToughness, 0),
+      /* Champs de réponse gardés (contrat client) : le Cube ne compte pas dans l'Attaque et la Défense principales. */
+      cubePower: 0,
+      cubeToughness: 0,
       desactive: equipmentDisabled
     }
   };
