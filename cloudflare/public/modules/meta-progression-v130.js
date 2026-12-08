@@ -824,7 +824,23 @@
         l.push('Jalons atteints : '+H.idleEntier_(i.jalons));
         l.push('Prochain jalon dans '+H.idleEntier_(i.niveauxAvantJalon)+' niveau(x)');
         l.push('Bonus de jalon : '+f(i.bonusJalon)+' %');
+        const cible=Number(p.state&&p.state.target)||0;
+        if(cible>0)l.push('Cible : niveau '+H.idleEntier_(cible));
+        if(i.cibleAtteinte)l.push('Cible atteinte');
         return '<br><small>'+l.map(function(t){return H.idleHtml_(t);}).join('<br>')+'</small>';
+      }
+
+      /* Cible du hack actif, « prochain jalon » et avance automatique (jeu : HackUIController::parseInput / setToNextMilestone, HacksController::toggleAutoAdvance) ; gardées sur le compte (état du jeu). */
+      function reglagesHacksIdleV1_(s,pistes){
+        const p=pistes.find(function(x){return x.active;})||pistes[0];
+        const H=window.__SOREAL_IDLE_META_HOST_V130__;
+        const id=H.idleHtml_(p.id);
+        const cible=Math.trunc(Number(p.state&&p.state.target)||0);
+        return '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">'+
+            '<label class="soreal-idle-note-v4" style="display:flex;gap:6px;align-items:center">Cible de la piste active<input type="number" min="-1" step="1" inputmode="numeric" value="'+cible+'" style="width:110px" title="0 : aucune cible. -1 : cible considérée comme atteinte." onchange="window.__actionMetaIdleV130__({action:\'setHackTarget\',track:\''+id+'\',value:Number(this.value)||0})"></label>'+
+            '<button type="button" class="soreal-idle-expand-button-v25" onclick="window.__actionMetaIdleV130__({action:\'setHackNextMilestone\',track:\''+id+'\'})">Cible : prochain jalon</button>'+
+          '</div>'+
+          '<label class="soreal-idle-note-v4" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox"'+(s.avanceAuto!==false?' checked':'')+' onchange="window.__actionMetaIdleV130__({action:\'setHackAdvance\',enabled:this.checked})"> Cible atteinte : passer la ressource au hack suivant</label>';
       }
 
       function rendrePistesSystemeMetaIdleV131_(s){
@@ -867,7 +883,7 @@
               '</button>';
             }).join('')+
           '</div>'+
-          (s.id==='hacks'?'<div class="soreal-idle-note-v4" style="margin-top:6px">Tous les hacks qui ont de la ressource placée avancent en même temps. Le + et le − de la barre d’outils agissent sur la piste active.</div>':'')+
+          (s.id==='hacks'?'<div class="soreal-idle-note-v4" style="margin-top:6px">Tous les hacks qui ont de la ressource placée avancent en même temps. Le + et le − de la barre d’outils agissent sur la piste active.</div>'+reglagesHacksIdleV1_(s,pistes):'')+
         '</div>';
       }
 

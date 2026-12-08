@@ -911,7 +911,12 @@ function normalizeTracks(def, rawData) {
       permanentLevel: Math.max(0, num(src.permanentLevel, 0)),
       progress: Math.max(0, num(src.progress, 0))
     };
-    if (def.id === "hacks") out.tracks[track.id].r3 = Math.max(0, num(src.r3, 0));
+    if (def.id === "hacks") {
+      out.tracks[track.id].r3 = Math.max(0, num(src.r3, 0));
+      /* Cible du hack (Hack.target) : -1 = atteinte, 0 (absente) = aucune. */
+      const cible = Math.floor(num(src.target, 0));
+      if (cible) out.tracks[track.id].target = cible < 0 ? -1 : cible;
+    }
     /* Advanced Training : énergie propre et Target de chaque compétence (voir advanceAdvancedTrainingV1). */
     if (def.id === "advancedTraining") {
       out.tracks[track.id].energy = Math.max(0, num(src.energy, 0));
@@ -923,6 +928,8 @@ function normalizeTracks(def, rawData) {
   if ((IDLE_NGU_TRACKS[def.id] || []).some(t => t.id === source.activeTrack)) {
     out.activeTrack = source.activeTrack;
   }
+  /* Avance automatique de la Resource 3 (Hacks.autoAdvance) : activée par défaut dans le jeu, seule la case décochée est gardée. */
+  if (def.id === "hacks" && source.autoAdvance === false) out.autoAdvance = false;
   /* Chaîne de l'Exilé : phase (0 à 60 s) de la minuterie continue de HacksController::checkExilePiece (idle-antlers-v1.js, exileHackV1) ; absente au démarrage et après une absence. */
   if (def.id === "hacks" && num(source.exilePhaseS, 0) > 0) out.exilePhaseS = Math.min(59.999999, num(source.exilePhaseS, 0));
   if (def.id === "beards") {

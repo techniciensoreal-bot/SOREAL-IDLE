@@ -527,7 +527,7 @@ function construireSnapshotNguV1(state, context, now) {
       kind: def.kind,
       resources: def.resources.slice(),
       unlock: ferme ? { unlocked: false } : unlockInfo(def, state, context),
-      ...(def.id === "hacks" ? { finalHack: idleTheEndFinalHackSnapshotV1(state) } : {}),
+      ...(def.id === "hacks" ? { finalHack: idleTheEndFinalHackSnapshotV1(state), avanceAuto: state.systems.hacks.data.autoAdvance !== false } : {}),
       /* Barbes : « Actives : x / y » (BeardController / AllBeardsController, nombre de barbes actives et d'emplacements possédés). */
       ...(def.id === "beards" && !ferme ? { barbesActives: { actives: beardActiveIdsV1(state).length, emplacements: beardSlotsV1(state) } } : {}),
       tracks: ferme ? [] : (IDLE_NGU_TRACKS[def.id] || []).filter(track => def.id !== "wishes" || (idleWishAccessibleV1(state, track.id) && systemesPerkOuvertsV1(idleWishByIdV1(Number(track.id)) || track, systemeOuvertPerkV1(state))) || num(state.systems.wishes?.data?.tracks?.[track.id]?.level, 0) > 0)   /* audit 2026-11-14 (règle n°2) : un souhait lié à un système fermé (cartes, barbes…) n'est listé qu'une fois ce système découvert */.map(track => ({

@@ -385,14 +385,21 @@ export function hackReductionsInfoV1(state) {
   perkReduction.hackHack = (perkReduction.hackHack || 0) + wishLevelV1(state, 78);
   return { reduction, perkReduction };
 }
+function hackNiveauxParJalonV1(trackDef, reductions) {
+  return Math.max(1, num(trackDef.levelsPerMilestone, 1) - Math.max(0, num(reductions.reduction[trackDef.id], 0)) - Math.max(0, num(reductions.perkReduction[trackDef.id], 0)));
+}
+/* Resource 3 d'un hack x Puissance x vitesse des Hacks (page Hacks, « Important Math »). */
+function hackDebitV1(state, track) {
+  const hackSpeedMultiplier = Math.max(1e-12, num(idleNguBonusesLectureV1(state).hackSpeedMultiplier, 1));
+  return Math.max(0, num(track?.r3, 0)) * Math.max(1, idleNguEffectiveResourceStatV1(state, "r3", "power")) * hackSpeedMultiplier;
+}
 export function hackInfoV1(state, trackDef, track, reductions) {
   const level = Math.max(0, int(track?.level, 0));
   const normal = state.difficulty === "normal";
-  const par = Math.max(1, num(trackDef.levelsPerMilestone, 1) - Math.max(0, num(reductions.reduction[trackDef.id], 0)) - Math.max(0, num(reductions.perkReduction[trackDef.id], 0)));
+  const par = hackNiveauxParJalonV1(trackDef, reductions);
   const effet = (n) => normal ? 1 : (1 + (num(trackDef.effectPerLevelPct, 0) * n) / 100) * Math.pow(num(trackDef.milestoneBonusPct, 100) / 100, Math.floor(n / par));
   const hardCap = HACK_HARD_CAP_V1[trackDef.id] || Infinity;
-  const hackSpeedMultiplier = Math.max(1e-12, num(idleNguBonusesLectureV1(state).hackSpeedMultiplier, 1));
-  const throughput = Math.max(0, num(track?.r3, 0)) * Math.max(1, idleNguEffectiveResourceStatV1(state, "r3", "power")) * hackSpeedMultiplier;
+  const throughput = hackDebitV1(state, track);
   let secondsPerLevel = null;
   if (throughput > 0 && level < hardCap) {
     const sec = dureeNiveauEnTicksV1(Math.max(1, num(trackDef.speedDivider, 1e8)) * Math.pow(1.0078, level) * (level + 1) / 50 / throughput);
@@ -405,6 +412,7 @@ export function hackInfoV1(state, trackDef, track, reductions) {
     jalons: Math.floor(level / par),
     niveauxAvantJalon: par - (level % par),
     bonusJalon: round(num(trackDef.milestoneBonusPct, 100)),
+    ...(hackCibleAtteinteV1(track) ? { cibleAtteinte: true } : {}),
     secondsPerLevel
   };
 }
@@ -708,16 +716,131 @@ export function hackSetTrackR3V1(state, trackId, value, context = {}) {
   if (!t) throw new Error("PISTE_INCONNUE");
   hackAbsorberAllocationV1(s);
   const autres = hackR3TotalV1(s) - Math.max(0, num(t.r3, 0));
+  if (hackCibleAtteinteV1(t)) value = Math.min(num(value, 0), Math.max(0, num(t.r3, 0)));
   setAllocation(state, "hacks", "r3", autres + Math.max(0, num(value, 0)), context);
   t.r3 = Math.max(0, num(s.allocation.r3, 0) - autres);
   s.allocation.r3 = hackR3TotalV1(s);
 }
 
-/* Actions de Resource 3 des hacks : « allocateHack » (valeur absolue pour UN hack) et « allocate » hacks/r3 de la barre d'outils (valeur = nouveau total) ; rend vrai si l'action est de ce genre. */
+/* Actions des hacks : « allocateHack » (valeur absolue pour UN hack), « allocate » hacks/r3 de la barre d'outils (valeur = nouveau total), cible, prochain jalon et avance automatique ; rend vrai si l'action est de ce genre. */
 export function hackActionV1(state, action, payload, context = {}) {
   if (action === "allocateHack") { hackSetTrackR3V1(state, String(payload.track || ""), num(payload.value, 0), context); return true; }
   if (action === "allocate" && String(payload.system || "") === "hacks" && String(payload.resource || "") === "r3") { hackAllocateTotalV1(state, num(payload.value, 0), context); return true; }
+  if (action === "setHackTarget" || action === "setHackNextMilestone" || action === "setHackAdvance") {
+    const s = state.systems.hacks;
+    if (!s?.unlocked) throw new Error("SYSTEME_VERROUILLE");
+    if (action === "setHackAdvance") {
+      if (payload.enabled === false) s.data.autoAdvance = false;
+      else delete s.data.autoAdvance;
+      return true;
+    }
+    const id = String(payload.track || "");
+    const def = (IDLE_NGU_TRACKS.hacks || []).find(x => x.id === id);
+    const t = def ? s.data.tracks[id] : null;
+    if (!t) throw new Error("PISTE_INCONNUE");
+    if (action === "setHackNextMilestone") t.target = hackProchaineCibleV1(state, def, t);
+    else {
+      /* HackUIController::parseInput 3161 : saisie illisible = 0, au moins -1, au plus le niveau maximum du hack. */
+      const v = Math.trunc(num(payload.value, 0));
+      t.target = clamp(v, -1, HACK_HARD_CAP_V1[id] || v);
+    }
+    return true;
+  }
   return false;
+}
+
+/* HacksController::hitTarget 3195. */
+export function hackCibleAtteinteV1(t) {
+  const cible = Math.trunc(num(t?.target, 0));
+  if (cible === -1) return true;
+  return cible !== 0 && Math.max(0, int(t.level, 0)) >= cible;
+}
+
+/* HacksController::nextMilestoneTarget 3205 : jalon suivant le niveau, ou le jalon suivant la cible déjà posée ; 0 au-delà du niveau maximum. */
+export function hackProchaineCibleV1(state, def, t) {
+  const level = Math.max(0, int(t.level, 0));
+  const cap = HACK_HARD_CAP_V1[def.id] || Infinity;
+  if (level >= cap) return 0;
+  const par = hackNiveauxParJalonV1(def, hackReductionsInfoV1(state));
+  const cible = Math.trunc(num(t.target, 0));
+  if (cible < level) return level + par - (level % par);
+  const suivante = (Math.floor(cible / par) + 1) * par;
+  return suivante > cap ? 0 : suivante;
+}
+
+/*
+ * HacksController::autoAdvance 3196 : la case décochée rend la Resource 3 du hack ; cochée, elle passe au hack suivant (en boucle) jusqu'au premier dont la cible
+ * n'est pas atteinte ; tous atteints : elle redevient libre.
+ */
+function hackAvancerRessourceV1(state, s, defs, index) {
+  let th = s.data.tracks[defs[index].id];
+  const rendre = () => {
+    const montant = Math.max(0, num(th.r3, 0));
+    th.r3 = 0;
+    if (state.resources.r3) state.resources.r3.current = num(state.resources.r3.current, 0) + montant;
+    s.allocation.r3 = hackR3TotalV1(s);
+  };
+  if (s.data.autoAdvance === false) { rendre(); return; }
+  for (let tour = 1; tour <= defs.length; tour++) {
+    const montant = Math.max(0, num(th.r3, 0));
+    th.r3 = 0;
+    th = s.data.tracks[defs[(index + tour) % defs.length].id];
+    th.r3 = Math.max(0, num(th.r3, 0)) + montant;
+    if (!hackCibleAtteinteV1(th)) return;
+  }
+  rendre();
+}
+
+/* Secondes avant la montée de niveau qui fera constater la cible atteinte (au plus `limite` ; null : pas dans ce délai ou aucune cible). */
+function hackSecondesAvantCibleV1(state, def, t, limite) {
+  const cible = Math.trunc(num(t.target, 0));
+  if (!cible) return null;
+  let level = Math.max(0, int(t.level, 0));
+  const throughput = hackDebitV1(state, t);
+  if (throughput <= 0) return null;
+  const montees = cible === -1 || level >= cible ? 1 : cible - level;
+  let progress = clamp(num(t.progress, 0), 0, 0.999999999);
+  let total = 0;
+  for (let i = 0; i < montees && i < 100000; i++) {
+    total += (1 - progress) * dureeNiveauEnTicksV1(Math.max(1, num(def.speedDivider, 1e8)) * Math.pow(1.0078, level) * (level + 1) / 50 / throughput);
+    if (!(total <= limite)) return null;
+    progress = 0;
+    level += 1;
+  }
+  return total;
+}
+
+/* Hacks EN LIGNE : tous ceux qui ont de la Resource 3 avancent ; quand l'un atteint sa cible, sa ressource suit l'avance automatique. Hors ligne, le jeu ignore les cibles (hacksOfflineProgress 2250). */
+function hackAvancerAvecCiblesV1(state, s, defs, seconds) {
+  const avancerTous = (duree) => {
+    for (const def of defs) {
+      const th = s.data.tracks[def.id];
+      if (th && Math.max(0, num(th.r3, 0)) > 0) advanceHackTrack(state, s, def, th, duree);
+    }
+  };
+  /* Au niveau maximum avec une cible atteinte : la ressource part aussitôt. */
+  defs.forEach((def, i) => {
+    const th = s.data.tracks[def.id];
+    if (th && th.r3 > 0 && th.level >= (HACK_HARD_CAP_V1[def.id] || Infinity) && hackCibleAtteinteV1(th)) hackAvancerRessourceV1(state, s, defs, i);
+  });
+  let reste = seconds;
+  for (let garde = 0; garde < 64 && reste > 1e-9; garde++) {
+    let pas = reste;
+    for (const def of defs) {
+      const th = s.data.tracks[def.id];
+      if (!th || !(th.r3 > 0) || th.level >= (HACK_HARD_CAP_V1[def.id] || Infinity)) continue;
+      const t = hackSecondesAvantCibleV1(state, def, th, pas);
+      if (t !== null) pas = Math.min(pas, t + 1e-6);
+    }
+    const avant = defs.map(def => (s.data.tracks[def.id]?.r3 > 0 ? s.data.tracks[def.id].level : null));
+    avancerTous(pas);
+    reste -= pas;
+    defs.forEach((def, i) => {
+      const th = s.data.tracks[def.id];
+      if (th && avant[i] !== null && th.r3 > 0 && th.level > avant[i] && hackCibleAtteinteV1(th)) hackAvancerRessourceV1(state, s, defs, i);
+    });
+  }
+  if (reste > 1e-9) avancerTous(reste);
 }
 
 /* Barre d'outils commune (valeur = nouveau TOTAL placé) : l'écart va sur le hack actif ; une baisse est reprise au hack actif d'abord, puis aux autres (dans l'ordre des hacks). */
@@ -726,6 +849,9 @@ export function hackAllocateTotalV1(state, value, context = {}) {
   if (!s?.unlocked) throw new Error("SYSTEME_VERROUILLE");
   hackAbsorberAllocationV1(s);
   const avant = hackR3TotalV1(s);
+  /* addR3 3189 : un hack dont la cible est atteinte ne reçoit rien de plus (on peut toujours retirer). */
+  const vise = s.data.tracks[s.data.activeTrack || ""] || Object.values(s.data.tracks)[0];
+  if (hackCibleAtteinteV1(vise)) value = Math.min(num(value, 0), avant);
   setAllocation(state, "hacks", "r3", Math.max(0, num(value, 0)), context);
   let ecart = Math.max(0, num(s.allocation.r3, 0)) - avant;
   const tracks = s.data.tracks;
@@ -804,7 +930,8 @@ export function advanceTrackSystem(state, def, seconds, horsLigne = null, contex
     advanceTheEndFinalHackV1(state, horsLigne ? seconds / 2 : seconds);
     /* Tous les hacks qui ont de la Resource 3 avancent (HacksController::updateAllHacks 3194 ; hors ligne, Character::addOfflineProgress 2250), chacun avec la sienne. */
     hackAbsorberAllocationV1(s);
-    for (const def2 of tracks) {
+    if (!horsLigne) hackAvancerAvecCiblesV1(state, s, tracks, seconds);
+    else for (const def2 of tracks) {
       const th = s.data.tracks[def2.id];
       if (th && Math.max(0, num(th.r3, 0)) > 0) advanceHackTrack(state, s, def2, th, seconds);
     }
