@@ -867,8 +867,8 @@ function rollTitanLootV1(s,id,tierKey,bonus,dropMult,out,alea=Math.random){
       [["titanEffigy",4,6e-9,.25]]);
     /*
      * Pièces de THE END (page THE END : 483 « Random drop from AMALGAMATE (V1+) », 489 (V2+), 493 (V3+), 484 (V4) ; page du titan : « AMALGAMATE also has a
-     * chance to drop one of four different pieces of THE END, one for each mode »). Le taux n'est publié nulle part : on reprend celui de l'objet
-     * signature du même palier, que le wiki donne (0,0000014 % tous paliers, 0,000001 % Normal+, 0,0000008 % Hard+, 0,0000006 % Brutal).
+     * chance to drop one of four different pieces of THE END, one for each mode »). Taux lus dans le jeu (LootDrop::zone42Drop, méthode 530, 2026-12-08) :
+     * 1,4e-8 tous paliers, 1e-8 Normal+, 8e-9 Hard+, 6e-9 Brutal, x facteur de butin, plafond 25 % (les mêmes que l'objet signature du palier).
      */
     const piece=(n,p)=>{if(!idleTheEndHasV1(s,n)&&chanceEvil(p,.25))idleTheEndGrantV1(s,n,Date.now())};
     piece(483,1.4e-8);
