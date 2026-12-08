@@ -83,17 +83,17 @@
   "inventaire": {
    "utilise": 0,
    "libre": 18,
-   "empreinte": "d4ec5d46ea6aeae4"
+   "empreinte": "859187484228c37c"
   },
   "boss": {
    "actuel": "Souris Fantômes",
-   "pv": 1.23038605214e+73,
+   "pv": 1.20330446271e+73,
    "vaincus": null
   },
   "combat": {
-   "attaque": 1.24310140503e+60,
-   "defense": 6.58404497389e+59,
-   "pvMax": 2.62880199686e+73
+   "attaque": 1.20849411972e+60,
+   "defense": 6.151997864e+59,
+   "pvMax": 2.55561754032e+73
   },
   "systemes": {
    "achievements": "4eda027f31ff90e2",
@@ -199,17 +199,17 @@
   "inventaire": {
    "utilise": 0,
    "libre": 18,
-   "empreinte": "d4ec5d46ea6aeae4"
+   "empreinte": "859187484228c37c"
   },
   "boss": {
    "actuel": "Souris Fantômes",
-   "pv": 1.23038605214e+73,
+   "pv": 1.20330446271e+73,
    "vaincus": null
   },
   "combat": {
-   "attaque": 1.24310140503e+60,
-   "defense": 6.58404497389e+59,
-   "pvMax": 2.62880199686e+73
+   "attaque": 1.20849411972e+60,
+   "defense": 6.151997864e+59,
+   "pvMax": 2.55561754032e+73
   },
   "systemes": {
    "achievements": "4eda027f31ff90e2",
@@ -315,17 +315,17 @@
   "inventaire": {
    "utilise": 0,
    "libre": 18,
-   "empreinte": "c312d63f276a2727"
+   "empreinte": "6256cec7c0c1c841"
   },
   "boss": {
    "actuel": "Souris Fantômes",
-   "pv": 1.23038605214e+73,
+   "pv": 1.20330446271e+73,
    "vaincus": null
   },
   "combat": {
-   "attaque": 1.24370786726e+60,
-   "defense": 6.58725708078e+59,
-   "pvMax": 2.63765864234e+73
+   "attaque": 1.20908369836e+60,
+   "defense": 6.15499919142e+59,
+   "pvMax": 2.56422762148e+73
   },
   "systemes": {
    "achievements": "4eda027f31ff90e2",
@@ -431,17 +431,17 @@
   "inventaire": {
    "utilise": 0,
    "libre": 18,
-   "empreinte": "b5a6b771077ccd58"
+   "empreinte": "903489f3195100fa"
   },
   "boss": {
    "actuel": "Souris Fantômes",
-   "pv": 1.24436356644e+73,
+   "pv": 1.21636476811e+73,
    "vaincus": null
   },
   "combat": {
-   "attaque": 1.24385198884e+60,
-   "defense": 6.58802041591e+59,
-   "pvMax": 2.64006936984e+73
+   "attaque": 1.20922380767e+60,
+   "defense": 6.15571243626e+59,
+   "pvMax": 2.5665712356e+73
   },
   "systemes": {
    "achievements": "4eda027f31ff90e2",
@@ -547,17 +547,17 @@
   "inventaire": {
    "utilise": 0,
    "libre": 18,
-   "empreinte": "abf36ec213e82dc1"
+   "empreinte": "7ea3322290d69bc7"
   },
   "boss": {
    "actuel": "Souris Fantômes",
-   "pv": 1.31447629509e+73,
+   "pv": 1.28187667737e+73,
    "vaincus": null
   },
   "combat": {
-   "attaque": 1.24487928602e+60,
-   "defense": 6.59346146101e+59,
-   "pvMax": 2.65278972663e+73
+   "attaque": 1.21022250544e+60,
+   "defense": 6.16079643826e+59,
+   "pvMax": 2.57893746439e+73
   },
   "systemes": {
    "achievements": "4eda027f31ff90e2",
@@ -663,17 +663,17 @@
   "inventaire": {
    "utilise": 0,
    "libre": 18,
-   "empreinte": "b84cf334313b1440"
+   "empreinte": "faf544b029998fe5"
   },
   "boss": {
    "actuel": "Souris Fantômes",
-   "pv": 1.74302185667e+73,
+   "pv": 1.68221584132e+73,
    "vaincus": null
   },
   "combat": {
-   "attaque": 1.25058034494e+60,
-   "defense": 6.62431349834e+59,
-   "pvMax": 2.72867260613e+73
+   "attaque": 1.21562694916e+60,
+   "defense": 6.18830846806e+59,
+   "pvMax": 2.65240691561e+73
   },
   "systemes": {
    "achievements": "4eda027f31ff90e2",
@@ -779,17 +779,17 @@
   "inventaire": {
    "utilise": 0,
    "libre": 18,
-   "empreinte": "fe434cfe82c16e99"
+   "empreinte": "41db4d5cb4df29d4"
   },
   "boss": {
    "actuel": "Souris Fantômes",
-   "pv": 3.53849841604e+73,
+   "pv": 3.43959830451e+73,
    "vaincus": null
   },
   "combat": {
-   "attaque": 1.30749092093e+60,
-   "defense": 6.92576833746e+59,
-   "pvMax": 3.53849841604e+73
+   "attaque": 1.27094688933e+60,
+   "defense": 6.46992188116e+59,
+   "pvMax": 3.43959830451e+73
   },
   "systemes": {
    "achievements": "4eda027f31ff90e2",

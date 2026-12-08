@@ -27,14 +27,14 @@ function etatAvecEquipement(power, toughness) {
   assert.equal(b.attackMultiplier, 1);
 }
 
-// 2. Avec un objet porté (Power 8,94 / Toughness 6,94) : +8,94 % d'Attack, +6,94 % de Defense, et le produit des facteurs listés = le produit appliqué
+// 2. Avec un objet porté (Power 8,94 / Toughness 6,94) : arrondi inférieur par objet (jeu 3604/3605, 2026-12-08), donc +8 % d'Attack, +6 % de Defense, et le produit des facteurs listés = le produit appliqué
 {
   const b = idleNguBonuses(etatAvecEquipement(8.94, 6.94));
   const eqA = b.facteursStats.attaque.find((f) => f.id === "equipement");
   const eqD = b.facteursStats.defense.find((f) => f.id === "equipement");
-  assert.ok(Math.abs(eqA.valeur - 1.0894) < 1e-9, "Attack : " + eqA.valeur);
-  assert.ok(Math.abs(eqD.valeur - 1.0694) < 1e-9, "Defense : " + eqD.valeur);
-  assert.equal(b.facteursStats.equipement.power, 8.94);
+  assert.ok(Math.abs(eqA.valeur - 1.08) < 1e-9, "Attack : " + eqA.valeur);
+  assert.ok(Math.abs(eqD.valeur - 1.06) < 1e-9, "Defense : " + eqD.valeur);
+  assert.equal(b.facteursStats.equipement.power, 8);
   const produitA = b.facteursStats.attaque.reduce((a, f) => a * f.valeur, 1);
   const produitD = b.facteursStats.defense.reduce((a, f) => a * f.valeur, 1);
   assert.ok(Math.abs(produitA - b.attackMultiplier) / b.attackMultiplier < 1e-12, "produit Attack listé = appliqué");
@@ -72,7 +72,7 @@ assert.match(runtime, /detailStats:\s*combatPrincipalEtat\s*\.detailStats/);
           produit: 1.0894
         },
         defense: { facteurs: [], autres: 1, produit: 1 },
-        equipement: { power: 8.94, toughness: 6.94, cubePower: 0, cubeToughness: 0 }
+        equipement: { power: 8.94, toughness: 6.94 }
       }
     }
   };

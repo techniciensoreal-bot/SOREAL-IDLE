@@ -871,12 +871,11 @@ function idleNguBonusesSansMacguffinCoeurV1(state) {
    * Rich Jerks ci-dessus : appliqué SEULEMENT sur le multiplicateur
    * final exporté (jamais dans attackMultiplier partagé), sinon Power
    * boosterait Defense à tort via la base commune de defenseMultiplier.
-   * adventureGear.power/toughness sont déjà à 0 sous le No Equipment
-   * Challenge (equipmentDisabled plus haut), donc neutre dans ce cas
-   * sans garde supplémentaire.
+   * Relu dans le jeu (2026-12-08 : totalAttack 2133, attackBonus 3602, defenseBonus 3603) : SEULS les objets portés comptent ici, ni l'Infinity Cube ni les stats permanentes de set
+   * (ceux-là restent dans la Power et la Toughness du mode Aventure). objetsPower/objetsToughness sont à 0 sous le No Equipment Challenge.
    */
-  const equipmentAttackMultiplier = 1 + Math.max(0, num(adventureGear.power, 0)) * 0.01;
-  const equipmentDefenseMultiplier = 1 + Math.max(0, num(adventureGear.toughness, 0)) * 0.01;
+  const equipmentAttackMultiplier = 1 + Math.max(0, num(adventureGear.objetsPower, 0)) * 0.01;
+  const equipmentDefenseMultiplier = 1 + Math.max(0, num(adventureGear.objetsToughness, 0)) * 0.01;
 
   /*
    * Panneau « Détail de l'Attack / Defense » (Norman, 2026-09-26) : les facteurs multipliés ci-dessus, tels qu'appliqués, pour les afficher un par un
@@ -908,12 +907,10 @@ function idleNguBonusesSansMacguffinCoeurV1(state) {
       { id: "richJerks", label: "Defense Boost for Rich Jerks", valeur: richJerksDefenseMultiplier },
       { id: "equipement", label: "Équipement porté", valeur: equipmentDefenseMultiplier }
     ],
-    /* Points portés (boosts appliqués et Infinity Cube compris) : 1 point de Power = +1 % d'Attack, 1 point de Toughness = +1 % de Defense. */
+    /* Points des objets portés (boosts appliqués) : 1 point de Power = +1 % d'Attack, 1 point de Toughness = +1 % de Defense. */
     equipement: {
-      power: num(adventureGear.power, 0),
-      toughness: num(adventureGear.toughness, 0),
-      cubePower: num(adventureGear.cubePowerContribution, 0),
-      cubeToughness: num(adventureGear.cubeToughnessContribution, 0),
+      power: num(adventureGear.objetsPower, 0),
+      toughness: num(adventureGear.objetsToughness, 0),
       desactive: equipmentDisabled
     }
   };

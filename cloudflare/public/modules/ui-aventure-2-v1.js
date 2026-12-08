@@ -2018,6 +2018,9 @@
         const hp=idleNombre_(stats.hp);
         const regen=idleNombre_(stats.regen);
         const specials=stats.specials||{};
+        /* « Player Stat Boosts » : les objets portés SEULS, comme l'Attaque et la Défense principales (jeu : 3602 / 3603, ni Cube ni set). */
+        const boostAttaque=idleNombre_(stats.objetsPower);
+        const boostDefense=idleNombre_(stats.objetsToughness);
 
         const lignes=
           (power>0?'<div class="soreal-idle-v138-details-stat"><span class="sb-power-v1">Puissance</span><b>+'+formatGrandNombreIdleV70_(power)+'</b></div>':'')+
@@ -2036,11 +2039,11 @@
             '<div class="soreal-idle-v138-details-stats">'+specialLignes+'</div>'
           :'';
 
-        const boostsHtml=(power>0||toughness>0)
+        const boostsHtml=(boostAttaque>0||boostDefense>0)
           ?'<div class="soreal-idle-window-title-v31" style="margin-top:10px;font-size:.95em">Player Stat Boosts</div>'+
             '<div class="soreal-idle-v138-details-stats">'+
-              (power>0?'<div class="soreal-idle-v138-details-stat"><span>Attack</span><b>'+formatGrandNombreIdleV70_(power)+'%</b></div>':'')+
-              (toughness>0?'<div class="soreal-idle-v138-details-stat"><span>Defense</span><b>'+formatGrandNombreIdleV70_(toughness)+'%</b></div>':'')+
+              (boostAttaque>0?'<div class="soreal-idle-v138-details-stat"><span>Attack</span><b>'+formatGrandNombreIdleV70_(boostAttaque)+'%</b></div>':'')+
+              (boostDefense>0?'<div class="soreal-idle-v138-details-stat"><span>Defense</span><b>'+formatGrandNombreIdleV70_(boostDefense)+'%</b></div>':'')+
             '</div>'
           :'';
 

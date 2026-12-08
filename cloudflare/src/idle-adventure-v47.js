@@ -168,7 +168,7 @@ export function idleAdventureEquipmentStatsLectureV47(raw){
 export function idleEquipementSansObjetsV1(adv){
   const set=adv&&adv.setRewards||{},palier=idleAdventureCubeTierV1(adv&&adv.cube||{});
   return{
-    power:N(set.adventurePower),toughness:N(set.adventureToughness),hp:N(set.adventureHp),regen:N(set.adventureRegen),special:0,specialsByType:{},cubePowerContribution:0,cubeToughnessContribution:0,
+    power:N(set.adventurePower),toughness:N(set.adventureToughness),objetsPower:0,objetsToughness:0,hp:N(set.adventureHp),regen:N(set.adventureRegen),special:0,specialsByType:{},cubePowerContribution:0,cubeToughnessContribution:0,
     specials:{dropChancePct:N(palier.dropChancePct),goldDropsPct:N(palier.goldDropsPct),idleAttack:Boolean(set.idleAttack),idleAttackMultiplier:(set.idleAttack?1.5:1.2)*(1+Math.max(0,N(adv&&adv.idleAttackBonus)))}
   };
 }
@@ -247,10 +247,17 @@ function idleAdventureEquipmentStatsCalculV47(raw){
    */
   const be=Number.isFinite(s.bossEffectif)?s.bossEffectif:null;
   const echelle=o=>idleBossRequisFacteurV1(o&&(o.wikiItemId||wikiItemIdAdventureV1(o.definitionId)),be);
-  const pw=o=>idleBossRequisEchelleV1(N(o&&o.power),echelle(o));
-  const tg=o=>idleBossRequisEchelleV1(N(o&&o.toughness),echelle(o));
-  const basePower=equipped.reduce((a,x)=>a+pw(x),0)+ratio2*pw(arme2)+N(s.setRewards.adventurePower);
-  const baseToughness=equipped.reduce((a,x)=>a+tg(x),0)+ratio2*tg(arme2)+N(s.setRewards.adventureToughness);
+  /* Power et Toughness : arrondi inférieur PAR OBJET, même au facteur 1 (Mathf.Floor sans condition dans 3604 et 3605, relu 2026-12-08). */
+  const pw=o=>Math.floor(N(o&&o.power)*echelle(o)+1e-9);
+  const tg=o=>Math.floor(N(o&&o.toughness)*echelle(o)+1e-9);
+  /*
+   * Objets PORTÉS seuls (arme, armures, accessoires, seconde arme x facteur), sans Cube ni stats de set : c'est tout ce que le jeu compte dans l'Attaque et la Défense PRINCIPALES
+   * (InventoryController::attackBonus 3602 / defenseBonus 3603, lus par totalAttack 2133). Le mode Aventure garde, lui, Cube et sets (power / toughness ci-dessous).
+   */
+  const objetsPower=equipped.reduce((a,x)=>a+pw(x),0)+ratio2*pw(arme2);
+  const objetsToughness=equipped.reduce((a,x)=>a+tg(x),0)+ratio2*tg(arme2);
+  const basePower=objetsPower+N(s.setRewards.adventurePower);
+  const baseToughness=objetsToughness+N(s.setRewards.adventureToughness);
   /*
    * hp/regen par objet (2026-09-15, Norman : "les items qu'on loot...
    * doivent procurer de la regen de vie") — dérivés directement de
@@ -276,6 +283,8 @@ function idleAdventureEquipmentStatsCalculV47(raw){
   return{
     power:basePower+cubePowerContribution,
     toughness:baseToughness+cubeToughnessContribution,
+    objetsPower,
+    objetsToughness,
     cubePowerContribution,
     cubeToughnessContribution,
     /* Cube BRUT (avant le plafond mou) : le seuil du plafond est recalculé avec la base complète du jeu dans idleAdventureCombatStatsV1 (audit IL 2026-11-21). */

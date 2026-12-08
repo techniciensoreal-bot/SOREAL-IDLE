@@ -62,17 +62,17 @@
   "inventaire": {
    "utilise": 0,
    "libre": 18,
-   "empreinte": "9cb4caa8169340b2"
+   "empreinte": "448a2fbe50ba31f2"
   },
   "boss": {
    "actuel": "Ninja Samouraï Surexcité",
-   "pv": 5.43426439283e+46,
+   "pv": 5.23421108548e+46,
    "vaincus": null
   },
   "combat": {
-   "attaque": 1.16324961731e+36,
-   "defense": 6.34620350763e+35,
-   "pvMax": 1.22500327773e+47
+   "attaque": 1.10756267075e+36,
+   "defense": 5.64882690545e+35,
+   "pvMax": 1.16636006733e+47
   },
   "systemes": {
    "achievements": "4eda027f31ff90e2",
@@ -156,17 +156,17 @@
   "inventaire": {
    "utilise": 0,
    "libre": 18,
-   "empreinte": "9cb4caa8169340b2"
+   "empreinte": "448a2fbe50ba31f2"
   },
   "boss": {
    "actuel": "Ninja Samouraï Surexcité",
-   "pv": 5.43426439283e+46,
+   "pv": 5.23421108548e+46,
    "vaincus": null
   },
   "combat": {
-   "attaque": 1.16324961731e+36,
-   "defense": 6.34620350763e+35,
-   "pvMax": 1.22500327773e+47
+   "attaque": 1.10756267075e+36,
+   "defense": 5.64882690545e+35,
+   "pvMax": 1.16636006733e+47
   },
   "systemes": {
    "achievements": "4eda027f31ff90e2",
@@ -250,17 +250,17 @@
   "inventaire": {
    "utilise": 0,
    "libre": 18,
-   "empreinte": "afc540df7f7a439e"
+   "empreinte": "083b836672d4a6b2"
   },
   "boss": {
    "actuel": "Ninja Samouraï Surexcité",
-   "pv": 5.43426439283e+46,
+   "pv": 5.23421108548e+46,
    "vaincus": null
   },
   "combat": {
-   "attaque": 1.16324961731e+36,
-   "defense": 6.34620350763e+35,
-   "pvMax": 1.25258275668e+47
+   "attaque": 1.10756267075e+36,
+   "defense": 5.64882690545e+35,
+   "pvMax": 1.19261926476e+47
   },
   "systemes": {
    "achievements": "4eda027f31ff90e2",
@@ -344,17 +344,17 @@
   "inventaire": {
    "utilise": 0,
    "libre": 18,
-   "empreinte": "22fefb411c54314f"
+   "empreinte": "b8237b5f139fe774"
   },
   "boss": {
    "actuel": "Ninja Samouraï Surexcité",
-   "pv": 5.50281037881e+46,
+   "pv": 5.29522463624e+46,
    "vaincus": null
   },
   "combat": {
-   "attaque": 1.16324961731e+36,
-   "defense": 6.34620350763e+35,
-   "pvMax": 1.26027153642e+47
+   "attaque": 1.10756267075e+36,
+   "defense": 5.64882690545e+35,
+   "pvMax": 1.19993996816e+47
   },
   "systemes": {
    "achievements": "4eda027f31ff90e2",
@@ -438,17 +438,17 @@
   "inventaire": {
    "utilise": 0,
    "libre": 18,
-   "empreinte": "ac52c33860632893"
+   "empreinte": "7519f917343e1cb6"
   },
   "boss": {
    "actuel": "Ninja Samouraï Surexcité",
-   "pv": 5.85185028887e+46,
+   "pv": 5.60590897415e+46,
    "vaincus": null
   },
   "combat": {
-   "attaque": 1.16324961731e+36,
-   "defense": 6.34620350763e+35,
-   "pvMax": 1.29889458165e+47
+   "attaque": 1.10756267075e+36,
+   "defense": 5.64882690545e+35,
+   "pvMax": 1.23671405558e+47
   },
   "systemes": {
    "achievements": "4eda027f31ff90e2",
@@ -532,17 +532,17 @@
   "inventaire": {
    "utilise": 0,
    "libre": 18,
-   "empreinte": "ca04aa97efa95e6c"
+   "empreinte": "ed98beb6097b200e"
   },
   "boss": {
    "actuel": "Ninja Samouraï Surexcité",
-   "pv": 8.17276853463e+46,
+   "pv": 7.67178433038e+46,
    "vaincus": null
   },
   "combat": {
-   "attaque": 1.16324961731e+36,
-   "defense": 6.34620350763e+35,
-   "pvMax": 1.53922724549e+47
+   "attaque": 1.10756267075e+36,
+   "defense": 5.64882690545e+35,
+   "pvMax": 1.46554154288e+47
   },
   "systemes": {
    "achievements": "4eda027f31ff90e2",
@@ -647,17 +647,17 @@
   "inventaire": {
    "utilise": 0,
    "libre": 18,
-   "empreinte": "5af82ad7161af9f5"
+   "empreinte": "cf5388fbcbd672f8"
   },
   "boss": {
    "actuel": "Ninja Samouraï Surexcité",
-   "pv": 1.1296144398e+48,
+   "pv": 1.00945359395e+48,
    "vaincus": null
   },
   "combat": {
-   "attaque": 1.16324961731e+36,
-   "defense": 6.34620350763e+35,
-   "pvMax": 1.24215934835e+48
+   "attaque": 1.10756267075e+36,
+   "defense": 5.64882690545e+35,
+   "pvMax": 1.18269484459e+48
   },
   "systemes": {
    "achievements": "4eda027f31ff90e2",

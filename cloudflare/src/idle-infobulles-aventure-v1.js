@@ -154,8 +154,8 @@ export function idleEchelleBossObjetV1(objet, bossEffectif) {
   const requis = IDLE_BOSS_REQUIS_V1[wikiId] || 0;
   if (!(requis > 0) || bossEffectif >= requis) return null;
   const f = idleBossRequisFacteurV1(wikiId, bossEffectif);
-  const power = idleBossRequisEchelleV1(N(objet.power), f);
-  const toughness = idleBossRequisEchelleV1(N(objet.toughness), f);
+  const power = Math.floor(N(objet.power) * f + 1e-9);
+  const toughness = Math.floor(N(objet.toughness) * f + 1e-9);
   const specials = [];
   for (const sv of idleAdventureSpecialsListV1(objet)) {
     const ratio = N(sv.ratio);
