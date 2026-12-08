@@ -812,14 +812,26 @@ function ecrireActifV1(w, actif) {
   delete c.coffreEquipes;
   if (actif) c.loadoutActif = actif; else delete c.loadoutActif;
 }
+/* Le même objet ne peut pas être porté deux fois (moteur : OBJET_DEJA_EQUIPE) : avant de poser l'exemplaire voulu par un set, l'autre exemplaire porté retourne au sac (sauf s'il est lui-même voulu). */
+function libererMemeObjetV1(w, id, gardes) {
+  const cible = w.inventory.find((o) => String(o.id) === String(id));
+  if (!cible || !cible.definitionId) return;
+  const garde = new Set(gardes.map(String));
+  const portes = equippedSetV1(w);
+  for (const o of w.inventory) {
+    const autre = String(o.id);
+    if (autre !== String(id) && o.definitionId === cible.definitionId && portes.has(autre) && !garde.has(autre)) idleAdventureUnequipItemV1(w, o.id);
+  }
+}
 function loadoutDesactiverV1(w) {
   const actif = cfgV1(w).loadoutActif;
   if (!actif) return false;
   const av = actif.avant;
+  const voulusAvant = [...CORE_SLOTS.map((slot) => av[slot]), ...av.accessories].filter(Boolean);
   for (const slot of CORE_SLOTS) {
     const id = av[slot];
     if (id) {
-      if (dansSacV1(w, id) && w.equipment[slot] !== id) { try { idleAdventureEquipItemV1(w, id, slot); } catch (_) { /* objet devenu inéquipable : case inchangée */ } }
+      if (dansSacV1(w, id) && w.equipment[slot] !== id) { libererMemeObjetV1(w, id, voulusAvant); try { idleAdventureEquipItemV1(w, id, slot); } catch (_) { /* objet devenu inéquipable : case inchangée */ } }
     } else if (w.equipment[slot]) {
       idleAdventureUnequipItemV1(w, w.equipment[slot]);
     }
@@ -830,6 +842,7 @@ function loadoutDesactiverV1(w) {
   }
   for (const id of voulus) {
     if (w.equipment.accessories.includes(id) || CORE_SLOTS.some((slot) => w.equipment[slot] === id)) continue;
+    libererMemeObjetV1(w, id, voulusAvant);
     try { idleAdventureEquipItemV1(w, id, "accessory"); } catch (_) { /* plus de case libre : ignoré */ }
   }
   /* Les pièces tirées du coffre y retournent ; les autres restent dans le sac (elles n'en sont jamais sorties). Une pièce qui ne peut pas rentrer reste dans le sac. */
@@ -869,12 +882,14 @@ function loadoutApplyV1(s, index, env) {
     for (const slot of CORE_SLOTS) {   /* case vide du set : rien à changer */
       const id = lo[slot];
       if (id && dansSacV1(w, id) && w.equipment[slot] !== id) {
+        libererMemeObjetV1(w, id, voulues);
         try { idleAdventureEquipItemV1(w, id, slot); } catch (_) { /* objet devenu inéquipable : case inchangée */ }
       }
     }
     const accVoulus = (lo.accessories || []).map(String).filter((id) => dansSacV1(w, id));
     for (const id of accVoulus) {
       if (w.equipment.accessories.includes(id) || CORE_SLOTS.some((slot) => w.equipment[slot] === id)) continue;
+      libererMemeObjetV1(w, id, voulues);
       for (let t = 0; t < 12; t++) {
         try { idleAdventureEquipItemV1(w, id, "accessory"); break; } catch (e) {
           if (!/EMPLACEMENT_ACCESSOIRE_PLEIN/.test(String(e && e.message))) break;

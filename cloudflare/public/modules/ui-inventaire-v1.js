@@ -1145,6 +1145,9 @@
           const item=trouver(id);
           const slot=String(payload.slot||'');
           if(!item||item.kind==='boost')return false;
+          /* Comme le moteur (jeu : alreadyEquipped) : un même objet n'est jamais porté deux fois. */
+          const portes=REG.ADVENTURE_CORE_SLOTS_V138.map(function(s){return String(a.equipment[s]||'');}).concat(a.equipment.accessories.map(String));
+          if(item.definitionId&&items.some(function(x){return x&&String(x.id)!==id&&x.definitionId===item.definitionId&&portes.indexOf(String(x.id))!==-1;}))return false;
           if(slot==='accessory'){
             if(a.equipment.accessories.map(String).indexOf(id)===-1){
               if(a.equipment.accessories.length>=Math.max(0,idleEntier_(a.accessorySlotsCapacity||2))){

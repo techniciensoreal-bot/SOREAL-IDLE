@@ -220,7 +220,43 @@ export function retirerAnneauxEnTropV1(s){
   return retires;
 }
 
-export function equip(s,id,slot){const o=s.inventory.find(x=>x.id===id);if(!o||o.kind==="boost"||o.kind==="quest"||o.consumable||(o.kind==="cube"&&s.cube.unlocked))throw Error("EQUIPEMENT_INVALIDE");if(slot==="accessory"){if(IDLE_SECOND_WEAPON_SLOTS_V1.includes(o.slot))throw Error("SLOT_INVALIDE");if(!s.equipment.accessories.includes(id)){
+/*
+ * Un même objet n'est jamais porté deux fois (jeu, build 1260 : InventoryController::alreadyEquipped 3657, appelé par swapWeapon 3638, swapWeapon2 3639 et swapAcc 3642 : tête, torse, jambes, bottes, arme, seconde arme, accessoires).
+ * « Même objet » = même définition ; l'exemplaire qu'on déplace d'une case à l'autre ne se compte pas lui-même.
+ */
+function memeObjetDejaPorteV1(s,o){
+  if(!o.definitionId)return false;
+  const portes=equippedIdsAdventureV1(s);
+  return s.inventory.some(x=>x.id!==o.id&&x.definitionId===o.definitionId&&portes.has(x.id));
+}
+
+/*
+ * Anciennes parties (avant le 2026-12-08) : le même objet pouvait être porté deux fois. L'exemplaire en trop retourne dans le sac (un sac plein déborde, rien n'est détruit) : on garde l'arme principale plutôt que la seconde,
+ * et parmi les accessoires le meilleur (niveau, puis Power + Toughness + Special).
+ */
+export function retirerDoublonsEquipesV1(s){
+  const e=s?.equipment;
+  if(!e)return 0;
+  const parId=new Map((s.inventory||[]).map(x=>[x.id,x]));
+  const vus=new Set();
+  let retires=0;
+  for(const slot of ["head","chest","legs","boots","weapon","weapon2"]){
+    const def=parId.get(e[slot])?.definitionId;
+    if(!def)continue;
+    if(vus.has(def)){e[slot]="";retires++}else vus.add(def);
+  }
+  const acc=Array.isArray(e.accessories)?e.accessories:[];
+  const valeur=o=>N(o.power)+N(o.toughness)+N(o.special);
+  const garde=new Set();
+  for(const o of acc.map(id=>parId.get(id)).filter(o=>o&&o.definitionId).sort((a,b)=>I(b.level)-I(a.level)||valeur(b)-valeur(a))){
+    if(!vus.has(o.definitionId)){vus.add(o.definitionId);garde.add(o.id)}
+  }
+  const reste=acc.filter(id=>!parId.get(id)?.definitionId||garde.has(id));
+  if(reste.length!==acc.length){retires+=acc.length-reste.length;e.accessories=reste}
+  return retires;
+}
+
+export function equip(s,id,slot){const o=s.inventory.find(x=>x.id===id);if(!o||o.kind==="boost"||o.kind==="quest"||o.consumable||(o.kind==="cube"&&s.cube.unlocked))throw Error("EQUIPEMENT_INVALIDE");if(memeObjetDejaPorteV1(s,o))throw Error("OBJET_DEJA_EQUIPE");if(slot==="accessory"){if(IDLE_SECOND_WEAPON_SLOTS_V1.includes(o.slot))throw Error("SLOT_INVALIDE");if(!s.equipment.accessories.includes(id)){
   /* Tout accessoire prend un emplacement, les anneaux d'UUG compris : dans le jeu (build 1260) ce sont des accessoires ordinaires (ItemNameDesc.type = 5) et InventoryController::accessorySpaces n'a aucune exception (2026-12-05). */
   if(s.equipment.accessories.length>=accessorySlotsCapacityAdventureV1(s))throw Error("EMPLACEMENT_ACCESSOIRE_PLEIN");
   s.equipment.accessories.push(id)

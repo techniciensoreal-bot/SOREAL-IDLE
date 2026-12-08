@@ -9,7 +9,7 @@ import { idleTheEndNormalizeV1 } from "./idle-the-end-v1.js";
 import { idleSpecialPointsRatioV1 } from "./idle-adventure-special-points-v1.js";
 import { SETS, SETS_OBJETS_V1, SET_ITEM_NAMES_V1, SPECIALS, defById, idleAdventureItemStatsMaxV1, wikiItemIdAdventureV1, wikiItemIdBoostV1 } from "./idle-adventure-sets.js";
 import { BOOSTS, C, I, MAX, N, UNLOCK_PAR_OBJET_V1, X, __perfCompteursV1, idleAdventurePlafondNiveauV1, unlockMap } from "./idle-adventure-base.js";
-import { IDLE_SECOND_WEAPON_SLOTS_V1, add, applyBoost, cube, cubeDirect, equip, inventoryCapacityAdventureV1, inventoryUsedAdventureV1, merge, syncInventorySlotsAdventureV2, unequip } from "./idle-adventure-inventaire.js";
+import { IDLE_SECOND_WEAPON_SLOTS_V1, add, applyBoost, cube, cubeDirect, equip, inventoryCapacityAdventureV1, inventoryUsedAdventureV1, merge, retirerDoublonsEquipesV1, syncInventorySlotsAdventureV2, unequip } from "./idle-adventure-inventaire.js";
 import { IDLE_ADVENTURE_V47, __advCtx } from "./idle-adventure-v47.js";
 import { IDLE_ADVENTURE_ZONES } from "./idle-adventure-zones.js";
 
@@ -405,6 +405,7 @@ s.equipment.weapon2=typeof s.equipment.weapon2==="string"?s.equipment.weapon2:""
 {const acc=Array.isArray(s.equipment.accessories)?s.equipment.accessories:[];const armes=acc.filter(id=>IDLE_SECOND_WEAPON_SLOTS_V1.includes(s.inventory.find(x=>x.id===id)?.slot));
 if(armes.length){s.equipment.accessories=acc.filter(id=>!armes.includes(id));if(!s.equipment.weapon2&&s.dualWieldRatio>0)s.equipment.weapon2=armes[0]}
 if(s.equipment.weapon2&&(!s.inventory.some(x=>x.id===s.equipment.weapon2)||s.equipment.weapon2===s.equipment.weapon))s.equipment.weapon2=""}
+retirerDoublonsEquipesV1(s);
 /*
  * Auto-réparation des sauvegardes déjà en cours :
  * - une pièce actuellement verte/pleinement boostée doit immédiatement
