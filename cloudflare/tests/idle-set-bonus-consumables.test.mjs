@@ -19,7 +19,8 @@ const completer = (s, setId) => {
 };
 /* Les potions des sets sont rangées dans la valise : on les utilise pour vérifier leur effet (2026-10-23). */
 const toutUtiliser = (s) => {
-  for (const [id, n] of Object.entries({ ...s.selloutEffects.stock })) for (let i = 0; i < n; i++) s = applyIdleNguAction(s, { action: "usePotion", itemId: id }, {}, 1).state;
+  /* Une potion β déjà active est refusée (comme dans le jeu) : la copie suivante reste dans la valise. */
+  for (const [id, n] of Object.entries({ ...s.selloutEffects.stock })) for (let i = 0; i < (id.endsWith("Beta") ? Math.min(n, 1) : n); i++) s = applyIdleNguAction(s, { action: "usePotion", itemId: id }, {}, 1).state;
   return s;
 };
 const neuf = () => {

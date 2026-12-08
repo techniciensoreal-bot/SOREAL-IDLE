@@ -41,7 +41,7 @@ import { applyRebirthResetV56_ } from "../src/idle-ngu-actions.js";
   const combat = fs.readFileSync(new URL("../src/idle-runtime-combat.js", import.meta.url), "utf8");
   assert.ok(combat.includes("nukeArretBossInedit_(stats, bossVaincus, bossDepartNukeV1)) break") && combat.includes("bossVaincus >= 124) return false"), "NUKE : s'arrête sur un boss d'index < 124 jamais vaincu en Normal");
   const ngu = fs.readFileSync(new URL("../src/idle-ngu-etat.js", import.meta.url), "utf8");
-  assert.ok(ngu.includes("difficultyPeaks?.extreme, 0) >= 301) idleTheEndGrantV1(adv, 487"), "objet 487 : après le 301e boss en Sadistic");
+  assert.ok(ngu.includes("difficultyPeaks?.extreme, 0) >= 300) idleTheEndGrantV1(adv, 487"), "objet 487 : 300 boss vaincus en Sadistic (InventoryController::runEndItemChecker)");
 }
 
 console.log("idle-audit-boss-code-jeu-v1: OK");
