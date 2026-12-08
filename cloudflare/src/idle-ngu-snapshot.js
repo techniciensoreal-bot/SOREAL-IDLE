@@ -1999,6 +1999,14 @@ export function collectSystem(state, id, context, now) {
  * been done for "quirks" — buyTree had no remaining callers and was
  * removed (audit 2026-09-14).
  */
+/*
+ * Atout d'un système verrouillé : achat refusé (ItopodPerkUIController::doClick, méthodes 476 / 478 : MacGuffins, souhaits, hacks, cartes). Même porte que la liste envoyée au client (perkDefinitions),
+ * qui couvre tous les systèmes (règle n°2) ; un atout déjà possédé reste achetable.
+ */
+function exigerSystemeDuPerkV1(state, perk, niveau) {
+  if (niveau <= 0 && !systemesPerkOuvertsV1(perk, systemeOuvertPerkV1(state))) throw new Error("SYSTEME_VERROUILLE");
+}
+
 export function buyPerkV1(state, perkId) {
   const s = state.systems.perks;
   if (!s?.unlocked) throw new Error("SYSTEME_VERROUILLE");
@@ -2010,6 +2018,7 @@ export function buyPerkV1(state, perkId) {
   const cost = idlePerkNextCostV1(perk, currentLevel);
   if (!Number.isFinite(cost)) throw new Error("PERK_AU_MAXIMUM");
   if (state.currencies.pp < cost) throw new Error("MONNAIE_INSUFFISANTE");
+  exigerSystemeDuPerkV1(state, perk, currentLevel);
   state.currencies.pp -= cost;
   if (!s.data || typeof s.data !== "object") s.data = { levels: {} };
   if (!s.data.levels || typeof s.data.levels !== "object") s.data.levels = {};
@@ -2035,6 +2044,7 @@ export function buyPerkMaxV1(state, perkId) {
   const cost = idlePerkNextCostV1(perk, currentLevel);
   if (!Number.isFinite(cost)) throw new Error("PERK_AU_MAXIMUM");
   if (state.currencies.pp < cost) throw new Error("MONNAIE_INSUFFISANTE");
+  exigerSystemeDuPerkV1(state, perk, currentLevel);
   const n = Math.max(1, Math.min(perk.cap - currentLevel, Math.floor(state.currencies.pp / cost)));
   state.currencies.pp -= cost * n;
   if (!s.data || typeof s.data !== "object") s.data = { levels: {} };
