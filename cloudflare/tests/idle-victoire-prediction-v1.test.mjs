@@ -13,7 +13,7 @@ const ui = lireUiComplet();
 // 1. Qui tombe en premier : les coups du joueur ne comptent que jusqu'à sa mort s'il meurt avant le boss.
 assert.ok(ui.includes("function degatsNetsBossParSecondeIdleV1_(effetsMagie,maintenantTick){"));
 assert.ok(ui.includes("const tempsAvantMortJoueur=recusParSec>0?idleNombre_(idleEtat.pvJoueur)/recusParSec:Infinity;"));
-assert.ok(ui.includes("const dtJoueurFrappe=tempsAvantMortJoueur<tempsAvantMortBoss?Math.min(dt,tempsAvantMortJoueur):dt;"));
+assert.ok(ui.includes("const dtJoueurFrappe=tempsAvantMortJoueur<tempsAvantMortBoss||egaliteMortelle?Math.min(dt,Math.max(0,tempsAvantMortJoueur-(egaliteMortelle?0.02:0))):dt;"), "à égalité le boss survit (jeu 1542)");
 assert.ok(ui.includes("dps*dtJoueurFrappe"), "les dégâts au boss utilisent le temps réellement vécu par le joueur");
 
 // 2. Un boss tué dans ce tick ne riposte pas (jamais victoire + défaite dans le même tick).

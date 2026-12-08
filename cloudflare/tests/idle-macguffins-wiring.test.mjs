@@ -296,8 +296,9 @@ function fragment(s, type, level, equipped) {
   };
   const sans = etatDebloque(prep);
   const avec = etatDebloque(x => { prep(x); x.systems.macguffins.data.permanent = { augment: 100 }; });
-  const t0 = idleNguSnapshot(sans, ctx, T0).augmentations[0].secondsPerLevel;
-  const t1 = idleNguSnapshot(avec, ctx, T0).augmentations[0].secondsPerLevel;
+  /* secondsK (durée brute pour 1 d'énergie) : ici la barre est sous le seuil de progression du jeu (1096 à 1099), sa durée affichée est vide. */
+  const t0 = idleNguSnapshot(sans, ctx, T0).augmentations[0].secondsK;
+  const t1 = idleNguSnapshot(avec, ctx, T0).augmentations[0].secondsK;
   proche(t0 / t1, 2, 1e-9, "Augment Speed");
 }
 
