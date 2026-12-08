@@ -14,6 +14,47 @@
       function capRessourceMetaIdleV1_(){return window.__SOREAL_IDLE_META_PARTAGE_V130__.capRessourceMetaIdleV1_.apply(null,arguments);}
 
       /*
+       * Filtres et tris du jeu (WishesController 4856-4863 : abordables, non terminés, difficulté actuelle ; tri par coût de base ou coût total, du moins cher au plus cher).
+       * Réglages du joueur, liés au compte (règle n°6).
+       */
+      const CLE_FILTRES_V1='soreal_idle_wishes_filtres_v1';
+      function lireFiltresV1(){
+        let o=null;
+        try{o=JSON.parse(localStorage.getItem(CLE_FILTRES_V1)||'null');}catch(_e){o=null;}
+        o=o||{};
+        return {abordables:Boolean(o.abordables),nonMax:Boolean(o.nonMax),difficulte:Boolean(o.difficulte),tri:o.tri==='base'||o.tri==='total'?o.tri:''};
+      }
+      function niveauSouhaitV1(p){return Number(p.state&&p.state.level)||0;}
+      function coutTotalV1(p){
+        const n=niveauSouhaitV1(p),max=Number(p.levels)||0;
+        return n>=max?0:0.5*(Number(p.speedDivider)||0)*(max-n)*(max+n+1);
+      }
+      function filtrerSouhaitsV1(pistes,f){
+        const liste=pistes.filter(function(p){
+          return !(f.difficulte&&p.horsDifficulte)&&!(f.abordables&&!p.abordable)&&!(f.nonMax&&niveauSouhaitV1(p)>=Number(p.levels));
+        });
+        if(f.tri)liste.sort(function(a,b){return f.tri==='base'?(Number(a.speedDivider)||0)-(Number(b.speedDivider)||0):coutTotalV1(a)-coutTotalV1(b);});
+        return liste;
+      }
+      function barreFiltresV1(f){
+        const coche=function(cle,libelle){
+          return '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox"'+(f[cle]?' checked':'')+' onchange="window.__filtrerSouhaitsIdleV1__(\''+cle+'\',this.checked)"> '+libelle+'</label>';
+        };
+        const choix=function(v,libelle){return '<option value="'+v+'"'+(f.tri===v?' selected':'')+'>'+libelle+'</option>';};
+        return '<div class="soreal-idle-note-v4" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:8px 0">'+
+          coche('abordables','Abordables')+coche('nonMax','Non terminés')+coche('difficulte','Difficulté actuelle')+
+          '<select onchange="window.__filtrerSouhaitsIdleV1__(\'tri\',this.value)">'+choix('','Ordre normal')+choix('base','Tri par coût de base')+choix('total','Tri par coût total')+'</select>'+
+        '</div>';
+      }
+      window.__filtrerSouhaitsIdleV1__=function(cle,valeur){
+        const f=lireFiltresV1();
+        f[cle]=cle==='tri'?String(valeur||''):Boolean(valeur);
+        try{localStorage.setItem(CLE_FILTRES_V1,JSON.stringify(f));}catch(_e){}
+        const H=window.__SOREAL_IDLE_META_HOST_V130__;
+        if(H&&typeof H.rafraichirMenuRacineIdleV28_==='function')H.rafraichirMenuRacineIdleV28_();
+      };
+
+      /*
        * Wishes (2026-09-23) : jusqu'à 4 slots, chacun avec son souhait et sa propre allocation
        * Energy/Magic/R3. Toutes les valeurs (slots débloqués, durées, plafonds) viennent du
        * snapshot serveur j.systemes.wishSlots ; les boutons 0/25/50/100 % visent la part libre
@@ -31,6 +72,8 @@
         const pistes=Array.isArray(sys.tracks)?sys.tracks:[];
         /* Wiki : chaque souhait exige une difficulté (Evil ou Sadistic) ; à une difficulté plus basse la liste est vide. */
         if(!pistes.length)return titre+'<div class="soreal-idle-section-v8" style="text-align:center;padding:26px">Aucun souhait n’est disponible à cette difficulté pour l’instant.</div>';
+        const filtres=lireFiltresV1();
+        const visibles=filtrerSouhaitsV1(pistes,filtres);
         const systemes=Array.isArray(snap.systems)?snap.systems:[];
         const slots=Array.isArray(ws.slots)?ws.slots:[];
         const ressources=['energy','magic','r3'];
@@ -60,7 +103,9 @@
         function carte(sl){
           const numero=sl.index+1;
           if(!sl.unlocked)return '';/* ANTI-SPOIL : un slot encore verrouillé n'apparaît pas (ni cadenas, ni sources). */
-          const options=['<option value=""'+(sl.wish?'':' selected')+'>— Aucun souhait —</option>'].concat(pistes.filter(function(p){
+          /* Le souhait du slot reste proposé même si un filtre le cache. */
+          const enPlace=sl.wish&&!visibles.some(function(p){return p.id===sl.wish;})?pistes.filter(function(p){return p.id===sl.wish;}):[];
+          const options=['<option value=""'+(sl.wish?'':' selected')+'>— Aucun souhait —</option>'].concat(enPlace.concat(visibles).filter(function(p){
             const st=p.state||{};
             const fini=H.idleNombre_(st.level)>=H.idleNombre_(p.levels);
             const ailleurs=occupes[p.id]!==undefined&&occupes[p.id]!==sl.index;
@@ -103,7 +148,7 @@
             allocations+
           '</div>';
         }
-        const liste=pistes.map(function(p){
+        const liste=visibles.map(function(p){
           const st=p.state||{};
           return '<div style="font-size:14px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.08)"><b>#'+H.idleHtml_(p.id)+' · '+H.idleHtml_(p.name)+'</b> · Niv. '+H.idleEntier_(st.level)+' / '+H.idleEntier_(p.levels)+(p.active?' · ▶️ en cours':'')+'<br><span style="color:#aeb5c8">'+H.idleHtml_(p.effect||'')+'</span></div>';
         }).join('');
@@ -113,7 +158,8 @@
           :'';
         return titre+resume+cadresVoeux+
           '<div style="display:grid;gap:10px">'+slots.map(carte).join('')+'</div>'+
-          '<details class="soreal-idle-section-v8" style="margin-top:12px"><summary><b>Tous les souhaits ('+pistes.length+')</b></summary>'+liste+'</details>';
+          barreFiltresV1(filtres)+
+          '<details class="soreal-idle-section-v8" style="margin-top:12px"><summary><b>Tous les souhaits ('+visibles.length+')</b></summary>'+liste+'</details>';
       }
 
   window.__SOREAL_IDLE_WISHES_PAGE_V1__={

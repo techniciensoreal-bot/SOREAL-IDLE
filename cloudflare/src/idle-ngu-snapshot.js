@@ -31,7 +31,7 @@ import { IDLE_NGU_AUGMENTATIONS, IDLE_NGU_BLOOD_RITUALS, IDLE_NGU_DIGGERS, IDLE_
 import { applyRebirthResetV56_, daycareFactorsV1, expShopSnapshotV1, idleNguDifficultyUnlockRequirementsV1, inventoryAutoEnvV1, resourceInfoV1 } from "./idle-ngu-actions.js";
 import { idleCookingAjouterNomsV1 } from "./idle-cooking-noms-v1.js";
 import { beardInfoV1, hackInfoV1, hackReductionsInfoV1 } from "./idle-ngu-pistes.js";
-import { IDLE_AT_ORDRE_V1, beardActiveIdsV1, beardSlotsV1, beardTrackUnlocked, bloodMagicViewV1, finiOuNullV1, timeMachineViewV1, wandoosViewV1, wishSlotCountV1, wishSlotsSnapshotV1 } from "./idle-ngu-pistes.js";
+import { IDLE_AT_ORDRE_V1, beardActiveIdsV1, beardSlotsV1, beardTrackUnlocked, bloodMagicViewV1, finiOuNullV1, timeMachineViewV1, wandoosViewV1, wishSlotCountV1, wishSlotsSnapshotV1, wishFiltresInfoV1 } from "./idle-ngu-pistes.js";
 import { IDLE_MONEY_PIT_HISTORIQUE_MAX_V1, castBloodSpell, createTrollStateV1, diggerLaboVisibleV1, diggerViewV1, ritualUnlocked, bloodParSecondeV1, pitGrainesGrenadeV1, yggMaxTier, yggTierUpgradeCost, apercuYggFruitV1 } from "./idle-ngu-systemes.js";
 import { idleInfobullesTitansV1, idleInfobullesZonesV1, idleObjetsAvecEchelleBossV1 } from "./idle-infobulles-aventure-v1.js";
 import { IDLE_WANDOOS_OS_V1, RICH_JERKS_COST_EXP_V1, RICH_JERKS_PCT_PER_LEVEL_V1, idleTheEndFinalHackSnapshotV1 } from "./idle-ngu-etat.js";
@@ -519,7 +519,7 @@ function construireSnapshotNguV1(state, context, now) {
       used: clone(state.records.newbieOffersUsed || [])
     },
     /* Anti-spoil (règle n°2, balayage en ligne 2026-10-06) : un système encore verrouillé n'expose ni son nom, ni son icône, ni ce qui le débloque (objet, boss, Rebirths), ni ses pistes. */
-    systems: IDLE_NGU_SYSTEMS.filter(def => state.systems[def.id]?.unlocked).map(def => { const ferme = !state.systems[def.id]?.unlocked; const redHack = def.id === "hacks" && !ferme ? hackReductionsInfoV1(state) : null; return {   /* Norman (2026-11-02) : le menu Défis RESTE affiché même avant les 3 minutes de run (le lancement, lui, reste refusé : DEFI_TROP_TOT) */
+    systems: IDLE_NGU_SYSTEMS.filter(def => state.systems[def.id]?.unlocked).map(def => { const ferme = !state.systems[def.id]?.unlocked; const redHack = def.id === "hacks" && !ferme ? hackReductionsInfoV1(state) : null; const filtreSouhait = def.id === "wishes" && !ferme ? wishFiltresInfoV1(state) : null; return {   /* Norman (2026-11-02) : le menu Défis RESTE affiché même avant les 3 minutes de run (le lancement, lui, reste refusé : DEFI_TROP_TOT) */
 
       id: def.id,
       name: ferme ? "" : def.name,
@@ -533,6 +533,7 @@ function construireSnapshotNguV1(state, context, now) {
       tracks: ferme ? [] : (IDLE_NGU_TRACKS[def.id] || []).filter(track => def.id !== "wishes" || (idleWishAccessibleV1(state, track.id) && systemesPerkOuvertsV1(idleWishByIdV1(Number(track.id)) || track, systemeOuvertPerkV1(state))) || num(state.systems.wishes?.data?.tracks?.[track.id]?.level, 0) > 0)   /* audit 2026-11-14 (règle n°2) : un souhait lié à un système fermé (cartes, barbes…) n'est listé qu'une fois ce système découvert */.map(track => ({
         ...track,
         unlocked: def.id !== "beards" || beardTrackUnlocked(state, track),
+        ...(filtreSouhait ? filtreSouhait(track) : {}),
         /* Hacks : info-bulle du jeu (effet actuel / suivant, jalons, durée), calculée ICI (hackInfoV1). */
         ...(redHack ? { info: hackInfoV1(state, track, state.systems.hacks.data.tracks?.[track.id], redHack) } : {}),
         /* Barbes : info-bulle du jeu (actif, bonus temporaire / permanent, durée, gain au Rebirth) ; seulement pour une barbe déjà débloquée (règle n°2). */

@@ -157,6 +157,25 @@ export function setWishSlotAllocationV1(state, slot, resource, value, context = 
   return { slot: idx, resource, allocation: target };
 }
 
+/*
+ * Filtres de la liste des souhaits (WishesController::filterDifficulty 4859 et filterAffordable 4860). « Abordable » = avec TOUT le plafond d'Énergie, de Magie et de
+ * Ressource 3 sur ce seul souhait, la progression atteint 1e-8 par tick (progressPerTickMax 4910). Rend, pour un souhait listé, les seuls champs vrais.
+ */
+export function wishFiltresInfoV1(state) {
+  const s = state.systems.wishes;
+  const params = wishSpeedParamsV1(state, s);
+  const caps = {};
+  for (const k of ["energy", "magic", "r3"]) caps[k] = Math.max(0, idleNguEffectiveResourceStatV1(state, k, "cap"));
+  return (def) => {
+    const level = Math.max(0, int(s.data.tracks?.[def.id]?.level, 0));
+    const accessible = idleWishAccessibleV1(state, def.id);
+    return {
+      ...(accessible && Number.isFinite(wishSecondsForLevelV1(state, def, level, caps, params)) ? { abordable: true } : {}),
+      ...(accessible ? {} : { horsDifficulte: true })
+    };
+  };
+}
+
 /* Vue client des slots : souhait, progression, allocation et durée du niveau en cours. */
 export function wishSlotsSnapshotV1(state) {
   const s = state.systems.wishes;
