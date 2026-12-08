@@ -767,6 +767,8 @@ export function statsJoueurSorealIdle_(valeur) {
     combatBossDepartFrais:s.combatBossDepartFrais===true,
     /* Partie pas encore commencée (Norman, 2026-10-26) : posé à la création d'un joueur (première ouverture ou remise à zéro), retiré par demarrerPartieSorealIdle quand le joueur appuie sur le bouton blanc de l'intro. */
     partieAttente:s.partieAttente===true,
+    /* Reprises d'énergie déjà appliquées à l'Entraînement de base (repriseEnergieTrollBasicV1). Sans cette ligne le compteur était oublié à chaque lecture et l'Entraînement de base se revidait à chaque synchro. */
+    ...(Math.floor(nombreSorealIdle_(s.trollReprisesVues,0))>0?{trollReprisesVues:Math.floor(nombreSorealIdle_(s.trollReprisesVues,0))}:{}),
     forge:Math.max(0,Math.floor(nombreSorealIdle_(s.forge,0))),
     materiauxDepenses:Math.max(0,Math.floor(nombreSorealIdle_(s.materiauxDepenses,0))),
     extensionsSac:Math.max(0,Math.floor(nombreSorealIdle_(s.extensionsSac,0))),
