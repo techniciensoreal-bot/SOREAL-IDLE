@@ -2041,11 +2041,12 @@
           Math.max(0,idleNombre_(stats.regenBase)||1),
           Math.max(0,idleNombre_(stats.regen))
         );
+        const idle=REG.idleAdventureIdleModeV3?1.2:1;   /* manageFight (IL 142) : x1,2 en Idle Mode, au repos aussi */
         /* Le x5 (x10 avec le set GRB) est celui du REPOS en Safe Zone : pendant un combat de Titan, qui se livre dans la Safe Zone, la régénération reste la normale (Norman, 2026-10-10 : « on a x5 à la regen en combattant un titan »). */
         if(zoneCourante==='safe'&&!(a&&a.fight&&a.fight.active)){
-          return total*(a&&a.setRewards&&a.setRewards.safeZoneRegen10x?10:5);
+          return total*(a&&a.setRewards&&a.setRewards.safeZoneRegen10x?10:5)*idle;
         }
-        return total;
+        return total*idle;
       }
 
       function facteurAleatoireDegatsAdventureIdleV2_(){

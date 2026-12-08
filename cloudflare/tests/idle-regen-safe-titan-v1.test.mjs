@@ -6,7 +6,7 @@ const ui = lireUiComplet();
 const debut = ui.indexOf("function regenReposAdventureIdleV3_(a,zoneCourante){");
 const corps = ui.slice(debut, ui.indexOf("function facteurAleatoireDegatsAdventureIdleV2_", debut));
 assert.ok(corps.includes("zoneCourante==='safe'&&!(a&&a.fight&&a.fight.active)"), "x5 réservé au repos");
-const fn = new Function("idleNombre_", corps.replace(/^[\s\S]*?function regenReposAdventureIdleV3_/, "function regenReposAdventureIdleV3_") + "\nreturn regenReposAdventureIdleV3_;")((v) => Number(v) || 0);
+const fn = new Function("idleNombre_", "idleAdventureIdleModeV3", corps.replace(/^[\s\S]*?function regenReposAdventureIdleV3_/, "function regenReposAdventureIdleV3_") + "\nreturn regenReposAdventureIdleV3_;")((v) => Number(v) || 0, false);
 const base = { stats: { regen: 10, regenBase: 1 }, setRewards: {} };
 assert.equal(fn({ ...base }, "safe"), 50, "repos en Safe Zone : x5");
 assert.equal(fn({ ...base, fight: { active: false } }, "safe"), 50);

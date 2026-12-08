@@ -18,7 +18,7 @@ assert.match(
 );
 assert.match(
   regenBlock,
-  /return total;\s*\}/,
+  /return total\*idle;\s*\}/,
   "Hors Safe Zone, la regen entre deux combats doit rester la regen normale."
 );
 assert.doesNotMatch(

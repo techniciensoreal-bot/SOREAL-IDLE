@@ -1441,10 +1441,13 @@
           if(REG.idleEtat.adventureRestPv==null){
             REG.idleEtat.adventureRestPv=restPvInitialIdleV1_(pvMaxRepos);
           }
+          /* Hyper Regen (x5 pendant 5 s) agit aussi hors combat (AdventureController::manageFight, IL 142). */
+          const finHyper=REG.idleAdventureManualStateV3.hyperRegenUntil;
+          const secondesHyper=Math.max(0,Math.min(maintenantTick,finHyper)-Math.max(maintenantTick-ecouleReposAdventureSecV166*1000,finHyper-5000))/1000;
           REG.idleEtat.adventureRestPv=Math.min(
             pvMaxRepos,
             Math.max(0,idleNombre_(REG.idleEtat.adventureRestPv))+
-              regen*ecouleReposAdventureSecV166
+              regen*(ecouleReposAdventureSecV166+secondesHyper*4)
           );
           memoriserRestPvIdleV1_(REG.idleEtat.adventureRestPv);
 

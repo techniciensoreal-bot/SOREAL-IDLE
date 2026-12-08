@@ -76,10 +76,15 @@ assert.equal(intervalleEnnemi({ mobAttackRate: 3 }), 3000);
 assert.equal(intervalleEnnemi({ mobAttackRate: 1.1 }), 1100);
 
 /* --- Regen de repos : Safe Zone x5, x10 avec le set GRB --- */
-const regenRepos = fonction("regenReposAdventureIdleV3_", { idleNombre_ });
+const regenRepos = fonction("regenReposAdventureIdleV3_", { idleNombre_, idleAdventureIdleModeV3: false });
 assert.equal(regenRepos({ stats: { regen: 2 } }, "safe"), 10);
 assert.equal(regenRepos({ stats: { regen: 2 }, setRewards: { safeZoneRegen10x: true } }, "safe"), 20);
 assert.equal(regenRepos({ stats: { regen: 2 } }, "forest"), 2);
+/* manageFight (IL 142) : le x1,2 de l'Idle Mode vaut aussi au repos, et Hyper Regen multiplie le repos par 5. */
+const regenReposIdle = fonction("regenReposAdventureIdleV3_", { idleNombre_, idleAdventureIdleModeV3: true });
+assert.equal(regenReposIdle({ stats: { regen: 2 } }, "safe"), 12);
+assert.equal(regenReposIdle({ stats: { regen: 2 } }, "forest"), 2.4);
+assert.ok(ui.includes("regen*(ecouleReposAdventureSecV166+secondesHyper*4)"), "Hyper Regen au repos");
 
 /* --- Respawn : 4 s de base, aucun plancher (lu dans le jeu, AdventureController::respawnTime, 2026-11-16) --- */
 assert.ok(ui.includes("const IDLE_ADVENTURE_RESPAWN_MS_V1=4000;"), "Respawn : 4 s de base");
