@@ -175,7 +175,7 @@ const ZONE_BOSS_EXP_CHANCE_V1={
   clock:{chance:.10,cap:.16,amount:2},
   "2d":{chance:.05,cap:.15,amount:3},
   ancient:{chance:.03,cap:.10,amount:5},
-  avsp:{chance:.01,cap:.01,amount:10}, /* lu dans le code du jeu, build 1260, 2026-11-16 (LootDrop::zoneNDrop) */
+  avsp:{chance:.01,cap:.10,amount:10}, /* lu dans le code du jeu, build 1260, 2026-12-08 (LootDrop::zone12Drop) : Min(0,1 ; 0,01 x facteur de butin) */
   mega:{chance:.005,cap:.10,amount:15},
   beardverse:{chance:.002,cap:.10,amount:20},
   badly:{chance:.0005,cap:.10,amount:25},
