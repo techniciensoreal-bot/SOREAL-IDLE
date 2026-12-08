@@ -649,6 +649,8 @@ export function baseState(now) {
       /* Secret de Rebirth "3 fois de suite < 30 min avec boss 37" (page Rebirths) : série en cours, bonus versé (0/1). */
       speedrunStreak: 0,
       speedrunBonusClaimed: 0,
+      /* Instant de la dernière récompense de sauvegarde manuelle (200 AP toutes les 23 h, action sauvegardeManuelle) : 0 = jamais. */
+      sauvegardeRecompenseAt: 0,
       /* Secret « coin en bas à droite de l'Entraînement avancé » (0/1) : posé par l'action cornerClick. */
       cornerClicked: 0,
       /* Cinématiques revues depuis Chroniques (Norman, 2026-10-25) : nombre de visionnages et code de la dernière (1 = l'intro) ; « En direct » annonce quand quelqu'un en regarde une. */

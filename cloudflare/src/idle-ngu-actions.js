@@ -35,6 +35,22 @@ import { bloodCollecteRemiseAZeroV1, advanceIdleNguState, activateYggFruit, bloo
 import { beteSpecialRebirthV1 } from "./idle-bete-secret-v1.js";
 import { nerdLettreV1 } from "./idle-nerd-secret-v1.js";
 
+/*
+ * Récompense de sauvegarde manuelle (OpenFileDialog::Save 4643 et startSaveStandalone 4690) : si dailySaveRewardTime atteint 82 800 s (23 h), il repart à zéro et le joueur reçoit addAP(200) (avec les bonus d'AP),
+ * AVANT que le fichier soit construit (il contient donc la récompense). Le compteur avance aussi hors ligne (addOfflineProgress 2231) ; une partie neuve part de 0 : première récompense après 23 h de partie.
+ */
+export const IDLE_SAUVEGARDE_AP_V1 = 200;
+export const IDLE_SAUVEGARDE_DELAI_S_V1 = 82800;
+export function recompenseSauvegardeManuelleV1(state, maintenant) {
+  const dernier = num(state.records.sauvegardeRecompenseAt, 0);
+  const pret = dernier > 0 ? maintenant - dernier >= IDLE_SAUVEGARDE_DELAI_S_V1 * 1000 : num(state.records.playSeconds, 0) >= IDLE_SAUVEGARDE_DELAI_S_V1;
+  if (!pret) return { ap: 0 };
+  const ap = apWithBonusV1(state, IDLE_SAUVEGARDE_AP_V1);
+  state.currencies.ap += ap;
+  state.records.sauvegardeRecompenseAt = maintenant;
+  return { ap };
+}
+
 /* Cinématiques que l'on peut revoir : identifiant -> code (nombre, les records sont des compteurs). */
 export const IDLE_CINEMATIQUES_V1 = Object.freeze({ intro: 1 });
 
@@ -480,6 +496,9 @@ export function applyIdleNguAction(raw, payload = {}, context = {}, now = Date.n
     } else {
       result = idleSelloutShopBuyV1(state, payload.itemId, { expMultiplier: idleNguBonusesLectureV1(state).xpMultiplier });
     }
+  } else if (action === "sauvegardeManuelle") {
+    /* « Exporter ma partie » (Réglages) : demandé par la page juste avant de construire le fichier. */
+    result = recompenseSauvegardeManuelleV1(state, t);
   } else if (action === "usePotion") {
     /* Une potion de la valise (haut du Coffre) : elle s'active maintenant. */
     result = idleSelloutUsePotionV1(state, String(payload.itemId || ""));

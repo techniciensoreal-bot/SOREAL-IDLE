@@ -560,6 +560,13 @@
       if(!vivant){etatPartieFichier("⚠️ Le jeu local n’est pas démarré : impossible d’exporter pour l’instant.",true);return;}
       etatPartieFichier("Préparation du fichier…",false);
       try{await executerAppel({type:"appel",ecart:ecartServeur(),operation:"synchroniserSorealIdle",args:[session],catalogHashes:undefined,langue:"fr"});}catch(_){}
+      /* Comme dans le jeu (méthodes 4643 / 4690) : une sauvegarde manuelle toutes les 23 h rapporte 200 AP (bonus d'AP compris), versés AVANT de construire le fichier. */
+      let apSauvegarde=0;
+      try{
+        const rs=await executerAppel({type:"appel",ecart:ecartServeur(),operation:"agirProgressionSorealIdle",args:[session,{action:"sauvegardeManuelle",clientMutationId:"sauvegarde-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)}],catalogHashes:undefined,langue:"fr"});
+        apSauvegarde=Math.max(0,Number(rs&&rs.resultat&&rs.resultat.ap)||0);
+        if(apSauvegarde>0){sale=true;rev+=1;programmerSauvegarde();}
+      }catch(_){}
       const s=await parler({type:"sortant",vider:false});
       if(!s||!s.cells){etatPartieFichier("⚠️ Export impossible : partie introuvable.",true);return;}
       const d=new Date(Number(s.instant)||Date.now());
@@ -573,7 +580,7 @@
       a.download="soreal-idle-partie-"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes())+".json";
       document.body.appendChild(a);a.click();
       setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
-      etatPartieFichier("✅ Partie enregistrée dans le fichier « "+echapper(a.download)+" ». Garde-le précieusement.",false);
+      etatPartieFichier("✅ Partie enregistrée dans le fichier « "+echapper(a.download)+" ». Garde-le précieusement."+(apSauvegarde>0?"<br><span>Tu as (essayé de) sauvegarder ta partie à la main aujourd’hui ! Voici "+echapper(apSauvegarde)+" AP en guise de pot-de-vin !</span>":""),false);
     }catch(e){etatPartieFichier("⚠️ Export impossible : "+echapper(e&&e.message||e),true);}
     finally{if(bouton)bouton.disabled=false;}
   };
