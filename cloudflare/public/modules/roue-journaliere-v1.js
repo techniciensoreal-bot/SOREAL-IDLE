@@ -214,7 +214,8 @@
     if(!f.pret||!f.r||!Array.isArray(f.r.table))return;
     anim={phase:'attente',fige:{table:copie(f.r.table),tier:f.r.tier},rot:repos.tier===f.r.tier?repos.rot:0,stAvant:copie(memo.st),prixAvant:prixMemo,totalAvant:totalMemo,rapide:sansAnimation===true};
     /* le son de la roue (cliquets) est joué par recevoir() ; ce drapeau évite le jingle de réponse */
-    window.__roueSonneeIdleV1__=!anim.rapide;   /* sans animation : pas de cliquets, le jingle de réponse suffit */
+    window.__roueSonneeIdleV1__=true;
+    if(anim.rapide)window.__roueSonneeIdleV1__=false;   /* sans animation : pas de cliquets, le jingle de réponse suffit */
     clearTimeout(minuterieSecours);
     minuterieSecours=setTimeout(function(){if(anim&&anim.phase==='attente')echec();},9000);
     redessiner();

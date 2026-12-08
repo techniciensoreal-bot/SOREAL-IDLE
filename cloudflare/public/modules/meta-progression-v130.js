@@ -590,7 +590,7 @@
                   }catch(_e){}
                 }
 
-                annoncerLabosIdleV1_(payload,res.resultat); /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-297 */
+                annoncerLabosIdleV1_(payload,res.resultat);annoncerBonusUniqueTrouIdleV1_(res.resultat); /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-297 */
                 /* Copie de Wandoos 98 / XL utilisée (Norman, 2026-10-14) : on dit ce qui s'est passé. */
                 if(payload&&payload.action==='consumeWandoosCopy'){
                   /* Son « ordinateur positif » à chaque mise à jour de Wandoos (Norman, 2026-10-15) */
@@ -601,7 +601,6 @@
                       :'💾 Wandoos : niveau d’OS '+window.__SOREAL_IDLE_META_HOST_V130__.idleEntier_(res.resultat.osLevel)+' ('+(res.resultat.source==='consumedXl'?'copie de Wandoos XL':'copie de Wandoos 98')+')'
                   );
                 }
-                if(payload&&payload.action==='moneyPit')annoncerBonusUniqueTrouIdleV1_(res.resultat);
                 if(payload&&payload.action==='moneyPit'&&res.resultat.rien){
                   window.__SOREAL_IDLE_META_HOST_V130__.toastIdleV5_('Tu te sens bien plus pauvre… mais rien ne s’est passé :c. Peut-être qu’il faut jeter plus d’or ?');
                 }
