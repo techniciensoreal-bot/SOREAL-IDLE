@@ -31,8 +31,11 @@ function jeter(s, or, alea) {
 {
   // palier 5 (1e13) : 10 cas, le 4e = niveau de tout l'équipement porté
   const s = partie();
-  const arme = s.adventure.inventory.find((x) => x && x.kind === "cube");   /* un accessoire porté (le Cube de départ) */
+  /* un accessoire porté ordinaire (le Cube de départ, arrivé à 100, devient le Cube de l'infini et quitte le sac) */
+  const arme = s.adventure.inventory.find((x) => x && x.kind === "cube");
   assert.ok(arme, "le Cube de départ existe");
+  arme.kind = "equipment";
+  arme.definitionId = "sewers:ring";
   s.adventure.equipment.accessories = [arme.id];
   arme.level = 99;
   const r = jeter(s, 1e13, 3.5 / 10);

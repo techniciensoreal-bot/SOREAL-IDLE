@@ -6,8 +6,8 @@
 import { nguActiveTiersV1, IDLE_NGU_TIERS_V1, IDLE_NGU_CATALOG_V1, nguParamsV1, IDLE_NGU_MAX_LEVEL_V1, nguEffectPctV1 } from "./idle-ngu-catalog-v1.js";
 import { span } from "./idle-spans-v1.js";
 import { IDLE_SELLOUT_SHOP_CATALOG_V1, idleSelloutShopEffectActiveV1, idleSelloutShopNextCostV1, idleSelloutShopLotV1, idleSelloutApplyEffectV1 } from "./idle-sellout-shop-v1.js";
-import { idleAdventureSnapshotV47, idleAdventureEquipmentStatsV47, idleEquipementEffectifV1, IDLE_ADVENTURE_SPECIALS, idleAdventureAddItemV1, idleAdventureSpecialItemV1, idleAdventureBoostV1, applyIdleAdventureActionV47 } from "./idle-adventure-v47.js";
-import { accessorySlotsCapacityAdventureV1 } from "./idle-adventure-inventaire.js";
+import { idleAdventureSnapshotV47, idleAdventureEquipmentStatsV47, idleEquipementEffectifV1, IDLE_ADVENTURE_SPECIALS, idleAdventureAddItemV1, idleAdventureSpecialItemV1, idleAdventureBoostV1, applyIdleAdventureActionV47, idleAdventureRecordItemV1 } from "./idle-adventure-v47.js";
+import { accessorySlotsCapacityAdventureV1, secondeArmeDebloqueeAdventureV1 } from "./idle-adventure-inventaire.js";
 import { idleCardsSnapshotV1, idleCardsGrantChallengeMayoV1 } from "./idle-cards-v1.js";
 import { idleYggIsMayoFruitV1, idleYggFruitUnlockedV1, idleYggExtraSnapshotV1 } from "./idle-yggdrasil-extra-v1.js";
 import { macguffinSnapshotV1, macguffinPermanentPctV1 } from "./idle-macguffins-v1.js";
@@ -1031,11 +1031,11 @@ export function moneyPitLotsDisponiblesV1(state, tier) {
 }
 
 /*
- * « Niveaux » du Money Pit (lu dans le jeu : Equipment::levelUp = +1 niveau, plafonné à 100, sur un objet existant ; InventoryController::allLevelUp : arme, bottes, jambières, plastron, casque et tous les
- * accessoires portés ; randomLevelUp : un emplacement au hasard parmi les 5 pièces et les emplacements d'accessoires, vide = rien ; daycareLevelUp : tous les objets de la garderie, build 1260, 2026-11-16).
+ * « Niveaux » du Money Pit (lu dans le jeu : Equipment::levelUp = +1 niveau, plafonné à 100, sur un objet existant ; InventoryController::allLevelUp : arme, bottes, jambières, plastron, casque, tous les
+ * accessoires portés et la seconde arme si débloquée, puis checkIfMaxxedAll (une pièce arrivée à 100 entre dans la collection, randomLevelUp aussi, pas daycareLevelUp) ; randomLevelUp : un emplacement au hasard parmi les 5 pièces et les emplacements d'accessoires, vide = rien ; daycareLevelUp : tous les objets de la garderie, build 1260, 2026-11-16).
  * Dans SOREAL le niveau d'un objet ne change que le plafond de ses stats (cleanItem) : la montée n'ajoute que le niveau. Retourne le nombre de niveaux ajoutés.
  */
-function moneyPitMonterNiveauxV1(state, mode, fois) {
+export function moneyPitMonterNiveauxV1(state, mode, fois) {
   const adv = state.adventure || {};
   const inv = Array.isArray(adv.inventory) ? adv.inventory : [];
   const eq = adv.equipment || {};
@@ -1045,6 +1045,12 @@ function moneyPitMonterNiveauxV1(state, mode, fois) {
     return 1;
   };
   const porte = (id) => (id ? inv.find((x) => x && String(x.id) === String(id)) : null);
+  const monterPortee = (id) => {
+    const o = porte(id);
+    const gagne = monter(o);
+    if (gagne && o.level >= 100) idleAdventureRecordItemV1(adv, o);
+    return gagne;
+  };
   if (mode === "levelUpDaycare") {
     let n = 0;
     for (const e of Array.isArray(state.systems.daycare?.data?.slots) ? state.systems.daycare.data.slots : []) {
@@ -1057,7 +1063,7 @@ function moneyPitMonterNiveauxV1(state, mode, fois) {
   const accessoires = Array.isArray(eq.accessories) ? eq.accessories : [];
   if (mode === "levelUpAll") {
     let n = 0;
-    for (const id of [eq.weapon, eq.boots, eq.legs, eq.chest, eq.head, ...accessoires]) n += monter(porte(id));
+    for (const id of [eq.weapon, eq.boots, eq.legs, eq.chest, eq.head, ...accessoires, secondeArmeDebloqueeAdventureV1(adv) ? eq.weapon2 : ""]) n += monterPortee(id);
     return n;
   }
   const emplacements = 5 + Math.max(0, int(accessorySlotsCapacityAdventureV1(adv), 0));
@@ -1065,7 +1071,7 @@ function moneyPitMonterNiveauxV1(state, mode, fois) {
   for (let i = 0; i < Math.max(1, int(fois, 1)); i += 1) {
     const r = Math.floor(Math.random() * emplacements);
     const id = r < 5 ? [eq.weapon, eq.boots, eq.legs, eq.chest, eq.head][r] : accessoires[r - 5];
-    n += monter(porte(id));
+    n += monterPortee(id);
   }
   return n;
 }
