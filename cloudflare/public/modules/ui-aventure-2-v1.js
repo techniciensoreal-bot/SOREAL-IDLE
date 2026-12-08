@@ -112,7 +112,17 @@
           const cible=ev.target;
           if(cible&&(cible.tagName==='INPUT'||cible.tagName==='TEXTAREA'||cible.tagName==='SELECT'||cible.isContentEditable))return;
           if(PAGE_ACTIVE!=='idle'||!REG.idleEtat||!SOREAL_SESSION)return;
+          /* Sur la page Aventure, R, T et F sont des attaques (Character::Update, menu 3 : raccourcis-clavier-v1.js) : aucune ressource n'est reprise, comme dans le jeu. */
+          if(REG.idleMenuActifV28==='aventure')return;
           const touche=String(ev.key||'').toLowerCase();
+          if(touche==='f'){
+            /* F : toute la 3e ressource revient (Character::removeAllRes3 : Hacks et souhaits), seulement si elle est découverte. */
+            const decouvertes=REG.idleEtat.systemes&&REG.idleEtat.systemes.ressourcesDecouvertes;
+            if(!decouvertes||!decouvertes.r3||typeof window.__actionMetaV47__!=='function')return;
+            ev.preventDefault();
+            window.__actionMetaV47__({action:'reclaimResource',resource:'r3'});
+            return;
+          }
           if(touche!=='r'&&touche!=='t')return;
           const ressource=touche==='r'?'energy':'magic';
           if(ressource==='magic'&&!(REG.idleEtat.systemes&&REG.idleEtat.systemes.resourceInfo&&REG.idleEtat.systemes.resourceInfo.magic))return;
