@@ -82,4 +82,14 @@ for (const secondes of [60, 36000]) {
   assert.equal(absent.permanent.experience, 35 * n + 17 * 3, "3 victoires bonifiées de floor(35 / 2)");
 }
 
+// --- THE BEAST hors ligne : compté sur la version sélectionnée, sans valider ses drapeaux de version. ---
+{
+  const e = normalizeIdleAdventureStateV47({});
+  e.titans.t6 = { kills: 1, nextAt: 0, version: "brutal" };
+  e.unlockFlags.titan6Unlocked = true;
+  advanceTitanAutoKillV1(e, { bosses: 300, difficulty: "difficile", enLigne: false, stats: FORT, wishLevels: {} }, 24 * 3600, 100_000_000);
+  assert.ok(e.titans.t6.difficultyKills?.brutal > 0, "version sélectionnée");
+  assert.ok(!e.unlockFlags.beastBrutalDefeated && !e.unlockFlags.beastDefeated_brutal);
+}
+
 console.log("idle-titans-jeu-1260-v1 : OK");

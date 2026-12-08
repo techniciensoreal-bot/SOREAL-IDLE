@@ -140,16 +140,19 @@ const TITAN_ITEM_IDS = ["aNumber", "giantSeed", "scrapPaper", "uugHair", "wander
   assert.ok(sansChoix.kills > 0);
   assert.equal(sansChoix.difficultyKills.easy, sansChoix.kills, "sans choix : la première difficulté, même avec les stats Brutal");
   state = applyIdleNguAction(state, { action: "adventure", adventure: { action: "setTitanVersion", id: "t7", difficulty: "brutal" } }, ctx, 1000).state;
-  const brutal = advanceIdleNguState(structuredClone(state), 6 * 3600, ctx, 1000 + 6 * 3600 * 1000).adventure.titans.t7;
+  const choisi = structuredClone(state).adventure;
+  advanceTitanAutoKillV1(choisi, { bosses: 300, difficulty: "difficile", enLigne: true, stats: { power: 1e28, toughness: 1e28, regen: 1e28 }, wishLevels: {} }, 60, 1000 + 60 * 1000);
+  const brutal = choisi.titans.t7;
   assert.equal(brutal.difficultyKills.brutal, brutal.kills, "difficulté choisie : Brutal");
   /* En ligne : la version sélectionnée doit être éligible ; pas de repli sur une plus facile. */
   const faible = structuredClone(state).adventure;
   advanceTitanAutoKillV1(faible, { bosses: 300, difficulty: "difficile", enLigne: true, stats: { power: 1e23, toughness: 5e22, regen: 1e21 }, wishLevels: {} }, 60, 1000 + 60 * 1000);
   assert.equal(faible.titans.t7.kills || 0, 0, "Brutal sélectionné avec des stats Easy : aucun Auto-Kill");
-  /* Hors ligne : condition sur la première version, victoires comptées sur la version sélectionnée (Character::adventureOfflineProgress, IL 2239). */
+  /* Hors ligne : condition sur la première version, victoires des titans après THE BEAST comptées sur la première (Character::adventureOfflineProgress, IL 2239). */
   const absent = structuredClone(state).adventure;
   advanceTitanAutoKillV1(absent, { bosses: 300, difficulty: "difficile", enLigne: false, stats: { power: 1e23, toughness: 5e22, regen: 1e21 }, wishLevels: {} }, 6 * 3600, 1000 + 6 * 3600 * 1000);
-  assert.ok(absent.titans.t7.kills > 0 && absent.titans.t7.difficultyKills.brutal === absent.titans.t7.kills);
+  assert.ok(absent.titans.t7.kills > 0 && absent.titans.t7.difficultyKills.easy === absent.titans.t7.kills, "hors ligne, après THE BEAST : toujours compté sur la première version");
+  assert.ok(!absent.titans.t7.difficultyKills.brutal && !absent.unlockFlags.exileBrutalDefeated, "une absence ne valide jamais la version Brutal");
 }
 
 // --- reprise unique de la difficulté choisie avant qu'elle vive dans l'état ---

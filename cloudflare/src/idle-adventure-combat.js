@@ -397,8 +397,8 @@ export function advanceTitanAutoKillV1(s,ctx,seconds,t){
      * Le palier (Easy/Normal/Hard/Brutal) n'est PAS le même concept que ctx.difficulty (Normal/Evil/Sadistic, le
      * mode de difficulté du run). Comme le jeu (build 1260, relu 2026-12-08) : en ligne, seule la version
      * SÉLECTIONNÉE est visée et doit être éligible (AdventureController::manageFight, IL 142, titanNVersion posé par
-     * changeTitanDifficulty, IL 182) ; hors ligne la condition porte sur la première version, et la victoire est
-     * comptée sur la version sélectionnée (Character::adventureOfflineProgress, IL 2239).
+     * changeTitanDifficulty, IL 182) ; hors ligne la condition porte sur la première version
+     * (Character::adventureOfflineProgress, IL 2239 ; version sur laquelle la victoire est comptée : versionComptee).
      */
     let tier=null,tierKey="";
     if(d.forms){
@@ -412,6 +412,8 @@ export function advanceTitanAutoKillV1(s,ctx,seconds,t){
       tier=d;
     }
     if(!tier)continue;
+    /* Hors ligne (adventureOfflineProgress) : seul THE BEAST compte la victoire sur la version sélectionnée ; les titans suivants la comptent toujours sur la première (entrées de bestiaire V1 : 334, 339, 344, 365, 369, 373). */
+    const versionComptee=tierKey&&horsLigneTitan&&d.id!=="t6"?Object.keys(d.difficulties)[0]:tierKey;
     let cursor=Math.max(debut,N(st.nextAt,0));
     let cycles=0;
     while(cursor<=t&&cycles<2000){
@@ -427,7 +429,7 @@ export function advanceTitanAutoKillV1(s,ctx,seconds,t){
           st.rebirthKills=I(st.rebirthKills,0)+lot;
           if(tierKey){
             if(!st.difficultyKills||typeof st.difficultyKills!=="object")st.difficultyKills={};
-            st.difficultyKills[tierKey]=I(st.difficultyKills[tierKey],0)+lot;
+            st.difficultyKills[versionComptee]=I(st.difficultyKills[versionComptee],0)+lot;
           }
           creditTitanRewardsV1(s,d.id,ctx,tierKey,st.rebirthKills,true,lot);
           cursor+=lot*cd;
@@ -441,7 +443,7 @@ export function advanceTitanAutoKillV1(s,ctx,seconds,t){
       if(horsLigneTitan)st.rebirthKills=I(st.rebirthKills,0)+1;   /* titanNKills : jamais avancé par l'Auto-Kill en ligne */
       if(tierKey){
         if(!st.difficultyKills||typeof st.difficultyKills!=="object")st.difficultyKills={};
-        st.difficultyKills[tierKey]=I(st.difficultyKills[tierKey],0)+1;
+        st.difficultyKills[versionComptee]=I(st.difficultyKills[versionComptee],0)+1;
       }
       const gains=creditTitanRewardsV1(s,d.id,ctx,tierKey,st.rebirthKills,horsLigneTitan);
       /*
@@ -463,11 +465,13 @@ export function advanceTitanAutoKillV1(s,ctx,seconds,t){
       st.nextAt=cursor;
       s.titans[d.id]=st;
       totalKills+=cycles;
-      /* Mêmes drapeaux permanents que titan() (combat manuel), posés indépendamment du butin (achievements, déblocages Evil/Sadistic). */
+      /* Mêmes drapeaux permanents que titan() (combat manuel), posés indépendamment du butin (achievements, déblocages Evil/Sadistic). Ceux d'une version de THE BEAST ou de l'Exilé ne se gagnent qu'en ligne : hors ligne le jeu ne les pose pas (seules les statistiques de la première version sont vérifiées). */
       if(d.id==="hungers")s.unlockFlags.itHungersDefeated=true;
-      if(d.id==="t6"&&tierKey)s.unlockFlags["beastDefeated_"+tierKey]=true;
-      if(d.id==="t6"&&tierKey==="brutal")s.unlockFlags.beastBrutalDefeated=true;
-      if(d.id==="t7"&&tierKey==="brutal")s.unlockFlags.exileBrutalDefeated=true;
+      if(!horsLigneTitan){
+        if(d.id==="t6"&&tierKey)s.unlockFlags["beastDefeated_"+tierKey]=true;
+        if(d.id==="t6"&&tierKey==="brutal")s.unlockFlags.beastBrutalDefeated=true;
+        if(d.id==="t7"&&tierKey==="brutal")s.unlockFlags.exileBrutalDefeated=true;
+      }
     }
   }
   return{kills:totalKills};
