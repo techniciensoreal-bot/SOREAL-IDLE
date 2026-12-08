@@ -760,12 +760,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 523,
-  "sha": "2960d4732d834f1cbce8a82bbde4f2017d734bc6"
+  "pin": 524,
+  "sha": "8dd406285a0aacafd86c61236f86e74e94bd2532"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1172,
-  "sha": "8b1796659e6e315acd666d70f5289eb208645cf9"
+  "pin": 1173,
+  "sha": "d55ea104199a631a9ec6690c5f7c2c01f0743ece"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -880,12 +880,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1244,
-  "sha": "524369e753c095acc8cca782fcfd43b1ab3ee303"
+  "pin": 1245,
+  "sha": "e138701d141aa7cc3d4fa6c64660081409e7eaa9"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1064,
-  "sha": "ee1622cf5cea352547f0e25fadc4a727182a2c5a"
+  "pin": 1065,
+  "sha": "49eb8feccb677535bfb1508498cece2910ba531b"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,

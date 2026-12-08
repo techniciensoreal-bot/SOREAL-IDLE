@@ -29,12 +29,109 @@
         nom:'Au choix',
         date:'2026-12-08',
         groupes:[
+          {menu:'general', titre:'Général', points:[
+            'Un grand passage compare le jeu au jeu d’origine : beaucoup de règles ont été corrigées, menu par menu.',
+            'Des emplacements et des effets déjà obtenus ne se perdent plus.',
+            'L’EXP se gagne en nombres entiers, et les récompenses d’EXP spéciales profitent de tes bonus.',
+            'Une confirmation est demandée avant de dépenser.',
+            'Le format des grands nombres peut être choisi dans les Réglages.',
+            'Les bulles d’aide peuvent être coupées (Réglages).'
+          ]},
+          {menu:'parametres', titre:'Réglages', points:[
+            'Exporter ta partie rapporte 200 AP, une fois toutes les 23 heures.'
+          ]},
+          {menu:'entrainement', titre:'Entraînement de base', points:[
+            'L’avancement automatique fait suivre le surplus en continu.',
+            'Le bouton Cap ne pose que l’énergie utile.',
+            'Une nouvelle case synchronise l’attaque et la défense.',
+            'Après une farce qui reprend l’énergie, celle que tu replaces n’est plus retirée sans arrêt.'
+          ]},
+          {menu:'combat', titre:'Combat de boss', points:[
+            'Attaque et Défense ne comptent plus que les objets portés, arrondis un par un : ni le Cube ni les bonus de série. Tes chiffres peuvent baisser.',
+            'Si le boss et toi tombez au même instant, c’est une défaite.',
+            'Le survol de l’interrupteur AUTO indique le temps avant le prochain Nuke automatique.'
+          ]},
+          {menu:'aventure', titre:'Aventure', points:[
+            'Les 10 000 AP du Cube d’initiation sont maintenant versés, même si tu l’avais déjà terminé.',
+            'Un même objet ne peut plus être porté deux fois : l’exemplaire en trop retourne dans ton sac.',
+            'Certaines bottes sont de vraies bottes, une seule à la fois, et certaines armes rares se portent comme les autres.',
+            'Blocage et Parade profitent de Charge, et Paralysie fige le compte à rebours de l’ennemi.',
+            'Au repos, la régénération profite aussi du mode Idle.',
+            'Avec l’avancement automatique, choisis la zone jusqu’où aller après une Renaissance (bouton sous les zones). Sans réglage, c’est la première zone : règle-la une fois.',
+            'Le filtre de butin peut écarter les boosts et les objets divers, et un bouton vide tous les filtres d’objets.',
+            'Un objet protégé n’est plus consommé ni transformé.',
+            'Raccourcis clavier pour les attaques, les zones et l’inventaire.',
+            'Une nouvelle option rend tes ressources quand tu changes de configuration d’équipement.'
+          ]},
           {menu:'renaissance', titre:'Renaissance', points:[
+            'La fenêtre de Renaissance rappelle ce qu’il reste à faire avant de renaître.',
             'Un choix apparaît sur l’écran de Renaissance quand une autre difficulté est à ta portée.'
           ]},
+          {menu:'moneyPit', titre:'Trou sans fond', points:[
+            'Un seul bonus unique par jet, annoncé et compté dans les totaux ; l’or des petits jets compte aussi.',
+            'Une pièce montée à 100 par le trou entre dans ta collection.',
+            'La roue indique le prochain palier et peut tirer sans animation.'
+          ]},
+          {menu:'augmentations', titre:'Augmentations', points:[
+            'Faire suivre l’énergie passe à la piste suivante du même type, puis revient au début.',
+            'Une cible à -1 rend toujours l’énergie, et un niveau qui demanderait des mois n’avance plus.'
+          ]},
+          {menu:'machine', titre:'Machine temporelle', points:[
+            'Les niveaux cibles restent après une Renaissance, et atteindre la cible ne vide plus la barre.'
+          ]},
+          {menu:'sang', titre:'Magie du sang', points:[
+            'Un bouton Cap all remplit les rituels du plus haut au plus bas.',
+            'Sur une nouvelle partie, la Pilule de fer attend sa recharge avant le premier lancer.'
+          ]},
           {menu:'challenges', titre:'Défis', points:[
+            'Le défi sans augmentations garde le bonus de ses réussites.',
             'Pendant le défi à farces, certaines farces attendent d’être allé assez loin dans la partie en cours, comme dans le jeu d’origine.',
             'Les défis sans progression hors ligne se comportent comme dans le jeu d’origine : après une absence, rien n’a avancé, et les attentes n’ont pas diminué.'
+          ]},
+          {menu:'shop', titre:'Boutique', points:[
+            'L’EXP achetée en AP profite de tous tes bonus d’EXP.',
+            'Une potion β déjà active ne peut plus être consommée pour rien.',
+            'Dix emplacements d’inventaire, ou les trois quantités d’une ressource, s’achètent d’un coup.'
+          ]},
+          {menu:'titans', titre:'Titans', points:[
+            'Chaque titan s’ouvre dès que son boss est vaincu.',
+            'L’auto-kill vise la difficulté que tu as sélectionnée.',
+            'Leurs affaiblissements ne touchent plus que l’Attaque et la riposte de Parade.'
+          ]},
+          {menu:'daycare', titre:'Garderie', points:[
+            'Les liquides et les objets de quête peuvent y être déposés ; une arme portée n’y part plus.'
+          ]},
+          {menu:'ngu', titre:'NGU', points:[
+            'Le réglage du Cap des NGU accepte jusqu’à 300 %.'
+          ]},
+          {menu:'wandoos', titre:'Wandoos', points:[
+            'Le détail des statistiques montre d’où viennent les niveaux d’OS.'
+          ]},
+          {menu:'yggdrasil', titre:'Yggdrasil', points:[
+            'La case « seulement au tier max » vaut aussi pour un fruit utilisé seul.',
+            'L’aperçu des fruits tient mieux compte de tes bonus.'
+          ]},
+          {menu:'diggers', titre:'Labos', points:[
+            'Clic droit ou appui long : tous les niveaux payables d’un coup.',
+            '« Au maximum » met aussi le labo au travail, et ta configuration peut être enregistrée puis rechargée.'
+          ]},
+          {menu:'beards', titre:'Barbes', points:[
+            'Quand les places sont prises, il faut couper une barbe avant d’en activer une autre.',
+            'Couper la barbe d’or met les labos au repos.',
+            'Les flèches du clavier changent de salon.'
+          ]},
+          {menu:'tower', titre:'ITOPOD', points:[
+            'La tour indique combien d’ennemis restent avant les prochaines récompenses.'
+          ]},
+          {menu:'questing', titre:'Quêtes', points:[
+            'Une case permet d’enchaîner les quêtes automatiquement.',
+            'La remise des objets de quête donne la bonne valeur.'
+          ]},
+          {menu:'hacks', titre:'Hacks', points:[
+            'Chaque hack peut avoir une cible ; la ressource passe ensuite au suivant. La ressource 3 peut porter le nom que tu veux (Réglages).'
+          ]},
+          {menu:'wishes', titre:'Wishes', points:[
+            'Un vœu terminé rend ses ressources ; la liste peut être filtrée et triée.'
           ]}
         ]
       },
