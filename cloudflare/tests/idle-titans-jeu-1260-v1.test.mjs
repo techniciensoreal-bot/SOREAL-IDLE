@@ -67,4 +67,19 @@ for (const secondes of [60, 36000]) {
   assert.equal(r.currencies.experience, p.experience, "EXP versée une seule fois");
 }
 
+// --- Perk 34 : l'Auto-Kill en ligne lit le compteur de victoires sans l'avancer ; hors ligne, 3 x niveau - compteur victoires rapportent la moitié entière en plus. ---
+{
+  const neuf = () => { const e = normalizeIdleAdventureStateV47({}); e.titans.t1 = { kills: 1, nextAt: 0, autoKill: true }; return e; };
+  const ctx = { bosses: 58, stats: FORT, wishLevels: {}, titanExpBonusKills: 3 };
+  const enLigne = neuf();
+  advanceTitanAutoKillV1(enLigne, { ...ctx, enLigne: true }, 60, 10_000_000);
+  assert.equal(enLigne.titans.t1.rebirthKills || 0, 0);
+  assert.equal(enLigne.permanent.experience, 52.5, "aucun combat ce Rebirth : +50 %");
+  const absent = neuf();
+  advanceTitanAutoKillV1(absent, { ...ctx, enLigne: false }, 10 * 3600, 100_000_000);
+  const n = absent.titans.t1.rebirthKills;
+  assert.ok(n > 3);
+  assert.equal(absent.permanent.experience, 35 * n + 17 * 3, "3 victoires bonifiées de floor(35 / 2)");
+}
+
 console.log("idle-titans-jeu-1260-v1 : OK");

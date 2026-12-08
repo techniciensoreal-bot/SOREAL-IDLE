@@ -307,8 +307,11 @@ function creditTitanRewardsV1(s,id,ctx,tierKey,rebirthKills=0,horsLigne=false,re
    * LootDrop::zoneNDrop et LootDrop::higherVFactor) : EXP = (long)(base x facteur du 24 Hour Challenge), puis x 1,5 si le
    * compteur de victoires de CE titan (déjà incrémenté pour la victoire en cours) est STRICTEMENT inférieur à 3 x niveau du
    * perk, puis x facteur du souhait ; les bonus d'EXP (NGU, équipement...) s'appliquent ensuite, à la conversion.
+   * Ce compteur (titanNKills) n'avance qu'avec un combat (enemyDeath) ou hors ligne : l'Auto-Kill en ligne (manageFight -> zoneNDrop) le lit sans l'incrémenter, il reste donc bonifié, même à 0.
+   * Hors ligne (adventureOfflineProgress) la règle diffère : voir expPerkHorsLigne plus bas.
    */
-  const perkTitanExp=I(rebirthKills)>0&&I(rebirthKills)<Math.max(0,I(ctx&&ctx.titanExpBonusKills,0))?1.5:1;
+  const fenetrePerk=Math.max(0,I(ctx&&ctx.titanExpBonusKills,0));
+  const perkTitanExp=!horsLigne&&Math.max(0,I(rebirthKills))<fenetrePerk?1.5:1;
   /*
    * 24 Hour Challenge (page Challenges) : « +10% EXP whenever you defeat boss 24 or higher (rounded down) (bonus also
    * applies to Titans) » (+4 % Evil, +2 % Sadistic par complétion) ; guide du nouveau joueur : « completing make bosses
@@ -317,6 +320,10 @@ function creditTitanRewardsV1(s,id,ctx,tierKey,rebirthKills=0,horsLigne=false,re
   const challengeExp=Math.max(0,N(ctx&&ctx.titanExpChallengePct,0));
   const baseExp=challengeExp>0?arrondiPairV1(I(r.exp,0)*(1+challengeExp)):I(r.exp,0);
   out.experience=(baseExp*perkTitanExp*Math.round(10*rewardMult))/10;/* (10 + n) / 10 : évite 750 x 1,1 = 825,0000000000001 */
+  /* Character::adventureOfflineProgress : min(3 x niveau - victoires déjà comptées, victoires du retour) victoires rapportent en plus la MOITIÉ entière de l'EXP de base (`rebirthKills` contient déjà les `repeat` victoires créditées ici). */
+  const nombre=Math.max(1,I(repeat,1));
+  const bonifiees=horsLigne?Math.min(Math.max(0,fenetrePerk-(I(rebirthKills)-nombre)),nombre):0;
+  const expPerkHorsLigne=bonifiees>0&&bonifiees<=9?Math.floor(baseExp/2)*bonifiees:0;
   out.ap=I(r.ap,0);
   out.ppProgress=Math.round(I(r.ppProgress,0)*rewardMult);
   const qpDef=TITAN_QP_V1[id];
@@ -328,8 +335,8 @@ function creditTitanRewardsV1(s,id,ctx,tierKey,rebirthKills=0,horsLigne=false,re
     out.qp=Math.floor(Math.floor(qpDef.qp*facteurQp+1e-9)*rewardMult+1e-9);
   }
   /* repeat : nombre de victoires identiques crédité d'un coup (hors ligne, forme fermée du jeu : AdventureController::bossNExp x nombre de victoires ; le facteur par victoire ne change plus une fois la fenêtre du perk 34 passée). */
-  const n=Math.max(1,I(repeat,1));
-  if(n>1){out.gold*=n;out.experience*=n;out.ap*=n;out.ppProgress*=n;out.qp*=n;}
+  if(nombre>1){out.gold*=nombre;out.experience*=nombre;out.ap*=nombre;out.ppProgress*=nombre;out.qp*=nombre;}
+  out.experience+=expPerkHorsLigne;
   s.permanent.gold=N(s.permanent.gold)+out.gold;
   gagnerExpAventureV1(s,out.experience);
   s.permanent.ap=N(s.permanent.ap)+out.ap;
@@ -431,7 +438,7 @@ export function advanceTitanAutoKillV1(s,ctx,seconds,t){
       cycles+=1;
       st.kills=I(st.kills,0)+1;
       st.autoKills=I(st.autoKills,0)+1;   /* tué par Auto-Kill : jamais annoncé dans « En direct » */
-      st.rebirthKills=I(st.rebirthKills,0)+1;
+      if(horsLigneTitan)st.rebirthKills=I(st.rebirthKills,0)+1;   /* titanNKills : jamais avancé par l'Auto-Kill en ligne */
       if(tierKey){
         if(!st.difficultyKills||typeof st.difficultyKills!=="object")st.difficultyKills={};
         st.difficultyKills[tierKey]=I(st.difficultyKills[tierKey],0)+1;
