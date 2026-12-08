@@ -10,7 +10,7 @@ import { marraineMortCibleV1 } from "./idle-marraine-secrete-v1.js";
 import { aleaV1 } from "./idle-alea-v1.js";
 import { IDLE_ADVENTURE_MOB_BESTIARY_V1, IDLE_ADVENTURE_ZONES, idleAdventureBestiaryAverageV1 } from "./idle-adventure-zones.js";
 import { SETS, SPECIALS, defById } from "./idle-adventure-sets.js";
-import { base, boost, item, rollFreshEquipmentStatsV1, special } from "./idle-adventure-objets.js";
+import { base, boost, gagnerExpAventureV1, item, rollFreshEquipmentStatsV1, special } from "./idle-adventure-objets.js";
 import { add } from "./idle-adventure-inventaire.js";
 import { idleAdventureCubeTierV1, idleAdventureSetRewardProductV1 } from "./idle-adventure-combat.js";
 
@@ -892,7 +892,7 @@ export function rollKill(s,ctx){
     const expChance=N(expDef?.chance,0);
     if(expChance>0&&Math.random()<idleAdventureDropChanceV2(expChance,expDef?.cap,dropMult,z)){
       experience=I(expDef.amount,0);
-      s.permanent.experience=N(s.permanent.experience)+experience;
+      gagnerExpAventureV1(s,experience);
     }
   }
 

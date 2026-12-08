@@ -17,7 +17,7 @@ import { jouerCombatAvecTypeHorsLigneV1, typeEnnemiAvecEffetHorsLigneV1 } from "
 import { definitionEquipmentDropAdventureV2, idleAdventureDropChanceV2, idleAdventureMobAttackFactorV1, idleAdventureMobBestiaryEntryV1, idleAdventureMobTypeV1, monsterHpMaxForZoneV1WithMob, playerHpMaxForAdventureV1, rollKill, unlockedZone, versZoneSureV1 } from "./idle-adventure-butin.js";
 import { C, I, MAX, N, UNLOCK_PAR_OBJET_V1, X, unlockMap } from "./idle-adventure-base.js";
 import { add, cube, equip, syncInventorySlotsAdventureV2 } from "./idle-adventure-inventaire.js";
-import { boost, idleAdventureNiveauEstMaxV1, idleAdventureSpecialsListV1, special } from "./idle-adventure-objets.js";
+import { boost, gagnerExpAventureV1, idleAdventureNiveauEstMaxV1, idleAdventureSpecialsListV1, special } from "./idle-adventure-objets.js";
 import { ITEM_EVOLUTIONS_V1, SETS, SETS_OBJETS_V1, wikiItemIdAdventureV1 } from "./idle-adventure-sets.js";
 import { idleBossRequisEchelleV1, idleBossRequisFacteurV1 } from "./idle-adventure-boss-requis-v1.js";
 
@@ -329,7 +329,7 @@ function creditTitanRewardsV1(s,id,ctx,tierKey,rebirthKills=0,horsLigne=false,re
   const n=Math.max(1,I(repeat,1));
   if(n>1){out.gold*=n;out.experience*=n;out.ap*=n;out.ppProgress*=n;out.qp*=n;}
   s.permanent.gold=N(s.permanent.gold)+out.gold;
-  s.permanent.experience=N(s.permanent.experience)+out.experience;
+  gagnerExpAventureV1(s,out.experience);
   s.permanent.ap=N(s.permanent.ap)+out.ap;
   s.permanent.ppProgress=N(s.permanent.ppProgress)+out.ppProgress;
   s.permanent.qp=N(s.permanent.qp)+out.qp;

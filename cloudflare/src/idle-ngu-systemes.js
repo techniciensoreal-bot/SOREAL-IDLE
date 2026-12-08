@@ -33,7 +33,7 @@ import { ressourceDecouverteV1, EARLY_GAME_MAX_OFFLINE_SECONDS, IDLE_NGU_BLOOD_R
 import { advanceAugmentations, advanceGeneratedResources, externalResourceAllocation, idleNguEffectiveResourceStatV1, rebaserProgressionSecondesV1, reconcileResourceCurrents, reclaimAllocatedResource, refreshRebirthState, totalAllocated } from "./idle-ngu-ressources.js";
 import { advanceWandoos, applyYggQuickActivationV1, idleNguDifficultySpeedDividerV1, nettoyerMobMeilleurButinV1, normalizeIdleNguState } from "./idle-ngu-etat.js";
 import { autoCompleteChallengeV1, challengeHundredLevelsConsume, challengeHundredLevelsRemaining, crediterRecompensesAventure, photoRecompensesAventure, questingEnvV1, questRewardFactorTitansV1, questButterFactorTitansV1, wishLevelV1, wishLevelsMapV1 } from "./idle-ngu-snapshot.js";
-import { achievementMetricsV1, advanceNgusV1, apWithBonusV1, gearPctV1, gearSpecialsV1, hackFxV1, idleAdventureCombatStatsV1, idleNguBonusesLectureV1, nguFxV1 } from "./idle-ngu-bonus.js";
+import { achievementMetricsV1, advanceNgusV1, apWithBonusV1, expAvecMultiplicateurV1, gearPctV1, gearSpecialsV1, hackFxV1, idleAdventureCombatStatsV1, idleNguBonusesLectureV1, nguFxV1 } from "./idle-ngu-bonus.js";
 import { advanceTimeMachine, advanceTrackSystem, barbesTempsPleinV1, crediterOrHorsLigneV1, idleNguTimeMachineGrossGoldPerSecond, tmAbsenceHorsLigneV1 } from "./idle-ngu-pistes.js";
 import { daycareFactorsV1, expShopPurchasedV1, inventoryAutoEnvV1 } from "./idle-ngu-actions.js";
 
@@ -1289,17 +1289,19 @@ function advanceTowerV1(state, seconds, context) {
     if (horsLigneItopod) {
       /* Hors ligne (adventureOfflineProgress IL_1db2 à IL_1dd2) : AP = kills / killsPerAP et EXP = (kills / killsPerEXP) x itopodEXPAwarded, divisions ENTIÈRES, sans report de reste ; l'AP hors ligne n'a aucun bonus (curArbitraryPoints += AP). */
       const lots = Math.floor(n / towerKillsPerRewardV1(tier));
-      state.currencies.experience += lots * towerExpForTierV1(tier) * expMultiplier;
+      /* Un seul addExp pour tout le lot hors ligne (comme le jeu), donc une seule partie entière après bonus. */
+      state.currencies.experience += expAvecMultiplicateurV1(lots * towerExpForTierV1(tier), expMultiplier);
       state.currencies.ap += lots;
       return;
     }
     /* En ligne le jeu donne l'AP / l'EXP quand enemiesKilled % killsPerAP == 0 (LootDrop::itopodDrop) : même taux, compté ici en fraction reportée (équivalent à long terme). */
     const rewards = n / towerKillsPerRewardV1(tier);
-    state.currencies.experience += rewards * towerExpForTierV1(tier) * expMultiplier;
     d.apProgress += rewards;
     const ap = Math.floor(d.apProgress);
     if (ap > 0) {
       d.apProgress -= ap;
+      /* Chaque palier atteint est un addExp séparé (méthodes 534 puis 2221) : partie entière de (EXP du palier x bonus), comptée autant de fois qu'il y a de paliers. */
+      state.currencies.experience += ap * expAvecMultiplicateurV1(towerExpForTierV1(tier), expMultiplier);
       /* Page Arbitrary Points : les kills de l'ITOPOD sont exclus des bonus AP (succès, Yellow Heart, Fibonacci 89). */
       state.currencies.ap += ap;
     }

@@ -25,7 +25,7 @@ import { idsPortraitsDeChaineV1, idlePortraitsSnapshotV1 } from "./idle-portrait
 import { idsSkinsDeChaineV1, skinsSnapshotV1 } from "./idle-daycare-skins-v1.js";
 import { idleCookingSystemSnapshotV1 } from "./idle-cooking-v1.js";
 import { idleWandoosXlUnlockedV1 } from "./idle-wandoos-os-v1.js";
-import { nguLevelSumsV1, achievementsSnapshotV1, apBonusMultiplierV1, apWithBonusV1, avecPorteeBonusV1, gearPctV1, gearSpecialsV1, hackFxV1, idleAdventureCombatStatsV1, idleNguAugmentationsVisiblesV1, idleNguBonuses, idleNguBonusesLectureV1, idleNguViderValeursV1, nguFxV1, nguNumberCoefsV1, nguNumberRebirthV1, nguSpeedMultiplierV1, setNguAllocationV1, applyNguTargetsV1, syncIdleNguState, unlockInfo } from "./idle-ngu-bonus.js";
+import { nguLevelSumsV1, achievementsSnapshotV1, apBonusMultiplierV1, apWithBonusV1, avecPorteeBonusV1, gearPctV1, gearSpecialsV1, hackFxV1, idleAdventureCombatStatsV1, idleNguAugmentationsVisiblesV1, idleNguBonuses, idleNguBonusesLectureV1, idleNguViderValeursV1, nguFxV1, nguNumberCoefsV1, nguNumberRebirthV1, nguSpeedMultiplierV1, setNguAllocationV1, applyNguTargetsV1, syncIdleNguState, unlockInfo, nguNormalLevelSumsV1, expAvecMultiplicateurV1, expWithBonusV1 } from "./idle-ngu-bonus.js";
 import { augmentationGoldCost, augmentationSecondsForNextLevel, augmentationSecondsBrutNextLevel, externalResourceAllocation, fractionProgressionSecondesV1, idleNguEffectiveResourceStatV1, idleNguResourceBudget, totalAllocated } from "./idle-ngu-ressources.js";
 import { IDLE_NGU_AUGMENTATIONS, IDLE_NGU_BLOOD_RITUALS, IDLE_NGU_DIGGERS, IDLE_NGU_NEWBIE_OFFERS, IDLE_NGU_RESOURCE_PURCHASES, IDLE_NGU_SYSTEMS, IDLE_NGU_TRACKS, IDLE_NGU_YGG_FRUITS, MIN_REBIRTH_SECONDS, RESOURCE_KEYS, ressourceDecouverteV1, challengeCompletionsV1, challengeDefsForTierV1, challengePermanentBonuses, challengeTierV1, clamp, clone, int, nowMs, num } from "./idle-ngu-catalogues.js";
 import { applyRebirthResetV56_, daycareFactorsV1, expShopSnapshotV1, idleNguDifficultyUnlockRequirementsV1, inventoryAutoEnvV1, resourceInfoV1 } from "./idle-ngu-actions.js";
@@ -1143,7 +1143,7 @@ export function tossMoneyPit(state, now, context) {
       /* plafond du palier, traité avec "wandoos" */
     } else if (k === "experience") {
       /* Wiki : « EXP rewards are affected by EXP bonus » */
-      reward.experience = (reward.experience || 0) + v * Math.max(0, num(idleNguBonusesLectureV1(state).xpMultiplier, 1));
+      reward.experience = (reward.experience || 0) + expWithBonusV1(state, v);
     } else if (k === "adventureHp") {
       state.adventure.permanent.adventureHp =
         Math.max(0, num(state.adventure.permanent.adventureHp, 0)) + v;
@@ -1231,7 +1231,7 @@ export function moneyPitSnapshotV1(state, context) {
     for (const choix of moneyPitLotsDisponiblesV1(state, tier)) {
       const lot = Object.assign({}, moneyPitLotConcretV1(state, context, choix, int(s.data.tossesThisRun, 0)));
       /* Wiki : « EXP rewards are affected by EXP bonus » : on montre ce que le tirage donnerait vraiment. */
-      if (lot.experience) lot.experience = lot.experience * xp;
+      if (lot.experience) lot.experience = expAvecMultiplicateurV1(lot.experience, xp);
       lots.push(lot);
     }
   }
@@ -1688,7 +1688,15 @@ export function crediterRecompensesAventure(state, avant) {
    * complétion d'objets) était créditée brute ; seuls les boss de Fight Boss, l'ITOPOD, le Money Pit et
    * le Fruit of Knowledge recevaient ce bonus.
    */
-  state.currencies.experience += gain("experience") * Math.max(0, num(idleNguBonusesLectureV1(state).xpMultiplier, 1));
+  /* Partie entière à CHAQUE gain (Character::addExp, méthodes 2221 / 2222) : les gains notés un par un (expGainsV1), puis le reste éventuel du cumul brut comme un seul gain. */
+  let expNotee = 0;
+  for (const [montant, nombre] of Object.entries(state.adventure?.expGainsV1 || {})) {
+    state.currencies.experience += int(nombre, 0) * expWithBonusV1(state, num(montant, 0));
+    expNotee += int(nombre, 0) * num(montant, 0);
+  }
+  if (state.adventure) delete state.adventure.expGainsV1;
+  const expReste = gain("experience") - expNotee;
+  if (expReste > 1e-9) state.currencies.experience += expWithBonusV1(state, expReste);
   state.currencies.gold += gain("gold");
   const perksGain = perkBonusesV1(idlePerkNiveauxV1(state));
   /*
