@@ -833,7 +833,8 @@ export function rollKill(s,ctx){
     (I(ctx.bosses)>=100||Boolean(s.itemList.ringOfApathy?.seen))&&
     Math.random()<idleAdventureDropChanceV2(.008,1,dropMult,z)
   ){
-    const ring=add(s,special("ringOfApathy",1));
+    /* makeLevelledLoot dans le jeu : chance de +1 niveau (ItemNameDesc::bonusLootLevels, build 1260, 2026-12-08), comme les autres objets. */
+    const ring=add(s,special("ringOfApathy",dropLevelAdventureV2(s,1)));
     if(ring)out.push(ring);
   }
 
@@ -855,7 +856,8 @@ export function rollKill(s,ctx){
   if(z.id==="tutorial"){
     const flubberBoss=I(ctx.bosses);
     if(flubberBoss>=59&&Math.random()<C((Math.min(flubberBoss,300)-57)/243,0,1)){ /* lu dans le jeu, build 1260, 2026-11-17 : LootDrop::zone0Drop, bossID > 58 et Random.Range(58,301) <= bossID, soit (min(bossID,300)-57)/243 */
-      const flubber=add(s,special("flubber",SPECIALS.flubber.dropLevel||0));
+      /* Niveau 10, makeLevelledLoot : chance de +1 niveau (ItemNameDesc::bonusLootLevels, build 1260, 2026-12-08). */
+      const flubber=add(s,special("flubber",dropLevelAdventureV2(s,SPECIALS.flubber.dropLevel||0)));
       if(flubber)out.push(flubber);
     }
   }
