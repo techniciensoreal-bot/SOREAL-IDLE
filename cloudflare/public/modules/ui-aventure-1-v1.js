@@ -1846,12 +1846,8 @@
           }
         }else if(group==='defense'&&def.id==='block'){
           /* Block Damage Reduction : (Level+50)/(Level+100) d'Advanced Training, exposé par le serveur (audit 2026-09-23). */
-          let reduction=(a&&a.stats&&Number.isFinite(Number(a.stats.blockReduction)))?Number(a.stats.blockReduction):.5;
-          if(REG.idleAdventureManualStateV3.charge){
-            reduction=Math.min(.99,reduction*multiplicateurChargeAdventureIdleV3_(a));
-            REG.idleAdventureManualStateV3.charge=false;
-          }
-          REG.idleAdventureManualStateV3.blockReduction=reduction;
+          /* La Charge n'est ni lue ni consommée ici : le jeu la prend au coup REÇU (blocageCoupAdventureIdleV1_, ui-combat-2-v1.js). */
+          REG.idleAdventureManualStateV3.blockReduction=(a&&a.stats&&Number.isFinite(Number(a.stats.blockReduction)))?Number(a.stats.blockReduction):.5;
           REG.idleAdventureManualStateV3.blockUntil=maintenant+3000;
         }else if(group==='defense'&&def.id==='defensiveBuff'){
           REG.idleAdventureManualStateV3.defensiveBuffUntil=maintenant+15000;
@@ -2655,6 +2651,7 @@ function pageAventureIdleV28_(j){
     beastModeActifAdventureIdleV4_:beastModeActifAdventureIdleV4_,
     multiplicateurPowerManuelAdventureIdleV3_:multiplicateurPowerManuelAdventureIdleV3_,
     multiplicateurToughnessManuelAdventureIdleV3_:multiplicateurToughnessManuelAdventureIdleV3_,
+    multiplicateurChargeAdventureIdleV3_:multiplicateurChargeAdventureIdleV3_,
     intervalleIdleAttackAdventureIdleV4_:intervalleIdleAttackAdventureIdleV4_,
     cooldownDureeAdventureIdleV4_:cooldownDureeAdventureIdleV4_,
     rafraichirCommandesAdventureIdleV3_:rafraichirCommandesAdventureIdleV3_,

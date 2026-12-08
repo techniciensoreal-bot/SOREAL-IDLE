@@ -60,6 +60,7 @@
   function libelleEnnemiAdventureIdleV1_(){return REG.libelleEnnemiAdventureIdleV1_.apply(null,arguments);}
   function multiplicateurToughnessManuelAdventureIdleV3_(){return REG.multiplicateurToughnessManuelAdventureIdleV3_.apply(null,arguments);}
   function degatsEnnemiAdventureIdleV2_(){return REG.degatsEnnemiAdventureIdleV2_.apply(null,arguments);}
+  function multiplicateurChargeAdventureIdleV3_(){return REG.multiplicateurChargeAdventureIdleV3_.apply(null,arguments);}
   function definitionCompetenceAdventureIdleV3_(){return REG.definitionCompetenceAdventureIdleV3_.apply(null,arguments);}
   function beastModeActifAdventureIdleV4_(){return REG.beastModeActifAdventureIdleV4_.apply(null,arguments);}
   function attaqueManuelleAdventureIdleV3_(){return REG.attaqueManuelleAdventureIdleV3_.apply(null,arguments);}
@@ -1216,6 +1217,18 @@
         return fight.playerHp<=0?'mort':'survie';
       }
 
+      /*
+       * Coup reçu sous Block (PlayerController::takeDamage, IL 674, build 1260) : dégât x blockBonus / chargeFactor, où blockBonus = 1 - blockReduction (AdvancedTrainingController::blockBonus, IL 48 : 0,5 au niveau 0), puis la Charge est consommée.
+       * Au niveau 0 avec Charge : 25 % du coup subis. Sans arrondi (le jeu n'arrondit qu'une fois, à la fin) et sans plafond. Hors blocage le coup est rendu tel quel et la Charge reste en place.
+       */
+      function blocageCoupAdventureIdleV1_(a,degats,maintenant){
+        const e=REG.idleAdventureManualStateV3;
+        if(!(e.blockUntil>maintenant))return degats;
+        const charge=e.charge?multiplicateurChargeAdventureIdleV3_(a):1;
+        e.charge=false;
+        return degats*Math.max(0,1-Math.max(0,e.blockReduction))/charge;
+      }
+
       /* Dégâts subis directement par le joueur hors du rythme de l'ennemi (explosion de Walderp, réflexion de The Beast) : Robustesse et buffs manuels, blocage, Beast Mode ; jamais la parade (non simulée ici). `mult` : multiplicateur du coup (1000 pour l'explosion) ; `fixes` : dégâts déjà calculés (réflexion), sans Puissance de l'ennemi. */
       function titanCoupDirectSurJoueurIdleV1_(a,fight,maintenant,mult,fixes){
         if(!fight||!fight.active)return 0;
@@ -1231,14 +1244,12 @@
            * le Beast Mode (x3), puis la division par les facteurs de défense (buff / débuff) et un SEUL Mathf.Floor ; la Robustesse du joueur n'entre pas dans ce calcul (audit 2026-11-16).
            */
           let brut=Math.max(0,idleNombre_(fixes));
-          if(REG.idleAdventureManualStateV3.blockUntil>maintenant)brut*=1-Math.max(0,Math.min(.99,REG.idleAdventureManualStateV3.blockReduction));
+          brut=blocageCoupAdventureIdleV1_(a,brut,maintenant);
           if(beastModeActifAdventureIdleV4_(a))brut*=3;
           degats=Math.floor(brut/Math.max(1e-9,buff));
         }else{
           degats=degatsEnnemiAdventureIdleV2_(fight.mobPower,toughness,facteurAleatoireDegatsAdventureIdleV2_(),buff,mult);
-          if(REG.idleAdventureManualStateV3.blockUntil>maintenant){
-            degats=Math.max(0,Math.round(degats*(1-Math.max(0,Math.min(.99,REG.idleAdventureManualStateV3.blockReduction)))));
-          }
+          degats=Math.max(0,Math.round(blocageCoupAdventureIdleV1_(a,degats,maintenant)));
           if(beastModeActifAdventureIdleV4_(a))degats=Math.max(0,Math.round(degats*3));
         }
         degats=Math.min(avant,degats);
@@ -1635,12 +1646,7 @@
           }
           if(REG.idleAdventureManualStateV3.blockUntil>momentEvenement){
             const avantBlocage=degats;
-            degats=Math.max(
-              0,
-              Math.round(
-                degats*(1-Math.max(0,Math.min(.99,REG.idleAdventureManualStateV3.blockReduction)))
-              )
-            );
+            degats=Math.max(0,Math.round(blocageCoupAdventureIdleV1_(a,degats,momentEvenement)));
             const bloques=Math.max(0,avantBlocage-degats);
             if(bloques>0){
               fxTypeAttaque='bloc';
