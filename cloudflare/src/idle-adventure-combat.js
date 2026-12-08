@@ -168,6 +168,18 @@ export function titanDifficulteOkV1(t,difficulty){const d=String(difficulty||"")
 /* Statistiques de combat d'un titan pour l'affichage (variantes par forme ou difficulté), jamais pour un titan encore verrouillé. */
 export function titanCombatSnapshotV1(id){const c=IDLE_TITAN_COMBAT_V1[id];return c?X(c.variantes):null}
 
+/*
+ * ROCK LOBSTER (AdventureController::spawnEnemy -> titan11AddToughnessHP) : chaque objet « Paper » porté parmi l'arme principale, le plastron et les accessoires compte (la seconde arme non) ; la Robustesse et les PV du titan sont multipliés par 3 pour chacun des 3 qui manquent.
+ * Les six objets sont ceux dont le nom contient « Paper » dans le jeu (ItemNameDesc 117, 126, 197, 393, 406, 413).
+ */
+const OBJETS_PAPIER_V1=Object.freeze(["gaudy:weapon","bread:chest","jake:paperweight","scrap:paper","disco:rollingPaper","halloweenie:toiletPaper"]);
+export function facteurHomardPapierV1(s){
+  const e=(s&&s.equipment)||{};
+  const portes=[e.weapon,e.chest,...(Array.isArray(e.accessories)?e.accessories:[])].filter(Boolean);
+  const papier=portes.filter(idPorte=>OBJETS_PAPIER_V1.includes(String(((s.inventory||[]).find(o=>o&&o.id===idPorte)||{}).definitionId||""))).length;
+  return Math.pow(3,Math.max(0,3-papier));
+}
+
 export function startTitanFight(s,ctx,t,id,difficulty){
   const pre=titan(s,id,ctx,t,difficulty,{preview:true,fromFight:true});
   const c=idleTitanCombatV1(pre.id,pre.tierKey,pre.formIndex);
@@ -180,8 +192,10 @@ export function startTitanFight(s,ctx,t,id,difficulty){
   versZoneSureV1(s,"titan","Un titan t'attend : le combat se déroule en Zone sûre");
   /* La version affrontée devient la version sélectionnée du titan (celle que l'Auto-kill vise). */
   if(pre.tierKey)(s.titans[pre.id]||(s.titans[pre.id]={kills:0,nextAt:0})).version=pre.tierKey;
-  s.fight={active:true,zone:"safe",monsterHp:c.hp,monsterHpMax:c.hp,boss:true,playerHp,playerHpMax,monsterIndex:-1,mobAttackFactor:1,mobType:"titan",mobName:pre.formIndex>=0?nomBase+" (forme "+(pre.formIndex+1)+")":nomBase,mobPower:c.power,mobToughness:c.toughness,mobHpRegen:c.regen,mobAttackRate:c.attackRate,titanId:pre.id,titanTier:pre.tierKey||"",titanForm:pre.formIndex,titanStartedAt:t,/* IT HUNGERS : GLOP du sac au départ (EnemyAI::checkAndUseGlop les cherche dans le sac ; idle-glop-v1.js) */...(pre.id==="hungers"?{glopStock:glopCompterV1(s)}:{})};/* « En direct » (Norman, 2026-10-04) : combats de titan lancés / perdus, lus par idle-flux-v1.js (la victoire vient du compteur de kills). */fluxTitanV1(s,"starts",pre.id);
-  return{titanStarted:pre.id,tier:pre.tierKey||"",form:pre.formIndex,hp:c.hp};
+  const facteurPapier=pre.id==="lobster"?facteurHomardPapierV1(s):1;
+  const pv=c.hp*facteurPapier;
+  s.fight={active:true,zone:"safe",monsterHp:pv,monsterHpMax:pv,boss:true,playerHp,playerHpMax,monsterIndex:-1,mobAttackFactor:1,mobType:"titan",mobName:pre.formIndex>=0?nomBase+" (forme "+(pre.formIndex+1)+")":nomBase,mobPower:c.power,mobToughness:c.toughness*facteurPapier,mobHpRegen:c.regen,mobAttackRate:c.attackRate,titanId:pre.id,titanTier:pre.tierKey||"",titanForm:pre.formIndex,titanStartedAt:t,/* IT HUNGERS : GLOP du sac au départ (EnemyAI::checkAndUseGlop les cherche dans le sac ; idle-glop-v1.js) */...(pre.id==="hungers"?{glopStock:glopCompterV1(s)}:{})};/* « En direct » (Norman, 2026-10-04) : combats de titan lancés / perdus, lus par idle-flux-v1.js (la victoire vient du compteur de kills). */fluxTitanV1(s,"starts",pre.id);
+  return{titanStarted:pre.id,tier:pre.tierKey||"",form:pre.formIndex,hp:pv};
 }
 
 export function resolveZoneFight(s,ctx,t=Date.now()){if(!s.fight?.active)throw Error("AUCUN_COMBAT_ACTIF");if(s.fight.zone!==s.selectedZone)throw Error("ZONE_CHANGEE_PENDANT_COMBAT");if(s.fight.titanId){const f=s.fight;/*

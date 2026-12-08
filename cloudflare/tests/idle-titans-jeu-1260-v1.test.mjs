@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { normalizeIdleAdventureStateV47, applyIdleAdventureActionV47, advanceTitanAutoKillV1 } from "../src/idle-adventure-v47.js";
+import { facteurHomardPapierV1 } from "../src/idle-adventure-combat.js";
 import { normalizeIdleNguState, advanceIdleNguState } from "../src/idle-ngu-progression.js";
 
 /* Titans alignés sur le code du jeu (NGU Idle build 1260, 2026-12-08). Chaque bloc cite la méthode IL. */
@@ -90,6 +91,20 @@ for (const secondes of [60, 36000]) {
   advanceTitanAutoKillV1(e, { bosses: 300, difficulty: "difficile", enLigne: false, stats: FORT, wishLevels: {} }, 24 * 3600, 100_000_000);
   assert.ok(e.titans.t6.difficultyKills?.brutal > 0, "version sélectionnée");
   assert.ok(!e.unlockFlags.beastBrutalDefeated && !e.unlockFlags.beastDefeated_brutal);
+}
+
+// --- ROCK LOBSTER (titan11AddToughnessHP) : Robustesse et PV x3 par objet « Paper » manquant (arme principale, plastron, accessoires ; pas la seconde arme). ---
+{
+  const e = normalizeIdleAdventureStateV47({});
+  e.inventory.push({ id: "a", definitionId: "gaudy:weapon" }, { id: "b", definitionId: "bread:chest" }, { id: "c", definitionId: "scrap:paper" });
+  assert.equal(facteurHomardPapierV1(e), 27);
+  e.equipment.weapon2 = "a";
+  assert.equal(facteurHomardPapierV1(e), 27, "seconde arme ignorée");
+  e.equipment.weapon = "a";
+  e.equipment.chest = "b";
+  assert.equal(facteurHomardPapierV1(e), 3);
+  e.equipment.accessories = ["c"];
+  assert.equal(facteurHomardPapierV1(e), 1);
 }
 
 console.log("idle-titans-jeu-1260-v1 : OK");
