@@ -589,7 +589,9 @@ function normalizeCardV1(raw) {
     mayo,
     bonusPct: idleCardBonusPctV1(raw.type, tier, rarity, total),
     protected: Boolean(raw.protected),
-    chonker: Boolean(raw.chonker)
+    chonker: Boolean(raw.chonker),
+    /* Le jeu garde le type de la carte (Card.type, dorée) : sans cette ligne le cadre doré disparaissait à la première relecture. */
+    foil: Boolean(raw.foil) && !raw.chonker
   };
 }
 

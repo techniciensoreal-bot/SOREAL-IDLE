@@ -218,6 +218,14 @@ for (const [id, w] of Object.entries(IDLE_CARDS_WISH_EFFECTS_V1)) {
   assert.equal(juste.systems.cards.data.spawnProgress, 1, "carte en attente conservée");
 }
 
+// --- Carte dorée (Foil) : conservée à la relecture de la sauvegarde ---
+{
+  const carte = { id: "carte-f", type: "stats", tier: 1, rarity: 1, mayo: { angry: 1 }, protected: false, chonker: false };
+  const relu = normalizeIdleCardsDataV1({ deck: [{ ...carte, foil: true }, { ...carte, id: "carte-n" }], nextId: 3 });
+  assert.deepEqual(relu.deck.map((c) => c.foil), [true, false]);
+  assert.equal(normalizeIdleCardsDataV1(relu).deck[0].foil, true);
+}
+
 // --- Mayo : 1 générateur = 1 mayo/h ; 2 générateurs = partage ; Mayo Infuser x2 ---
 {
   let s = base();
