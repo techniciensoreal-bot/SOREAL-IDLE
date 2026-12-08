@@ -14,7 +14,7 @@ import { macguffinSnapshotV1, macguffinPermanentPctV1 } from "./idle-macguffins-
 import { IDLE_PERKS_CATALOG_V1, perkBonusesV1, idlePerkByIdV1, idlePerkNextCostV1, idleEntreeBonusAffichageV1 } from "./idle-perks-v1.js";
 import { idleDifficulteSuffisanteV1, IDLE_PERK_DIFFICULTE_V1, IDLE_QUIRK_DIFFICULTE_V1, idleWishAccessibleV1, idlePerkNiveauxV1, idleWishTracksActifsV1, idleRangDifficulteV1 } from "./idle-difficulty-gates-v1.js";
 import { IDLE_QUIRKS_CATALOG_V1, idleQuirkByIdV1, idleQuirkNextCostV1 } from "./idle-quirks-v1.js";
-import { systemesPerkOuvertsV1 } from "./idle-perks-systemes-v1.js";
+import { systemesPerkOuvertsV1, systemesRequisPerkV1 } from "./idle-perks-systemes-v1.js";
 import { idleWishByIdV1 } from "./idle-wishes-v1.js";
 import { idleDaycareSnapshotV1, IDLE_DAYCARE_PERK_FRAGMENTS_V1 } from "./idle-daycare-v1.js";
 import { idleMacguffinTypeV1, normalizeMacguffinDataV1 } from "./idle-macguffins-v1.js";
@@ -2000,11 +2000,13 @@ export function collectSystem(state, id, context, now) {
  * removed (audit 2026-09-14).
  */
 /*
- * Atout d'un système verrouillé : achat refusé (ItopodPerkUIController::doClick, méthodes 476 / 478 : MacGuffins, souhaits, hacks, cartes). Même porte que la liste envoyée au client (perkDefinitions),
- * qui couvre tous les systèmes (règle n°2) ; un atout déjà possédé reste achetable.
+ * Atout d'un système pas encore obtenu : achat refusé comme dans le jeu (ItopodPerkUIController::doClick, méthodes 476 / 478), qui ne refuse que quatre types : 13 MacGuffins, 21 souhaits, 22 hacks,
+ * 23 cartes. La liste envoyée au client cache davantage d'atouts (règle n°2) : ce n'est qu'un affichage.
  */
-function exigerSystemeDuPerkV1(state, perk, niveau) {
-  if (niveau <= 0 && !systemesPerkOuvertsV1(perk, systemeOuvertPerkV1(state))) throw new Error("SYSTEME_VERROUILLE");
+const SYSTEMES_PERK_REFUSES_PAR_LE_JEU_V1 = Object.freeze(["macguffins", "wishes", "hacks", "cards"]);
+function exigerSystemeDuPerkV1(state, perk) {
+  const ouvert = systemeOuvertPerkV1(state);
+  if (systemesRequisPerkV1(perk).some((id) => SYSTEMES_PERK_REFUSES_PAR_LE_JEU_V1.includes(id) && !ouvert(id))) throw new Error("SYSTEME_VERROUILLE");
 }
 
 export function buyPerkV1(state, perkId) {
@@ -2018,7 +2020,7 @@ export function buyPerkV1(state, perkId) {
   const cost = idlePerkNextCostV1(perk, currentLevel);
   if (!Number.isFinite(cost)) throw new Error("PERK_AU_MAXIMUM");
   if (state.currencies.pp < cost) throw new Error("MONNAIE_INSUFFISANTE");
-  exigerSystemeDuPerkV1(state, perk, currentLevel);
+  exigerSystemeDuPerkV1(state, perk);
   state.currencies.pp -= cost;
   if (!s.data || typeof s.data !== "object") s.data = { levels: {} };
   if (!s.data.levels || typeof s.data.levels !== "object") s.data.levels = {};
@@ -2044,7 +2046,7 @@ export function buyPerkMaxV1(state, perkId) {
   const cost = idlePerkNextCostV1(perk, currentLevel);
   if (!Number.isFinite(cost)) throw new Error("PERK_AU_MAXIMUM");
   if (state.currencies.pp < cost) throw new Error("MONNAIE_INSUFFISANTE");
-  exigerSystemeDuPerkV1(state, perk, currentLevel);
+  exigerSystemeDuPerkV1(state, perk);
   const n = Math.max(1, Math.min(perk.cap - currentLevel, Math.floor(state.currencies.pp / cost)));
   state.currencies.pp -= cost * n;
   if (!s.data || typeof s.data !== "object") s.data = { levels: {} };
