@@ -14,7 +14,7 @@ import { quirkBonusesV1 } from "./idle-quirks-v1.js";
 import { idleCardsMultiplierV1, createIdleCardsDataV1, createIdleCardBonusesV1, normalizeIdleCardsDataV1, normalizeIdleCardBonusesV1 } from "./idle-cards-v1.js";
 import { macguffinEffectMultiplierV1, createMacguffinDataV1, normalizeMacguffinDataV1 } from "./idle-macguffins-v1.js";
 import { createIdleCookingDataV1, normalizeIdleCookingDataV1 } from "./idle-cooking-v1.js";
-import { createIdleAdventureStateV47, normalizeIdleAdventureStateV47, idleAdventureAddItemV1, idleAdventureBoostV1 } from "./idle-adventure-v47.js";
+import { createIdleAdventureStateV47, normalizeIdleAdventureStateV47, idleAdventureAddItemV1, idleAdventureBoostV1, reprendreTitanVersionsV1 } from "./idle-adventure-v47.js";
 import { retirerAnneauxEnTropV1 } from "./idle-adventure-inventaire.js";
 import { normalizeIdleAchievementsDataV1 } from "./idle-achievements-v1.js";
 import { createSelloutEffectsV1 } from "./idle-sellout-shop-v1.js";
@@ -1377,6 +1377,7 @@ export function normalizeIdleNguState(raw, context = {}, now = Date.now()) {
   trackLeaderboardStatsV1(state);
   /* Préférences d'interface liées au compte (idle-ui-prefs-v1.js) : jamais lues par le jeu, gardées telles quelles (rebirth compris). */
   state.uiPrefs = nettoyerUiPrefsV1(source.uiPrefs);
+  reprendreTitanVersionsV1(state.adventure, state.uiPrefs);   /* seule exception : reprise unique de la difficulté de titan choisie avant qu'elle vive dans l'état (2026-12-08) */
   /* Idempotence générique des actions (clientMutationId) : 64 dernières entrées {id,result}. */
   state.recentClientMutations = (Array.isArray(source.recentClientMutations) ? source.recentClientMutations : [])
     .filter((x) => x && typeof x.id === "string" && x.id)

@@ -109,14 +109,15 @@ const TITAN_ITEM_IDS = ["aNumber", "giantSeed", "scrapPaper", "uugHair", "wander
   let state = normalizeIdleNguState(null, ctx, 1000);
   state.difficulty = "extreme";
   state = applyIdleNguAction(state, { action: "adventure", adventure: { action: "setAutoKillTitans", enabled: true } }, ctx, 1000).state;
-  state.adventure.titans.hungers = { kills: 5, nextAt: 2000, rebirthKills: 5, difficultyKills: { brutal: 5 } };
+  /* Hors ligne le jeu ne regarde que la première version (autokillTitan10V1Achieved, IL 216 : 5 kills V1 ou les stats V1). */
+  state.adventure.titans.hungers = { kills: 5, nextAt: 2000, rebirthKills: 5, difficultyKills: { easy: 5 } };
   const avecKills = advanceIdleNguState(structuredClone(state), 10 * 24 * 3600, ctx, 1000 + 10 * 24 * 3600 * 1000);
   assert.ok(avecKills.adventure.titans.hungers.kills > 5, "IT HUNGERS : 5 kills manuels préalables suffisent, malgré des stats dérisoires");
 
   // sans les 5 kills préalables (seulement 2) et les mêmes stats dérisoires : aucun Auto-Kill.
-  state.adventure.titans.hungers = { kills: 2, nextAt: 2000, rebirthKills: 2, difficultyKills: { brutal: 2 } };
+  state.adventure.titans.hungers = { kills: 5, nextAt: 2000, rebirthKills: 5, version: "brutal", difficultyKills: { easy: 2, brutal: 3 } };
   const sansKills = advanceIdleNguState(state, 10 * 24 * 3600, ctx, 1000 + 10 * 24 * 3600 * 1000);
-  assert.equal(sansKills.adventure.titans.hungers.kills, 2, "ni les stats ni les kills ne suffisent : aucun Auto-Kill");
+  assert.equal(sansKills.adventure.titans.hungers.kills, 5, "ni les stats ni les kills de la première version : aucun Auto-Kill hors ligne");
 }
 
 // --- Combat manuel : incrémente bien le compteur de kills PAR DIFFICULTÉ (nécessaire à l'alternative "N kills") ---
@@ -128,17 +129,39 @@ const TITAN_ITEM_IDS = ["aNumber", "giantSeed", "scrapPaper", "uugHair", "wander
   assert.equal(r.state.adventure.titans.hungers.difficultyKills.brutal, 1, "1 kill manuel Brutal = difficultyKills.brutal=1");
 }
 
-// --- Le palier choisi par Auto-Kill n'est PAS lié à ctx.difficulty (Normal/Evil/Sadistic) : il choisit le palier
-//     le plus élevé auquel le joueur est déjà éligible (stats ou kills), pour maximiser l'EXP (wiki, page Titans). ---
+// --- Auto-Kill vise la difficulté SÉLECTIONNÉE du titan (AdventureController::manageFight, IL 142), jamais une autre ; sans rapport avec ctx.difficulty (Normal/Evil/Sadistic). ---
 {
   const ctx = { bosses: 300, adventurePower: 7.5e26, adventureToughness: 3.7e26, difficulty: "difficile" }; // seuil Brutal exact de l'Exile ; "difficile" (Evil) jamais "brutal" : bien deux notions différentes
   let state = normalizeIdleNguState(null, ctx, 1000);
   state.difficulty = "difficile";
   state.adventure.unlockFlags.titan9Unlocked = true; /* chaîne secrète de l'Exilé (2026-11-16) : l'Exilé n'existe qu'une fois assemblé */
   state = applyIdleNguAction(state, { action: "adventure", adventure: { action: "setAutoKillTitans", enabled: true } }, ctx, 1000).state;
-  state = advanceIdleNguState(state, 6 * 3600, ctx, 1000 + 6 * 3600 * 1000);
-  assert.ok(state.adventure.titans.t7 && state.adventure.titans.t7.kills > 0, "Exile Auto-Kill au palier Brutal malgré un mode de jeu 'difficile' (Evil), pas 'extreme'");
-  assert.equal(state.adventure.titans.t7.difficultyKills.brutal, state.adventure.titans.t7.kills, "le palier réellement combattu est bien Brutal");
+  const sansChoix = advanceIdleNguState(structuredClone(state), 6 * 3600, ctx, 1000 + 6 * 3600 * 1000).adventure.titans.t7;
+  assert.ok(sansChoix.kills > 0);
+  assert.equal(sansChoix.difficultyKills.easy, sansChoix.kills, "sans choix : la première difficulté, même avec les stats Brutal");
+  state = applyIdleNguAction(state, { action: "adventure", adventure: { action: "setTitanVersion", id: "t7", difficulty: "brutal" } }, ctx, 1000).state;
+  const brutal = advanceIdleNguState(structuredClone(state), 6 * 3600, ctx, 1000 + 6 * 3600 * 1000).adventure.titans.t7;
+  assert.equal(brutal.difficultyKills.brutal, brutal.kills, "difficulté choisie : Brutal");
+  /* En ligne : la version sélectionnée doit être éligible ; pas de repli sur une plus facile. */
+  const faible = structuredClone(state).adventure;
+  advanceTitanAutoKillV1(faible, { bosses: 300, difficulty: "difficile", enLigne: true, stats: { power: 1e23, toughness: 5e22, regen: 1e21 }, wishLevels: {} }, 60, 1000 + 60 * 1000);
+  assert.equal(faible.titans.t7.kills || 0, 0, "Brutal sélectionné avec des stats Easy : aucun Auto-Kill");
+  /* Hors ligne : condition sur la première version, victoires comptées sur la version sélectionnée (Character::adventureOfflineProgress, IL 2239). */
+  const absent = structuredClone(state).adventure;
+  advanceTitanAutoKillV1(absent, { bosses: 300, difficulty: "difficile", enLigne: false, stats: { power: 1e23, toughness: 5e22, regen: 1e21 }, wishLevels: {} }, 6 * 3600, 1000 + 6 * 3600 * 1000);
+  assert.ok(absent.titans.t7.kills > 0 && absent.titans.t7.difficultyKills.brutal === absent.titans.t7.kills);
+}
+
+// --- reprise unique de la difficulté choisie avant qu'elle vive dans l'état ---
+{
+  const brut = normalizeIdleNguState(null, {}, 1000);
+  brut.uiPrefs = { soreal_idle_titan_palier_v1: JSON.stringify({ t7: "hard", t1: "x" }) };
+  const repris = normalizeIdleNguState(brut, {}, 1000);
+  assert.equal(repris.adventure.titans.t7.version, "hard");
+  assert.ok(!repris.adventure.titans.t1 || !repris.adventure.titans.t1.version);
+  repris.adventure.titans.t7.version = "normal";
+  assert.equal(normalizeIdleNguState(repris, {}, 1000).adventure.titans.t7.version, "normal", "jamais par-dessus une version posée");
+  assert.throws(() => applyIdleNguAction(repris, { action: "adventure", adventure: { action: "setTitanVersion", id: "t7", difficulty: "impossible" } }, {}, 1000), /DIFFICULTE_TITAN_INCONNUE/);
 }
 
 console.log("idle-titan-autokill-offline: OK");

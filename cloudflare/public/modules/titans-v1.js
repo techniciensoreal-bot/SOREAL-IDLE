@@ -156,11 +156,7 @@ function killsFormesAutoKill(t){var f=t.forms[t.forms.length-1];return t.forms.l
 function seuilAutoKill(t){
   var kills=ent(t.state&&t.state.kills);
   if(Array.isArray(t.forms)&&t.forms.length)return kills>=killsFormesAutoKill(t)?t.forms[t.forms.length-1]:null;
-  if(t.difficulties&&typeof t.difficulties==='object'){
-    var cles=Object.keys(t.difficulties),meilleur=null;
-    cles.forEach(function(k){var e=t.difficulties[k];if(e&&Number(e.autoKillP)>0&&(!meilleur||Number(e.autoKillP)<Number(meilleur.autoKillP)))meilleur=e;});
-    return meilleur;
-  }
+  if(t.difficulties&&typeof t.difficulties==='object'){var e=t.difficulties[palierDe(t)];return e&&Number(e.autoKillP)>0?e:null;}
   return Number(t.autoKillP)>0?t:null;
 }
 function ligneAutoKill(t,enAttente,retour,maintenant){
@@ -195,15 +191,23 @@ function marquerVu(id){try{localStorage.setItem(cleVu(id),'1');}catch(_e){}}
 var CLE_PALIER='soreal_idle_titan_palier_v1';
 function lirePaliers(){try{var o=JSON.parse(localStorage.getItem(CLE_PALIER)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(_e){return {};}}
 var choixPalier=lirePaliers();
+/* Choix fait pendant cette session : affiché tout de suite, sans attendre la réponse du moteur. */
+var choisiIci={};
+/* Difficulté sélectionnée du titan : le choix de la session, sinon celle de la partie (state.version, visée par l'Auto-kill), sinon l'ancienne préférence, sinon la première. */
+function palierDe(t){
+  if(!t.difficulties||typeof t.difficulties!=='object')return '';
+  var id=String(t.id);
+  var k=choisiIci[id]||(t.state&&t.state.version)||choixPalier[id];
+  return k&&Object.prototype.hasOwnProperty.call(t.difficulties,k)?k:Object.keys(t.difficulties)[0];
+}
 var signatureRendue={};
 /* Ce qui change quand un titan est vaincu : nombre de victoires et heure de retour. */
 function infobulles(){return window.__SOREAL_IDLE_INFOBULLES_AVENTURE_V1__||null;}
 /* Chances de butin du titan (modules/infobulles-aventure-v1.js) : une valeur qui change (facteur de butin, version ouverte) redessine la carte. */
-function signature(t){var e=t&&t.state||{};var ib=infobulles();return ent(e.kills)+"|"+prochainRetour(t)+"|"+(e.hiddenPanel?1:0)+"|"+(ib?ib.titanSignature(String(t&&t.id)):'');}
+function signature(t){var e=t&&t.state||{};var ib=infobulles();return ent(e.kills)+"|"+prochainRetour(t)+"|"+(e.hiddenPanel?1:0)+"|"+String(e.version||'')+"|"+(ib?ib.titanSignature(String(t&&t.id)):'');}
 function carte(t){
   var id=String(t.id);
-  var palier=t.difficulties&&typeof t.difficulties==='object'?Object.keys(t.difficulties)[0]:'';
-  if(palier&&choixPalier[id]&&Object.prototype.hasOwnProperty.call(t.difficulties,choixPalier[id]))palier=choixPalier[id];
+  var palier=palierDe(t);
   var v=variante(t,palier);
   registre[id]=t;
   signatureRendue[id]=signature(t);
@@ -260,8 +264,7 @@ function carte(t){
 var ouvert='';
 function tuile(t){
   var id=String(t.id);
-  var palier=t.difficulties&&typeof t.difficulties==='object'?Object.keys(t.difficulties)[0]:'';
-  if(palier&&choixPalier[id]&&Object.prototype.hasOwnProperty.call(t.difficulties,choixPalier[id]))palier=choixPalier[id];
+  var palier=palierDe(t);
   var nom=String(t.nomComplet||t.name||id);
   var kills=ent(t.state&&t.state.kills);
   var retour=prochainRetour(t);
@@ -426,7 +429,9 @@ window.__changerPalierTitanV1__=function(id,palier){
   var t=registre[id];
   if(!t)return;
   choixPalier[id]=String(palier);
+  choisiIci[id]=String(palier);
   try{localStorage.setItem(CLE_PALIER,JSON.stringify(choixPalier));}catch(_e){}
+  if(typeof window.__actionMetaV47__==='function')window.__actionMetaV47__({action:'adventure',adventure:{action:'setTitanVersion',id:String(id),difficulty:String(palier)}});
   var v=variante(t,palier);
   var el=document.getElementById('ttnStats_'+id);
   if(el)el.innerHTML=htmlStats(v);
@@ -541,13 +546,13 @@ function autoKillCochable(t){
   function ok(s){return s&&Number(s.autoKillP)>0&&moi.power>=Number(s.autoKillP)&&moi.toughness>=Number(s.autoKillT)&&moi.regen>=Number(s.autoKillR||0);}
   var kills=ent(t.state&&t.state.kills);
   if(Array.isArray(t.forms)&&t.forms.length)return kills>=killsFormesAutoKill(t)&&ok(t.forms[t.forms.length-1]);
-  if(t.difficulties&&typeof t.difficulties==='object'){
-    return Object.keys(t.difficulties).some(function(k){
-      var e=t.difficulties[k];
-      return ok(e)||(e&&e.autoKillKills&&ent((t.state.difficultyKills||{})[k])>=e.autoKillKills);
-    });
-  }
+  if(t.difficulties&&typeof t.difficulties==='object')return versionOk(t,ok);
   return ok(t);
+}
+/* Titan à difficultés : seule la difficulté sélectionnée compte (stats Auto-kill ou nombre de victoires voulu), comme le moteur. */
+function versionOk(t,ok){
+  var k=palierDe(t),e=t.difficulties[k];
+  return Boolean(ok(e)||(e&&e.autoKillKills&&ent(((t.state&&t.state.difficultyKills)||{})[k])>=e.autoKillKills));
 }
 /* Drapeau exigé par le titan (UUG : Anneau d'Apathie au maximum) : le moteur ne le laisse pas cocher sans lui. */
 function drapeauManque(t){var moi=statsJoueur();return !!(t.flag&&moi&&!moi.flags[t.flag]);}
@@ -561,12 +566,7 @@ function seTueTout(t){
   function ok(s){return s&&Number(s.autoKillP)>0&&moi.power>=Number(s.autoKillP)&&moi.toughness>=Number(s.autoKillT)&&moi.regen>=Number(s.autoKillR||0);}
   var kills=ent(t.state&&t.state.kills);
   if(Array.isArray(t.forms)&&t.forms.length)return kills>=killsFormesAutoKill(t)&&ok(t.forms[t.forms.length-1]);
-  if(t.difficulties&&typeof t.difficulties==='object'){
-    return Object.keys(t.difficulties).some(function(k){
-      var e=t.difficulties[k];
-      return ok(e)||(e&&e.autoKillKills&&ent((t.state.difficultyKills||{})[k])>=e.autoKillKills);
-    });
-  }
+  if(t.difficulties&&typeof t.difficulties==='object')return versionOk(t,ok);
   return ok(t);
 }
 
@@ -581,7 +581,7 @@ function premierDisponible(j){
 function icone(j){
   var t=premierDisponible(j);
   if(!t)return '';
-  var palier=t.difficulties&&typeof t.difficulties==='object'?Object.keys(t.difficulties)[0]:'';
+  var palier=palierDe(t);
   /* même règle que la page Titans : pas d'image d'un titan jamais affronté */
   if(!titanVu(t))return '<span class="soreal-idle-titan-icone-v1" aria-hidden="true"><b class="ttn-point" style="font-size:30px">?</b></span>';
   return '<span class="soreal-idle-titan-icone-v1" aria-hidden="true"><img src="'+h(urlImage(t,palier))+'" alt="" loading="lazy" onerror="this.style.display=\'none\'"></span>';

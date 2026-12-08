@@ -178,6 +178,8 @@ export function startTitanFight(s,ctx,t,id,difficulty){
   const playerHpMax=playerHpMaxForAdventureV1(stats);
   const playerHp=ctx.restHp!=null?C(N(ctx.restHp),0,playerHpMax):playerHpMax;
   versZoneSureV1(s,"titan","Un titan t'attend : le combat se déroule en Zone sûre");
+  /* La version affrontée devient la version sélectionnée du titan (celle que l'Auto-kill vise). */
+  if(pre.tierKey)(s.titans[pre.id]||(s.titans[pre.id]={kills:0,nextAt:0})).version=pre.tierKey;
   s.fight={active:true,zone:"safe",monsterHp:c.hp,monsterHpMax:c.hp,boss:true,playerHp,playerHpMax,monsterIndex:-1,mobAttackFactor:1,mobType:"titan",mobName:pre.formIndex>=0?nomBase+" (forme "+(pre.formIndex+1)+")":nomBase,mobPower:c.power,mobToughness:c.toughness,mobHpRegen:c.regen,mobAttackRate:c.attackRate,titanId:pre.id,titanTier:pre.tierKey||"",titanForm:pre.formIndex,titanStartedAt:t,/* IT HUNGERS : GLOP du sac au départ (EnemyAI::checkAndUseGlop les cherche dans le sac ; idle-glop-v1.js) */...(pre.id==="hungers"?{glopStock:glopCompterV1(s)}:{})};/* « En direct » (Norman, 2026-10-04) : combats de titan lancés / perdus, lus par idle-flux-v1.js (la victoire vient du compteur de kills). */fluxTitanV1(s,"starts",pre.id);
   return{titanStarted:pre.id,tier:pre.tierKey||"",form:pre.formIndex,hp:c.hp};
 }
@@ -387,11 +389,10 @@ export function advanceTitanAutoKillV1(s,ctx,seconds,t){
     if(!horsLigneTitan&&!(st.autoKill===true||(s.autoKillTitansEnabled&&st.autoKill!==false)))continue;
     /*
      * Le palier (Easy/Normal/Hard/Brutal) n'est PAS le même concept que ctx.difficulty (Normal/Evil/Sadistic, le
-     * mode de difficulté du run) -- confusion corrigée le 2026-09-27 (le premier jet réutilisait ctx.difficulty à
-     * tort, ce qui bloquait l'alternative "N kills" pour tout palier autre que Normal/Evil/Sadistic pris au pied
-     * de la lettre). Auto-Kill choisit lui-même le palier le plus élevé auquel le joueur est déjà éligible
-     * (stats OU kills), comme un combat manuel choisirait toujours le palier le plus payant -- cohérent avec le
-     * wiki ("to maximize the EXP gain").
+     * mode de difficulté du run). Comme le jeu (build 1260, relu 2026-12-08) : en ligne, seule la version
+     * SÉLECTIONNÉE est visée et doit être éligible (AdventureController::manageFight, IL 142, titanNVersion posé par
+     * changeTitanDifficulty, IL 182) ; hors ligne la condition porte sur la première version, et la victoire est
+     * comptée sur la version sélectionnée (Character::adventureOfflineProgress, IL 2239).
      */
     let tier=null,tierKey="";
     if(d.forms){
@@ -399,14 +400,8 @@ export function advanceTitanAutoKillV1(s,ctx,seconds,t){
       const essai=d.forms[d.forms.length-1];
       if(N(essai.autoKillP)>0&&N(stats.power)>=essai.autoKillP&&N(stats.toughness)>=essai.autoKillT&&N(stats.regen)>=N(essai.autoKillR))tier=essai;
     }else if(d.difficulties){
-      for(const cle of ["brutal","hard","normal","easy"]){
-        const essai=d.difficulties[cle];
-        if(!essai||!(N(essai.autoKillP)>0))continue;
-        const dejaKills=Math.max(0,I((st.difficultyKills||{})[cle],0));
-        const statsOk=N(stats.power)>=essai.autoKillP&&N(stats.toughness)>=essai.autoKillT&&N(stats.regen)>=N(essai.autoKillR);
-        const killsOk=essai.autoKillKills&&dejaKills>=essai.autoKillKills;
-        if(statsOk||killsOk){tier=essai;tierKey=cle;break;}
-      }
+      const choisie=titanVersionV1(d,st);
+      if(titanVersionAutoKillOkV1(d,st,horsLigneTitan?Object.keys(d.difficulties)[0]:choisie,stats)){tier=d.difficulties[choisie];tierKey=choisie;}
     }else if(N(d.autoKillP)>0&&N(stats.power)>=d.autoKillP&&N(stats.toughness)>=d.autoKillT&&N(stats.regen)>=N(d.autoKillR)){
       tier=d;
     }
@@ -1089,9 +1084,46 @@ export function setAutoKillTitansV1(s,enabled){
 /* Case à cocher « Auto-kill » d'UN titan (Norman, 2026-10-10 : « pour les titans, on doit avoir une case à cocher pour auto kill ou non »). */
 /*
  * L'Auto-kill d'un titan ne peut être COCHÉ que si le joueur remplit déjà ses conditions (Norman, 2026-10-14 : « on ne doit pas pouvoir cocher auto kill pour un titan quand on n'a pas les statistiques nécessaires »).
- * Mêmes conditions que advanceTitanAutoKillV1 (qui garde la main sur l'exécution) : forme finale battue 3 fois et stats de la forme finale (Walderp) ; sinon au moins un palier dont les stats Auto-kill sont atteintes
- * (ou dont le nombre de kills voulu est atteint) ; sinon les stats Auto-kill du titan. Décocher reste toujours possible.
+ * Mêmes conditions que advanceTitanAutoKillV1 (qui garde la main sur l'exécution) : forme finale battue 3 fois et stats de la forme finale (Walderp) ; sinon, pour un titan à difficultés, la difficulté SÉLECTIONNÉE
+ * (stats Auto-kill atteintes ou nombre de kills voulu) ; sinon les stats Auto-kill du titan. Décocher reste toujours possible.
  */
+/* Difficulté sélectionnée d'un titan à difficultés (titanNVersion du jeu) : la première tant que le joueur n'en a pas choisi d'autre. */
+export function titanVersionV1(d,st){const cles=Object.keys((d&&d.difficulties)||{});const v=String((st&&st.version)||"");return cles.includes(v)?v:(cles[0]||"")}
+
+function titanVersionAutoKillOkV1(d,st,cle,stats){
+  const e=d.difficulties[cle];
+  if(!e||!(N(e.autoKillP)>0))return false;
+  const kills=Math.max(0,I((st.difficultyKills||{})[cle],0));
+  return (N(stats&&stats.power)>=e.autoKillP&&N(stats&&stats.toughness)>=e.autoKillT&&N(stats&&stats.regen)>=N(e.autoKillR))||Boolean(e.autoKillKills&&kills>=e.autoKillKills);
+}
+
+export function setTitanVersionV1(s,id,difficulty){
+  const d=IDLE_ADVENTURE_TITANS.find(x=>x.id===String(id));
+  if(!d)throw Error("TITAN_INCONNU");
+  const cle=String(difficulty||"");
+  if(!d.difficulties||!Object.prototype.hasOwnProperty.call(d.difficulties,cle))throw Error("DIFFICULTE_TITAN_INCONNUE");
+  const st=s.titans[d.id]||(s.titans[d.id]={kills:0,nextAt:0});
+  st.version=cle;
+  return{id:d.id,version:cle};
+}
+
+/*
+ * Reprise des parties d'avant le 2026-12-08 : la difficulté choisie n'existait que dans la préférence d'interface « soreal_idle_titan_palier_v1 ». Elle est recopiée UNE fois dans l'état du titan
+ * (jamais par-dessus une version déjà posée), pour que l'Auto-kill vise la difficulté que le joueur voit affichée.
+ */
+export function reprendreTitanVersionsV1(s,uiPrefs){
+  const brut=uiPrefs&&uiPrefs.soreal_idle_titan_palier_v1;
+  if(!s||!brut)return;
+  let choix;
+  try{choix=JSON.parse(brut)}catch(_e){return}
+  if(!choix||typeof choix!=="object")return;
+  for(const d of IDLE_ADVENTURE_TITANS){
+    const cle=choix[d.id];
+    if(!d.difficulties||!Object.prototype.hasOwnProperty.call(d.difficulties,String(cle))||s.titans?.[d.id]?.version)continue;
+    (s.titans[d.id]||(s.titans[d.id]={kills:0,nextAt:0})).version=String(cle);
+  }
+}
+
 export function titanAutoKillPossibleV1(s,d,stats){
   const st=(s&&s.titans&&s.titans[d.id])||{kills:0,nextAt:0};
   const puissance=N(stats&&stats.power),robustesse=N(stats&&stats.toughness),regen=N(stats&&stats.regen);
@@ -1102,14 +1134,7 @@ export function titanAutoKillPossibleV1(s,d,stats){
     const f=d.forms[d.forms.length-1];
     return N(f.autoKillP)>0&&puissance>=f.autoKillP&&robustesse>=f.autoKillT&&regen>=N(f.autoKillR);
   }
-  if(d.difficulties){
-    return Object.keys(d.difficulties).some(cle=>{
-      const e=d.difficulties[cle];
-      if(!e||!(N(e.autoKillP)>0))return false;
-      const kills=Math.max(0,I((st.difficultyKills||{})[cle],0));
-      return (puissance>=e.autoKillP&&robustesse>=e.autoKillT&&regen>=N(e.autoKillR))||Boolean(e.autoKillKills&&kills>=e.autoKillKills);
-    });
-  }
+  if(d.difficulties)return titanVersionAutoKillOkV1(d,st,titanVersionV1(d,st),stats);
   return N(d.autoKillP)>0&&puissance>=d.autoKillP&&robustesse>=d.autoKillT&&regen>=N(d.autoKillR);
 }
 

@@ -40,12 +40,15 @@ const coche = (etat, ctx, enabled, id = "t1") => applyIdleNguAction(etat, { acti
   sw.titans[walderp.id].kills = 7;
   assert.equal(titanAutoKillPossibleV1(sw, walderp, { power: 1e300, toughness: 1e300, regen: 1e300 }), true, "titan à formes : 3 kills sur la forme finale et stats atteintes");
   assert.equal(titanAutoKillPossibleV1(sw, walderp, { power: 1, toughness: 1 }), false, "titan à formes : les kills ne remplacent pas les stats");
-  /* Un titan à paliers : atteindre les stats du palier le plus facile suffit. */
+  /* Un titan à paliers : seule la difficulté sélectionnée (la première par défaut) compte. */
   const palier = IDLE_ADVENTURE_TITANS.find((t) => t.difficulties && Object.values(t.difficulties).some((e) => e && e.autoKillP > 0));
   assert.ok(palier);
   const facile = Object.values(palier.difficulties).filter((e) => e && e.autoKillP > 0).sort((a, b) => a.autoKillP - b.autoKillP)[0];
   assert.equal(titanAutoKillPossibleV1(s, palier, { power: facile.autoKillP, toughness: facile.autoKillT, regen: facile.autoKillR }), true);
   assert.equal(titanAutoKillPossibleV1(s, palier, { power: 1, toughness: 1 }), false);
+  const durs = structuredClone(s);
+  durs.titans[palier.id] = { kills: 0, nextAt: 0, version: "brutal" };
+  assert.equal(titanAutoKillPossibleV1(durs, palier, { power: facile.autoKillP, toughness: facile.autoKillT, regen: facile.autoKillR }), false, "Brutal sélectionné : les stats Easy ne suffisent pas");
 }
 
 // --- client : la case est grisée tant que les conditions ne sont pas remplies (jamais si elle est déjà cochée : on doit pouvoir la décocher) ---
