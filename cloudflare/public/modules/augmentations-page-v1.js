@@ -772,6 +772,8 @@
         /* Fraction actuelle de la barre : celle de l'écran si la piste tournait, sinon celle du serveur ; elle ne change pas avec l'allocation (voir recalculerPisteFractionIdleV1_). */
         const fracAvant=ancienSec>0?Math.min(1,H.idleNombre_(d[cleP])):H.idleNombre_(upgrade?def.upgradeProgressFraction:def.progressFraction);
         const nouveau=recalculerPisteFractionIdleV1_(k,fracAvant,alloc);
+        /* Seuil du jeu (1096 à 1099) : un niveau de 2e7 secondes ou plus n'avance pas (même règle que le moteur). */
+        if(nouveau.brut>=0.02/9.999999717180685e-10){nouveau.seconds=0;nouveau.brut=0;nouveau.progress=fracAvant;}
         d[cleS]=nouveau.seconds;
         d[upgrade?'upgradeSecondsBrut':'secondsBrut']=nouveau.brut;
         d[cleP]=nouveau.progress;

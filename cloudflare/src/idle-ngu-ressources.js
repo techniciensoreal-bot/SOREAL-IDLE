@@ -541,8 +541,15 @@ export function augmentationSecondsBrutNextLevel(state, def, upgrade = false) {
   const modele = augmentationSecondsModelV1(state, def, upgrade, null);
   if (!modele) return Infinity;
   const pair = state.systems.augmentations.data.pairs?.[def.id] || {};
-  return (modele.brut || modele)(Math.max(1, int(upgrade ? pair.upgradeLevel : pair.level, 0) + 1));
+  const brut = (modele.brut || modele)(Math.max(1, int(upgrade ? pair.upgradeLevel : pair.level, 0) + 1));
+  return brut >= AUG_DUREE_IMMOBILE_V1 ? Infinity : brut;
 }
+
+/*
+ * Seuil de progression du jeu (augProgressPerTick / upgradeProgressPerTick 1096 à 1099, relu 2026-12-08) : une progression par tick de 1e-9 (le float 9.999999717180685e-10) ou moins vaut 0.
+ * En durée : un niveau de 0,02 / ce seuil secondes (environ 231 jours) ou plus n'avance pas du tout.
+ */
+const AUG_DUREE_IMMOBILE_V1 = 0.02 / 9.999999717180685e-10;
 
 function augmentationSecondsModelV1(state, def, upgrade = false, allocOverride = null) {
   const pair=state.systems.augmentations.data.pairs?.[def.id]||{};
@@ -580,7 +587,7 @@ function augmentationSecondsModelV1(state, def, upgrade = false, allocOverride =
   const brut = (targetLevel) => targetLevel * base * 1000 * difficultyDivider / denominateur;
   /* Un niveau dure au moins un tick (50 niveaux par seconde au plus, comme le vrai jeu) ; K (allocation forcée, utilisée par le client) reste brut : le client divise puis applique le même plancher. */
   if (allocOverride != null) return brut;
-  const plancher = (targetLevel) => dureeNiveauEnTicksV1(brut(targetLevel));   /* ceil(durée / tick) ticks (lu dans le jeu) */
+  const plancher = (targetLevel) => { const d = brut(targetLevel); return d >= AUG_DUREE_IMMOBILE_V1 ? Infinity : dureeNiveauEnTicksV1(d); };   /* ceil(durée / tick) ticks (lu dans le jeu) */
   plancher.brut = brut;
   return plancher;
 }

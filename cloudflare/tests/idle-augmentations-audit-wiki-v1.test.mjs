@@ -81,7 +81,8 @@ const snap = (s) => idleNguSnapshot(s, ctx, T).augmentations;
   const base = (diff) => {
     let s = depart(diff);
     s = applyIdleNguAction(s, { action: "allocateAugment", pair: "scissors", upgrade: false, value: 1000 }, ctx, T).state;
-    return snap(s).find((x) => x.id === "scissors").secondsPerLevel;
+    /* secondsK (durée brute pour 1 d'énergie) : à ces échelles la barre est sous le seuil de progression du jeu (1096 à 1099), sa durée affichée est vide. */
+    return snap(s).find((x) => x.id === "scissors").secondsK;
   };
   const normal = base(undefined), evil = base("difficile"), sad = base("extreme");
   assert.ok(Math.abs(evil / normal / 2.5e12 - 1) < 1e-9, "Evil : x 2,5e12");
