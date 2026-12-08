@@ -665,8 +665,9 @@ export function selectTrack(state, id, trackId) {
     const idx = list.indexOf(trackId);
     if (idx >= 0) list.splice(idx, 1);
     else {
+      /* Lu dans le jeu, build 1260, 2026-12-08 : AllBeardsController::activateBeard : toutes les places prises = refus (« You already have the maximum number of beards active! »), aucune barbe n'est coupée à la place du joueur. */
+      if (list.length >= beardSlotsV1(state)) throw new Error("AUCUN_SLOT_BARBE");
       list.push(trackId);
-      while (list.length > beardSlotsV1(state)) list.shift();
     }
     s.data.activeTracks = list;
     s.data.activeTrack = list[list.length - 1] || "";

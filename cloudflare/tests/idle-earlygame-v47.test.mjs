@@ -269,6 +269,8 @@ const fresh=(context={}, now=1_000_000)=>
   assert.ok(activeBonus>1);
 
   state.systems.beards.data.tracks.defense.permanentLevel=10;
+  /* Un seul emplacement : la barbe active se coupe avant d'en lancer une autre (AllBeardsController::activateBeard). */
+  state=applyIdleNguAction(state,{action:"selectTrack",system:"beards",track:"defense"},context,1000).state;
   state=applyIdleNguAction(
     state,
     {action:"selectTrack",system:"beards",track:"attack"},

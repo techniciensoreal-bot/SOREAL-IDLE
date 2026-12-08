@@ -18,10 +18,13 @@ const select = (s, track) => applyIdleNguAction(s, { action: "selectTrack", syst
 {
   let s = base();
   s = select(s, "drop");
-  s = select(s, "ngu"); // un seul slot : remplace la première
+  /* AllBeardsController::activateBeard : places pleines = refus. */
+  assert.throws(() => select(s, "ngu"), /AUCUN_SLOT_BARBE/);
   const snap = idleNguSnapshot(s, ctx, 1_000_000);
   const actives = snap.systems.find(x => x.id === "beards").tracks.filter(t => t.active).map(t => t.id);
-  assert.deepEqual(actives, ["ngu"], "1 slot : la sélection remplace la Beard active");
+  assert.deepEqual(actives, ["drop"], "1 slot : la Beard active reste");
+  s = select(select(s, "drop"), "ngu"); // la couper puis lancer l'autre
+  assert.deepEqual(s.systems.beards.data.activeTracks, ["ngu"]);
 }
 {
   /* AllBeardsController::deactivateBeard (barbe d'or) et clearActiveBeards : les mineurs s'arrêtent. */

@@ -132,6 +132,7 @@
       function messageRefusJeuV1_(brut){
         const t=String(brut==null?'':brut);
         if(/SAC_PLEIN|INVENTAIRE_PLEIN/.test(t))return '🎒 Ton sac est plein : fais de la place, puis recommence. L’objet reste où il est, rien n’est perdu.';
+        if(/AUCUN_SLOT_BARBE/.test(t))return 'Toutes tes places de barbe sont prises : coupe une barbe avant d’en activer une autre.';
         if(/LOADOUT_VIDE/.test(t))return 'Cette configuration est vide : enregistre d’abord ton équipement dedans.';
         if(/LOADOUT_VERROUILLE/.test(t))return 'Cet emplacement de configuration n’est pas encore disponible.';
         if(/DAYCARE_OBJET_DEJA_PRESENT/.test(t))return 'Cet objet est déjà à la garderie.';
