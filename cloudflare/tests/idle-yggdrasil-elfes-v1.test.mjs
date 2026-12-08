@@ -90,6 +90,21 @@ assert.deepEqual(JSON.parse(JSON.stringify(actions)), [{ action: "useYggFruit", 
 Y.utiliser("gold");
 assert.deepEqual(JSON.parse(JSON.stringify(actions[1])), { action: "useYggFruit", fruit: "gold", mode: "harvest" }, "la poop est consommée par l'usage");
 
+// « Poop seulement au tier max » (FruitController::usePoop) : vaut aussi pour un fruit seul ; « tier max » = poussé jusqu'au tier acheté (fruitMaxxed).
+assert.equal(Y.etat.soloMax, false, "décochée au départ, comme le jeu");
+Y.soloMax(true);
+actions.length = 0;
+Y.poop("adventure");   // tier 3, 2 heures de pousse : pas au bout
+Y.utiliser("adventure");
+assert.ok(!actions[0].poop, "fruit pas au bout de sa pousse : aucune Poop");
+assert.equal(Y.etat.choix.adventure.poop, true, "la case Poop du fruit reste cochée");
+Y.poop("gold");        // tier 1 poussé : au bout
+Y.utiliser("gold");
+assert.equal(actions[1].poop, true);
+Y.soloMax(false);
+Y.utiliser("adventure");
+assert.equal(actions[2].poop, true, "case décochée : la Poop sert à tout fruit");
+
 // « Tout manger / récolter » : fruits prêts seulement ; poop selon « seulement au tier max ».
 actions.length = 0;
 const n = Y.tout("tous");

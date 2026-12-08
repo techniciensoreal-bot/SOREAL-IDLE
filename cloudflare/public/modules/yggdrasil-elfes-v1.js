@@ -15,7 +15,7 @@
   if(window.__SOREAL_IDLE_YGG_V1__)return;
 
   var PAR_PAGE=9;
-  var etat={page:1,aide:false,soloMax:true,choix:{},manquantes:{},chargees:{},pretsVus:null,fermees:{},ouvre:{}};
+  var etat={page:1,aide:false,soloMax:false,choix:{},manquantes:{},chargees:{},pretsVus:null,fermees:{},ouvre:{}};
   function son_(nom,option){var S=window.__SOREAL_IDLE_YGG_SONS_V1__;if(S&&S.jouer)S.jouer(nom,option);}
 
   function H_(){return window.__SOREAL_IDLE_META_HOST_V130__;}
@@ -508,6 +508,13 @@
   var REGLAGES_DEFAUT_={cadence:110,sens:-1,porte:1,son:'pierre'};
   function reglages_(){return {cadence:REGLAGES_DEFAUT_.cadence,sens:REGLAGES_DEFAUT_.sens,porte:REGLAGES_DEFAUT_.porte,son:REGLAGES_DEFAUT_.son};}
 
+  /*
+   * « Tier max » du jeu (lu dans le jeu, build 1260, 2026-12-08 : FruitController::fruitMaxxed et AllYggdrasil::consumeAll) : le fruit a poussé jusqu'au tier ACHETÉ (harvestTier >= maxTier, au moins 1), et non « tier acheté au plafond ».
+   * FruitController::usePoop applique la case « Poop seulement au tier max » à TOUT usage : hors de ce cas aucune Poop n'est consommée (la case Poop du fruit reste cochée).
+   */
+  function pleinementPousse_(v){return v.tier>=1&&Math.floor((Number(v.growth)||0)+1e-9)>=v.tier;}
+  function poopPermise_(v){return !etat.soloMax||pleinementPousse_(v);}
+
   /* Ce que donnerait le fruit prêt (lecture seule du moteur, idle-ygg-apercu-v1) : graines si on RÉCOLTE, graines et bonus si on MANGE (Norman, 2026-10-22). Avec la Poop choisie si elle est cochée et en stock. */
   function decimal_(x,max){return nb_(x).toLocaleString('fr-FR',{maximumFractionDigits:max});}
   function texteEffet_(code,x){
@@ -621,7 +628,7 @@
     var max=v.tier>0&&v.tier>=d.maxTier;
     return {id:id,nom:def.name||id,tier:v.tier,prets:fruitsPrets_(v),pret:v.pret,magie:def.resource==='magic',pousse:v.active&&!v.pret&&v.tier>0,max:max,alerte:alerte,active:Boolean(v.active),
       styleCarte:styleCarte_(id,max||alerte),decor:decor,snap:decor&&snap_(pos,id,0,v.tier>0?heuresPousse_(v):0),porte:porte,
-      arbre:decor&&v.tier>0?fruitsArbre_(v,id):null,emoji:emoji_(id,def.name),apercu:apercuVm_(d,v,c),
+      arbre:decor&&v.tier>0?fruitsArbre_(v,id):null,emoji:emoji_(id,def.name),apercu:apercuVm_(d,v,{poop:c.poop&&poopPermise_(v)}),
       frac:frac,temps:temps,principal:principal,amelio:amelio,auto:auto,
       poopPresse:Boolean(c.poop&&d.poop>0),poopVide:!(d.poop>0),modeRecolte:c.mode==='harvest'};
   }
@@ -695,7 +702,7 @@
     var brown=d.x.brownHeart?' · Brown Heart : '+(d.x.nextFreePoopIn===1?'la prochaine est gratuite':'gratuite dans '+ent_(d.x.nextFreePoopIn)):'';
     var poopFacteur=String(Math.round((nb_(d.x.poopFactor)||1.5)*100)/100).replace('.',',');
     return {pages:pages,page:etat.page,aide:etat.aide,soloMax:etat.soloMax,seeds:grand_(d.seeds),poop:grand_(d.poop),cartes:cartes,
-      pretsMax:d.fruits.some(function(v){return v.pret&&v.max;}),prets:d.fruits.some(function(v){return v.pret&&v.tier>=1;}),bonus:bonus_(d),
+      pretsMax:d.fruits.some(function(v){return v.pret&&pleinementPousse_(v);}),prets:d.fruits.some(function(v){return v.pret&&v.tier>=1;}),bonus:bonus_(d),
       note:'Poop ×'+poopFacteur+' · tier max '+d.maxTier+brown+' · poop achetable à la boutique AP, rayon Boosts.'};
   }
   function Page_(p){
@@ -878,25 +885,27 @@
     ameliorer:function(id){son_('ameliorer');action_({action:'upgradeYggFruit',fruit:String(id)});},
     utiliser:function(id){
       var c=choix_(id);var t=trouver_(id);
-      lancerUsage_(id,Boolean(c.poop&&t&&t.d.poop>0));
-      c.poop=false;
+      var avec=Boolean(c.poop&&t&&t.d.poop>0&&poopPermise_(t.v));
+      lancerUsage_(id,avec);
+      /* Poop retenue par la case « seulement au tier max » : elle reste cochée. */
+      if(avec||!(t&&t.d.poop>0))c.poop=false;
     },
     mode:function(id,mode){var m=mode==='harvest'?'harvest':'eat';if(choix_(id).mode!==m)son_('interrupteur',m==='harvest');choix_(id).mode=m;sauverModes_();rafraichir_();},
     poop:function(id){var c=choix_(id);c.poop=!c.poop;if(c.poop)son_('poop');else son_('interrupteur',false);rafraichir_();},
     aller:function(p){if(ent_(p)!==etat.page)son_('onglet');etat.page=Math.max(1,ent_(p));rafraichir_();},
     fermerAide:function(){etat.aide=false;},
     aide:function(){son_('aide');etat.aide=!etat.aide;rerendre_();},
-    soloMax:function(v){etat.soloMax=Boolean(v);try{localStorage.setItem(CLE_SOLO_,v?'1':'0');}catch(_e){}son_('interrupteur',Boolean(v));},
+    soloMax:function(v){etat.soloMax=Boolean(v);try{localStorage.setItem(CLE_SOLO_,v?'1':'0');}catch(_e){}son_('interrupteur',Boolean(v));rafraichir_();},
     /* « Manger / récolter tous… » : chaque fruit prêt reçoit son mode choisi, la poop (si cochée et en stock) selon la case « seulement au tier max ». */
     tout:function(critere){
       var d=lire_(H_().getIdleEtat());
       if(!d)return 0;
       var poopRestante=d.poop;
-      var cibles=d.fruits.filter(function(v){return v.pret&&(critere==='max'?v.max:v.tier>=1);});
+      var cibles=d.fruits.filter(function(v){return v.pret&&(critere==='max'?pleinementPousse_(v):v.tier>=1);});
       if(cibles.length)son_('tout');
       cibles.forEach(function(v,i){
         var c=choix_(v.def.id);
-        var avec=Boolean(c.poop&&poopRestante>0&&(!etat.soloMax||v.max));
+        var avec=Boolean(c.poop&&poopRestante>0&&poopPermise_(v));
         if(avec){poopRestante-=1;c.poop=false;}
         setTimeout(function(){lancerUsage_(v.def.id,avec);},i*350);
       });
