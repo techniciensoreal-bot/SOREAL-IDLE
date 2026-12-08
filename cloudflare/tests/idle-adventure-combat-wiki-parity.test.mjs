@@ -97,6 +97,17 @@ assert.ok(usage.includes("blockUntil=maintenant+3000"), "Block : 3 s");
 assert.ok(usage.includes("defensiveBuffUntil=maintenant+15000") && usage.includes("offensiveBuffUntil=maintenant+15000") && usage.includes("ultimateBuffUntil=maintenant+15000"), "Buffs : 15 s");
 assert.ok(ui.includes("avant+max*.15"), "Heal : 15 % des PV max");
 assert.ok(ui.includes("enemyParalyzedUntil,maintenant+3000"), "Paralyze : 3 s");
+/* Paralyze gèle le minuteur ennemi (EnemyAI::Update, IL 243) : le temps restant est conservé. */
+{
+  const manuel = { enemyParalyzedUntil: 0 };
+  const REGfaux = new Function("idleAdventureManualStateV3", "prochain", "var idleAdventureFightNextEnemyHitV2=prochain;" + extraireFonction(ui, "appliquerParalyzeAdventureIdleV4_") + "\nreturn {paralyser:appliquerParalyzeAdventureIdleV4_,prochain:function(){return idleAdventureFightNextEnemyHitV2;}};");
+  const loin = REGfaux(manuel, 20000);
+  loin.paralyser(10000);
+  assert.equal(loin.prochain(), 23000, "coup prévu dans 10 s : repoussé de 3 s même s'il est loin");
+  loin.paralyser(11000);
+  assert.equal(loin.prochain(), 24000, "paralysie relancée : le compteur revient à 3 s, sans cumul");
+  assert.equal(manuel.enemyParalyzedUntil, 14000);
+}
 assert.ok(ui.includes("hyperRegenUntil,maintenant+5000") && ui.includes("(secondes+hyperSecondes*4)"), "Hyper Regen : regen x5 (500 %) pendant 5 s");
 assert.ok(ui.includes("(idleAdventureIdleModeV3?1.2:1)"), "Idle Mode : HP regen +20 %");
 

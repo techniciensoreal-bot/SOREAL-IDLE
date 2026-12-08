@@ -1729,9 +1729,15 @@
         return false;
       }
 
+      /*
+       * Paralyze (EnemyAI::Update, IL 243, build 1260) : tant que paralyzeTime > 0 le minuteur de l'ennemi (et l'IA d'un titan) ne bouge pas ; le temps qu'il lui restait est conservé. On repousse donc le prochain coup de la durée gelée
+       * (3 s, ou le complément si une paralysie est déjà en cours : le jeu remet le compteur à 3, il ne cumule pas). Un coup déjà dû à cet instant n'est pas repoussé.
+       */
       function appliquerParalyzeAdventureIdleV4_(maintenant){
-        REG.idleAdventureManualStateV3.enemyParalyzedUntil=
-          Math.max(REG.idleAdventureManualStateV3.enemyParalyzedUntil,maintenant+3000);
+        const fin=Math.max(REG.idleAdventureManualStateV3.enemyParalyzedUntil,maintenant+3000);
+        const gel=fin-Math.max(maintenant,REG.idleAdventureManualStateV3.enemyParalyzedUntil);
+        if(REG.idleAdventureFightNextEnemyHitV2>maintenant)REG.idleAdventureFightNextEnemyHitV2+=gel;
+        REG.idleAdventureManualStateV3.enemyParalyzedUntil=fin;
       }
 
       function appliquerHyperRegenAdventureIdleV4_(a,fight,maintenant){

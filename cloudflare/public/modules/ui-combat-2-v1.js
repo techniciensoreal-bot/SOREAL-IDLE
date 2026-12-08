@@ -1486,6 +1486,7 @@
           REG.idleAdventureFightNextEnemyHitV2=
             maintenantTick+(titanComportementsIdleV1_(fight)?1:1.5)*intervalleAttaqueEnnemiAdventureIdleV2_(fight); /* pas de premier coup x1,5 pour les titans (EnemyAI::Update : leur IA répond avant le code firstStrike) */
           REG.idleAdventureFightLastRegenAtV2=maintenantTick;
+          REG.idleAdventureManualStateV3.enemyParalyzedUntil=0;   /* EnemyAI::resetAI : paralyzeTime = 0 à chaque nouvel ennemi */
           REG.idleTitanAttaquesV1=0;REG.idleExploderSurvivedV1=false;   /* succès « sans coup » et « explosif survécu » : compteurs de CE combat */
           try{if(window.SorealMobTypesV1)window.SorealMobTypesV1.reinit(maintenantTick);}catch(_e){}   /* types d'ennemis (mobs-types-v1.js) : poison et paralysie repartent de zéro */
           REG.idleTitanEtatV1=titanComportementsIdleV1_(fight)?window.SorealTitanComportementsV1.neuf(fight.titanId,window.SorealTitanComportementsV1.niveauDeDifficulte(fight.titanTier)):null;
@@ -1548,14 +1549,6 @@
             REG.idleAdventureIdleModeV3&&
             !titanJoueurParalyseIdleV1_(maintenantTick)&&
             REG.idleAdventureFightNextPlayerHitV2<=maintenantTick;
-          if(
-            REG.idleAdventureFightNextEnemyHitV2<=maintenantTick&&
-            REG.idleAdventureManualStateV3.enemyParalyzedUntil>
-              REG.idleAdventureFightNextEnemyHitV2
-          ){
-            REG.idleAdventureFightNextEnemyHitV2=
-              REG.idleAdventureManualStateV3.enemyParalyzedUntil;
-          }
           const ennemiDu=
             REG.idleAdventureFightNextEnemyHitV2<=maintenantTick;
 
