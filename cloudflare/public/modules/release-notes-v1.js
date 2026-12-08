@@ -30,6 +30,7 @@
         date:'2026-12-08',
         groupes:[
           {menu:'general', titre:'Général', points:[
+            'Les statistiques détaillées affichent de nouveaux totaux : boss vaincus, plus gros coup porté, AP et Or gagnés. Une partie déjà commencée part de ce qui est sûr.',
             'Un grand passage compare le jeu au jeu d’origine : beaucoup de règles ont été corrigées, menu par menu.',
             'Des emplacements et des effets déjà obtenus ne se perdent plus.',
             'L’EXP se gagne en nombres entiers, et les récompenses d’EXP spéciales profitent de tes bonus.',
@@ -52,6 +53,15 @@
             'Le survol de l’interrupteur AUTO indique le temps avant le prochain Nuke automatique.'
           ]},
           {menu:'aventure', titre:'Aventure', points:[
+            'Après une absence, l’Or et les AP gagnés par le combat automatique sont enfin versés.',
+            'Plusieurs chances de butin ont été alignées sur le jeu d’origine, presque toutes à la hausse.',
+            'Certains objets rares peuvent tomber avec un niveau de plus quand tu as la chance de niveau bonus.',
+            'Le Blocage et la Parade protègent aussi contre les ennemis qui explosent.',
+            'Bloquer réduit le coup entier : un coup trop fort peut maintenant te mettre K.O. même bloqué.',
+            'Un boss capricieux peut maintenant te paralyser, et plus seulement t’empoisonner.',
+            'Le panneau des bonus d’équipement ne compte plus que les objets portés.',
+            'Les objets qui ne sont pas des accessoires ne se portent plus ; ceux qui l’étaient sont de retour dans le sac.',
+            'Sur quelques accessoires, les boosts Special remplissent leurs lignes dans le bon ordre.',
             'Les 10 000 AP du Cube d’initiation sont maintenant versés, même si tu l’avais déjà terminé.',
             'Un même objet ne peut plus être porté deux fois : l’exemplaire en trop retourne dans ton sac.',
             'Certaines bottes sont de vraies bottes, une seule à la fois, et certaines armes rares se portent comme les autres.',
@@ -68,6 +78,7 @@
             'Un choix apparaît sur l’écran de Renaissance quand une autre difficulté est à ta portée.'
           ]},
           {menu:'moneyPit', titre:'Trou sans fond', points:[
+            'Les chances des lots sont celles du jeu d’origine ; il arrive que le trou ne donne rien de visible.',
             'Un seul bonus unique par jet, annoncé et compté dans les totaux ; l’or des petits jets compte aussi.',
             'Une pièce montée à 100 par le trou entre dans ta collection.',
             'La roue indique le prochain palier et peut tirer sans animation.'
@@ -94,11 +105,18 @@
             'Dix emplacements d’inventaire, ou les trois quantités d’une ressource, s’achètent d’un coup.'
           ]},
           {menu:'titans', titre:'Titans', points:[
+            'Les victoires automatiques donnent bien l’Or, les AP et les autres récompenses, et plus seulement l’EXP.',
+            'En ligne, une victoire automatique rapporte tout ce qu’un combat rapporte.',
+            'Le bonus d’EXP des premiers titans et les victoires pendant ton absence suivent les règles du jeu d’origine.',
+            'Un titan invincible ne perd plus de vie.',
+            'Le nombre de titans vaincus est compté comme dans le jeu d’origine.',
+            'Certains butins, et un titan qui réagit à ton équipement, ont été corrigés.',
             'Chaque titan s’ouvre dès que son boss est vaincu.',
             'L’auto-kill vise la difficulté que tu as sélectionnée.',
             'Leurs affaiblissements ne touchent plus que l’Attaque et la riposte de Parade.'
           ]},
           {menu:'daycare', titre:'Garderie', points:[
+            'Les boosts peuvent aller en garderie : 1 niveau toutes les 2 h.',
             'Les liquides et les objets de quête peuvent y être déposés ; une arme portée n’y part plus.'
           ]},
           {menu:'ngu', titre:'NGU', points:[
@@ -135,7 +153,13 @@
             'Chaque hack peut avoir une cible ; la ressource passe ensuite au suivant. La ressource 3 peut porter le nom que tu veux (Réglages).'
           ]},
           {menu:'wishes', titre:'Wishes', points:[
+            'La liste n’affiche plus de total.',
             'Un vœu terminé rend ses ressources ; la liste peut être filtrée et triée.'
+          ]},
+          {menu:'cards', titre:'Cartes', points:[
+            'Maj + clic protège une carte, Ctrl + clic la jette.',
+            'Les cartes dorées gardent leur cadre doré.',
+            'Le deck ne dépasse plus sa taille maximale.'
           ]}
         ]
       },

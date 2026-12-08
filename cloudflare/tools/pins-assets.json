@@ -196,8 +196,8 @@
   "sha": "d2f985a3ea829b203406fc159955cfc6a83b1d28"
  },
  "/modules/cards-page-v1.js": {
-  "pin": 2,
-  "sha": "66e464a629e45118b0b8fc17966c5a90059b6580"
+  "pin": 3,
+  "sha": "c563a11399ed4a3254672363123d07540a9ff362"
  },
  "/modules/carte-boss-magic-v1.js": {
   "pin": 28,
@@ -288,8 +288,8 @@
   "sha": "399a2a0e6645d7732d0811df4a7b5a8a10c37877"
  },
  "/modules/daycare-page-v1.js": {
-  "pin": 60,
-  "sha": "783f40a4a5cb751f8f55a0ddcb54c8eac4f376b8"
+  "pin": 61,
+  "sha": "5a097f46862ae7e711e367e6d2495b6f2911b21d"
  },
  "/modules/daycare-skin-popup-v1.js": {
   "pin": 4,
@@ -600,8 +600,8 @@
   "sha": "c99f4c8293b9b3793b8a06f2d2eafd8790f6d54d"
  },
  "/modules/money-pit-page-v1.js": {
-  "pin": 38,
-  "sha": "e85665402a32d2d17041961c4067c9ed6ab8da95"
+  "pin": 39,
+  "sha": "739678a2215a20b9713cd819958699249e49418d"
  },
  "/modules/money-pit-vdom-v1.js": {
   "pin": 5,
@@ -628,8 +628,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 416,
-  "sha": "c1ce952c026b041f1ef439047da2041c29420619"
+  "pin": 417,
+  "sha": "34ddf52501416bba9ae7a7e72c2c33e683308cec"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -724,8 +724,8 @@
   "sha": "1d7ac4b50784f627937ab91bcb4e95d71c2c4e18"
  },
  "/modules/raccourcis-inventaire-v1.js": {
-  "pin": 1,
-  "sha": "288c5beb5e7641fb6a928f8a6836ff4401f15f0a"
+  "pin": 2,
+  "sha": "5e59b062b08d14aee61a1529531c7f3f195ceb9a"
  },
  "/modules/reapparitions-v1.js": {
   "pin": 8,
@@ -760,12 +760,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 525,
-  "sha": "e0a65d101fa8a06552fd40f8569d4516659939c7"
+  "pin": 528,
+  "sha": "82d73866cd9f0948b41b54d3ef23cf9f988c0116"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1174,
-  "sha": "9f7540e9cb36c68928275fac40b66ba57eccc68f"
+  "pin": 1176,
+  "sha": "5430622dbc80f90ad1e323714f199c3923434343"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -816,8 +816,8 @@
   "sha": "262cb0aa68ff6a9db937d3614dd1fdae44fe51b2"
  },
  "/modules/stats-detail-v1.js": {
-  "pin": 7,
-  "sha": "0b7a13e417ab2db060a45c3fad8d22573707d8bd"
+  "pin": 8,
+  "sha": "31505b58ea8299266d414353c6f88efd1cb08f2a"
  },
  "/modules/steam-v1.js": {
   "pin": 2,
@@ -880,12 +880,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1246,
-  "sha": "fef36405783f3fdb5c8790beaa5b7ceeaa301977"
+  "pin": 1248,
+  "sha": "e395c24f437c43f901124b4e9bfae03affbafe1c"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1066,
-  "sha": "2a8765d6c010d00a8f4c7bc6137e9d4009bf237e"
+  "pin": 1068,
+  "sha": "50bd5324757b0d675d7766efc3e05f3d0bbeb689"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -904,8 +904,8 @@
   "sha": "9b5516aea7f5dc123506aa6ccea9c78b94de160c"
  },
  "/modules/trou-recompenses-v1.js": {
-  "pin": 5,
-  "sha": "2ecb37fe9a0772170546bc23b3e62a4505402b17"
+  "pin": 6,
+  "sha": "557fe5c2bb95668befa843fbe10fe7845331ba4c"
  },
  "/modules/tutorial-framing-v1.js": {
   "pin": 4,
@@ -936,12 +936,12 @@
   "sha": "b17cb99116199d91a1950c201df2451be6ebb5fa"
  },
  "/modules/ui-aventure-1-v1.js": {
-  "pin": 66,
-  "sha": "bfec2a1a193656f3d89656844a7bccf85cb7280d"
+  "pin": 67,
+  "sha": "4b07daad34f5cb8fa3a54b48fa09628f258e2917"
  },
  "/modules/ui-aventure-2-v1.js": {
-  "pin": 73,
-  "sha": "1afab614212b29ee480c45b1cd88db4858cc26d7"
+  "pin": 74,
+  "sha": "ebb18bedf2f70cbc74843192bad07449580b068b"
  },
  "/modules/ui-boucle-v1.js": {
   "pin": 48,
@@ -960,8 +960,8 @@
   "sha": "bfcfb7dc8bf6ca57ea3fb37ef81334d6481b1bf3"
  },
  "/modules/ui-combat-2-v1.js": {
-  "pin": 69,
-  "sha": "378d63c8cf194684a518d9ea27f9960eb1ce292e"
+  "pin": 70,
+  "sha": "17cbf4844176191994578bc61186a32536acbe14"
  },
  "/modules/ui-divers-v1.js": {
   "pin": 1,
@@ -972,8 +972,8 @@
   "sha": "d49511783c7687bbd25b65dcfb4cfe11764818f0"
  },
  "/modules/ui-inventaire-v1.js": {
-  "pin": 29,
-  "sha": "ec0e40935d643a382323be1c3c4eb422888e513a"
+  "pin": 30,
+  "sha": "7eade2783e5ec06ea4f8d6ceef2ba645b9f1e6c5"
  },
  "/modules/ui-machine-temporelle-v1.js": {
   "pin": 28,
@@ -1060,8 +1060,8 @@
   "sha": "1a316dbc51031b101a4e6d8778d26b5c6dd7fcf7"
  },
  "/modules/wishes-page-v1.js": {
-  "pin": 3,
-  "sha": "92a6c3c645b912b515bc22d4a1e34b2b777b5655"
+  "pin": 4,
+  "sha": "9104d2b111974cf140f951e36e9388289ffa8060"
  },
  "/modules/yggdrasil-diggers-page-v1.js": {
   "pin": 5,
