@@ -189,6 +189,35 @@ for (const [id, w] of Object.entries(IDLE_CARDS_WISH_EFFECTS_V1)) {
   assert.ok(!t.systems.cards.data.deck.some((c) => c.theEnd));
 }
 
+// --- Une seule place libre, carte et Chonker prêts : en jeu la carte normale passe d'abord (Update), au retour d'absence le Chonker (cardsOfflineProgress) ---
+{
+  const prepare = () => {
+    const s = base();
+    s.systems.quirks.data.levels[149] = 1; // Big Chonkers
+    const data = s.systems.cards.data;
+    data.premiereCarteOfferte = true;
+    const taille = idleCardsModifiersV1(s).deckSize;
+    data.deck = Array.from({ length: taille - 1 }, (_, i) => ({ id: "c" + i, type: "stats", tier: 1, rarity: 1, mayo: { angry: 1 }, protected: false, chonker: false }));
+    data.spawnProgress = 1;
+    data.chonkerProgress = 1;
+    return s;
+  };
+  const enJeu = prepare();
+  advanceIdleCardsV1(enJeu, 4, seeded(11));
+  assert.equal(enJeu.systems.cards.data.deck.at(-1).chonker, false, "en jeu : carte normale d'abord");
+  assert.equal(enJeu.systems.cards.data.chonkerProgress, 1, "le Chonker attend, minuteur plein");
+  const retour = prepare();
+  advanceIdleCardsV1(retour, 3600, seeded(11));
+  assert.equal(retour.systems.cards.data.deck.at(-1).chonker, true, "retour d'absence : Chonker d'abord");
+  // Minuteur arrivé exactement à terme avec le deck qui se remplit : la carte suivante n'est pas perdue.
+  const juste = base();
+  juste.systems.cards.data.premiereCarteOfferte = true;
+  const n = idleCardsModifiersV1(juste).deckSize;
+  advanceIdleCardsV1(juste, (n + 1) * 3600, seeded(12));
+  assert.equal(juste.systems.cards.data.deck.length, n);
+  assert.equal(juste.systems.cards.data.spawnProgress, 1, "carte en attente conservée");
+}
+
 // --- Mayo : 1 générateur = 1 mayo/h ; 2 générateurs = partage ; Mayo Infuser x2 ---
 {
   let s = base();

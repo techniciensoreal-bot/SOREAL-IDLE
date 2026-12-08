@@ -65,6 +65,7 @@
  * (« Mayo Infusers: x2, or x2.2 with Blue Heart Set »).
  */
 import { nombreV1, entierV1 } from "./idle-outils-v1.js";
+import { SEUIL_ABSENCE_DEFIS_SECONDES_V1 } from "./idle-hors-ligne-v1.js";
 import { idleHeartsCardMayoSpeedMultiplierV1, idleHeartsConsumableFactorV1 } from "./idle-hearts-v1.js";
 import { idlePerkNiveauxV1, idleQuirkNiveauxV1, idleWishTracksActifsV1 } from "./idle-difficulty-gates-v1.js";
 import { idleTheEndGrantV1, IDLE_THE_END_CARD_CHANCE_V1, IDLE_THE_END_CARD_MAYO_V1 } from "./idle-the-end-v1.js";
@@ -809,12 +810,14 @@ export function advanceIdleCardsV1(state, seconds, rng = Math.random) {
           data.nextId += 1;
         }
       }
-      if (data.deck.length >= mods.deckSize && data[key] > 1) data[key] = 1;
-      else if (data[key] >= 1) data[key] -= Math.floor(data[key]);
+      /* Deck plein et minuteur arrivé à terme (même exactement) : il reste plein, la carte attend une place. */
+      if (data[key] >= 1) data[key] = data.deck.length >= mods.deckSize ? 1 : data[key] - Math.floor(data[key]);
     };
-    /* Lu dans le jeu (Character::cardsOfflineProgress, build 1260, 2026-11-17) : les Big Chonkers sont générés AVANT les cartes normales (ils prennent les places libres en premier). */
-    if (mods.chonkers) spawnLoop("chonkerProgress", B.chonkerSeconds, true);
+    /* Build 1260 : en jeu (CardsController::Update) la carte normale passe AVANT le Big Chonker ; au retour d'une absence (Character::cardsOfflineProgress) les Chonkers prennent les places libres en premier. Absence = même seuil de 5 minutes que le reste du hors ligne. */
+    const absence = secs >= SEUIL_ABSENCE_DEFIS_SECONDES_V1;
+    if (absence && mods.chonkers) spawnLoop("chonkerProgress", B.chonkerSeconds, true);
     spawnLoop("spawnProgress", B.cardSeconds, false);
+    if (!absence && mods.chonkers) spawnLoop("chonkerProgress", B.chonkerSeconds, true);
   }
   syncMayoCurrency(state, data);
 }
