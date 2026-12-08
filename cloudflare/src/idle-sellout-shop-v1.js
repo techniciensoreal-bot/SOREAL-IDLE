@@ -371,6 +371,9 @@ export function idleSelloutApplyEffectV1(state, itemId, times = 1) {
 export function idleSelloutUsePotionV1(state, itemId) {
   if (!IDLE_POTIONS_STOCK_V1.includes(itemId)) throw new Error("POTION_INCONNUE");
   state.selloutEffects = createSelloutEffectsV1(state.selloutEffects);
+  /* ArbitraryController::startUseEnergyPotion2 / MagicPotion2 / Res3Potion2 (méthodes 1007, 1013, 1019) : une potion β déjà active est refusée (elle serait consommée pour rien). */
+  const beta = IDLE_SELLOUT_EFFECTS_V1[itemId]?.beta;
+  if (beta && state.selloutEffects.beta[beta]) throw new Error("POTION_DEJA_ACTIVE");
   const n = I(state.selloutEffects.stock[itemId], 0);
   if (n <= 0) throw new Error("POTION_ABSENTE");
   if (n === 1) delete state.selloutEffects.stock[itemId]; else state.selloutEffects.stock[itemId] = n - 1;

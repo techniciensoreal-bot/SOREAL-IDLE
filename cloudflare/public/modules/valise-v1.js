@@ -218,6 +218,9 @@
     bluePills:'Double le gain de PP dans l’ITOPOD. Chaque pilule dure pendant un kill.',
     blackPens:'Ajoute 2 tiers à la prochaine carte générée. Cet effet ne peut pas être désactivé.'
   };
+  /* Une potion β agit jusqu'au Rebirth et ne se cumule pas avec elle-même : tant qu'elle est active, son bouton est éteint (le moteur la refuse aussi). */
+  var BETA_CLE={energyPotionBeta:'energyPower',magicPotionBeta:'magicPower',resource3PotionBeta:'r3Power'};
+  function dejaActive(id){var c=donnees();return Boolean(BETA_CLE[id]&&c.beta&&c.beta[BETA_CLE[id]]);}
   function trouverObjet(genre,id){
     var l=genre==='potion'?POTIONS:genre==='actif'?EFFETS:RESERVES;
     for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];
@@ -247,7 +250,7 @@
       (qte?'<div class="vl-fiche-qte">'+esc(qte)+'</div>':'')+
       (plaque?'<div class="vl-fiche-qte">'+plaque+'</div>':'')+
       '<div class="vl-fiche-effet">'+esc(EFFET_TEXTES[id]||'')+'</div>'+
-      (genre==='potion'?'<button type="button" class="vl-fiche-util" data-vl-fiche-utiliser="'+esc(id)+'">Utiliser</button>':'')+
+      (genre==='potion'?(dejaActive(id)?'<button type="button" class="vl-fiche-util" disabled style="opacity:.55;cursor:default">Déjà active</button>':'<button type="button" class="vl-fiche-util" data-vl-fiche-utiliser="'+esc(id)+'">Utiliser</button>'):'')+
     '</div>';
     document.body.appendChild(d);
   }
@@ -273,7 +276,7 @@
       '<span class="vl-pastille">× '+esc(String(q))+'</span>'+
       '<img src="/shop/'+p.img+'.png" alt="" width="46" height="46" loading="lazy" decoding="async" onerror="this.remove()">'+
       '<span class="vl-etiq">'+esc(p.nom)+'</span>'+
-      '<button type="button" class="vl-util" data-vl-utiliser="'+esc(p.id)+'">Utiliser</button>'+
+      (dejaActive(p.id)?'<button type="button" class="vl-util" disabled style="opacity:.55;cursor:default">Déjà active</button>':'<button type="button" class="vl-util" data-vl-utiliser="'+esc(p.id)+'">Utiliser</button>')+
     '</div>';
   }
   function artActif(o,restant,beta){
