@@ -2025,14 +2025,15 @@
 
       function rendreBonusEquipementAdventureIdleV1_(a){
         const stats=(a&&a.stats)||{};
-        const power=idleNombre_(stats.power);
-        const toughness=idleNombre_(stats.toughness);
-        const hp=idleNombre_(stats.hp);
-        const regen=idleNombre_(stats.regen);
-        const specials=stats.specials||{};
-        /* « Player Stat Boosts » : les objets portés SEULS, comme l'Attaque et la Défense principales (jeu : 3602 / 3603, ni Cube ni set). */
-        const boostAttaque=idleNombre_(stats.objetsPower);
-        const boostDefense=idleNombre_(stats.objetsToughness);
+        /*
+         * Tout le panneau ne compte que les objets PORTÉS (jeu, build 1260 : EquipmentDisplay::updateDisplay 3379) : Power / Toughness = attackBonus / defenseBonus (3594 / 3595 vers 3602 / 3603),
+         * Max Health = attackBonus x 3 (3596), Regen = defenseBonus x 0,03 (3597), Special Bonuses = specBonus (3607). Ni stats du personnage, ni Cube, ni sets (a.stats.power est le TOTAL d'Aventure).
+         */
+        const power=idleNombre_(stats.objetsPower);
+        const toughness=idleNombre_(stats.objetsToughness);
+        const hp=power*3;
+        const regen=toughness*0.03;
+        const specials=stats.specialsByType||{};
 
         const lignes=
           (power>0?'<div class="soreal-idle-v138-details-stat"><span class="sb-power-v1">Puissance</span><b>+'+formatGrandNombreIdleV70_(power)+'</b></div>':'')+
@@ -2051,18 +2052,18 @@
             '<div class="soreal-idle-v138-details-stats">'+specialLignes+'</div>'
           :'';
 
-        const boostsHtml=(boostAttaque>0||boostDefense>0)
+        const boostsHtml=(power>0||toughness>0)
           ?'<div class="soreal-idle-window-title-v31" style="margin-top:10px;font-size:.95em">Player Stat Boosts</div>'+
             '<div class="soreal-idle-v138-details-stats">'+
-              (boostAttaque>0?'<div class="soreal-idle-v138-details-stat"><span>Attack</span><b>'+formatGrandNombreIdleV70_(boostAttaque)+'%</b></div>':'')+
-              (boostDefense>0?'<div class="soreal-idle-v138-details-stat"><span>Defense</span><b>'+formatGrandNombreIdleV70_(boostDefense)+'%</b></div>':'')+
+              (power>0?'<div class="soreal-idle-v138-details-stat"><span>Attack</span><b>'+formatGrandNombreIdleV70_(power)+'%</b></div>':'')+
+              (toughness>0?'<div class="soreal-idle-v138-details-stat"><span>Defense</span><b>'+formatGrandNombreIdleV70_(toughness)+'%</b></div>':'')+
             '</div>'
           :'';
 
         return '<div class="soreal-idle-section-v8"><div class="soreal-idle-window-title-v31">📊 Equipment Bonuses</div>'+
           (lignes
             ?'<div class="soreal-idle-v138-details-stats">'+lignes+'</div>'
-            :'<div style="opacity:.7;padding:8px 4px">Équipe un objet pour voir ses bonus ici.</div>'
+            :(specialHtml?'':'<div style="opacity:.7;padding:8px 4px">Équipe un objet pour voir ses bonus ici.</div>')
           )+
           specialHtml+
           boostsHtml+
