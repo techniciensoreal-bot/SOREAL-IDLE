@@ -27,7 +27,7 @@ import { IDLE_NGU_AUGMENTATIONS, IDLE_NGU_NORMAL_CHALLENGES, IDLE_NGU_SYSTEMS, I
 import { FENETRE_INSTANT_CLIC_MS_V1 } from "./idle-instant-clic-v1.js";
 import { idleScummvmProgresV1, idleScummvmTropheesV1, idleScummvmReinitialiserV1 } from "./idle-scummvm-progres-v1.js";
 import { apWithBonusV1, applyNguTargetsV1, clearNguAllocationsV1, convertActiveBeardOnRebirth, gearSpecialsV1, hackFxV1, idleAdventureCombatStatsV1, idleNguBonuses, idleNguBonusesLectureV1, setNguAdvanceV1, setNguAllocationV1, setNguTargetV1, setNguTierV1, syncIdleNguState, syncNguAllocationTotalsV1 } from "./idle-ngu-bonus.js";
-import { buyNewbieOffer, buyPerkMaxV1, buyPerkV1, buyQuirkV1, buyQuirkMaxV1, buyResource, challengeAction, capAllNguV1, collectSystem, crediterRecompensesAventure, daycareFragmentsExtV1, daycareSkinsEnvV1, marquerDropsFiltresV1, minRebirthSecondsV1, photoRecompensesAventure, portraitEnvV1, questingEnvV1, questRewardFactorTitansV1, questButterFactorTitansV1, selectAugment, selectRitual, selectTrack, toggleAllBeardsV1, selectWandoosOs, setAugmentAllocationV214_, titanFight, tossMoneyPit, wishLevelV1, wishLevelsMapV1 } from "./idle-ngu-snapshot.js";
+import { buyNewbieOffer, buyPerkMaxV1, buyPerkV1, buyQuirkV1, buyQuirkMaxV1, buyResource, challengeAction, capAllNguV1, collectSystem, crediterRecompensesAventure, daycareFragmentsExtV1, daycareSkinsEnvV1, marquerDropsFiltresV1, minRebirthSecondsV1, photoRecompensesAventure, portraitEnvV1, questingEnvV1, questRewardFactorTitansV1, questButterFactorTitansV1, selectAugment, selectRitual, selectTrack, toggleAllBeardsV1, barbeOrPousseV1, arreterMineursSiBarbeOrCoupeeV1, selectWandoosOs, setAugmentAllocationV214_, titanFight, tossMoneyPit, wishLevelV1, wishLevelsMapV1 } from "./idle-ngu-snapshot.js";
 import { augApplyTargetsV1, idleNguEffectiveResourceStatV1, idleNguResourceGenerationPerSecond, reclaimAllocatedResource, refreshRebirthState, setAllocation, setAugmentAdvanceV1, setAugmentTargetV1, verifierCapApresEquipementV1 } from "./idle-ngu-ressources.js";
 import { RICH_JERKS_COST_EXP_V1, RICH_JERKS_PCT_PER_LEVEL_V1, createAugmentationData, createBloodMagicData, createTimeMachineData, nettoyerMobMeilleurButinV1, createWandoosData, unlockSatisfied } from "./idle-ngu-etat.js";
 import { atApplyTargetsV1, atSetTrackEnergyV1, clearWishSlotAllocationsV1, hackActionV1, setWishSlotAllocationV1, setWishSlotV1, tmApplyTargets } from "./idle-ngu-pistes.js";
@@ -401,7 +401,7 @@ export function applyIdleNguAction(raw, payload = {}, context = {}, now = Date.n
     }
   } else if (action === "selectTrack") {
     if (String(payload.system || "") === "ngu") throw new Error("UTILISER_ALLOCATE_NGU");
-    selectTrack(state, String(payload.system || ""), String(payload.track || ""));
+    result = selectTrack(state, String(payload.system || ""), String(payload.track || "")) || result;
   } else if (action === "selectAugment") {
     selectAugment(state, String(payload.pair || "scissors"), Boolean(payload.upgrade));
   } else if (action === "selectWandoosOs") {
@@ -442,7 +442,9 @@ export function applyIdleNguAction(raw, payload = {}, context = {}, now = Date.n
     const s = state.systems[String(payload.system || "")];
     if (!s?.unlocked) throw new Error("SYSTEME_VERROUILLE");
     const etaitActif = Boolean(s.active);
+    const orAvant = String(payload.system || "") === "beards" && barbeOrPousseV1(state);
     s.active = payload.active === undefined ? !s.active : Boolean(payload.active);
+    if (orAvant) result = arreterMineursSiBarbeOrCoupeeV1(state, orAvant);
     /* Entrer dans l'ITOPOD = ZoneSelector::changeZone(1000) : le joueur quitte la zone d'Aventure (alignement 2026-11-22, audit de la Tour). */
     if (String(payload.system || "") === "tower" && s.active && !etaitActif) towerEntrerV1(state);
   } else if (action === "buyResource") {

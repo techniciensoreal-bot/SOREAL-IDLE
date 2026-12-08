@@ -32,7 +32,7 @@ import { applyRebirthResetV56_, daycareFactorsV1, expShopSnapshotV1, idleNguDiff
 import { idleCookingAjouterNomsV1 } from "./idle-cooking-noms-v1.js";
 import { beardInfoV1, hackInfoV1, hackReductionsInfoV1 } from "./idle-ngu-pistes.js";
 import { IDLE_AT_ORDRE_V1, beardActiveIdsV1, beardSlotsV1, beardTrackUnlocked, bloodMagicViewV1, finiOuNullV1, timeMachineViewV1, wandoosViewV1, wishSlotCountV1, wishSlotsSnapshotV1, wishFiltresInfoV1 } from "./idle-ngu-pistes.js";
-import { towerProchainsButinsV1, IDLE_MONEY_PIT_HISTORIQUE_MAX_V1, castBloodSpell, createTrollStateV1, diggerLaboVisibleV1, diggerViewV1, ritualUnlocked, bloodParSecondeV1, pitGrainesGrenadeV1, yggMaxTier, yggTierUpgradeCost, apercuYggFruitV1 } from "./idle-ngu-systemes.js";
+import { towerProchainsButinsV1, IDLE_MONEY_PIT_HISTORIQUE_MAX_V1, castBloodSpell, createTrollStateV1, diggerLaboVisibleV1, diggerViewV1, ritualUnlocked, bloodParSecondeV1, pitGrainesGrenadeV1, yggMaxTier, yggTierUpgradeCost, apercuYggFruitV1, memoriserDiggersV1 } from "./idle-ngu-systemes.js";
 import { idleInfobullesTitansV1, idleInfobullesZonesV1, idleObjetsAvecEchelleBossV1 } from "./idle-infobulles-aventure-v1.js";
 import { IDLE_WANDOOS_OS_V1, RICH_JERKS_COST_EXP_V1, RICH_JERKS_PCT_PER_LEVEL_V1, idleTheEndFinalHackSnapshotV1 } from "./idle-ngu-etat.js";
 /* Fruit à découvrir (anti-spoil, règle n°2) : les fruits de Mayo (système Cards), le Fruit of Numbers (5e complétion du défi Troll), le Fruit of Rage (ITOPOD), le Fruit of MacGuffin α (forme finale de Walderp) et le Fruit of Quirks (Titan 6) n'apparaissent qu'une fois obtenus, même Yggdrasil découvert. */const yggFruitSecretV1 = (id) => idleYggIsMayoFruitV1(id) || id === "numbers" || id === "rage" || id === "macguffinAlpha" || id === "quirks";
@@ -660,7 +660,8 @@ export function selectTrack(state, id, trackId) {
   if (id === "beards") {
     /* Système éteint : aucune barbe ne pousse, la liste gardée n'est qu'un souvenir ; un clic repart d'elle seule. */
     if (!s.active) memoriserBarbesV1(s);
-    const list = !s.active ? [] : Array.isArray(s.data.activeTracks) ? s.data.activeTracks.slice() : (s.data.activeTrack ? [s.data.activeTrack] : []);
+    const orAvant = barbeOrPousseV1(state);
+    const list = beardActiveIdsV1(state).slice();
     const idx = list.indexOf(trackId);
     if (idx >= 0) list.splice(idx, 1);
     else {
@@ -671,9 +672,25 @@ export function selectTrack(state, id, trackId) {
     s.data.activeTrack = list[list.length - 1] || "";
     s.active = list.length > 0;
     if (idx < 0) memoriserBarbesV1(s);
-    return;
+    return arreterMineursSiBarbeOrCoupeeV1(state, orAvant);
   }
   s.data.activeTrack = trackId;
+}
+
+/*
+ * Barbe d'or coupée = mineurs arrêtés (lu dans le jeu, build 1260, 2026-12-08 : AllBeardsController::deactivateBeard, barbe 6, et clearActiveBeards appellent AllGoldDiggerController::clearAllActiveDiggers).
+ * Les derniers labos au travail restent mémorisés (« Activer tous les labos » les reprend). `mineursArretes` n'est renvoyé que si au moins un labo travaillait (la page l'annonce).
+ */
+export function barbeOrPousseV1(state) {
+  return beardActiveIdsV1(state).includes("gold");
+}
+export function arreterMineursSiBarbeOrCoupeeV1(state, orAvant) {
+  if (!orAvant || barbeOrPousseV1(state)) return {};
+  const actifs = Object.values(state.systems.diggers?.data?.diggers || {}).filter(d => d.active);
+  if (!actifs.length) return {};
+  memoriserDiggersV1(state);
+  for (const d of actifs) d.active = false;
+  return { mineursArretes: actifs.length };
 }
 
 /* Dernières barbes qui poussaient (Norman, 2026-12-05) : mises à jour à chaque barbe lancée et à « Désactiver toutes les barbes » ; jamais vidées. */
@@ -686,6 +703,7 @@ function memoriserBarbesV1(s) {
 export function toggleAllBeardsV1(state, active) {
   const s = state.systems.beards;
   if (!s?.unlocked) throw new Error("SYSTEME_VERROUILLE");
+  const orAvant = barbeOrPousseV1(state);
   let list = [];
   if (!active) {
     if (s.active) memoriserBarbesV1(s);
@@ -699,7 +717,7 @@ export function toggleAllBeardsV1(state, active) {
   s.data.activeTracks = list;
   s.data.activeTrack = list[list.length - 1] || "";
   s.active = list.length > 0;
-  return { active: list.length };
+  return { active: list.length, ...arreterMineursSiBarbeOrCoupeeV1(state, orAvant) };
 }
 
 /*

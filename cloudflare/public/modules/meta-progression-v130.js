@@ -567,6 +567,8 @@
                   }catch(_e){}
                 }
 
+                /* Barbe d'or coupée : le moteur a mis les labos au repos (jeu : « Your Gold Diggers were turned off because you deactivated the Gold Beard. »). */
+                if(res.resultat&&res.resultat.mineursArretes>0)window.__SOREAL_IDLE_META_HOST_V130__.messageFlottantIdleV32_('⚗️ Tes labos sont au repos : tu as coupé la barbe d’or.');
                 /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-297 */
                 /* Copie de Wandoos 98 / XL utilisée (Norman, 2026-10-14) : on dit ce qui s'est passé. */
                 if(payload&&payload.action==='consumeWandoosCopy'){

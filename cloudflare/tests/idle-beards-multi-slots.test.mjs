@@ -24,6 +24,34 @@ const select = (s, track) => applyIdleNguAction(s, { action: "selectTrack", syst
   assert.deepEqual(actives, ["ngu"], "1 slot : la sélection remplace la Beard active");
 }
 {
+  /* AllBeardsController::deactivateBeard (barbe d'or) et clearActiveBeards : les mineurs s'arrêtent. */
+  const avecMineur = () => {
+    const s = base();
+    s.challenge.completions.troll = 7;
+    s.systems.diggers.unlocked = true;
+    Object.assign(s.systems.diggers.data.diggers.drop, { maxLevel: 1, runLevel: 1, active: true });
+    return s;
+  };
+  const agir = (s, p) => applyIdleNguAction(s, p, ctx, 1_000_000);
+  const actif = (s) => s.systems.diggers.data.diggers.drop.active;
+  for (const couper of [
+    { action: "selectTrack", system: "beards", track: "gold" },
+    { action: "toggleAllBeards", active: false },
+    { action: "toggle", system: "beards", active: false }
+  ]) {
+    const avec = select(avecMineur(), "gold");
+    avec.systems.diggers.data.diggers.drop.active = true;
+    const r = agir(avec, couper);
+    assert.equal(actif(r.state), false, "mineur arrêté : " + couper.action);
+    assert.equal(r.result.mineursArretes, 1);
+    assert.deepEqual(r.state.systems.diggers.data.lastActive, [{ id: "drop", level: 1 }]);
+  }
+  /* Une autre barbe coupée ne touche pas aux mineurs. */
+  const autre = select(avecMineur(), "drop");
+  autre.systems.diggers.data.diggers.drop.active = true;
+  assert.equal(actif(agir(autre, { action: "toggleAllBeards", active: false }).state), true);
+}
+{
   let s = base();
   s.challenge.completions.troll = 4; // +1 slot
   s = select(s, "drop");
