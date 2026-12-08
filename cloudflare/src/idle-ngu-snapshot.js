@@ -25,7 +25,7 @@ import { idsPortraitsDeChaineV1, idlePortraitsSnapshotV1 } from "./idle-portrait
 import { idsSkinsDeChaineV1, skinsSnapshotV1 } from "./idle-daycare-skins-v1.js";
 import { idleCookingSystemSnapshotV1 } from "./idle-cooking-v1.js";
 import { idleWandoosXlUnlockedV1 } from "./idle-wandoos-os-v1.js";
-import { nguNormalLevelSumsV1, achievementsSnapshotV1, apBonusMultiplierV1, apWithBonusV1, avecPorteeBonusV1, gearPctV1, gearSpecialsV1, hackFxV1, idleAdventureCombatStatsV1, idleNguAugmentationsVisiblesV1, idleNguBonuses, idleNguBonusesLectureV1, idleNguViderValeursV1, nguFxV1, nguNumberCoefsV1, nguNumberRebirthV1, nguSpeedMultiplierV1, setNguAllocationV1, applyNguTargetsV1, syncIdleNguState, unlockInfo } from "./idle-ngu-bonus.js";
+import { nguLevelSumsV1, achievementsSnapshotV1, apBonusMultiplierV1, apWithBonusV1, avecPorteeBonusV1, gearPctV1, gearSpecialsV1, hackFxV1, idleAdventureCombatStatsV1, idleNguAugmentationsVisiblesV1, idleNguBonuses, idleNguBonusesLectureV1, idleNguViderValeursV1, nguFxV1, nguNumberCoefsV1, nguNumberRebirthV1, nguSpeedMultiplierV1, setNguAllocationV1, applyNguTargetsV1, syncIdleNguState, unlockInfo } from "./idle-ngu-bonus.js";
 import { augmentationGoldCost, augmentationSecondsForNextLevel, augmentationSecondsBrutNextLevel, externalResourceAllocation, fractionProgressionSecondesV1, idleNguEffectiveResourceStatV1, idleNguResourceBudget, totalAllocated } from "./idle-ngu-ressources.js";
 import { IDLE_NGU_AUGMENTATIONS, IDLE_NGU_BLOOD_RITUALS, IDLE_NGU_DIGGERS, IDLE_NGU_NEWBIE_OFFERS, IDLE_NGU_RESOURCE_PURCHASES, IDLE_NGU_SYSTEMS, IDLE_NGU_TRACKS, IDLE_NGU_YGG_FRUITS, MIN_REBIRTH_SECONDS, RESOURCE_KEYS, ressourceDecouverteV1, challengeCompletionsV1, challengeDefsForTierV1, challengePermanentBonuses, challengeTierV1, clamp, clone, int, nowMs, num } from "./idle-ngu-catalogues.js";
 import { applyRebirthResetV56_, daycareFactorsV1, expShopSnapshotV1, idleNguDifficultyUnlockRequirementsV1, inventoryAutoEnvV1, resourceInfoV1 } from "./idle-ngu-actions.js";
@@ -1427,7 +1427,7 @@ function challengeUnlocked(def,state,context={}) {
   if(def.id==="basic")return highestBoss>=58;
   if(def.id==="noAugmentations")return highestBoss>=75;
   if(def.id==="twentyFourHours")return Boolean(state.challenge.basicSous24h)||num(state.challenge.bestMs?.basic,Infinity)<24*3600000;
-  if(def.id==="hundredLevels")return nguNormalLevelSumsV1(state).energy>=10;   /* lu dans le jeu (AllNGUController::unlocked100LevelChallenge) */
+  if(def.id==="hundredLevels")return nguLevelSumsV1(state,state.systems.ngu?.data?.tier).energy>=10;   /* lu dans le jeu (AllNGUController::unlocked100LevelChallenge) */
   /* Wiki Challenges : « Discover (NOT complete) every piece of the GRB set » -- les 7 pièces vues au moins une fois. */
   if(def.id==="noEquipment"){
     const grbVues=["head","chest","legs","boots","weapon","necklace","meat"].every(slot=>Boolean(state.adventure?.itemList?.["grb:"+slot]?.seen));
@@ -1437,7 +1437,7 @@ function challengeUnlocked(def,state,context={}) {
   if(def.id==="noRebirth")return int(state.adventure?.titans?.t3?.kills,0)>0;
   if(def.id==="laserSword")return Boolean(state.challenge.laserUnlocked)||(laserSwordPair(state).level>=1&&laserSwordPair(state).upgradeLevel>=1);
   if(def.id==="blind")return int(state.adventure?.titans?.t4?.kills,0)>0;
-  if(def.id==="noNgu"){const n=nguNormalLevelSumsV1(state);return n.energy+n.magic>=10000;}   /* lu dans le jeu (AllNGUController::nguChallengeUnlocked 3978 : la somme n'est pas remise à zéro entre la boucle Énergie et la boucle Magie, seuil 10 000 sur le cumul ; corrigé le 2026-11-20) */
+  if(def.id==="noNgu"){const n=nguLevelSumsV1(state);return n.energy+n.magic>=10000;}   /* lu dans le jeu (AllNGUController::nguChallengeUnlocked 3978 : la somme n'est pas remise à zéro entre la boucle Énergie et la boucle Magie, seuil 10 000 sur le cumul ; corrigé le 2026-11-20) */
   if(def.id==="noTimeMachine")return Boolean(state.systems.diggers?.unlocked);
   return false;
 }

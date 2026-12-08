@@ -197,6 +197,20 @@ const start = (s, id, now = 1_000_000, bosses = 100) => applyIdleNguAction(s, { 
   assert.equal(JSON.stringify(secretes), "[3,4,5,6,7]");
 }
 
+// 100 Levels (AllNGUController::unlocked100LevelChallenge 4060 + NGUController::getLevel 4092) : 10 niveaux de NGU d'Énergie sur la piste NGU affichée.
+{
+  const s = fresh("difficile");
+  const data = s.systems.ngu.data;
+  data.ngus.normal.augments.level = 50;
+  data.tier = "evil";
+  const visible = () => idleNguSnapshot(s, { bosses: 100 }, 1_000_000).challengeDefinitions.some((d) => d.id === "hundredLevels");
+  assert.equal(visible(), false, "piste Evil affichée à zéro : la piste Normal ne compte pas");
+  data.ngus.evil.augments.level = 10;
+  assert.equal(visible(), true, "10 niveaux sur la piste affichée");
+  data.tier = "normal";
+  assert.equal(visible(), true, "piste Normal affichée : ses niveaux comptent");
+}
+
 console.log("idle-challenges-wiki-parity-v1: OK");
 
 // Blind Challenge : la progression vient du code du jeu (build 1260), voir idle-blind-masque-v1.
