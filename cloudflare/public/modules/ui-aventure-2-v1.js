@@ -2602,6 +2602,7 @@ function toggleCoffreOuvertAdventureIdleV1_(){
     deposerSurCubeAdventureIdleV138_:deposerSurCubeAdventureIdleV138_,
     clicCubeAdventureIdleV138_:clicCubeAdventureIdleV138_,
     supprimerObjetAdventureIdleV165_:supprimerObjetAdventureIdleV165_,
+    deblocageParObjetIdleV1_:deblocageParObjetIdleV1_,
     basculerVerrouObjetAdventureIdleV165_:basculerVerrouObjetAdventureIdleV165_,
     deposerSurTrashAdventureIdleV138_:deposerSurTrashAdventureIdleV138_,
     rendreTrashAdventureIdleV165_:rendreTrashAdventureIdleV165_,

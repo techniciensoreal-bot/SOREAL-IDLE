@@ -471,6 +471,7 @@
               '</div>'
               :'')+
             htmlReglagesLangueIdleV1_()+
+            (window.__SOREAL_IDLE_REGLAGES_CONFORT_V1__?window.__SOREAL_IDLE_REGLAGES_CONFORT_V1__.html(j):'')+ /* confort du jeu d'origine : raccourcis, confirmations, nombres, bulles (reglages-confort-v1.js) */
             (window.__SOREAL_IDLE_PERSO_PCT_V1__&&window.__SOREAL_IDLE_PERSO_PCT_V1__.blocReglageR3?window.__SOREAL_IDLE_PERSO_PCT_V1__.blocReglageR3():'');
         }else if(actif==='profil'){
           /* Éditeur du badavatar (modules/profil-badavatar-editeur-v1.js) : nœud persistant rattaché à cet emplacement après chaque redessin (règle n°4). */
