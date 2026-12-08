@@ -206,7 +206,7 @@
     if(e.mode==='lootFilterType'&&e.extra.zone&&s.lootFilterZone&&e.extra.zone!==s.lootFilterZone)return valeurVoulue_(e);
     if(e.mode==='lootFilterType')return Boolean(s.lootFilter&&s.lootFilter.types&&s.lootFilter.types[e.extra.slot]);
     if(e.mode==='lootFilterItem')return Boolean(s.lootFilter&&Array.isArray(s.lootFilter.items)&&s.lootFilter.items.indexOf(e.extra.definitionId)!==-1);
-    if(e.mode==='settings'){var cle=Object.keys(e.extra)[0];if(cle==='filterTitan')return Boolean(s.settings&&s.settings.filterTitan);/* absent = éteint */return s.settings?s.settings[cle]:undefined;}
+    if(e.mode==='settings'){var cle=Object.keys(e.extra)[0];if(cle==='filterTitan'||cle==='unassignWhenSwapping')return Boolean(s.settings&&s.settings[cle]);/* absent = éteint */return s.settings?s.settings[cle]:undefined;}
     return undefined;
   }
   function valeurVoulue_(e){
@@ -388,7 +388,9 @@
 
     /* Auto Merge et Auto Boost : une case au-dessus du sac (barreAuto) ; les explications sont dans la Boutique EXP (Norman, 2026-11-12). Bouton de versement groupé dans le Cube supprimé (Norman, 2026-10-09) : le clic droit (ou le double tap) sur le Cube suffit. */
     lignes.push(section('🤖 Automatisation',
-      '<div>'+caseACocher('♻️ '+lettre('KeyA')+(u.autoBoost?' + clic / Auto Boost réutilisent aussitôt les boosts recyclés':' + clic réutilise aussitôt les boosts recyclés'),r.consumeRecycled!==false,'window.__inventaireAutoReglageV1__(\'consumeRecycled\',this.checked)')+'</div>'
+      '<div>'+caseACocher('♻️ '+lettre('KeyA')+(u.autoBoost?' + clic / Auto Boost réutilisent aussitôt les boosts recyclés':' + clic réutilise aussitôt les boosts recyclés'),r.consumeRecycled!==false,'window.__inventaireAutoReglageV1__(\'consumeRecycled\',this.checked)')+'</div>'+
+      /* Réglage du jeu « Unassign when swapping » : seulement quand une configuration existe (anti-spoil). */
+      (entier(s.loadoutSlots)>0?'<div>'+caseACocher('Retirer les ressources allouées en changeant de configuration',voulu_('r:unassignWhenSwapping',r.unassignWhenSwapping===true),'window.__inventaireAutoReglageV1__(\'unassignWhenSwapping\',this.checked)')+'</div>':'')
     ));
 
     /* Anti-spoil : on n'affiche que le nombre déjà obtenu, sans maximum ; rien tant qu'aucun slot n'est obtenu. Les explications sont dans la Boutique EXP (bouton « i », Norman, 2026-11-12). */

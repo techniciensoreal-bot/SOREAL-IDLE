@@ -5,7 +5,7 @@
  */
 import { idleNguResourceBudget, IDLE_NGU_META_VERSION, ACTIONS_DE_RYTHME_V1, applyIdleNguAction, idleNguResourceGenerationPerSecond, rebirthIdleNguState } from "./idle-ngu-progression.js";
 import { defiTropTotV1, minRebirthSecondsV1 } from "./idle-ngu-snapshot.js";
-import { advanceBasicTrainingStateV411, applyBasicTrainingAllocationsV411, BASIC_TRAINING_V411, rebirthBasicTrainingStateV411 } from "./idle-basic-training.js";
+import { advanceBasicTrainingStateV411, applyBasicTrainingAllocationsV411, BASIC_TRAINING_V411, rebirthBasicTrainingStateV411, repriseEnergieTrollBasicV1 } from "./idle-basic-training.js";
 import { assurerDonneesJeuSorealIdle_, exigerAccesSorealIdle_, obtenirFeuilleJoueursSorealIdle_, trouverLigneJoueurSorealIdle_, verifierAccesSorealIdle_ } from "./idle-runtime-acces.js";
 import { LockService, SpreadsheetApp, __idleCtx } from "./idle-sqlite-runtime.js";
 import { ameliorationsSorealIdle_, autoAvanceEntrainementSorealIdle_, bonusAmeliorationsSorealIdle_, coutAmeliorationSorealIdle_, initialiserModeleJoueurSorealIdleV41SiNecessaire_, niveauxParBarreEntrainementSorealIdle_ } from "./idle-runtime-aventure.js";
@@ -884,6 +884,16 @@ export function agirProgressionSorealIdle(
     const energieMetaAction=stats.metaNgu.resources&&stats.metaNgu.resources.energy
       ?stats.metaNgu.resources.energy
       :null;
+    /* Changement de configuration qui a retiré les ressources : l'Entraînement de base est vidé aussi, puis l'Insta Training Cap replace 6 + 6 prises sur la réserve (equipLoadout 3686). */
+    if(!rejeuMutation&&applique.result&&applique.result.ressourcesRetirees){
+      repriseEnergieTrollBasicV1(stats);
+      const achats=stats.metaNgu.selloutShop&&stats.metaNgu.selloutShop.purchases;
+      if(energieMetaAction&&achats&&achats.instaTrainingCap&&energieMetaAction.current>=12){
+        instaTrainingCapSorealIdle_(stats,energieMetaAction.current);
+        /* On ne prend que ce qui a réellement été placé (une barre pas encore ouverte ne reçoit rien). */
+        energieMetaAction.current-=["attaque_passive","blocage"].reduce((t,id)=>t+Math.max(0,nombreSorealIdle_(stats.entrainementBase?.skills?.[id]?.allocation,0)),0);
+      }
+    }
     if(energieMetaAction){
       row[c.ENERGIE - 1]=Math.max(0,nombreSorealIdle_(energieMetaAction.current,0));
       /* Lancer un défi = renaître : Insta Training Cap (Boutique AP) place ses 6 d'énergie comme à une Renaissance (Norman, 2026-11-02). */

@@ -212,6 +212,8 @@ export function normalizeIdleInventoryAutoV1(raw) {
     loadouts,
     /* « Filtrer les titans » (PlayerSettings.filterTitan, éteint par défaut dans le jeu) : le filtre par type ne touche le butin des titans que si allumé. Absent quand éteint. */
     ...(src.filterTitan ? { filterTitan: true } : {}),
+    /* « Unassign when swapping » (PlayerSettings.unassignWhenSwapping, éteint par défaut dans le jeu). Absent quand éteint. */
+    ...(src.unassignWhenSwapping ? { unassignWhenSwapping: true } : {}),
     /* Norman (2026-11-14) : pièces équipées par une configuration qui venaient du COFFRE ; au changement de configuration elles y retournent (jamais dans le sac). Absent quand vide : une sauvegarde sans coffre garde exactement le même état qu'avant. */
     ...(coffreEquipesV1(src.coffreEquipes).length ? { coffreEquipes: coffreEquipesV1(src.coffreEquipes) } : {}),
     /* Set actif (Norman, 2026-11-15) : { index, avant (équipement d'avant l'activation), coffre (pièces tirées du coffre) } ; absent quand aucun set n'est actif (états d'avant inchangés). */
@@ -977,6 +979,7 @@ export function applyIdleInventoryAutoActionV1(state, payload, env, rng = Math.r
     if (payload.mergeSlotsMerge !== undefined) cfg.mergeSlotsMerge = out.mergeSlotsMerge = Boolean(payload.mergeSlotsMerge);
     if (payload.mergeSlotsBoost !== undefined) cfg.mergeSlotsBoost = out.mergeSlotsBoost = Boolean(payload.mergeSlotsBoost);
     if (payload.consumeRecycled !== undefined) cfg.consumeRecycled = out.consumeRecycled = Boolean(payload.consumeRecycled);
+    if (payload.unassignWhenSwapping !== undefined) cfg.unassignWhenSwapping = out.unassignWhenSwapping = Boolean(payload.unassignWhenSwapping);
     if (payload.filterTitan !== undefined) {
       if (payload.filterTitan && !env?.lootFilterBasic) throw new Error("FILTRE_BASIQUE_VERROUILLE");
       cfg.filterTitan = out.filterTitan = Boolean(payload.filterTitan);
@@ -1110,7 +1113,8 @@ export function idleInventoryAutoSnapshotV1(s, env) {
       mergeSlotsBoost: cfg.mergeSlotsBoost,
       consumeRecycled: cfg.consumeRecycled,
       autoTransform: cfg.autoTransform,
-      ...(cfg.filterTitan ? { filterTitan: true } : {})
+      ...(cfg.filterTitan ? { filterTitan: true } : {}),
+      ...(cfg.unassignWhenSwapping ? { unassignWhenSwapping: true } : {})
     },
     intervalSeconds: interval,
     mergeRemainingSeconds: cfg.autoMerge ? Math.max(0, interval - cfg.mergeElapsed) : null,

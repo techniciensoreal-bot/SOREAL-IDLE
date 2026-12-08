@@ -28,7 +28,7 @@ import { FENETRE_INSTANT_CLIC_MS_V1 } from "./idle-instant-clic-v1.js";
 import { idleScummvmProgresV1, idleScummvmTropheesV1, idleScummvmReinitialiserV1 } from "./idle-scummvm-progres-v1.js";
 import { apWithBonusV1, applyNguTargetsV1, clearNguAllocationsV1, convertActiveBeardOnRebirth, gearSpecialsV1, hackFxV1, idleAdventureCombatStatsV1, idleNguBonuses, idleNguBonusesLectureV1, setNguAdvanceV1, setNguAllocationV1, setNguTargetV1, setNguTierV1, syncIdleNguState, syncNguAllocationTotalsV1, expWithBonusV1 } from "./idle-ngu-bonus.js";
 import { buyNewbieOffer, buyPerkMaxV1, buyPerkV1, buyQuirkV1, buyQuirkMaxV1, buyResource, challengeAction, capAllNguV1, collectSystem, crediterRecompensesAventure, daycareFragmentsExtV1, daycareSkinsEnvV1, marquerDropsFiltresV1, minRebirthSecondsV1, photoRecompensesAventure, portraitEnvV1, questingEnvV1, questRewardFactorTitansV1, questButterFactorTitansV1, selectAugment, selectRitual, selectTrack, toggleAllBeardsV1, barbeOrPousseV1, arreterMineursSiBarbeOrCoupeeV1, selectWandoosOs, setAugmentAllocationV214_, titanFight, tossMoneyPit, wishLevelV1, wishLevelsMapV1, buyResourceCustomAll } from "./idle-ngu-snapshot.js";
-import { augApplyTargetsV1, idleNguEffectiveResourceStatV1, idleNguResourceGenerationPerSecond, reclaimAllocatedResource, refreshRebirthState, setAllocation, setAugmentAdvanceV1, setAugmentTargetV1, verifierCapApresEquipementV1 } from "./idle-ngu-ressources.js";
+import { augApplyTargetsV1, idleNguEffectiveResourceStatV1, idleNguResourceGenerationPerSecond, reclaimAllocatedResource, refreshRebirthState, setAllocation, setAugmentAdvanceV1, setAugmentTargetV1, verifierCapApresEquipementV1, retirerToutesRessourcesV1 } from "./idle-ngu-ressources.js";
 import { RICH_JERKS_COST_EXP_V1, RICH_JERKS_PCT_PER_LEVEL_V1, createAugmentationData, createBloodMagicData, createTimeMachineData, nettoyerMobMeilleurButinV1, createWandoosData, unlockSatisfied } from "./idle-ngu-etat.js";
 import { atApplyTargetsV1, atSetTrackEnergyV1, clearWishSlotAllocationsV1, hackActionV1, setWishSlotAllocationV1, setWishSlotV1, tmApplyTargets } from "./idle-ngu-pistes.js";
 import { bloodCollecteRemiseAZeroV1, advanceIdleNguState, activateYggFruit, bloodRitualMagicV1, castBloodSpell, setBloodAutoSpellV1, createTrollStateV1, diggerBonuses, setDiggerLevel, setR3NomAleatoireV1, setR3NomV1, setRitualAllocationV1, setBloodTargetV1, rendreMagieSiObjectifSangV1, toggleDigger, toggleAllDiggersV1, memoriserDiggersV1, towerEntrerV1, towerRebirthResetV1, towerSetFloorsV1, towerSetMaxFloorV1, towerSetShifterV1, towerTogglePillV1, upgradeDigger, upgradeYggFruit, useYggFruit, upgradeDiggerMaxV1, saveDiggerLoadoutV1, applyDiggerLoadoutV1 } from "./idle-ngu-systemes.js";
@@ -593,7 +593,11 @@ export function applyIdleNguAction(raw, payload = {}, context = {}, now = Date.n
   } else if (action === "inventoryAuto") {
     /* Auto Merge/Auto Boost, A/D + clic, transformation de boost, loadouts, filtre de butin (idle-inventory-auto-v1.js). */
     const avantInventaireAuto = photoRecompensesAventure(state);
+    /* Changement de configuration avec « retirer les ressources » (éteint par défaut, comme le jeu) : on retire AVANT de changer les pièces (equipLoadout 3686). */
+    const retirer = String(payload.mode || "") === "loadoutApply" && Boolean(state.adventure?.inventoryAuto?.unassignWhenSwapping);
+    if (retirer) retirerToutesRessourcesV1(state, context);
     result = applyIdleInventoryAutoActionV1(state, payload, inventoryAutoEnvV1(state));
+    if (retirer) result = { ...result, ressourcesRetirees: true };
     /* A / D + clic, « tout booster »… : un set complété par ce geste verse aussitôt ses EXP / AP de complétion. */
     crediterRecompensesAventure(state, avantInventaireAuto);
   } else {

@@ -488,6 +488,32 @@ export function reclaimAllocatedResource(state,resource,context={}){
   return {resource,released,current:r.current};
 }
 
+/*
+ * « Unassign when swapping » (jeu, build 1260 : InventoryController::equipLoadout 3686 -> Character::removeAllEnergyAndMagic 2129) : TOUTE l'énergie, la magie et la Resource 3 placées reviennent à la réserve,
+ * Entraînement de base compris. Celui-ci vit hors du moteur NGU : sa part revient ici à la réserve et le compteur de reprises le fait vider par le runtime (repriseEnergieTrollBasicV1).
+ */
+export function retirerToutesRessourcesV1(state,context={}){
+  const basique=Math.max(0,num(context?.basicTrainingEnergyAllocation,0));
+  const sansBasique=Object.assign({},context,{basicTrainingEnergyAllocation:0});
+  if(state.resources?.energy){
+    reclaimAllocatedResource(state,"energy",sansBasique);
+    const e=state.resources.energy;
+    e.current=clamp(num(e.current,0)+basique,0,Math.max(0,idleNguEffectiveResourceStatV1(state,"energy","cap")-externalResourceAllocation(sansBasique,"energy")));
+  }
+  if(state.resources?.magic&&ressourceDecouverteV1(state,"magic"))reclaimAllocatedResource(state,"magic",context);
+  let r3=0;
+  for(const id of ["hacks","wishes"]){
+    const s=state.systems?.[id];
+    if(!s?.allocation)continue;
+    r3+=Math.max(0,num(s.allocation.r3,0));
+    s.allocation.r3=0;
+    if(id==="hacks")for(const t of Object.values(s.data?.tracks||{}))t.r3=0;
+    else clearWishSlotAllocationsV1(s,"r3");
+  }
+  if(r3>0&&state.resources?.r3)state.resources.r3.current=clamp(num(state.resources.r3.current,0)+r3,0,Math.max(0,idleNguEffectiveResourceStatV1(state,"r3","cap")));
+  if(state.challenge?.troll)state.challenge.troll.reprises=Math.max(0,int(state.challenge.troll.reprises,0))+1;
+}
+
 export function augmentationGoldCost(state,def,level,upgrade=false) {
   const n=Math.max(1,int(level,0)+1);
   const base=upgrade?def.upgrade.baseGold*n*n:def.baseGold*n;
