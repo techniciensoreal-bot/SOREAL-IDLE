@@ -13,7 +13,7 @@ test("reflexion de The Beast : un seul arrondi, blocage puis Beast Mode puis fac
   const debut = combat.indexOf("Dégâts FIXES (réflexion de The Beast");
   assert.ok(debut > 0, "le commentaire de la reflexion exacte doit exister");
   const bloc = combat.slice(debut, debut + 1200);
-  const iBlocage = bloc.indexOf("blockUntil>maintenant");
+  const iBlocage = bloc.indexOf("blocageCoupAdventureIdleV1_(a,brut,maintenant)");
   const iBeast = bloc.indexOf("brut*=3");
   const iFloor = bloc.indexOf("Math.floor(brut/Math.max(1e-9,buff))");
   assert.ok(iBlocage > 0 && iBeast > iBlocage && iFloor > iBeast, "ordre : blocage, Beast Mode x3, division par buff avec un seul floor");
