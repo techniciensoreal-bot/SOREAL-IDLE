@@ -299,24 +299,29 @@
     return n;
   }
   function blocReglageR3(){
-    var j=etat_();
-    if(!j||!j.systemes||!j.systemes.r3NomDisponible)return '';
-    var actif=Boolean(nomR3());
+    var j=etat_(),s=j&&j.systemes;
+    if(!s||(!s.r3NomDisponible&&!s.r3NomSaisissable))return '';
     var h=window.__SOREAL_IDLE_META_HOST_V130__;
-    var nom=nomR3();
+    var texte=h&&h.idleHtml_?h.idleHtml_(nomR3()):nomR3();
     return '<div class="soreal-idle-section-v8" id="sorealIdleR3NomReglageV1">'+
       '<div class="soreal-idle-window-title-v31">🧪 Nom de la ressource 3</div>'+
-      '<label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" '+(actif?'checked ':'')+'onchange="window.__SOREAL_IDLE_PERSO_PCT_V1__.reglerNomR3(this.checked)"> '+
-      'Changer le nom de la ressource 3 au hasard à chaque Rebirth</label>'+
-      (actif&&nom?'<div style="margin-top:6px;opacity:.85">Nom actuel : <b>'+(h&&h.idleHtml_?h.idleHtml_(nom):nom)+'</b></div>':'')+
+      (s.r3NomSaisissable?'<input type="text" maxlength="40" value="'+texte+'" placeholder="Ressource 3" onchange="window.__SOREAL_IDLE_PERSO_PCT_V1__.nommerR3(this.value)" style="display:block;width:100%;box-sizing:border-box;margin:0 0 6px;padding:8px 10px;border-radius:8px;border:1px solid rgba(184,164,255,.38);background:#0f1626;color:#f5f1ff;font:inherit">'+
+        '<div style="margin-bottom:8px;opacity:.7;font-size:14px">Lettres sans accent et espaces seulement. Laisser vide pour le nom par défaut.</div>':'')+
+      (s.r3NomDisponible?'<label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" '+(s.r3NomAleatoire?'checked ':'')+'onchange="window.__SOREAL_IDLE_PERSO_PCT_V1__.reglerNomR3(this.checked)"> '+
+        'Changer le nom de la ressource 3 au hasard à chaque Rebirth</label>':'')+
+      (s.r3NomAleatoire&&nomR3()?'<div style="margin-top:6px;opacity:.85">Nom actuel : <b>'+texte+'</b></div>':'')+
     '</div>';
+  }
+  function nommerR3(nom){
+    var f=window.__actionMetaIdleV130__;
+    if(typeof f==='function')f({action:'setR3Nom',name:String(nom||'')});
   }
   function reglerNomR3(actif){
     var f=window.__actionMetaIdleV130__;
     if(typeof f==='function')f({action:'setR3NomAleatoire',enabled:Boolean(actif)});
   }
 
-  window.__SOREAL_IDLE_PERSO_PCT_V1__={pourcentNguEffectif:pourcentNguEffectif,nomR3:nomR3,blocReglageR3:blocReglageR3,reglerNomR3:reglerNomR3,valeurInput:valeurInput,definirInput:definirInput,editerInput:editerInput,appliquerInput:appliquerInput,pourcentage:pourcentage,definir:definir,editer:editer,appliquer:appliquer,decorer:decorer,pourcentNgu:pourcentNgu_,
+  window.__SOREAL_IDLE_PERSO_PCT_V1__={pourcentNguEffectif:pourcentNguEffectif,nomR3:nomR3,blocReglageR3:blocReglageR3,reglerNomR3:reglerNomR3,nommerR3:nommerR3,valeurInput:valeurInput,definirInput:definirInput,editerInput:editerInput,appliquerInput:appliquerInput,pourcentage:pourcentage,definir:definir,editer:editer,appliquer:appliquer,decorer:decorer,pourcentNgu:pourcentNgu_,
     /* Outils de test */
     slots:SLOTS,decorerCadre:decorerCadre_};
   planifier_();

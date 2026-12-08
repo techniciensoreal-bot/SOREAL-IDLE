@@ -31,7 +31,7 @@ import { buyNewbieOffer, buyPerkMaxV1, buyPerkV1, buyQuirkV1, buyQuirkMaxV1, buy
 import { augApplyTargetsV1, idleNguEffectiveResourceStatV1, idleNguResourceGenerationPerSecond, reclaimAllocatedResource, refreshRebirthState, setAllocation, setAugmentAdvanceV1, setAugmentTargetV1, verifierCapApresEquipementV1 } from "./idle-ngu-ressources.js";
 import { RICH_JERKS_COST_EXP_V1, RICH_JERKS_PCT_PER_LEVEL_V1, createAugmentationData, createBloodMagicData, createTimeMachineData, nettoyerMobMeilleurButinV1, createWandoosData, unlockSatisfied } from "./idle-ngu-etat.js";
 import { atApplyTargetsV1, atSetTrackEnergyV1, clearWishSlotAllocationsV1, hackActionV1, setWishSlotAllocationV1, setWishSlotV1, tmApplyTargets } from "./idle-ngu-pistes.js";
-import { bloodCollecteRemiseAZeroV1, advanceIdleNguState, activateYggFruit, bloodRitualMagicV1, castBloodSpell, setBloodAutoSpellV1, createTrollStateV1, diggerBonuses, setDiggerLevel, setR3NomAleatoireV1, setRitualAllocationV1, setBloodTargetV1, rendreMagieSiObjectifSangV1, toggleDigger, toggleAllDiggersV1, memoriserDiggersV1, towerEntrerV1, towerRebirthResetV1, towerSetFloorsV1, towerSetMaxFloorV1, towerSetShifterV1, towerTogglePillV1, upgradeDigger, upgradeYggFruit, useYggFruit } from "./idle-ngu-systemes.js";
+import { bloodCollecteRemiseAZeroV1, advanceIdleNguState, activateYggFruit, bloodRitualMagicV1, castBloodSpell, setBloodAutoSpellV1, createTrollStateV1, diggerBonuses, setDiggerLevel, setR3NomAleatoireV1, setR3NomV1, setRitualAllocationV1, setBloodTargetV1, rendreMagieSiObjectifSangV1, toggleDigger, toggleAllDiggersV1, memoriserDiggersV1, towerEntrerV1, towerRebirthResetV1, towerSetFloorsV1, towerSetMaxFloorV1, towerSetShifterV1, towerTogglePillV1, upgradeDigger, upgradeYggFruit, useYggFruit } from "./idle-ngu-systemes.js";
 import { beteSpecialRebirthV1 } from "./idle-bete-secret-v1.js";
 import { nerdLettreV1 } from "./idle-nerd-secret-v1.js";
 
@@ -465,6 +465,8 @@ export function applyIdleNguAction(raw, payload = {}, context = {}, now = Date.n
     result = (action === "toggleAllDiggers" ? toggleAllDiggersV1 : toggleAllBeardsV1)(state, Boolean(payload.active));
   } else if (action === "setR3NomAleatoire") {
     result = setR3NomAleatoireV1(state, payload);
+  } else if (action === "setR3Nom") {
+    result = setR3NomV1(state, payload);
   } else if (action === "buyPerk" || action === "buyPerkMax") {
     result = action === "buyPerk" ? buyPerkV1(state, payload.perkId) : buyPerkMaxV1(state, payload.perkId);
   } else if (action === "sellShopBuy") {

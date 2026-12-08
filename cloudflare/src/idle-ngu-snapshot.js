@@ -475,9 +475,11 @@ function construireSnapshotNguV1(state, context, now) {
       }))
     ])),
     expShop: expShopSnapshotV1(state),
-    /* Resource 3 Name Randomizer : disponible dès l'achat ; le nom n'est envoyé que si le réglage est coché. */
+    /* Nom de la ressource 3 : saisie dès qu'elle est possédée ; Name Randomizer dès l'achat. Le nom envoyé est celui saisi, ou celui du tirage si la case est cochée. */
+    ...(ressourceDecouverteV1(state, "r3") ? { r3NomSaisissable: true } : {}),
+    ...(state.r3Nom?.actif && state.selloutShop?.purchases?.resource3NameRandomizer ? { r3NomAleatoire: true } : {}),
     r3NomDisponible: Boolean(state.selloutShop?.purchases?.resource3NameRandomizer),
-    r3Nom: state.r3Nom?.actif && state.selloutShop?.purchases?.resource3NameRandomizer ? String(state.r3Nom.nom || "") : "",
+    r3Nom: state.r3Nom?.actif && state.selloutShop?.purchases?.resource3NameRandomizer || state.r3Nom?.perso ? String(state.r3Nom.nom || "") : "",
     /* Achievements (2026-09-24) : catalogue, succès débloqués, BP et facteur AP (idle-achievements-v1.js). */
     achievements: achievementsSnapshotV1(state),
     /* Écran Broken Time Machine (facteurs du GPS, barres, niveaux cibles). */

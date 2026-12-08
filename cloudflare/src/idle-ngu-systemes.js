@@ -29,7 +29,7 @@ import { advanceIdleQuestingV1, idleQuestingOnZoneKillV1 } from "./idle-questing
 import { IDLE_SELLOUT_MINUTEURS_HORS_LIGNE_V1, tickSelloutEffectsV1 } from "./idle-sellout-shop-v1.js";
 import { idleAchievementsEvaluateV1 } from "./idle-achievements-v1.js";
 import { absenceSansHorsLigneV1 } from "./idle-hors-ligne-v1.js";
-import { EARLY_GAME_MAX_OFFLINE_SECONDS, IDLE_NGU_BLOOD_RITUALS, IDLE_NGU_DIGGERS, IDLE_NGU_SYSTEMS, IDLE_NGU_YGG_FRUITS, challengeCompletionsV1, challengePermanentBonuses, challengeTierV1, clamp, int, nowMs, num } from "./idle-ngu-catalogues.js";
+import { ressourceDecouverteV1, EARLY_GAME_MAX_OFFLINE_SECONDS, IDLE_NGU_BLOOD_RITUALS, IDLE_NGU_DIGGERS, IDLE_NGU_SYSTEMS, IDLE_NGU_YGG_FRUITS, challengeCompletionsV1, challengePermanentBonuses, challengeTierV1, clamp, int, nowMs, num } from "./idle-ngu-catalogues.js";
 import { advanceAugmentations, advanceGeneratedResources, externalResourceAllocation, idleNguEffectiveResourceStatV1, rebaserProgressionSecondesV1, reconcileResourceCurrents, reclaimAllocatedResource, refreshRebirthState, totalAllocated } from "./idle-ngu-ressources.js";
 import { advanceWandoos, applyYggQuickActivationV1, idleNguDifficultySpeedDividerV1, nettoyerMobMeilleurButinV1, normalizeIdleNguState } from "./idle-ngu-etat.js";
 import { autoCompleteChallengeV1, challengeHundredLevelsConsume, challengeHundredLevelsRemaining, crediterRecompensesAventure, photoRecompensesAventure, questingEnvV1, questRewardFactorTitansV1, questButterFactorTitansV1, wishLevelV1, wishLevelsMapV1 } from "./idle-ngu-snapshot.js";
@@ -1482,7 +1482,8 @@ function advanceAdventureAdvancerV1(state, context, now) {
 export function normaliserR3NomV1(raw) {
   const r = raw && typeof raw === "object" ? raw : {};
   const nom = String(r.nom == null ? "" : r.nom).slice(0, 40);
-  return { actif: r.actif === true, nom: IDLE_R3_NOMS_V1.includes(nom) ? nom : "", run: Math.max(0, num(r.run, 0)) };
+  const perso = r.perso === true && /^[a-zA-Z ]+$/.test(nom);
+  return { actif: r.actif === true, nom: perso || IDLE_R3_NOMS_V1.includes(nom) ? nom : "", run: Math.max(0, num(r.run, 0)), ...(perso ? { perso: true } : {}) };
 }
 
 function tirerR3NomV1(precedent) {
@@ -1497,14 +1498,29 @@ function advanceR3NomV1(state) {
   if (r.nom && r.run === run) return;
   r.nom = tirerR3NomV1(r.nom);
   r.run = run;
+  delete r.perso;
 }
 
 export function setR3NomAleatoireV1(state, payload) {
   if (!state.selloutShop?.purchases?.resource3NameRandomizer) throw new Error("ACHAT_REQUIS");
   const r = state.r3Nom;
   r.actif = payload?.enabled === true;
-  if (!r.actif) { r.nom = ""; r.run = 0; } else advanceR3NomV1(state);
+  if (!r.actif) { if (!r.perso) r.nom = ""; r.run = 0; } else advanceR3NomV1(state);
   return { actif: r.actif, nom: r.nom };
+}
+
+/*
+ * Nom saisi par le joueur (lu dans le jeu, GenericInputSetting::parseRes3NameInput, 2846) : il faut posséder la ressource 3 ; seuls les lettres A-Z et les espaces restent. Le tirage au hasard, s'il est coché,
+ * le remplace au Rebirth suivant (Rebirth::engage, 2674). Écart voulu : une saisie vide rend le nom par défaut (le jeu écrit un mot que Norman a écarté, 2026-10-12 : pas de noms crus). Borne de 40 caractères : SOREAL.
+ */
+export function setR3NomV1(state, payload) {
+  if (!ressourceDecouverteV1(state, "r3")) throw new Error("SYSTEME_VERROUILLE");
+  const nom = String(payload?.name == null ? "" : payload.name).replace(/[^a-zA-Z ]/g, "").slice(0, 40).trim();
+  const r = state.r3Nom;
+  r.nom = nom;
+  r.run = Math.max(0, num(state.runStartedAt, 0));
+  if (nom) r.perso = true; else delete r.perso;
+  return { nom };
 }
 
 /* Bascule « Little Blue Pill » (lu dans le jeu, build 1260, 2026-11-17 : AdventureController::togglePill inverse PlayerSettings.buffedKillsOn). Réservé à qui possède déjà des pilules ou a le réglage actif (règle n°2). */
