@@ -348,12 +348,9 @@ export function advanceBasicTrainingSkillV411(
  * Training » > Related Purchases) : « Automatically allocates energy each
  * time a skill is unlocked while leaving the necessary cap for each skill. »
  *
- * Lecture retenue (la plus littérale ; le wiki ne donne rien de plus) : à
- * l'instant où une compétence se débloque, l'énergie allouée à sa compétence
- * prérequise AU-DELÀ de son cap lui est transférée ; la prérequise garde
- * exactement son cap (« leaving the necessary cap »), donc sa vitesse reste
- * maximale. L'énergie inactive n'est jamais prise : le total alloué ne
- * change pas. Le transfert se répète en cascade à chaque déblocage suivant.
+ * Relu dans le jeu (2026-12-08 : updateOffenseTraining 4352, autoAdvance 4361) : tant que la suivante est ouverte, TOUT surplus de la
+ * prérequise au-delà de son cap lui passe, à chaque tick (pas seulement à l'instant du déblocage) ; la prérequise garde exactement son cap,
+ * donc sa vitesse reste maximale. L'énergie inactive n'est jamais prise : le total alloué ne change pas. Le transfert se fait en cascade.
  * La nouvelle compétence ne progresse qu'à partir de l'instant de son
  * déblocage (calculé à partir de la vitesse constante de sa prérequise).
  */
@@ -422,6 +419,14 @@ export function advanceBasicTrainingStateV411(
   };
 }
 
+/* Training Auto Advance (jeu 4361) : l'énergie de la prérequise au-delà de son cap passe à la compétence suivante. */
+function transfererSurplusBasicTrainingV1_(prev,skill){
+  const surplus=Math.max(0,int(prev.allocation,0)-Math.max(1,int(prev.cap,1)));
+  if(surplus<=0)return;
+  prev.allocation=int(prev.allocation,0)-surplus;
+  skill.allocation=int(skill.allocation,0)+surplus;
+}
+
 function advanceBasicTrainingStateAutoV411_(
   raw,
   now,
@@ -467,15 +472,13 @@ function advanceBasicTrainingStateAutoV411_(
       /* Le déblocage est STRICT (OffenseTraining::locked, méthode 4349 : verrouillé tant que niveau <= id x 5000) : la compétence s'ouvre au niveau needed + 1. */
       const ouverture=needed+1;
       if(p.x0<ouverture){
-        /* Déblocage pendant la fenêtre : transfert du surplus au-delà du cap. */
+        /* Déblocage pendant la fenêtre : la compétence ne progresse qu'à partir de cet instant. */
         start=Math.min(
           seconds,
           p.start+(p.rate>0?(ouverture-p.x0)/p.rate:0)
         );
-        const surplus=Math.max(0,int(prev.allocation,0)-Math.max(1,int(prev.cap,1)));
-        prev.allocation=int(prev.allocation,0)-surplus;
-        skill.allocation=surplus;
       }
+      transfererSurplusBasicTrainingV1_(prev,skill);
     }
 
     timeline[def.id]={
@@ -708,6 +711,14 @@ export function applyBasicTrainingAllocationsV411(
 
     skill.allocation=assigned;
     remaining-=assigned;
+  }
+
+  /* Le surplus posé à la main avance lui aussi tout de suite (jeu 4352 : examiné à chaque tick). */
+  if(options&&options.autoAdvance){
+    for(const def of BASIC_TRAINING_V411.skills){
+      if(!def.prerequisite||!isBasicTrainingSkillUnlockedV411(state,def))continue;
+      transfererSurplusBasicTrainingV1_(state.skills[def.prerequisite],state.skills[def.id]);
+    }
   }
 
   const after=

@@ -52,10 +52,11 @@ const base = () => [
   const r2 = lancer({ achete: true, skills: s });
   assert.equal(r2.skills[0].allocation, 89); assert.equal(r2.skills[1].allocation, 0); assert.deepEqual(r2.envois, []);
 }
-// Une compétence déjà débloquée n'est jamais retouchée (seulement « each time a skill is unlocked »).
+// En continu (jeu 4352 / 4361, 2026-12-08) : le surplus passe aussi vers une compétence déjà débloquée, et s'ajoute à ce qu'elle a.
 {
   const s = base(); s[1].unlocked = true; s[1].allocation = 7;
   const r = lancer({ achete: true, skills: s });
-  assert.equal(r.skills[0].allocation, 2329); assert.equal(r.skills[1].allocation, 7);
+  assert.equal(r.skills[0].allocation, 89); assert.equal(r.skills[1].allocation, 2247);
+  assert.deepEqual(r.envois, [30]);
 }
 console.log("idle-bt-auto-advance-client-v1: OK");

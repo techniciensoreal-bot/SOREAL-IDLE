@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import {
   createBasicTrainingStateV411,
   advanceBasicTrainingStateV411,
+  applyBasicTrainingAllocationsV411,
   totalBasicTrainingAllocationV411
 } from "../src/idle-basic-training.js";
 import { normalizeIdleNguState, applyIdleNguAction, idleNguBonuses, idleNguSnapshot, IDLE_NGU_EXP_SHOP_V1 } from "../src/idle-ngu-progression.js";
@@ -13,8 +14,8 @@ import { normalizeIdleNguState, applyIdleNguAction, idleNguBonuses, idleNguSnaps
  * Wiki « Experience » > Misc et « Basic Training » > Related Purchases :
  * « Training Auto Advance » 300 EXP, achat unique, « Automatically allocates
  * energy each time a skill is unlocked while leaving the necessary cap for
- * each skill ». Lecture retenue : au déblocage, le surplus au-delà du cap de
- * la prérequise passe à la compétence débloquée.
+ * each skill ». Jeu (4352 / 4361, relu 2026-12-08, le jeu gagne) : tant que la
+ * suivante est ouverte, tout surplus au-delà du cap de la prérequise lui passe.
  */
 
 // --- boutique EXP ---
@@ -72,13 +73,26 @@ const fresh = () => {
   assert.equal(state.skills.defense_renforcee.allocation, 0);
 }
 
-// déblocage déjà acquis avant l'achat : aucun transfert (seulement « each time a skill is unlocked »)
+// déblocage déjà acquis (ou surplus ajouté ensuite) : le surplus avance quand même, en continu (jeu 4352)
 {
   const s = fresh();
   s.skills.attaque_passive.level = 6000;
+  s.skills.attaque_reguliere.allocation = 100;
   const { state } = advanceBasicTrainingStateV411(s, 10_000, 12 * 3600, 1, { autoAdvance: true });
-  assert.equal(state.skills.attaque_passive.allocation, 10000);
-  assert.equal(state.skills.attaque_reguliere.allocation, 0);
+  assert.equal(state.skills.attaque_passive.allocation, 2500);
+  assert.equal(state.skills.attaque_reguliere.allocation, 7600);
+}
+
+// à la saisie : le surplus posé à la main avance tout de suite si la suivante est ouverte
+{
+  const s = createBasicTrainingStateV411(0);
+  s.skills.attaque_passive.level = 6000;
+  const r = applyBasicTrainingAllocationsV411(s, { attaque_passive: 4000 }, 10000, 10000, { autoAdvance: true });
+  assert.equal(r.state.skills.attaque_passive.allocation, 2500);
+  assert.equal(r.state.skills.attaque_reguliere.allocation, 1500);
+  assert.equal(r.allocated, 4000);
+  const sans = applyBasicTrainingAllocationsV411(s, { attaque_passive: 4000 }, 10000, 10000, {});
+  assert.equal(sans.state.skills.attaque_passive.allocation, 4000);
 }
 
 // cascade : chaque déblocage laisse le cap et fait suivre le reste
