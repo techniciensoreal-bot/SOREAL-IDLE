@@ -70,18 +70,30 @@ export function wishSlotCountV1(state) {
   return Math.min(IDLE_WISH_MAX_SLOTS_V1, b.base + b.trollEvil + b.pinkHeart + b.quirk);
 }
 
+function rendreAllocationSlotV1(state, slot) {
+  for (const k of RESOURCE_KEYS) {
+    const amount = Math.max(0, num(slot.allocation?.[k], 0));
+    if (amount <= 0) continue;
+    slot.allocation[k] = 0;
+    if (state.resources[k]) state.resources[k].current = num(state.resources[k].current, 0) + amount;
+  }
+}
+
 /* Un slot non débloqué ne garde jamais de ressources : elles retournent au stock libre. */
 function releaseLockedWishSlotsV1(state, s) {
   const count = wishSlotCountV1(state);
-  (s.data.slots || []).forEach((slot, i) => {
-    if (i < count) return;
-    for (const k of RESOURCE_KEYS) {
-      const amount = Math.max(0, num(slot.allocation?.[k], 0));
-      if (amount <= 0) continue;
-      slot.allocation[k] = 0;
-      if (state.resources[k]) state.resources[k].current = num(state.resources[k].current, 0) + amount;
-    }
-  });
+  (s.data.slots || []).forEach((slot, i) => { if (i >= count) rendreAllocationSlotV1(state, slot); });
+  syncWishAllocationTotalsV1(s);
+}
+
+function wishTermineV1(s, wishId) {
+  const def = (IDLE_NGU_TRACKS.wishes || []).find(x => x.id === wishId);
+  return Boolean(def) && Math.max(0, int(s.data.tracks?.[wishId]?.level, 0)) >= Math.max(0, int(def.levels, 0));
+}
+
+/* Souhait au niveau maximum : Énergie, Magie et Ressource 3 redeviennent libres (WishesController::updateAllWishes 4874 appelle removeAllResources). Le souhait reste affiché dans son slot. */
+function releaseDoneWishSlotsV1(state, s) {
+  for (const slot of s.data.slots || []) if (slot?.wish && wishTermineV1(s, slot.wish)) rendreAllocationSlotV1(state, slot);
   syncWishAllocationTotalsV1(s);
 }
 
@@ -137,7 +149,8 @@ export function setWishSlotAllocationV1(state, slot, resource, value, context = 
   const otherSystems = totalAllocated(state, resource, "wishes") + externalResourceAllocation(context, resource);
   const maxByCapacity = Math.max(0, cap - otherSystems - (ownAllocated - previous));
   const maxByOwned = Math.max(0, previous + num(r.current, 0));
-  const target = clamp(num(value, 0), 0, Math.min(maxByCapacity, maxByOwned));
+  /* Un souhait terminé ne prend plus rien. */
+  const target = entry.wish && wishTermineV1(s, entry.wish) ? 0 : clamp(num(value, 0), 0, Math.min(maxByCapacity, maxByOwned));
   r.current = clamp(num(r.current, 0) - (target - previous), 0, cap);
   entry.allocation[resource] = target;
   syncWishAllocationTotalsV1(s);
@@ -776,6 +789,7 @@ export function advanceTrackSystem(state, def, seconds, horsLigne = null, contex
       const wishState = s.data.tracks[slot.wish];
       if (wishDef && wishState && idleWishAccessibleV1(state, slot.wish)) advanceWishTrack(state, s, wishDef, wishState, seconds, slot.allocation, params);
     }
+    releaseDoneWishSlotsV1(state, s);
     s.level = Object.values(s.data.tracks).reduce((sum, x) => sum + x.level, 0);
     return;
   }
