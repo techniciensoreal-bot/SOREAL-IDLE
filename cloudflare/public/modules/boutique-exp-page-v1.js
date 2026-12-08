@@ -192,6 +192,68 @@
         '</div>';
       }
 
+      /*
+       * « Custom All » du jeu : les trois quantités personnalisées (puissance, plafond, barres) achetées d'un coup pour la somme des prix. La carte n'existe que si les trois achats sont ouverts (règle n°2) ;
+       * une statistique au maximum n'est ni achetée ni payée.
+       */
+      const IDLE_EXP_CUSTOM_ALL_STATS_V1=['power','cap','bars'];
+      function idleExpCustomAllLignesIdleV1_(res,x,couts){
+        return IDLE_EXP_CUSTOM_ALL_STATS_V1.filter(function(stat){return Number(x[stat]||0)<Number(couts[stat].hardCap)-1e-9;}).map(function(stat){
+          const input=document.getElementById(idleExpShopIdInput_(res,stat));
+          const gain=Number(couts[stat].gain)>0?Number(couts[stat].gain):1;
+          const qty=input?idleExpQuantiteChampIdleV1_(input,gain):(idleExpLotGardeIdleV1_(idleExpShopIdInput_(res,stat))||1);
+          return {stat:stat,qty:qty,gain:qty*gain,cout:Number(couts[stat].cost||0)*qty};
+        });
+      }
+      function idleExpCustomAllCarteIdleV1_(res,x,couts,verrous){
+        const ouverts=IDLE_EXP_CUSTOM_ALL_STATS_V1.every(function(stat){return couts[stat]&&!(verrous[stat]&&verrous[stat].unlocked===false);});
+        if(!ouverts)return '';
+        const lignes=idleExpCustomAllLignesIdleV1_(res,x,couts);
+        if(!lignes.length)return '';
+        const H=window.__SOREAL_IDLE_META_HOST_V130__;
+        const total=lignes.reduce(function(s,l){return s+l.cout;},0);
+        const noms={power:'Puissance',cap:'Plafond',bars:'Barres'};
+        return '<div class="soreal-idle-exp-stat-v210" id="idle-exp-tout-'+idHtml_attr_(res)+'">'+
+          '<div class="soreal-idle-exp-stat-head-v210"><span class="soreal-idle-exp-titrebloc-v1">Les trois quantités d’un coup</span></div>'+
+          '<div class="soreal-idle-exp-help-v210">Achète en une fois les quantités personnalisées de Puissance, Plafond et Barres choisies ci-dessus.</div>'+
+          '<div class="soreal-idle-exp-prix-v1">'+
+            lignes.map(function(l){return '<span class="soreal-idle-exp-prix-ligne-v1"><i>'+noms[l.stat]+'</i><b data-tout="'+l.stat+'">+'+H.formatGrandNombreIdleV70_(l.gain,2)+'</b></span>';}).join('')+
+            '<span class="soreal-idle-exp-prix-ligne-v1"><i>Coût total</i><b data-tout="cout">★ '+H.formatGrandNombreIdleV70_(total,2)+' EXP</b></span>'+
+          '</div>'+
+          '<div class="soreal-idle-exp-actions-v210"><button type="button" class="soreal-idle-exp-buy-v210" data-tout="achat" '+(idleExpExpDisponibleIdleV1_()>=total?'':'disabled ')+
+            'onclick="window.__acheterCustomAllIdleV1__(\''+H.idleHtml_(res)+'\')">Tout acheter</button></div>'+
+        '</div>';
+      }
+      /* Mise à jour de la carte pendant la frappe dans l'une des trois quantités. */
+      function idleExpCustomAllMajIdleV1_(res){
+        const carte=document.getElementById('idle-exp-tout-'+res);
+        if(!carte)return;
+        const H=window.__SOREAL_IDLE_META_HOST_V130__;
+        let total=0;
+        IDLE_EXP_CUSTOM_ALL_STATS_V1.forEach(function(stat){
+          const input=document.getElementById(idleExpShopIdInput_(res,stat));
+          const panneau=document.getElementById(idleExpShopIdInput_(res,stat)+'-panneau');
+          const ligne=carte.querySelector('[data-tout="'+stat+'"]');
+          if(!input||!panneau||!ligne)return;
+          const gain=Number(input.getAttribute('data-gain'))>0?Number(input.getAttribute('data-gain')):1;
+          const qty=idleExpQuantiteChampIdleV1_(input,gain);
+          total+=(Number(panneau.getAttribute('data-cout'))||0)*qty;
+          ligne.textContent='+'+H.formatGrandNombreIdleV70_(qty*gain,2);
+        });
+        const cout=carte.querySelector('[data-tout="cout"]');
+        if(cout)cout.textContent='★ '+H.formatGrandNombreIdleV70_(total,2)+' EXP';
+        const bouton=carte.querySelector('[data-tout="achat"]');
+        if(bouton)bouton.disabled=idleExpExpDisponibleIdleV1_()<total;
+      }
+      window.__acheterCustomAllIdleV1__=function(res){
+        const quantites={};
+        IDLE_EXP_CUSTOM_ALL_STATS_V1.forEach(function(stat){
+          const input=document.getElementById(idleExpShopIdInput_(res,stat));
+          if(input)quantites[stat]=idleExpQuantiteChampIdleV1_(input,Number(input.getAttribute('data-gain'))||1);
+        });
+        actionMetaIdleV130_({action:'buyResourceCustomAll',resource:String(res),quantities:quantites});
+      };
+
       function idHtml_attr_(v){const a=window.__SOREAL_IDLE_TEXT_TRANSFORMS_V1__;return a&&a.attr?a.attr(v):String(v||'');}
 
       window.__idleExpShopApercuLotPersonnalise__=function(res,stat,coutUnitaire){
@@ -203,6 +265,7 @@
         const gain=Number(input.getAttribute('data-gain'))>0?Number(input.getAttribute('data-gain')):1;
         const qty=idleExpQuantiteChampIdleV1_(input,gain);
         idleExpLotMemoriserIdleV1_(input.id,qty);
+        idleExpCustomAllMajIdleV1_(res);
         const cout=H.idleEntier_(coutUnitaire*qty);
         apercu.textContent=H.formatGrandNombreIdleV70_(cout,2);
         if(!panneau)return;
@@ -573,7 +636,7 @@
           const utilisees=Array.isArray(newbie.used)?newbie.used:[];
           return IDLE_SPEND_EXP_STATS_V1.map(function(stat){
             return idleExpShopStatBlocIdleV1_({id:onglet},stat,x,couts[stat.id],verrous[stat.id],catalogue,utilisees);
-          }).join('');
+          }).join('')+idleExpCustomAllCarteIdleV1_(onglet,x,couts,verrous);
         }
         if(onglet==='aventure'){
           return IDLE_EXP_STATS_AVENTURE_V1.map(parId).filter(function(it){return it&&idleExpAchatVisibleIdleV1_(j,m,it);}).map(function(it){return idleExpShopItemCarteIdleV1_(it,null);}).join('')+idleExpShopRichJerksIdleV1_(m);

@@ -619,6 +619,37 @@ export function buyResource(state, resource, stat, quantity, context = {}) {
 }
 
 /*
+ * « Custom All » (EnergyPurchases 2424 / 2425 / 2429, MagicPurchases 2486 / 2487 / 2482, Resource3Purchases 2809 / 2810 / 2805) : achète d'un coup les trois quantités personnalisées (puissance, plafond,
+ * barres ; jamais la vitesse) pour la somme des prix, en une seule vérification d'EXP. Écart assumé : une statistique déjà à son maximum n'est ni achetée ni payée (le jeu la ferait payer pour rien).
+ */
+export function buyResourceCustomAll(state, resource, quantites = {}, context = {}) {
+  if (!RESOURCE_KEYS.includes(resource)) throw new Error("RESSOURCE_INVALIDE");
+  if (resource === "magic" && !ressourceDecouverteV1(state, "magic")) throw new Error("MAGIC_VERROUILLEE");
+  if (resource === "r3" && !ressourceDecouverteV1(state, "r3")) throw new Error("R3_VERROUILLEE");
+  const lots = ["power", "cap", "bars"].map((stat) => {
+    const purchase = IDLE_NGU_RESOURCE_PURCHASES[resource]?.[stat];
+    if (!purchase) throw new Error("ACHAT_RESSOURCE_INDISPONIBLE");
+    if (!resourcePurchaseUnlocked(purchase, context, state, resource, stat)) throw new Error("ACHAT_VERROUILLE_BOSS");
+    const qty = Math.floor(num(quantites?.[stat], 1));
+    if (!Number.isFinite(qty) || qty < 1) throw new Error("QUANTITE_INVALIDE");
+    return { stat, purchase, qty };
+  });
+  const r = state.resources[resource];
+  const ouverts = lots.filter((l) => num(r[l.stat], 0) < l.purchase.hardCap - 1e-12);
+  if (!ouverts.length) throw new Error("STAT_RESSOURCE_MAX");
+  const cost = ouverts.reduce((total, l) => total + l.purchase.cost * l.qty, 0);
+  if (state.currencies.experience < cost) throw new Error("EXP_INSUFFISANTE");
+  state.currencies.experience -= cost;
+  r.spentExp += cost;
+  const gains = {};
+  for (const l of ouverts) {
+    gains[l.stat] = l.purchase.gain * l.qty;
+    r[l.stat] = Math.min(l.purchase.hardCap, num(r[l.stat], 0) + gains[l.stat]);
+  }
+  return { resource, cost, gains };
+}
+
+/*
  * NGU Spend EXP "Newbie Offers" (IDLE_NGU_NEWBIE_OFFERS ci-dessus) : achat
  * distinct de buyResource — un id stable, achetable une seule fois PAR
  * COMPTE (jamais remis en jeu par une Renaissance, cf commentaire sur
