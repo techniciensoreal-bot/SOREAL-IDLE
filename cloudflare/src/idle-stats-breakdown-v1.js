@@ -364,11 +364,17 @@ function panneauDivers(state) {
   const lignes = [];
   const rebirths = Math.max(0, num(r.totalRebirths, 0));
   if (rebirths > 0) lignes.push({ l: "Renaissances totales", v: rebirths, f: "n" });
+  /* « Highest Boss Defeated » : le numéro seulement, jamais un total de boss (règle n°2). */
+  const boss = Math.max(0, int(r.highestBoss, 0));
+  if (boss > 0) lignes.push({ l: "Plus haut boss vaincu", v: boss, f: "n" });
   const exp = Math.max(0, num(r.totalExpEarned, 0));
   if (exp > 0) lignes.push({ l: "EXP totale gagnée", v: exp, f: "n" });
   const titans = state.adventure && state.adventure.titans && typeof state.adventure.titans === "object" ? state.adventure.titans : {};
   const vaincus = Object.values(titans).reduce((a, t) => a + Math.max(0, int(t && t.kills, 0)), 0);
   if (vaincus > 0) lignes.push({ l: "Titans vaincus", v: vaincus, f: "n" });
+  /* « Total Earned PP » (ITOPOD.lifetimePoints) : montré seulement quand il y en a, comme le jeu. */
+  const pp = Math.max(0, num(state.systems?.tower?.data?.lifetimePp, 0));
+  if (pp > 0) lignes.push({ l: "PP total gagné", v: pp, f: "n" });
   return lignes.length ? { t: "Statistiques diverses", divers: lignes } : null;
 }
 
