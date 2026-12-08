@@ -80,7 +80,8 @@
           '</div>';
           if(CV){
             const cout=Object.keys(k.mayo||{}).map(function(id){return H.idleEntier_(k.mayo[id])+' '+H.idleHtml_(nomMayo[id]||id);}).join(', ');
-            return '<div class="cv1-case" title="'+H.idleHtml_('Coût : '+cout)+'">'+CV.carteSvg(k)+boutons+'</div>';
+            /* data-card-* : Maj + clic protège, Ctrl + clic jette (raccourcis-inventaire-v1.js). */
+            return '<div class="cv1-case" data-card-id="'+H.idleHtml_(k.id)+'" data-card-protegee="'+(k.protected?1:0)+'" title="'+H.idleHtml_('Coût : '+cout)+'">'+CV.carteSvg(k)+boutons+'</div>';
           }
           const cout=Object.keys(k.mayo||{}).map(function(id){return H.idleEntier_(k.mayo[id])+' '+H.idleHtml_(nomMayo[id]||id);}).join(', ');
           return '<div class="soreal-idle-section-v8" style="margin:0'+(k.chonker?';border:2px solid #eab308':'')+(k.theEnd?';border:2px solid #ff3b3b':'')+'">'+

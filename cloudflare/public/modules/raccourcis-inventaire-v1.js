@@ -1,12 +1,13 @@
 /*
- * SOREAL IDLE — raccourcis d'inventaire et de barbes du jeu d'origine (Norman, 2026-12-08 : « Corrige tout comme le vrai jeu » ; build 1260).
+ * SOREAL IDLE — raccourcis d'inventaire, de barbes et de cartes du jeu d'origine (Norman, 2026-12-08 : « Corrige tout comme le vrai jeu » ; build 1260).
  *
  * Sac (ItemController::OnPointerClick) : Maj + clic protège ou déprotège l'objet ; Ctrl + clic (Cmd sur Mac) fait ce que fait consumeItem, dans son ordre : transformer un objet monté au maximum, sinon l'utiliser,
  * sinon verser un boost dans le Cube, sinon le jeter à la corbeille. Un objet protégé n'est jamais consommé. Chaque action est celle du bouton de la fiche de l'objet.
  * Survol + A / D sans cliquer (ItemController::Update, LoadoutController::Update) : « tout booster » / « tout fusionner », seulement si le réglage est activé (simpleInvShortcuts, désactivé par défaut).
  * Touches 1 à 0 (Character::Update, menu 4) : pages du sac, seulement celles qui existent.
  * Barbes (menu 39 : flèches = barbe précédente / suivante) : SOREAL montre toutes les barbes d'une ressource à la fois, les flèches passent donc d'un salon à l'autre.
- * Les cartes (menu 55 : pages du deck) n'ont pas de raccourci : le deck de SOREAL tient sur une seule page.
+ * Cartes (DeckPodUI::OnPointerClick) : Maj + clic sur une carte du deck la protège ou la déprotège ; Ctrl + clic (Cmd sur Mac) la jette. Une carte protégée n'est jamais jetée.
+ * Les pages du deck (menu 55 : flèches et touches 1 à 0) n'ont pas de raccourci : le deck de SOREAL tient sur une seule page.
  */
 (function(){
   'use strict';
@@ -81,8 +82,27 @@
     return el&&el.closest('#soreal-idle-v138-bag-section')?el:null;
   }
 
+  /* Carte du deck sous le pointeur (jamais ses boutons, qui gardent leur propre action). */
+  function carteDuDeck(ev){
+    var t=ev.target;
+    if(!t||!t.closest||t.closest('button'))return null;
+    return t.closest('.cv1-case[data-card-id]');
+  }
+  /* Maj : protège ou déprotège ; Ctrl : jette. */
+  function agirSurCarte(carte,maj){
+    if(!maj&&carte.getAttribute('data-card-protegee')==='1')return;
+    pont('__actionMetaV47__',{action:'cards',mode:maj?'protect':'yeet',cardId:carte.getAttribute('data-card-id')});
+  }
+
   function surPointeur(ev){
     if(ev.button>0||!(ev.shiftKey||ev.ctrlKey||ev.metaKey)||ev.altKey||!reg().idleEtat)return;
+    var deck=carteDuDeck(ev);
+    if(deck){
+      ev.preventDefault();ev.stopImmediatePropagation();
+      avalerJusqua=Date.now()+600;
+      agirSurCarte(deck,Boolean(ev.shiftKey));
+      return;
+    }
     var carte=carteDuSac(ev);
     if(!carte)return;
     var id=carte.getAttribute('data-item-id');
@@ -92,7 +112,7 @@
     else consommer(id);
   }
   function surClic(ev){
-    if(Date.now()<avalerJusqua&&carteDuSac(ev)){ev.preventDefault();ev.stopImmediatePropagation();}
+    if(Date.now()<avalerJusqua&&(carteDuSac(ev)||carteDuDeck(ev))){ev.preventDefault();ev.stopImmediatePropagation();}
   }
 
   /* Objet du sac ou équipé sous la souris au moment de la frappe. */

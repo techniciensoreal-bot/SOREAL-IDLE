@@ -69,6 +69,24 @@ pointeur("protege", { shiftKey: true });
 pointeur("casque", { ctrlKey: true });
 assert.deepEqual(vider(), ["verrou:casque:true", "verrou:protege:false", "jeter:casque"]);
 
+/* Cartes (DeckPodUI::OnPointerClick) : Maj + clic protège, Ctrl + clic jette (jamais une carte protégée) ; clic simple et boutons de la carte intacts. */
+const meta = [];
+contexte.__actionMetaV47__ = (p) => meta.push(p.action + ":" + p.mode + ":" + p.cardId);
+const carteDeck = (id, protegee, surBouton) => {
+  const el = { getAttribute: (n) => (n === "data-card-id" ? id : n === "data-card-protegee" ? (protegee ? "1" : "0") : null) };
+  return { closest: (s) => (s === "button" ? (surBouton ? {} : null) : s === ".cv1-case[data-card-id]" ? el : null) };
+};
+const surCarte = (cible, extra) => { const ev = { button: 0, target: cible, preventDefault() { this.p = true; }, stopImmediatePropagation() {}, ...extra }; for (const f of ecoutes.pointerdown) f(ev); return ev; };
+assert.ok(!surCarte(carteDeck("carte-1", false), {}).p);
+assert.ok(!surCarte(carteDeck("carte-1", false, true), { ctrlKey: true }).p);
+assert.ok(surCarte(carteDeck("carte-1", false), { shiftKey: true }).p);
+surCarte(carteDeck("carte-1", false), { ctrlKey: true });
+surCarte(carteDeck("carte-2", true), { metaKey: true });
+surCarte(carteDeck("carte-2", true), { shiftKey: true });
+assert.deepEqual(meta, ["cards:protect:carte-1", "cards:yeet:carte-1", "cards:protect:carte-2"]);
+assert.ok(readFileSync("cloudflare/public/modules/cards-page-v1.js", "utf8").includes('data-card-protegee="'));
+contexte.__actionMetaV47__ = (p) => appels.push("meta:" + p.mode + ":" + (p.targetId || p.itemId));
+
 /* Survol + A / D : désactivé par défaut. */
 const clavier = (code) => { const ev = { code, target: { tagName: "DIV" }, preventDefault() { this.defaultPrevented = true; } }; for (const f of ecoutes.keydown) f(ev); return ev; };
 for (const f of ecoutes.pointermove) f({ clientX: 5, clientY: 5 });
