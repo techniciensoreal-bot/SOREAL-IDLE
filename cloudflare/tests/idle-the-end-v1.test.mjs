@@ -28,6 +28,11 @@ function avecRandom(valeur, fn) {
   assert.throws(() => applyIdleNguAction(s, { action: "adventure", adventure: { action: "theEndPlay" } }, ctx, 1_000_000), /FIN_INDISPONIBLE/);
   assert.equal(IDLE_THE_END_PIECES_V1.length, 16);
   assert.deepEqual(IDLE_THE_END_PIECES_V1.map((p) => p.id), Array.from({ length: 16 }, (_, i) => 480 + i));
+  /* Textes des indices = ceux du jeu (ItemListController::itemDropHint, méthode 3490, sans le préfixe « HINT: »). */
+  const indice = (id) => IDLE_THE_END_PIECES_V1.find((p) => p.id === id).hint;
+  assert.deepEqual([483, 489, 493, 484].map(indice), ["FIRST", "SECOND", "THIRD", "LAST"].map((r) => `THE 12TH, ${r} OF ITS FORM`));
+  assert.equal(indice(487), "THE 903RD TO FALL.");
+  assert.equal(indice(490), "SHUT IT DOWN.");
 }
 
 // --- Pièces qui suivent l'état : Perk 231 (482), Quirk 176 (486), Wish 203 (490) à partir de 225 boss en Sadistic ; 300 boss (487) ---
