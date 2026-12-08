@@ -1599,7 +1599,7 @@
             '<div class="soreal-idle-at-nom-v1"><div class="soreal-idle-at-barre-v1"><i class="soreal-idle-at-remplissage-v1" data-at-fill></i><span class="soreal-idle-at-titre-v1">'+(IDLE_AT_ICONES_V1[id]?IDLE_AT_ICONES_V1[id]+' ':'')+H.idleHtml_(IDLE_AT_NOMS_V1[id]||id)+'</span></div><div class="soreal-idle-at-detail-v1"><span data-at-bonus></span><span data-at-eta></span></div></div>'+
             '<div class="soreal-idle-at-col-v1"><span>Niveau</span><b id="sorealIdleAtNiveau_'+idH+'">'+nombre(niveau)+'</b></div>'+
             '<div class="soreal-idle-at-col-v1"><span>Énergie placée</span><b id="sorealIdleAtAlloc_'+idH+'" data-idle-alloc-pop-v1>'+nombre(energie)+'</b></div>'+
-            '<label class="soreal-idle-at-col-v1 cible"><span>Cible</span><input type="number" inputmode="numeric" min="-1" step="1" value="'+Math.max(-1,Math.floor(H.idleNombre_(st.target)))+'" title="Niveau cible : l’énergie de la compétence est retirée dès qu’il est atteint (0 = aucun, -1 = fait passer son énergie à la ligne suivante, avec « Faire suivre l’énergie »)" onchange="window.__cibleAdvancedTrainingIdleV1__(\''+idH+'\',this.value)"></label>'+
+            '<label class="soreal-idle-at-col-v1 cible"><span>Cible</span><input type="number" inputmode="numeric" min="-1" step="1" value="'+Math.max(-1,Math.floor(H.idleNombre_(st.target)))+'" title="Niveau cible : l’énergie de la compétence est retirée dès qu’il est atteint (0 = aucun, -1 = l’énergie est retirée tout de suite, ou passe à la ligne suivante avec « Faire suivre l’énergie »)" onchange="window.__cibleAdvancedTrainingIdleV1__(\''+idH+'\',this.value)"></label>'+
             '<div class="soreal-idle-at-boutons-v1">'+
               '<button type="button" title="Placer la valeur de Input" onclick="window.__ajusterAdvancedTrainingIdleV1__(\''+idH+'\',\'plus\')">+</button>'+
               '<button type="button" title="Retirer la valeur de Input" onclick="window.__ajusterAdvancedTrainingIdleV1__(\''+idH+'\',\'moins\')">−</button>'+
@@ -1664,7 +1664,7 @@
               '<li><b>Place de l’énergie.</b> Sur une compétence, avec +. La quantité placée est celle de la case Input (les boutons Max, 1/2 et 1/4 la remplissent d’un coup), et − la retire. C’est comme mettre des pièces dans une machine.</li>'+
               '<li><b>Chacun son énergie.</b> Les compétences s’entraînent en même temps, chacune avec sa propre énergie : plus tu en donnes, plus elle va vite. Mais chaque niveau demande plus de temps que le précédent, et les bonus grossissent de moins en moins : normal, les premiers muscles poussent vite.</li>'+
               '<li><b>Réservoir ou moteur ?</b> Ici, ta Puissance d’énergie compte moins que son nombre ne le laisse croire (seulement par sa racine carrée), alors que ton plafond d’énergie compte à plein. Moralité : un grand réservoir vaut mieux qu’un gros moteur.</li>'+
-              '<li><b>Cible.</b> Le niveau que tu veux atteindre. Dès qu’il est atteint, l’énergie de la compétence est retirée et te revient (0 = aucun objectif ; -1 = la compétence fait passer son énergie à la suivante, avec « Faire suivre l’énergie »). Pratique pour ne pas gaver une compétence qui a déjà fini ses pompes.</li>'+
+              '<li><b>Cible.</b> Le niveau que tu veux atteindre. Dès qu’il est atteint, l’énergie de la compétence est retirée et te revient (0 = aucun objectif ; -1 = la compétence est mise de côté : son énergie te revient, ou passe à la suivante avec « Faire suivre l’énergie »). Pratique pour ne pas gaver une compétence qui a déjà fini ses pompes.</li>'+
               '<li><b>Faire suivre l’énergie.</b> Quand une compétence atteint sa cible, son énergie passe automatiquement à la ligne suivante, comme un relais.</li>'+
               '<li><b>Renaissance.</b> Les niveaux sont remis à zéro à chaque Renaissance : on refait ses abdos à chaque nouvelle vie.</li>'+
             '</ol>'+
@@ -1713,7 +1713,7 @@
         if(gratuit){
           const gagnes=Math.floor(p0+50*dt);
           n=n0+gagnes;p=(p0+50*dt)-gagnes;
-        }else if(alloc>0&&taux>0&&dt>0){
+        }else if(alloc>0&&taux>0&&dt>0&&!(cible<0)){
           const pas=atAvancerIdleV1_(n0,p0,dt,alloc*taux);
           n=n0+pas.gagnes;
           p=Math.min(.999999,pas.p);
@@ -1783,7 +1783,7 @@
         const j=H.getIdleEtat();
         const sys=j?systemeMetaParIdIdleV130_(j,'advancedTraining'):null;
         const maintenant=performance.now();
-        const caseAvance=document.querySelector('.soreal-idle-at-avance-v1 input'),avanceCochee=Boolean(caseAvance&&caseAvance.checked);
+        
         for(let i=0;i<lignes.length;i++){
           const el=lignes[i],id=el.getAttribute('data-at-piste'),d=el.dataset;
           const taux=Number(d.atTaux)||0,gratuit=d.atGratuit==='1',cible=Number(d.atCible)||0;
@@ -1805,7 +1805,7 @@
           const niveauxParS=gratuit?50:Math.min(50,travailParS/(etat.n+1));
           const atteint=cible>0&&etat.n>=cible;
           /* Norman (2026-11-07) : « quand l'énergie m'est rendue, Énergie placée ne repasse pas à 0 » : l'énergie rendue (ou passée à la ligne suivante) par le moteur n'apparaissait qu'au prochain clic. Dès qu'un Target est atteint (ou qu'une cible -1 doit passer son énergie), on demande une synchro, au plus une fois toutes les 3 s par ligne. */
-          if(alloc>0&&(atteint||(cible<0&&avanceCochee))){
+          if(alloc>0&&(atteint||cible<0)){
             const tSync=Date.now();
             if(tSync-(el.__atSyncT||0)>3000){el.__atSyncT=tSync;try{const Rg=window.__SOREAL_IDLE_REG__;if(Rg&&typeof Rg.synchroniserJeuIdleV7_==='function')Rg.synchroniserJeuIdleV7_(true);}catch(_e){}}
           }

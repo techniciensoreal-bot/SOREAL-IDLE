@@ -92,6 +92,20 @@ const pairs = (s) => s.systems.augmentations.data.pairs;
   assert.equal(n.wandoos.allocation, 0, "wandoos (-1) n'est pas une destination");
   assert.ok(n.respawn.allocation > 0, "l'énergie passe au NGU suivant non ignoré");
 }
+/* Sans « Faire suivre l'énergie » (jeu, 2026-12-08) : NGU et Entraînement avancé à -1 rendent l'énergie et n'avancent pas */
+{
+  let s = depart();
+  s = act(s, { action: "setNguTarget", ngu: "augments", value: -1 });
+  s = act(s, { action: "setAdvancedTrainingTarget", track: "power", value: -1 });
+  s = act(s, { action: "allocateNgu", ngu: "augments", value: 1e6 });
+  s = act(s, { action: "allocateAdvancedTraining", track: "power", value: 1e6 });
+  s = advanceIdleNguState(s, 600, ctx, T + 600_000);
+  assert.equal(s.systems.ngu.data.ngus.normal.augments.allocation, 0);
+  assert.equal(s.systems.ngu.data.ngus.normal.augments.level, 0);
+  assert.equal(s.systems.advancedTraining.data.tracks.power.energy, 0);
+  assert.equal(s.systems.advancedTraining.data.tracks.power.tempLevel, 0);
+  assert.ok(s.resources.energy.current >= 1e9, "l'énergie est rendue");
+}
 /* Client : champs « Cible » acceptent -1 (Augmentations, Entraînement avancé, NGU) */
 {
   const aug = fs.readFileSync(new URL("../public/modules/augmentations-page-v1.js", import.meta.url), "utf8");

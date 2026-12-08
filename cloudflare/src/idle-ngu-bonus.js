@@ -389,8 +389,8 @@ export function applyNguTargetsV1(state) {
     defs.forEach((def, index) => {
       const n = ngus[def.id];
       const alloue = Math.max(0, num(n.allocation, 0));
-      /* Cible -1 + « Faire suivre l'énergie » (Norman, 2026-11-07 : « quand une cible est à -1 elle doit juste faire passer à la ligne suivante l'énergie ») : une ligne à -1 n'est jamais une destination ET fait passer tout de suite son énergie à la ligne suivante, comme une ligne qui a atteint sa cible ; sans suivante, l'énergie est rendue. Sans « Faire suivre l'énergie », -1 ne change rien. */
-      if (!(nguCibleAtteinteV1(n) || (s.data.advance?.[resource] && nguCibleIgnoreeV1(n))) || alloue <= 0) return;
+      /* Cible -1 (jeu : AllNGUController::reachedTarget 4063 rend vrai pour -1 ; décision de Norman, 2026-12-08) : toujours traitée comme atteinte. L'énergie passe à la ligne suivante avec « Faire suivre l'énergie », sinon elle est rendue. */
+      if (!(nguCibleAtteinteV1(n) || nguCibleIgnoreeV1(n)) || alloue <= 0) return;
       /* Recherche CIRCULAIRE (AllNGUController::autoAdvanceEnergy / autoAdvanceMagic, build 1260, IL, 2026-11-22) : l'indice suivant est i+1 et repasse à 0 en fin de liste (NGUEnergySize = 9 / NGUMagicSize) ; la boucle teste tous les NGU en sautant ceux dont reachedTarget est vrai ; si tous sont à leur cible, l'énergie reste libre (rendue). */
       let suivant = null;
       if (s.data.advance?.[resource]) {
@@ -445,7 +445,7 @@ export function advanceNgusV1(state, seconds) {
   for (const def of IDLE_NGU_CATALOG_V1) {
     const n = s.data.ngus[tier][def.id];
     const alloc = Math.max(0, num(n.allocation, 0));
-    if (alloc <= 0 || n.level >= IDLE_NGU_MAX_LEVEL_V1) continue;
+    if (alloc <= 0 || n.level >= IDLE_NGU_MAX_LEVEL_V1 || nguCibleIgnoreeV1(n)) continue;
     if (def.resource === "magic" && !ressourceDecouverteV1(state, "magic")) continue;
     const power = Math.max(1, idleNguEffectiveResourceStatV1(state, def.resource, "power"));
     const base = nguParamsV1(tier, def.id).baseCost;

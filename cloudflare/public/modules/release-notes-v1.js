@@ -102,7 +102,11 @@
             'Les liquides et les objets de quête peuvent y être déposés ; une arme portée n’y part plus.'
           ]},
           {menu:'ngu', titre:'NGU', points:[
+            'Une cible à -1 rend toujours l’énergie, ou la fait suivre, même case décochée.',
             'Le réglage du Cap des NGU accepte jusqu’à 300 %.'
+          ]},
+          {menu:'avance', titre:'Entraînement avancé', points:[
+            'Une cible à -1 retire toujours l’énergie de la compétence, même sans « Faire suivre l’énergie ».'
           ]},
           {menu:'wandoos', titre:'Wandoos', points:[
             'Le détail des statistiques montre d’où viennent les niveaux d’OS.'

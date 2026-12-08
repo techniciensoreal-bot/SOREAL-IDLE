@@ -457,7 +457,7 @@ function barre_(b){
     b.details.length?h('details',{class:'nl-details'},h('summary',null,'Détails'),b.details.map(function(t,k){return h('div',{key:k},t);})):null,
     h('div',{class:'nl-actions'},
       h('label',{class:'nl-cible'},h('span',null,'Cible'),
-        h('input',{type:'number',inputmode:'numeric',min:'-1',step:'1',value:b.saisie,'data-nl-cible-champ':id,title:'Niveau cible : l’énergie est retirée dès qu’il est atteint (0 = aucun objectif, -1 = fait passer son énergie au suivant, avec « Faire suivre l’énergie »)',
+        h('input',{type:'number',inputmode:'numeric',min:'-1',step:'1',value:b.saisie,'data-nl-cible-champ':id,title:'Niveau cible : l’énergie est retirée dès qu’il est atteint (0 = aucun objectif, -1 = l’énergie est retirée tout de suite, ou passe au suivant avec « Faire suivre l’énergie »)',
           onChange:function(e){var A=window.__SOREAL_IDLE_NGU_LABO_V1__;if(A)A.cible(id,e.currentTarget.value);}})),
       h('div',{class:'nl-boutons'},boutons)));
 }
@@ -856,7 +856,7 @@ function Page_(vm){
         h('ol',null,
           h('li',null,h('b',null,'Place de l’énergie.'),' Dans un tuyau, avec +. La quantité est celle de la case Input (Max, 1/2 et 1/4 la remplissent), et − la retire.'),
           h('li',null,h('b',null,'Chacun son énergie.'),' Les NGU avancent en même temps, chacun avec sa propre énergie : plus tu en donnes, plus son tuyau se remplit vite.'),
-          h('li',null,h('b',null,'Cible.'),' Le niveau à atteindre. Dès qu’il est atteint, l’énergie du NGU te revient (0 = aucun objectif ; -1 = ce NGU fait passer son énergie au suivant, avec « Faire suivre l’énergie »).'),
+          h('li',null,h('b',null,'Cible.'),' Le niveau à atteindre. Dès qu’il est atteint, l’énergie du NGU te revient (0 = aucun objectif ; -1 = ce NGU est mis de côté : son énergie te revient, ou passe au suivant avec « Faire suivre l’énergie »).'),
           h('li',null,h('b',null,'Faire suivre l’énergie.'),' Quand un NGU atteint sa cible, son énergie passe automatiquement au NGU suivant, comme un relais.'),
           h('li',null,h('b',null,'Renaissance.'),' Les niveaux persistent à travers les Renaissances ; l’énergie et la magie placées te sont rendues à la Renaissance.'),
           vm.plusieurs?h('li',null,h('b',null,'Paliers.'),' Un seul palier reçoit de l’énergie et de la magie à la fois ; les effets des paliers débloqués se multiplient.'):null)),
@@ -972,7 +972,7 @@ function tick_(){
     var spl=Number(d.nlSpl);
     if(!(spl>0)||f.closest('[hidden]'))return;
     var n0=Number(d.nlN),cible=Number(d.nlCible);
-    if(cible>0&&n0>=cible)return;
+    if(cible<0||(cible>0&&n0>=cible))return;
     var ecoule=Math.max(0,(maintenant-Number(d.nlT0))/1000);
     var aTick=(n0+1)/(spl*50);   /* travail fourni par tick (le niveau n0 + 1 dure spl, soit spl x 50 ticks) */
     var rj=niveauxEnTicksNgu_(n0,Number(d.nlP)*spl*50,ecoule*50,aTick);   /* ticks déjà faits sur le niveau en cours = fraction x durée en ticks */

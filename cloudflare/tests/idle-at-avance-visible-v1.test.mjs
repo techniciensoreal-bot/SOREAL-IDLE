@@ -11,7 +11,7 @@ const iTitre = s.indexOf('<header class="soreal-idle-at-entete-v1">'), iHaut = s
 assert.ok(iTitre > 0 && iHaut > iTitre && iCase > iHaut, "la rangée « Je fais quoi ? » + « Faire suivre l'énergie » est SOUS le titre (plus cachée sous la barre fixe)");
 assert.ok(s.includes("window.__basculerAdvanceAdvancedTrainingIdleV1__=function(actif)") && s.includes("action:'setAdvancedTrainingAdvance'"), "la case envoie bien l'action au moteur");
 // énergie rendue ou passée : affichée sans clic
-assert.ok(s.includes("const caseAvance=document.querySelector('.soreal-idle-at-avance-v1 input')") && s.includes("if(alloc>0&&(atteint||(cible<0&&avanceCochee)))"), "Target atteint (ou cible -1 avec la case cochée) et de l'énergie placée : synchro demandée");
+assert.ok(s.includes("if(alloc>0&&(atteint||cible<0))"), "Target atteint (ou cible -1) et de l'énergie placée : synchro demandée");
 assert.ok(s.includes("tSync-(el.__atSyncT||0)>3000") && s.includes("Rg.synchroniserJeuIdleV7_(true)"), "au plus une synchro toutes les 3 s par ligne");
 // le moteur : avec la case cochée l'énergie passe à la suivante (une cible -1 n'est jamais une destination) ; sans, elle est rendue
 const moteur = fs.readFileSync("cloudflare/src/idle-ngu-pistes.js", "utf8");

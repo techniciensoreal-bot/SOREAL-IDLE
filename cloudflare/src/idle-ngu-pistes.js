@@ -644,7 +644,7 @@ function advanceAdvancedTrainingV1(state, s, tracks, seconds, horsLigne = false)
       if (!t) continue;
       const own = atTrackEnergyV1(s, trackDef.id);
       const alloc = own > 0 ? own : (!perTrack && trackDef.id === legacyActive ? Math.max(0, num(s.allocation.energy, 0)) : 0);
-      if (alloc <= 0) continue;
+      if (alloc <= 0 || atTargetIgnoreV1(t)) continue;
       const baseSeconds = wandoosTrack(trackDef.id) ? 20000 : 10000;
       const rate = (alloc * sqrtPower * gearAtSpeed) / (baseSeconds * 1000); // unités de travail par seconde
       const level = Math.max(0, Math.floor(num(t.tempLevel, 0)));
@@ -691,8 +691,8 @@ export function atApplyTargetsV1(state) {
   const wandoosOk = Boolean(state.systems.wandoos?.unlocked);
   IDLE_AT_ORDRE_V1.forEach((id, index) => {
     const t = pistes[id];
-    /* Cible -1 + « Faire suivre l'énergie » (Norman, 2026-11-07 : « quand une cible est à -1 elle doit juste faire passer à la ligne suivante l'énergie ») : une ligne à -1 n'est jamais une destination ET fait passer tout de suite son énergie à la ligne suivante, comme une ligne qui a atteint sa cible ; sans suivante, l'énergie est rendue. Sans « Faire suivre l'énergie », -1 ne change rien. */
-    if (!t || !(atTargetAtteintV1(t) || (s.data.advanceEnergy && atTargetIgnoreV1(t))) || atTrackEnergyV1(s, id) <= 0) return;
+    /* Cible -1 (jeu : AdvancedTrainingController::hitTarget 41, niveau >= -1 ; AllAdvancedTraining::reachedTarget 73) : toujours traitée comme atteinte. L'énergie passe à la ligne suivante avec « Faire suivre l'énergie », sinon elle est rendue. */
+    if (!t || !(atTargetAtteintV1(t) || atTargetIgnoreV1(t)) || atTrackEnergyV1(s, id) <= 0) return;
     /* Lu dans le jeu (AllAdvancedTraining::advanceEnergy, build 1260, 2026-11-17) : le parcours est CIRCULAIRE (après la dernière compétence, retour à la première). */
     const suivante = s.data.advanceEnergy
       ? [...IDLE_AT_ORDRE_V1.slice(index + 1), ...IDLE_AT_ORDRE_V1.slice(0, index)].find(n => pistes[n] && (wandoosOk || !(n === "wandoosEnergy" || n === "wandoosMagic")) && !atTargetIgnoreV1(pistes[n]) && !atTargetAtteintV1(pistes[n]))
