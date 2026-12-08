@@ -463,10 +463,8 @@ export function applyIdleNguAction(raw, payload = {}, context = {}, now = Date.n
     result = toggleDigger(state,String(payload.digger||"drop"),payload.active);
   } else if (action === "toggleAllDiggers" || action === "toggleAllBeards") {
     result = (action === "toggleAllDiggers" ? toggleAllDiggersV1 : toggleAllBeardsV1)(state, Boolean(payload.active));
-  } else if (action === "setR3NomAleatoire") {
-    result = setR3NomAleatoireV1(state, payload);
-  } else if (action === "setR3Nom") {
-    result = setR3NomV1(state, payload);
+  } else if (action === "setR3NomAleatoire" || action === "setR3Nom") {
+    result = (action === "setR3Nom" ? setR3NomV1 : setR3NomAleatoireV1)(state, payload);
   } else if (action === "buyPerk" || action === "buyPerkMax") {
     result = action === "buyPerk" ? buyPerkV1(state, payload.perkId) : buyPerkMaxV1(state, payload.perkId);
   } else if (action === "sellShopBuy") {

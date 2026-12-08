@@ -173,7 +173,10 @@ const CLES_CHAMPS = ["soreal_idle_montant_input_v1", "soreal_idle_montants_menu_
     // Input partagé / par menu : soreal_idle_montant_input_v1 + soreal_idle_montants_menu_v1
     "barre-allocation-v1.js": 1, "blood-magic-v1.js": 1, "ui-entrainement-v1.js": 1,
     // fenêtre de saisie ponctuelle (valeur gardée par définirInput / définir : soreal_idle_input_perso_v1, soreal_idle_pct_perso_v1)
-    "perso-boutons-v1.js": 1,
+    // + nom de la ressource 3 : état du jeu côté serveur (action setR3Nom)
+    "perso-boutons-v1.js": 2,
+    // cible d'un hack : état du jeu côté serveur (action setHackTarget)
+    "meta-progression-v130.js": 1,
     // pseudo : identité du compte (serveur)
     "ui-chroniques-v1.js": 1, "ui-popups-v1.js": 1,
     // administrateur uniquement
