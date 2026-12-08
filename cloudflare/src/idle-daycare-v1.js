@@ -485,8 +485,12 @@ const FRAGMENT_NIVEAU_MAX_V1 = Number.MAX_SAFE_INTEGER;
 const estFragmentV1 = (item) => Boolean(item) && item.kind === "macguffin";
 const niveauMaxV1 = (item) => (estFragmentV1(item) ? FRAGMENT_NIVEAU_MAX_V1 : IDLE_DAYCARE_MAX_LEVEL_V1);
 
+/* Boosts : les 39 (objets 1 à 39) ont tous le même taux dans la scène (ItemNameDesc.daycareRate[1..39] = 7 200 s, level0, build 1260, relu le 2026-12-08). */
+export const IDLE_DAYCARE_BOOST_HOURS_V1 = 2;
+
 export function idleDaycareBaseHoursV1(item) {
   if (estFragmentV1(item)) return IDLE_DAYCARE_FRAGMENT_HOURS_V1;
+  if (item && item.kind === "boost") return IDLE_DAYCARE_BOOST_HOURS_V1;
   const id = int(item && item.wikiItemId, 0);
   const h = IDLE_DAYCARE_BASE_HOURS_BY_WIKI_ID_V1[id];
   return Number.isFinite(h) && h > 0 ? h : null;
@@ -620,10 +624,9 @@ function equippedIdsV1(adventure) {
   return ids;
 }
 
-/* Un objet peut aller en garderie s'il a un taux publié et n'est pas un Boost. Consommables et objets de quête compris (jeu, InventoryController::swapDaycare 3643 : aucune restriction de ce genre). */
+/* Un objet peut aller en garderie s'il a un taux publié. Boosts, consommables et objets de quête compris (jeu, InventoryController::swapDaycare 3643 : aucune restriction de ce genre ; seul un fragment de MacGuffin exige le perk 56). */
 export function idleDaycareEligibilityV1(item) {
   if (!item || typeof item !== "object") return "OBJET_INTROUVABLE";
-  if (item.kind === "boost") return "OBJET_NON_ELIGIBLE_DAYCARE";
   if (idleDaycareBaseHoursV1(item) == null) return "TAUX_DAYCARE_INCONNU";
   return "";
 }
@@ -738,7 +741,7 @@ export function idleDaycareSnapshotV1(data, adventure, factors, ext) {
   });
   const equipped = equippedIdsV1(adventure);
   const eligible = (adventure && Array.isArray(adventure.inventory) ? adventure.inventory : [])
-    .filter((o) => o && !equipped.has(String(o.id)) && o.kind !== "boost")
+    .filter((o) => o && !equipped.has(String(o.id)))
     .map((o) => ({
       id: String(o.id),
       definitionId: String(o.definitionId || ""),
@@ -746,7 +749,9 @@ export function idleDaycareSnapshotV1(data, adventure, factors, ext) {
       name: String(o.name || o.definitionId || ""),
       level: int(o.level, 0),
       baseHours: idleDaycareBaseHoursV1(o),
-      alreadyInDaycare: inDaycare.has(String(o.definitionId || ""))
+      alreadyInDaycare: inDaycare.has(String(o.definitionId || "")),
+      /* image d'un boost dans la liste « placer » */
+      ...(o.kind === "boost" ? { kind: "boost", boostType: String(o.boostType || ""), strength: num(o.strength, 0) } : {})
     }));
   /* Fragments de MacGuffin plaçables : seulement avec le perk 56 (jamais d'indice sur ce qui n'est pas acquis : liste vide sinon). */
   const fragments = int(ext && ext.perkFragments, 0) >= 1

@@ -56,7 +56,19 @@ const withSlot = (slots = 1) => {
   let a = addItem(s, "forest:pendant", 3); s = a.state; const pendant = a.id;
   a = addItem(s, "creepyDoll", 0); s = a.state; const doll = a.id;
   const boost = s.adventure.inventory.find((o) => o.kind === "boost");
-  if (boost) assert.throws(() => act(s, { action: "daycarePlace", itemId: boost.id }), /OBJET_NON_ELIGIBLE_DAYCARE/);
+  /* Les boosts vont en garderie comme dans le jeu (swapDaycare 3643, daycareRate[1..39] = 7 200 s) : 2 h par niveau, repris avec leurs niveaux. */
+  assert.ok(boost, "la partie neuve a un boost dans le sac");
+  {
+    const place = act(s, { action: "daycarePlace", itemId: boost.id }).state;
+    assert.ok(!place.adventure.inventory.some((o) => o.id === boost.id), "le boost quitte le sac");
+    const entree = place.systems.daycare.data.slots[0];
+    assert.equal(entree.item.kind, "boost");
+    entree.hours = 6;
+    const repris = act(place, { action: "daycareRemove", itemId: boost.id }).state.adventure.inventory.find((o) => o.id === boost.id);
+    assert.ok(repris.level >= 3, "6 heures effectives = au moins 3 niveaux");
+    assert.equal(repris.boostType, boost.boostType);
+    assert.equal(repris.strength, boost.strength);
+  }
   /* Le jeu donne un taux à Creepy Doll (24 h, audit 2026-11-16) : plus refusé ; un objet sans taux reste refusé, jamais un taux inventé. */
   assert.equal(idleDaycareEligibilityV1(s.adventure.inventory.find((o) => o.id === doll)), "", "Creepy Doll : taux du jeu.");
   assert.equal(idleDaycareEligibilityV1({ wikiItemId: 999999 }), "TAUX_DAYCARE_INCONNU", "objet sans taux refusé.");

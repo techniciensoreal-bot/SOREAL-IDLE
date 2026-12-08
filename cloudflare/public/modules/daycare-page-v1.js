@@ -70,7 +70,7 @@
 
   /*
    * Bouton « Garderie » de la fiche d'un objet : absent (rien du tout) si la garderie n'est pas débloquée ou si l'objet n'est pas plaçable
-   * (équipé, verrouillé, boost, consommable, taux inconnu, déjà en garderie, niveau 100) ; « pleine » s'il n'y a aucun emplacement libre.
+   * (équipé, verrouillé, taux inconnu, déjà en garderie, niveau 100) ; « pleine » s'il n'y a aucun emplacement libre.
    */
   function infoFiche(j,itemId,item){
     let d=null;
@@ -212,7 +212,7 @@
     const R=REG_();
     if(!sac.length)return '<div class="soreal-idle-note-v4">Aucun objet à placer dans ton sac (les objets équipés doivent d’abord être déséquipés).</div>';
     return '<div class="gd-choix">'+sac.map(function(o){
-      const pseudo={id:o.id,definitionId:o.definitionId,wikiItemId:o.wikiItemId,name:o.name,level:o.level};
+      const pseudo={id:o.id,definitionId:o.definitionId,wikiItemId:o.wikiItemId,name:o.name,level:o.level,kind:o.kind,boostType:o.boostType,strength:o.strength};
       const ico=typeof R.iconeObjetAdventureIdleV138_==='function'?R.iconeObjetAdventureIdleV138_(pseudo):'';
       return '<button type="button" class="gd-choix-objet" onclick="window.__daycareIdleV1__(\'daycarePlace\',\''+H.idleHtml_(o.id)+'\')">'+
         '<span class="gd-choix-ico">'+ico+'</span><span class="gd-choix-nom">'+H.idleHtml_(o.name)+'</span><small>Niv. '+H.idleEntier_(o.level)+'</small></button>';
