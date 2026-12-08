@@ -703,6 +703,8 @@ export function advanceAugmentations(state, seconds, context) {
     }
   }
   pistesAug.sort((x,y)=>x.cout-y.cout||x.rang-y.rang);
+  /* Comme le jeu, la cible est examinée AVANT d'avancer (une piste à -1 n'avance pas). Seulement si des pistes portent leur propre énergie : une ancienne sauvegarde à allocation globale ne doit pas être remise à zéro ici. */
+  if(pistesAug.some((t)=>num(t.upgrade?t.pair.upgradeEnergy:t.pair.energy,0)>0))augApplyTargetsV1(state,context);
   for(const t of pistesAug)advanceAugmentationTrackV214_(state,seconds,context,t.def,t.pair,t.upgrade);
   s.level=Object.values(s.data.pairs).reduce((sum,p)=>sum+p.level+p.upgradeLevel,0);
   s.tempLevel=s.level;
@@ -742,8 +744,9 @@ export function augApplyTargetsV1(state, context = {}) {
   const energie = (p, up) => Math.max(0, num(up ? p.upgradeEnergy : p.energy, 0));
   pistes.forEach((piste) => {
     const p = pairs[piste.id];
-    /* Cible -1 + « Faire suivre l'énergie » (Norman, 2026-11-07 : « quand une cible est à -1 elle doit juste faire passer à la ligne suivante l'énergie ») : une ligne à -1 n'est jamais une destination ET fait passer tout de suite son énergie à la suivante du même type, comme une ligne qui a atteint sa cible ; sans suivante, l'énergie est rendue. Sans « Faire suivre l'énergie », -1 ne change rien. */
-    if (!p || !(augCibleAtteinteV1(p, piste.upgrade) || (s.data.advanceEnergy && augCibleIgnoreeV1(p, piste.upgrade))) || energie(p, piste.upgrade) <= 0) return;
+    /* Cible -1 + « Faire suivre l'énergie » (Norman, 2026-11-07 : « quand une cible est à -1 elle doit juste faire passer à la ligne suivante l'énergie ») : une ligne à -1 n'est jamais une destination ET fait passer tout de suite son énergie à la suivante du même type, comme une ligne qui a atteint sa cible ; sans suivante, l'énergie est rendue.
+     * Sans « Faire suivre l'énergie » (2026-12-08, jeu : hitAugmentTarget 1086 / hitUpgradeTarget 1087, « cible différente de 0 et niveau >= cible ») : -1 compte aussi comme atteinte, l'énergie est rendue. */
+    if (!p || !(augCibleAtteinteV1(p, piste.upgrade) || augCibleIgnoreeV1(p, piste.upgrade)) || energie(p, piste.upgrade) <= 0) return;
     const memeType = pistes.filter(n => n.upgrade === piste.upgrade);
     const rang = memeType.findIndex(n => n.id === piste.id);
     const suivante = s.data.advanceEnergy

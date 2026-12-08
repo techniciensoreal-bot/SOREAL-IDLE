@@ -92,7 +92,7 @@
   }
 
   /* ---------- Modèle de vue : même calcul que pageAugmentationsIdleV48_ (augmentations-page-v1.js), effets de bord compris ---------- */
-  var TITRE_CIBLE='Niveau cible : l’énergie est retirée dès qu’il est atteint (ou passée à la piste suivante si « Faire suivre l’énergie » est coché). 0 = aucune cible. -1 = la piste fait passer son énergie à la suivante avec « Faire suivre l’énergie ».';
+  var TITRE_CIBLE='Niveau cible : l’énergie est retirée dès qu’il est atteint (ou passée à la piste suivante si « Faire suivre l’énergie » est coché). 0 = aucune cible. -1 = piste mise de côté : traitée comme une cible déjà atteinte, avec ou sans « Faire suivre l’énergie ».';
   var TITRE_INPUT='Un nombre, ou une fraction comme 1/8 (résolue en 1/8 de l\'énergie idle libre à la validation)';
   var AIDE_RESUME='Chaque Augment te donne un multiplicateur d’Attack et de Defense. Les multiplicateurs de tous tes Augments s’additionnent.';
   var AIDE_ETAPES=[

@@ -4,7 +4,8 @@ import fs from "node:fs";
 
 /*
  * Cible -1 (Norman, 2026-11-06) : dans chaque zone « Cible » (NGU, Entraînement avancé, Augmentations) on peut mettre -1. Une piste à -1 est IGNORÉE par « Faire suivre l'énergie » (jamais une destination) ;
- * quand toutes les cibles sont atteintes ou à -1, l'énergie est rendue. 0 reste « aucune cible ». Une piste à -1 n'est jamais « atteinte » : son énergie manuelle n'est jamais retirée.
+ * quand toutes les cibles sont atteintes ou à -1, l'énergie est rendue. 0 reste « aucune cible ».
+ * Augmentations (2026-12-08, jeu 1086 / 1087 : cible différente de 0 et niveau >= cible) : une piste à -1 compte comme atteinte, même sans « Faire suivre l'énergie ».
  */
 const ctx = { bosses: 120, bestGold: 1e12, adventurePower: 1e9 };
 const T = 1_000_000;
@@ -54,13 +55,14 @@ const pairs = (s) => s.systems.augmentations.data.pairs;
   assert.equal(total, 0, "tout est à -1 ou atteint : l'énergie est rendue");
   assert.ok(s.resources.energy.current >= avant, "l'énergie est revenue dans la réserve");
 }
-/* Une piste à -1 ne perd JAMAIS son énergie posée à la main */
+/* Augmentations : sans « Faire suivre l'énergie », une piste à -1 rend son énergie et n'avance pas (jeu 1086) */
 {
   let s = depart();
   s = act(s, { action: "setAugmentTarget", pair: "scissors", upgrade: false, value: -1 });
   s = act(s, { action: "allocateAugment", pair: "scissors", upgrade: false, value: 1e6 });
   s = advanceIdleNguState(s, 600, ctx, T + 600_000);
-  assert.ok(pairs(s).scissors.level >= 1 && pairs(s).scissors.energy === 1e6, "-1 n'est jamais « atteinte »");
+  assert.equal(pairs(s).scissors.energy, 0, "énergie rendue");
+  assert.equal(pairs(s).scissors.level, 0, "aucun niveau gagné sur une piste à -1");
 }
 /* Entraînement avancé : une compétence à -1 est sautée */
 {
