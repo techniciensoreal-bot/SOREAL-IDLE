@@ -630,7 +630,7 @@ export function definirAllocationsEntrainementSorealIdle(
       advanceBasicTrainingStateV411(
         stats.entrainementBase,
         instantClicBt,
-        plafondHorsLigneSorealIdle_(stats.metaNgu),
+        plafondHorsLigneSorealIdle_(stats.metaNgu, (instantClicBt - Number(stats.entrainementBase && stats.entrainementBase.lastUpdateMs || instantClicBt)) / 1000),
         niveauxParBarreEntrainementSorealIdle_(stats),
         { autoAdvance: autoAvance }
       ).state;
@@ -649,7 +649,7 @@ export function definirAllocationsEntrainementSorealIdle(
       resultat.state = advanceBasicTrainingStateV411(
         resultat.state,
         maintenantBt,
-        plafondHorsLigneSorealIdle_(stats.metaNgu),
+        plafondHorsLigneSorealIdle_(stats.metaNgu, (maintenantBt - instantClicBt) / 1000),
         niveauxParBarreEntrainementSorealIdle_(stats),
         { autoAdvance: autoAvance }
       ).state;

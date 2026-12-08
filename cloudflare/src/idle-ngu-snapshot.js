@@ -28,7 +28,7 @@ import { idleWandoosXlUnlockedV1 } from "./idle-wandoos-os-v1.js";
 import { nguNormalLevelSumsV1, achievementsSnapshotV1, apBonusMultiplierV1, apWithBonusV1, avecPorteeBonusV1, gearPctV1, gearSpecialsV1, hackFxV1, idleAdventureCombatStatsV1, idleNguAugmentationsVisiblesV1, idleNguBonuses, idleNguBonusesLectureV1, idleNguViderValeursV1, nguFxV1, nguNumberCoefsV1, nguNumberRebirthV1, nguSpeedMultiplierV1, setNguAllocationV1, applyNguTargetsV1, syncIdleNguState, unlockInfo } from "./idle-ngu-bonus.js";
 import { augmentationGoldCost, augmentationSecondsForNextLevel, augmentationSecondsBrutNextLevel, externalResourceAllocation, fractionProgressionSecondesV1, idleNguEffectiveResourceStatV1, idleNguResourceBudget, totalAllocated } from "./idle-ngu-ressources.js";
 import { IDLE_NGU_AUGMENTATIONS, IDLE_NGU_BLOOD_RITUALS, IDLE_NGU_DIGGERS, IDLE_NGU_NEWBIE_OFFERS, IDLE_NGU_RESOURCE_PURCHASES, IDLE_NGU_SYSTEMS, IDLE_NGU_TRACKS, IDLE_NGU_YGG_FRUITS, MIN_REBIRTH_SECONDS, RESOURCE_KEYS, ressourceDecouverteV1, challengeCompletionsV1, challengeDefsForTierV1, challengePermanentBonuses, challengeTierV1, clamp, clone, int, nowMs, num } from "./idle-ngu-catalogues.js";
-import { applyRebirthResetV56_, daycareFactorsV1, expShopSnapshotV1, inventoryAutoEnvV1, resourceInfoV1 } from "./idle-ngu-actions.js";
+import { applyRebirthResetV56_, daycareFactorsV1, expShopSnapshotV1, idleNguDifficultyUnlockRequirementsV1, inventoryAutoEnvV1, resourceInfoV1 } from "./idle-ngu-actions.js";
 import { idleCookingAjouterNomsV1 } from "./idle-cooking-noms-v1.js";
 import { beardInfoV1, hackInfoV1, hackReductionsInfoV1 } from "./idle-ngu-pistes.js";
 import { IDLE_AT_ORDRE_V1, beardActiveIdsV1, beardSlotsV1, beardTrackUnlocked, bloodMagicViewV1, finiOuNullV1, timeMachineViewV1, wandoosViewV1, wishSlotCountV1, wishSlotsSnapshotV1 } from "./idle-ngu-pistes.js";
@@ -206,6 +206,17 @@ export function defiTropTotV1(state, now) {
   return secondes < minRebirthSecondsV1(state);
 }
 
+/* Difficultés proposées à la Renaissance. Anti-spoil : champ absent tant qu'il n'y a rien à choisir (Evil jamais débloqué), et pendant un défi (le changement y est refusé). */
+function champDifficultesRenaissanceV1(state, context) {
+  if (state.challenge?.active) return {};
+  const req = idleNguDifficultyUnlockRequirementsV1(state, context);
+  const actuelle = state.difficulty || "normal";
+  const liste = ["normal"];
+  if (req.difficile.met || actuelle !== "normal") liste.push("difficile");
+  if (req.extreme.met || actuelle === "extreme") liste.push("extreme");
+  return liste.length > 1 ? { difficultesRenaissance: liste } : {};
+}
+
 function construireSnapshotNguV1(state, context, now) {
   return {
     version: state.version,
@@ -225,6 +236,7 @@ function construireSnapshotNguV1(state, context, now) {
     records: clone(state.records),
     rebirth: { ...clone(state.rebirth), preview: { ...clone(state.rebirth.preview), nguNumberBonusAffiche: nguNumberRebirthV1(state, 1), nguNumberCoefs: nguNumberCoefsV1(state) }, pitInutilise: Boolean(state.systems.moneyPit?.unlocked) && Math.max(0, Math.trunc(Number(state.systems.moneyPit?.data?.tossesThisRun) || 0)) === 0 && nowMs(now) >= Math.max(0, Number(state.systems.moneyPit?.data?.nextAt) || 0) },
     difficulty: state.difficulty,
+    ...champDifficultesRenaissanceV1(state, context),
     difficultyPeaks: clone(state.difficultyPeaks),
     /* difficultyUnlockRequirements et earlyGameTimeline ne sont plus envoyés au client (audit du 2026-10-10, IDLE-AUDIT-GP-002) : le client ne les lit pas, et ils listaient les boss à battre pour débloquer chaque système. */
     challenge: clone(state.challenge),

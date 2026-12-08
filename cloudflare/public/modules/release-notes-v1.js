@@ -20,10 +20,24 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'8.2',
+    courante:'8.3',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'8.3',
+        nom:'Au choix',
+        date:'2026-12-08',
+        groupes:[
+          {menu:'renaissance', titre:'Renaissance', points:[
+            'Un choix apparaît sur l’écran de Renaissance quand une autre difficulté est à ta portée.'
+          ]},
+          {menu:'challenges', titre:'Défis', points:[
+            'Pendant le défi à farces, certaines farces attendent d’être allé assez loin dans la partie en cours, comme dans le jeu d’origine.',
+            'Les défis sans progression hors ligne se comportent comme dans le jeu d’origine : après une absence, rien n’a avancé, et les attentes n’ont pas diminué.'
+          ]}
+        ]
+      },
       {
         version:'8.2',
         nom:'La bonne partie',

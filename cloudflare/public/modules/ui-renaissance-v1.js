@@ -76,6 +76,39 @@
       }
       window.__SOREAL_IDLE_RENAISSANCE_CALCULS_V1__={dureeMinimale:dureeMinimaleRenaissanceIdleV1_,facteurTempsAffiche:facteurTempsAfficheIdleV1_,phraseNombre:phraseNombreIdleV1_,arrondiAuPair:arrondiAuPairIdleV1_};
 
+      /* Choix de la difficulté de la prochaine Renaissance (Norman, 2026-12-08), comme sur l'écran Rebirth du jeu. Le serveur n'envoie la liste que quand il y a un choix ; la sélection est oubliée après la Renaissance. */
+      const NOMS_DIFFICULTE_IDLE_V1={normal:'Normal',difficile:'Maléfique',extreme:'Sadique'};
+      let idleDifficulteChoisieV1='';
+
+      function difficulteChangeeIdleV1_(){
+        const s=REG.idleEtat&&REG.idleEtat.systemes;
+        const liste=s&&Array.isArray(s.difficultesRenaissance)?s.difficultesRenaissance:[];
+        if(liste.indexOf(idleDifficulteChoisieV1)<0||idleDifficulteChoisieV1===String(s.difficulty||'normal'))return null;
+        return {id:idleDifficulteChoisieV1,nom:NOMS_DIFFICULTE_IDLE_V1[idleDifficulteChoisieV1]};
+      }
+
+      function blocDifficulteIdleV1_(j){
+        const s=j&&j.systemes;
+        const liste=s&&Array.isArray(s.difficultesRenaissance)?s.difficultesRenaissance:[];
+        if(liste.length<2)return '';
+        const actuelle=String(s.difficulty||'normal');
+        const choisie=liste.indexOf(idleDifficulteChoisieV1)>=0?idleDifficulteChoisieV1:actuelle;
+        return '<div class="rb2-difficulte"><div class="rb2-difficulte-titre">Difficulté de la prochaine partie</div><div class="rb2-difficulte-choix" role="radiogroup">'+
+          liste.map(function(id){
+            return '<button type="button" role="radio" data-difficulte="'+id+'" aria-checked="'+(id===choisie)+'" class="rb2-diff'+(id===choisie?' choisie':'')+'" onclick="window.__SOREAL_IDLE_RENAISSANCE_DIFFICULTE_V1__.choisir(this.getAttribute(\'data-difficulte\'))">'+NOMS_DIFFICULTE_IDLE_V1[id]+'</button>';
+          }).join('')+'</div>'+
+          (choisie!==actuelle?'<div class="rb2-difficulte-note">Changer de difficulté remet ton Nombre à 1 et efface les niveaux mis en banque.</div>':'')+
+          '</div>';
+      }
+
+      window.__SOREAL_IDLE_RENAISSANCE_DIFFICULTE_V1__={
+        changement:difficulteChangeeIdleV1_,
+        choisir:function(id){
+          idleDifficulteChoisieV1=String(id||'');
+          if(REG.idleEtat)rendreIdleEtat_({ok:true,joueur:REG.idleEtat});
+        }
+      };
+
       function rendreRenaissanceIdleV14_(j){
         const r=j&&j.renaissance?j.renaissance:{};
         const meta=j&&j.systemes&&j.systemes.rebirth?j.systemes.rebirth:{};
@@ -147,6 +180,7 @@
             </div>
             ${phraseNombre?'<div class="rb2-phrase-nombre">'+phraseNombre+'</div>':''}
             ${avertPit}
+            ${blocDifficulteIdleV1_(j)}
             <button type="button" class="soreal-idle-rebirth-button-v14${prochain>actuel*1.0000001?' positif':''}"
               onclick="window.__renaitreIdleV14__()" ${(REG.idleRenaissanceEnCoursV14||!(REG.idleEtat&&REG.idleEtat.renaissance&&REG.idleEtat.renaissance.debloquee)||(REG.idleEtat.systemes&&REG.idleEtat.systemes.challenge&&REG.idleEtat.systemes.challenge.active==='noRebirth'))?'disabled':''}>
               ♻️ RENAISSANCE
@@ -322,6 +356,8 @@
           return;
         }
 
+        const changementDifficulte=difficulteChangeeIdleV1_();
+
         /* le calque du voyage clone l'horloge de la fenêtre : il doit être créé AVANT la fermeture de la fenêtre */
         const voyage=voyageTempsRenaissanceIdleV1_();
 
@@ -379,6 +415,7 @@
 
             REG.idleEtat=
               res.joueur;
+            idleDifficulteChoisieV1='';
 
             /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-103 */
             REG.idleCombatEnPauseApresDefaiteV1=false;
@@ -457,7 +494,8 @@
             }
           })
           .renaitreSorealIdle(
-            SOREAL_SESSION
+            SOREAL_SESSION,
+            changementDifficulte?changementDifficulte.id:''
           );
       }
 

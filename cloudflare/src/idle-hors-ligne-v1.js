@@ -7,4 +7,9 @@
 export const PLAFOND_HORS_LIGNE_SECONDES_V1 = 365 * 24 * 60 * 60;
 /* Défis sans progression hors ligne (wiki, page Challenges : « Offline progress disabled » pour le Troll Challenge, le 24 Hour Challenge et le 100 Levels Challenge). */
 export const DEFIS_SANS_HORS_LIGNE_IDS_V1 = Object.freeze(["twentyFourHours", "hundredLevels", "troll"]);
-export const PLAFOND_HORS_LIGNE_DEFIS_SECONDES_V1 = 60;
+/* Lu dans le jeu (Character::addOfflineProgress, build 1260) : pendant ces défis, une absence ne donne RIEN (la méthode sort avant d'avancer quoi que ce soit, minuteurs compris ; seuls le
+ * tour quotidien et le Muffin ont avancé). Une absence = au moins 5 minutes sans calcul, le même seuil que le reste du hors ligne ; en dessous c'est du jeu (onglet en arrière-plan compris). */
+export const SEUIL_ABSENCE_DEFIS_SECONDES_V1 = 5 * 60;
+export function absenceSansHorsLigneV1(defiActif, secondes) {
+  return DEFIS_SANS_HORS_LIGNE_IDS_V1.includes(defiActif) && Number(secondes) >= SEUIL_ABSENCE_DEFIS_SECONDES_V1;
+}

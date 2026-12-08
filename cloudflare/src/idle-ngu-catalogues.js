@@ -225,8 +225,8 @@ export const REBIRTH_UNLOCK_BOSS_V1 =
  * fonctionnait déjà pour tous — seule une vraie contrainte de jeu manquait
  * pour chacun (sourcée sur augments-and-challenges.md) :
  * - twentyFourHours/hundredLevels/troll ("offline progress disabled") :
- *   IDLE_CHALLENGE_OFFLINE_DISABLED_IDS plafonne le rattrapage par appel à
- *   60s pendant que l'un des trois est actif (voir advanceIdleNguState).
+ *   après une absence pendant l'un des trois, rien n'avance, comme dans le
+ *   jeu (idle-hors-ligne-v1.js, advanceIdleNguState).
  * - hundredLevels : pool combiné de 100 niveaux (Augments+Blood Magic+Time
  *   Machine+Wandoos+Beards) par Rebirth, appliqué à la source dans chacune
  *   des 5 fonctions concernées AVANT toute dépense de ressource (jamais

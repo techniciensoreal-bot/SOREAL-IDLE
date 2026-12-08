@@ -28,7 +28,7 @@ import { advanceIdleDaycareV1 } from "./idle-daycare-v1.js";
 import { advanceIdleQuestingV1, idleQuestingOnZoneKillV1 } from "./idle-questing-v1.js";
 import { IDLE_SELLOUT_MINUTEURS_HORS_LIGNE_V1, tickSelloutEffectsV1 } from "./idle-sellout-shop-v1.js";
 import { idleAchievementsEvaluateV1 } from "./idle-achievements-v1.js";
-import { DEFIS_SANS_HORS_LIGNE_IDS_V1, PLAFOND_HORS_LIGNE_DEFIS_SECONDES_V1 } from "./idle-hors-ligne-v1.js";
+import { absenceSansHorsLigneV1 } from "./idle-hors-ligne-v1.js";
 import { EARLY_GAME_MAX_OFFLINE_SECONDS, IDLE_NGU_BLOOD_RITUALS, IDLE_NGU_DIGGERS, IDLE_NGU_SYSTEMS, IDLE_NGU_YGG_FRUITS, challengeCompletionsV1, challengePermanentBonuses, challengeTierV1, clamp, int, nowMs, num } from "./idle-ngu-catalogues.js";
 import { advanceAugmentations, advanceGeneratedResources, externalResourceAllocation, idleNguEffectiveResourceStatV1, rebaserProgressionSecondesV1, reconcileResourceCurrents, reclaimAllocatedResource, refreshRebirthState, totalAllocated } from "./idle-ngu-ressources.js";
 import { advanceWandoos, applyYggQuickActivationV1, idleNguDifficultySpeedDividerV1, nettoyerMobMeilleurButinV1, normalizeIdleNguState } from "./idle-ngu-etat.js";
@@ -1692,7 +1692,6 @@ function advanceLateSystems(state, seconds, context, now) {
  * (revenir après plusieurs heures) ne peut plus faire progresser les
  * systèmes passifs pendant que l'un de ces défis est actif.
  */
-const IDLE_CHALLENGE_OFFLINE_DISABLED_IDS = DEFIS_SANS_HORS_LIGNE_IDS_V1;
 
 /*
  * Troll Challenge (page Challenges, section « Trolls », relue le 2026-09-30) : « Every so often I'm gonna mess with you
@@ -1721,6 +1720,12 @@ const IDLE_TROLL_SYSTEME_V1 = Object.freeze({ augments: "augmentations", blood: 
 export function trollPossibleV1(state, id) {
   const sys = IDLE_TROLL_SYSTEME_V1[id];
   return !sys || Boolean(state.systems?.[sys]?.unlocked);
+}
+
+/* Lu dans le jeu (TrollChallengeController::doSmallTroll) : Augmentations, Blood Magic et Time Machine ne sont visés que si les boss 17, 37 et 30 sont atteints dans la Renaissance en cours ; sinon le jeu retire un autre petit troll. */
+const IDLE_TROLL_BOSS_V1 = Object.freeze({ augments: 17, blood: 37, timeMachine: 30 });
+export function trollBossAtteintV1(id, bosses) {
+  return num(bosses, 0) >= (IDLE_TROLL_BOSS_V1[id] || 0);
 }
 
 export function createTrollStateV1(raw) {
@@ -1807,7 +1812,7 @@ function fireTrollV1(state, context = {}) {
   const big = t.count % 5 === 0;
   const complet = big ? IDLE_TROLL_BIG_V1 : IDLE_TROLL_SMALL_V1;
   /* Lu dans le jeu (doBigTroll) : la division déjà subie n'est pas retirée une seconde fois. */
-  const possibles = complet.filter((x) => trollPossibleV1(state, x) && !(x === "bossDivider" && t.flags.bossDivider));
+  const possibles = complet.filter((x) => trollPossibleV1(state, x) && trollBossAtteintV1(x, context.bosses) && !(x === "bossDivider" && t.flags.bossDivider));
   /* Alternance (Norman, 2026-11-02 : « il me faut non stop le troll de me prendre mon énergie ; il doit y avoir une limite, ça empêche d'avancer ; il doit alterner ») : un troll qui vient de tomber ne retombe pas pendant les
      IDLE_TROLL_HIST_V1 tirages suivants ; s'il n'en reste aucun (peu de systèmes possédés), on évite au moins le dernier. */
   const base = possibles.length ? possibles : complet;
@@ -1888,17 +1893,32 @@ function passesDuTempsSeulV1(state, secs, context, now) {
   span("avance:souhaits", () => advanceTrackSystem(state, IDLE_NGU_SYSTEMS.find(x => x.id === "wishes"), secs, horsLigne ? {} : null));
 }
 
+/* Les échéances en heure réelle reculent d'autant que l'absence : chronos du défi et de la Renaissance, Money Pit, Titans, cuisine. Le tour quotidien continue ; seul le Muffin s'écoule (Character::addOfflineProgress). */
+function figerAbsenceDefiV1(state, secondes, now) {
+  const ms = secondes * 1000;
+  const decaler = (objet, cle, borne) => { if (objet && num(objet[cle], 0) > 0) objet[cle] = borne ? Math.min(borne, num(objet[cle], 0) + ms) : num(objet[cle], 0) + ms; };
+  decaler(state.challenge, "startedAt", now);
+  decaler(state, "runStartedAt", now);
+  decaler(state.systems?.moneyPit?.data, "nextAt");
+  decaler(state.systems?.moneyPit?.data, "lastTossAt", now);
+  decaler(state.systems?.titans?.data, "nextAt");
+  for (const titan of Object.values(state.adventure?.titans || {})) decaler(titan, "nextAt");
+  decaler(state.systems?.cooking?.data, "bankAnchorAt", now);
+  decaler(state.systems?.cooking?.data, "lastEatenAt", now);
+  const restant = state.selloutEffects?.remaining;
+  if (restant?.macguffinMuffin > 0) {
+    restant.macguffinMuffin = Math.max(0, restant.macguffinMuffin - secondes);
+    if (!restant.macguffinMuffin) delete restant.macguffinMuffin;
+  }
+}
+
 /* dejaNormalise : l'appelant (syncIdleNguState) vient de normaliser cet état (copie privée) : le normaliser une 2e fois recopiait tout l'état pour rien (1,3 ms par appel, 4 appels par synchro). */
 export function advanceIdleNguState(raw, seconds, context = {}, now = Date.now(), dejaNormalise = false) {
   const state = dejaNormalise ? raw : span("normaliser", () => normalizeIdleNguState(raw, context, now));
-  const offlineCap = IDLE_CHALLENGE_OFFLINE_DISABLED_IDS.includes(state.challenge?.active)
-    ? PLAFOND_HORS_LIGNE_DEFIS_SECONDES_V1
-    : EARLY_GAME_MAX_OFFLINE_SECONDS;
-  const secs = clamp(seconds, 0, offlineCap);
-  /* 24 Hour Challenge : « Offline Progress will be disabled during this challenge. But, the timer won't run either. » -> le temps non joué est retiré du chrono. Norman (2026-11-28) : pareil pour 100 Levels et Troll (le compteur « Temps écoulé » défilait hors ligne). */
-  if (IDLE_CHALLENGE_OFFLINE_DISABLED_IDS.includes(state.challenge?.active) && seconds > secs && state.challenge.startedAt > 0) state.challenge.startedAt += (clamp(seconds, 0, EARLY_GAME_MAX_OFFLINE_SECONDS) - secs) * 1000;
-  /* Norman (2026-11-28) : « Facteur de temps de Renaissance » comptait aussi le temps passe hors ligne pendant un defi (100 niveaux, Troll, 24 Hour) alors que la progression hors ligne y est coupee : le temps non joue est retire du temps de la Renaissance en cours (le jeu n'ajoute rien a son compteur de Rebirth sans progression hors ligne). */
-  if (IDLE_CHALLENGE_OFFLINE_DISABLED_IDS.includes(state.challenge?.active) && seconds > secs && state.runStartedAt > 0) state.runStartedAt = Math.min(nowMs(now), state.runStartedAt + (seconds - secs) * 1000);
+  /* Défi sans progression hors ligne (24 Hour, 100 Levels, Troll) : après une absence, rien n'avance, comme dans le jeu (idle-hors-ligne-v1.js). */
+  const absence = absenceSansHorsLigneV1(state.challenge?.active, seconds);
+  const secs = absence ? 0 : clamp(seconds, 0, EARLY_GAME_MAX_OFFLINE_SECONDS);
+  if (absence) figerAbsenceDefiV1(state, clamp(seconds, 0, EARLY_GAME_MAX_OFFLINE_SECONDS), nowMs(now));
   if (state.challenge?.active === "blind" && seconds >= 5 * 60 && state.challenge.startedAt > 0) state.challenge.startedAt = Math.min(nowMs(now), state.challenge.startedAt + secs * 1000);
   state.records.playSeconds = num(state.records.playSeconds, 0) + secs;
 
@@ -1937,7 +1957,7 @@ export function advanceIdleNguState(raw, seconds, context = {}, now = Date.now()
   /* Les trolls tombent APRÈS la production de l'intervalle (Norman, 2026-11-02 : « il dit qu'il a volé mon or mais il est toujours là ») : sinon la production du reste de l'intervalle (jusqu'à 60 s hors ligne) remplissait de nouveau l'or / l'énergie / la magie juste après le vol. */
   /* Aucun troll pendant une absence (Character::addOfflineProgress sort tout de suite) ni dans une projection des statistiques (le tirage serait fictif). */
   if (!(seconds > secs) && !context.sansTroll) span("avance:troll", () => advanceTrollChallengeV1(state, secs, context));
-  /* Item Daycare : même delta en ligne et hors ligne (plafond 30 j / 60 s sous défi hors ligne interdit). */
+  /* Item Daycare : même delta en ligne et hors ligne (rien après une absence sous défi sans hors ligne). */
   if (state.systems.daycare?.data?.slots?.length) span("avance:garderie", () => advanceIdleDaycareV1(state.systems.daycare.data, secs, daycareFactorsV1(state)));
   /* Auto Merge / Auto Boost : minuteurs communs (idle-inventory-auto-v1.js), bonus calculés seulement si un minuteur tourne. */
   /* Un objet fusionné ou boosté au niveau 100 peut compléter un set : ses EXP / AP de complétion sont versés dans les monnaies (comme après une action d'Aventure), sinon ils restaient dans adventure.permanent. */

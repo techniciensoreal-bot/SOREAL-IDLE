@@ -7,6 +7,7 @@ import { normalizeBasicTrainingStateV411, BASIC_TRAINING_V411, isBasicTrainingSk
 import { FENETRE_INSTANT_CLIC_MS_V1 } from "./idle-instant-clic-v1.js";
 import { enveloppeSpan } from "./idle-spans-v1.js";
 import { syncIdleNguState, idleNguEffectiveResourceStat, idleNguResourceGenerationPerSecond, normalizeIdleNguState, idleNguBonuses } from "./idle-ngu-progression.js";
+import { absenceSansHorsLigneV1 } from "./idle-hors-ligne-v1.js";
 import { CONFIG_SOREAL_IDLE, bornerSorealIdle_, dateSorealIdle_, degatsRecusAventureSecondeSorealIdle_, dureeMaxCombatAventureSorealIdle_, nombreSorealIdle_, puissanceEffectiveAventureSorealIdle_ } from "./idle-runtime-config.js";
 import { cleBestiaireMonstreSorealIdle_, genererObjetLegendaireRareAventureSorealIdle_, genererObjetLootSorealIdle_, marquerRencontreBestiaireSorealIdle_, parserJsonSorealIdle_, statsJoueurSorealIdle_ } from "./idle-runtime-collection.js";
 import { construireAventureSorealIdle_, etatZoneAventureSorealIdle_, monstreZoneAventureParTypeSorealIdleGameV409_, progressionAventureSorealIdle_, synchroniserEntrainementBaseSorealIdleV41_ } from "./idle-runtime-aventure.js";
@@ -878,8 +879,9 @@ function appliquerProgressionEnergieSorealIdle__p3(bossCombatIndex, c, combatBos
       1000
     );
 
+  /* Défis sans progression hors ligne : après une absence, ni énergie, ni combat, ni farm (idle-hors-ligne-v1.js). */
   const ecoulePrisEnCompte =
-    Math.min(
+    absenceSansHorsLigneV1(entrainementV41.stats?.metaNgu?.challenge?.active, ecouleReel) ? 0 : Math.min(
       ecouleReel,
       Math.max(
         0,

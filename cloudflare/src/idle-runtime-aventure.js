@@ -1328,7 +1328,7 @@ export function synchroniserEntrainementBaseSorealIdleV41_(
     advanceBasicTrainingStateV411(
       stats.entrainementBase,
       maintenant,
-      plafondHorsLigneSorealIdle_(stats.metaNgu),
+      plafondHorsLigneSorealIdle_(stats.metaNgu, (maintenant - Number(stats.entrainementBase && stats.entrainementBase.lastUpdateMs || maintenant)) / 1000),
       niveauxParBarreEntrainementSorealIdle_(stats),
       { autoAdvance: autoAvanceEntrainementSorealIdle_(stats) }
     );

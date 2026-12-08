@@ -4,11 +4,8 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Lancer ou abandonner un défi demande maintenant une confirmation.",
-    "Un défi terminé pendant ton absence, ou perdu faute de temps, est maintenant annoncé.",
-    "Le défi en cours affiche le temps restant ou les niveaux utilisés quand ses règles en parlent.",
-    "Les récompenses et les gains annoncés sur les fiches sont corrigés.",
-    "Un défi qui masque l’écran en cache de plus en plus à chaque réussite, comme dans le jeu d’origine.",
-    "Les interdictions et les effets des défis ont été comparés au jeu d’origine et corrigés un par un."
+    "Un choix apparaît sur l’écran de Renaissance quand une autre difficulté est à ta portée.",
+    "Pendant le défi à farces, certaines farces attendent d’être allé assez loin dans la partie en cours, comme dans le jeu d’origine.",
+    "Les défis sans progression hors ligne se comportent comme dans le jeu d’origine : après une absence, rien n’a avancé, et les attentes n’ont pas diminué."
   ] };
 })();

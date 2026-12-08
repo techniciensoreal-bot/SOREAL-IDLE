@@ -7,7 +7,9 @@
   'use strict';
   if(window.__SOREAL_IDLE_RENAISSANCE_FENETRE_V1__)return;
   function carte(p){
-    const gain=p.gain,actuel=p.actuel,rapport=p.rapport,refermes=p.refermes||[];
+    /* Changer de difficulté remet le Nombre à 1 (idle-ngu-actions.js) : la carte l'annonce au lieu de promettre un gain de force. */
+    const choix=window.__SOREAL_IDLE_RENAISSANCE_DIFFICULTE_V1__,changement=choix?choix.changement():null;
+    const actuel=p.actuel,gain=changement?1:p.gain,rapport=changement?1/Math.max(1,actuel):p.rapport,refermes=p.refermes||[];
     const formatGrandNombreIdleV70_=p.fmt;
     if(!document.getElementById('sorealIdleRenaissanceStyleV2')){
       const st=document.createElement('style');
@@ -53,7 +55,12 @@
     const motes=[[8,0,10],[19,2.2,-14],[31,4.4,8],[43,1.1,-10],[55,5.6,14],[66,3.3,-8],[77,0.6,12],[88,4.9,-12],[14,5.2,9],[49,6.4,-9],[71,2.7,11],[92,1.6,-7]].map(function(m,i){return '<span class="rn-mote'+(i%3===0?' v':'')+'" style="left:'+m[0]+'%;animation-delay:-'+m[1]+'s;animation-duration:'+(6+(i%4))+'s;--dx:'+m[2]+'px"></span>';}).join('');
 
     let forceHtml;
-    if(rapport>=1.01){
+    if(changement){
+      forceHtml=
+        '<div class="rn-force-lib">Prochaine partie en difficulté</div>'+
+        '<div class="rn-force-val" data-v="'+changement.nom+'">'+changement.nom+'</div>'+
+        '<div class="rn-force-fin">ton Nombre repart à 1 et les niveaux mis en banque sont effacés</div>';
+    }else if(rapport>=1.01){
       forceHtml=
         '<div class="rn-force-lib">Si tu renais maintenant, tu seras</div>'+
         '<div class="rn-force-val" data-v="×'+formatGrandNombreIdleV70_(rapport,2)+'">×'+formatGrandNombreIdleV70_(rapport,2)+'</div>'+
@@ -89,14 +96,14 @@
         '<div class="rn-haut">'+cercle+
           '<div class="rn-icone">'+horloge+'</div>'+
           '<div class="rn-titre">Renaître ?</div>'+
-          '<div class="rn-sous">Une nouvelle partie, en plus fort.</div>'+
+          '<div class="rn-sous">'+(changement?'Une nouvelle partie, autrement.':'Une nouvelle partie, en plus fort.')+'</div>'+
           '<div class="rn-ruban" aria-hidden="true">✦</div>'+
         '</div>'+
         '<div class="rn-force">'+forceHtml+
           '<div class="rn-nombres"><span>Aujourd’hui</span><b>'+formatGrandNombreIdleV70_(actuel,2)+'</b><span>→ après</span><b>'+formatGrandNombreIdleV70_(gain,2)+'</b></div>'+
         '</div>'+
         '<div class="rn-corps">'+
-          '<div class="rn-bloc vit">'+med(icones.vite)+'<div><div class="rn-bloc-t">Plus rapide</div><div class="rn-bloc-p">'+vitesse+'</div></div></div>'+
+          (changement?'':'<div class="rn-bloc vit">'+med(icones.vite)+'<div><div class="rn-bloc-t">Plus rapide</div><div class="rn-bloc-p">'+vitesse+'</div></div></div>')+
           '<div class="rn-bloc zero">'+med(icones.zero)+'<div><div class="rn-bloc-t">Tu repars de zéro</div><div class="rn-bloc-p">Or, énergie, magie, boss de la partie et Entraînement de base reviennent à zéro.</div></div></div>'+
           blocFerme+
           '<div class="rn-bloc garde">'+med(icones.garde)+'<div><div class="rn-bloc-t">Tu gardes le reste</div><div class="rn-bloc-p">Inventaire, équipement, collection, progression d’Aventure et toutes tes améliorations permanentes.</div></div></div>'+

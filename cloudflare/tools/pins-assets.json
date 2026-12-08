@@ -624,8 +624,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 410,
-  "sha": "867a0480a9ed65c58887056be590e22e8c2712ac"
+  "pin": 413,
+  "sha": "79de5edcab89f05035f5b10da70640368584f9f1"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -744,16 +744,16 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 521,
-  "sha": "c05e4304de11657cf52ec4e863cf381d6989e5a7"
+  "pin": 523,
+  "sha": "2960d4732d834f1cbce8a82bbde4f2017d734bc6"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1170,
-  "sha": "4a4f3db4659c3e539d6c6df653e9493071d72922"
+  "pin": 1172,
+  "sha": "8b1796659e6e315acd666d70f5289eb208645cf9"
  },
  "/modules/renaissance-fenetre-v1.js": {
-  "pin": 2,
-  "sha": "86c6c192151a1e0b4ca7a0e79e1ee603b21c4ee4"
+  "pin": 4,
+  "sha": "288dee3bdf30fb33ba87e379efd007f2e9a4db31"
  },
  "/modules/roue-journaliere-v1.js": {
   "pin": 4,
@@ -864,12 +864,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1241,
-  "sha": "f03641375c5b9bbbdc4802cad2b726d5f08d31c5"
+  "pin": 1244,
+  "sha": "524369e753c095acc8cca782fcfd43b1ab3ee303"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1061,
-  "sha": "7bf80accad19db406281009f806ab1d70663e8d3"
+  "pin": 1064,
+  "sha": "ee1622cf5cea352547f0e25fadc4a727182a2c5a"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -988,8 +988,8 @@
   "sha": "73c927113657496a4f3a25009b9be3083a994e82"
  },
  "/modules/ui-renaissance-v1.js": {
-  "pin": 16,
-  "sha": "7c6847ebd3637792e9504704e5914a63a6aa2b0f"
+  "pin": 19,
+  "sha": "3d4ff9e93da85f9edd8f89d71a31090bdfaa79b2"
  },
  "/modules/ui-synchro-v1.js": {
   "pin": 4,
@@ -1124,8 +1124,8 @@
   "sha": "3c944e712d479ec9f4a4c05a85c24b055acad97b"
  },
  "/soreal-idle-defis-v1.css": {
-  "pin": 1,
-  "sha": "bf2cca6320f5daec19f76638f52ab1e2bbdb4a7e"
+  "pin": 2,
+  "sha": "678184d7ee82b1d634925d838be1ef02afd817ea"
  },
  "/soreal-idle-entetes-a.css": {
   "pin": 5,
@@ -1192,7 +1192,7 @@
   "sha": "7a4ab3e40155f51af74e82d3279511c765f004f0"
  },
  "/soreal-idle-renaissance.css": {
-  "pin": 3,
+  "pin": 5,
   "sha": "a5842ac2de89e3be4f477314dc8002e382f93062"
  },
  "/soreal-idle-scummvm-v1.css": {

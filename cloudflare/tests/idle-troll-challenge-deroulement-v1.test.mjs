@@ -173,7 +173,7 @@ assert.equal(trollBossDividerV1(depart(3)), 1, "sans le troll, aucun diviseur");
 {
   const s = depart(0);
   const apres = advanceIdleNguState(s, 3600, CONTEXTE, T0 + 3600_000);
-  assert.ok(apres.challenge.troll.timer <= 60 && apres.challenge.troll.count === 0, "une heure hors ligne ne compte que 60 s de chrono, aucun troll");
+  assert.ok(apres.challenge.troll.timer === s.challenge.troll.timer && apres.challenge.troll.count === 0, "une heure hors ligne : le minuteur du troll ne bouge pas, aucun troll");
 }
 // hors défi Troll : aucun troll
 {
@@ -209,17 +209,20 @@ console.log("idle-troll-challenge-deroulement-v1 : OK");
   console.log("idle-troll-challenge-deroulement-v1 (ordre troll / production) : OK");
 }
 
-// Norman (2026-11-02) : « l'avancée doit être désactivée hors ligne pendant ce challenge » : l'entraînement de base est plafonné à 60 s comme les autres systèmes (Troll, 24 Hour et 100 Levels)
+// Norman (2026-11-02, puis 2026-12-08 « calque le comportement du jeu ») : après une absence pendant Troll, 24 Hour ou 100 Levels, l'entraînement de base ne rattrape rien
 {
   await import("../src/idle-sqlite-runtime.js");
   const { plafondHorsLigneSorealIdle_, CONFIG_SOREAL_IDLE } = await import("../src/idle-runtime-config.js");
-  for (const id of ["troll", "twentyFourHours", "hundredLevels"]) assert.equal(plafondHorsLigneSorealIdle_({ challenge: { active: id } }), 60, id);
+  for (const id of ["troll", "twentyFourHours", "hundredLevels"]) {
+    assert.equal(plafondHorsLigneSorealIdle_({ challenge: { active: id } }, 3600), 0, id + " : rien après une absence");
+    assert.equal(plafondHorsLigneSorealIdle_({ challenge: { active: id } }, 30), CONFIG_SOREAL_IDLE.PROGRESSION_HORS_LIGNE_MAX_SECONDES, id + " : le jeu en cours compte");
+  }
   assert.equal(plafondHorsLigneSorealIdle_({ challenge: { active: "" } }), CONFIG_SOREAL_IDLE.PROGRESSION_HORS_LIGNE_MAX_SECONDES);
   assert.equal(plafondHorsLigneSorealIdle_(null), CONFIG_SOREAL_IDLE.PROGRESSION_HORS_LIGNE_MAX_SECONDES);
   const fs = await import("node:fs");
   const lire = (f) => fs.readFileSync(f, "utf8").split(String.fromCharCode(13)).join("");
-  assert.ok(lire("cloudflare/src/idle-runtime-actions.js").includes("plafondHorsLigneSorealIdle_(stats.metaNgu)"), "synchro / répartition : plafond du défi");
-  assert.ok(lire("cloudflare/src/idle-runtime-aventure.js").includes("plafondHorsLigneSorealIdle_(stats.metaNgu)"), "progression d'aventure : plafond du défi");
+  assert.ok(lire("cloudflare/src/idle-runtime-actions.js").includes("plafondHorsLigneSorealIdle_(stats.metaNgu, "), "synchro / répartition : plafond du défi");
+  assert.ok(lire("cloudflare/src/idle-runtime-aventure.js").includes("plafondHorsLigneSorealIdle_(stats.metaNgu, "), "progression d'aventure : plafond du défi");
   console.log("idle-troll-challenge-deroulement-v1 (entraînement de base hors ligne) : OK");
 }
 
@@ -281,6 +284,13 @@ console.log("idle-troll-challenge-deroulement-v1 : OK");
   assert.equal(trollPossibleV1(e, "beards"), true);
   // le tirage du moteur ne garde que les trolls possibles (la réserve filtrée n'est jamais vide)
   const src = (await import("node:fs")).readFileSync("cloudflare/src/idle-ngu-systemes.js", "utf8").split(String.fromCharCode(13)).join("");
-  assert.ok(src.includes("const possibles = complet.filter((x) => trollPossibleV1(state, x) && !(x === \"bossDivider\" && t.flags.bossDivider));") && src.includes("const base = possibles.length ? possibles : complet;") && src.includes("let pool = base.filter((x) => !recents.includes(x));"), "tirage limité aux systèmes possédés");
+  assert.ok(src.includes("const possibles = complet.filter((x) => trollPossibleV1(state, x) && trollBossAtteintV1(x, context.bosses) && !(x === \"bossDivider\" && t.flags.bossDivider));") && src.includes("const base = possibles.length ? possibles : complet;") && src.includes("let pool = base.filter((x) => !recents.includes(x));"), "tirage limité aux systèmes possédés");
+  /* Norman (2026-12-08, « oui copie le jeu ») : boss 17, 37 et 30 de la Renaissance en cours (doSmallTroll). */
+  const { trollBossAtteintV1 } = await import("../src/idle-ngu-systemes.js");
+  for (const [id, seuil] of [["augments", 17], ["blood", 37], ["timeMachine", 30]]) {
+    assert.equal(trollBossAtteintV1(id, seuil - 1), false, id + " : pas avant le boss " + seuil);
+    assert.equal(trollBossAtteintV1(id, seuil), true, id + " : dès le boss " + seuil);
+  }
+  for (const id of ["gold", "boxes", "energy", "magic", "wandoos", "kitty"]) assert.equal(trollBossAtteintV1(id, 0), true, id + " : sans condition de boss");
   console.log("idle-troll-challenge-deroulement-v1 (anti-spoil des trolls) : OK");
 }
