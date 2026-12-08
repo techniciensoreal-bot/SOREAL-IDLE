@@ -1659,6 +1659,11 @@
           btn.classList.toggle('locked',!unlocked);
           const cd=btn.querySelector('.soreal-idle-adventure-skill-cd-v3');
           if(cd)posteIdleSiChangeV1_(cd,'textContent',paralyse?'⚡':(restant>0?(restant/1000).toFixed(restant<10000?1:0)+'s':''));
+          const label=btn.querySelector('.soreal-idle-adventure-skill-label-v3');
+          if(label&&id==='move69'){
+            const uses=Math.max(0,idleEntier_(a&&a.skillState&&a.skillState.move69Uses));
+            posteIdleSiChangeV1_(label,'textContent','Move 69 · '+uses+'/69');
+          }
           let active=false;
           if(id==='block')active=REG.idleAdventureManualStateV3.blockUntil>now;
           else if(id==='defensiveBuff')active=REG.idleAdventureManualStateV3.defensiveBuffUntil>now;
@@ -1924,8 +1929,10 @@
       function rendreBoutonCompetenceAdventureIdleV3_(def,group){
         const a=aventureMetaIdleV47_(REG.idleEtat);
         const unlocked=competenceAdventureDisponibleIdleV4_(def,group,a);
-        /* Comme le jeu (Move69::Update, méthode 608 : le bouton dit seulement « MOVE 69 ») : aucun compteur d'usages sur le bouton ; le journal annonce le numéro à chaque usage. */
-        const label=def.label;
+        /* Compteur « x/69 » VOULU par Norman (2026-12-08), même si le jeu n'en affiche pas : ne pas le retirer lors d'un audit. */
+        const label=def.id==='move69'
+          ?def.label+' · '+Math.max(0,idleEntier_(a&&a.skillState&&a.skillState.move69Uses))+'/69'
+          :def.label;
         /* ANTI-SPOIL (règle n°2) : aucune condition de déblocage dans l'infobulle d'une compétence verrouillée. */
         const titreVerrouillage='';
         return '<button type="button" class="soreal-idle-adventure-skill-v3'+
