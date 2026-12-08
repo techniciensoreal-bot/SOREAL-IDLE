@@ -129,6 +129,8 @@ assert.deepEqual(normalizeIdleAchievementsDataV1({ unlocked: { boss_10: 5, incon
     if (avecSucces) s.systems.achievements.data.unlocked = Object.assign({}, tous);
     s.systems.tower.data.highestFloor = 5;   /* jeu : hors ligne, l'étage optimal est borné par l'étage le plus haut atteint (audit IL 2026-11-21) */
     s = normalizeIdleNguState(s, ctx, 1_000_000);
+    /* Seule la tour est mesurée : les AP des Auto-Kill de titans (versés dans la monnaie) sont écartés. */
+    for (const id of ["t1", "t2", "t3", "t4"]) s.adventure.titans[id] = { kills: 0, nextAt: 9e15 };
     const ap0 = s.currencies.ap;
     s = advanceIdleNguState(s, 5 * 100, ctx, 2_000_000);
     assert.equal(s.systems.tower.data.kills, 100);

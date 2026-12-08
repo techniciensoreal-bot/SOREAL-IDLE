@@ -7,6 +7,8 @@ let s = normalizeIdleNguState({}, ctx, 1_000_000);
 s.currencies.ap = 0;
 s.adventure.unlockFlags = s.adventure.unlockFlags || {};
 s.adventure.selectedZone = "tutorial";
+/* Seuls les boss de zone sont mesurés : les AP des Auto-Kill de titans (versés dans la monnaie) sont écartés. */
+for (const id of ["t1", "t2", "t3", "t4"]) s.adventure.titans[id] = { kills: 0, nextAt: 9e15 };
 let t = 2_000_000;
 for (let i = 0; i < 100; i++) { // un boss tous les 10 kills
   const r = applyIdleNguAction(s, { action: "adventure", adventure: { action: "zoneKill", forceBoss: true } }, ctx, t);
