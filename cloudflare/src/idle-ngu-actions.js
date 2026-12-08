@@ -839,7 +839,11 @@ export function applyRebirthResetV56_(state,context,t,options={}) {
     if(def.id==="timeMachine"){
       const speedBank=Math.max(0,int(state.bank.timeMachineSpeed,0));
       const goldBank=Math.max(0,int(state.bank.timeMachineGold,0));
+      /* Les cibles survivent à la Renaissance : dans le jeu, speedTarget et multiTarget ne sont écrits que par le constructeur (4231) et la saisie (4284, 4285). */
+      const cibles={speedTarget:s.data?.speedTarget,goldTarget:s.data?.goldTarget};
       s.data=createTimeMachineData();
+      s.data.speedTarget=Math.max(0,num(cibles.speedTarget,0));
+      s.data.goldTarget=Math.max(0,num(cibles.goldTarget,0));
       s.data.speedLevel=speedBank;
       s.data.goldLevel=goldBank;
       s.level=speedBank+goldBank;
