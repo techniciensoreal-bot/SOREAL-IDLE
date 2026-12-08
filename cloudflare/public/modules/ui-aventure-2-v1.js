@@ -1253,7 +1253,8 @@
         const items=a&&Array.isArray(a.inventory)?a.inventory:[];
         const item=items.find(function(x){return String(x&&x.id)===itemId;});
         /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-248 */
-        if(!item||item.kind==='boost')return;
+        /* objets divers (type 10 du jeu, cases « special » / « paper ») : jamais portés, comme le moteur */
+        if(!item||item.kind==='boost'||(item.kind!=='cube'&&(item.slot==='special'||item.slot==='paper')))return;
         /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-249 */
         equiperObjetAdventureIdleV47_(
           item.id,
@@ -1748,6 +1749,7 @@
         const estEquipable=
           !estEquipe&&
           item.kind!=='boost'&&item.kind!=='quest'&&
+          (item.kind==='cube'||(item.slot!=='special'&&item.slot!=='paper'))&&
           !item.consumable;
         const boutonEquiper=estEquipable
           ?'<button type="button" class="idle-fiche-bouton-v1" onclick="window.__equiperParIdAdventureIdleV138__(\''+idleHtml_(id)+'\');window.__fermerDetailsObjetAdventureIdleV1__();">⚔️ Équiper</button>'

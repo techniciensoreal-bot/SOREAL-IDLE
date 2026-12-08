@@ -54,6 +54,9 @@ const ACCESSORY_SLOTS_BASE_V1=2;
 
 const PIECES_PORTEES_V1=Object.freeze(["head","chest","legs","boots","weapon"]);
 
+/* Objets « divers » du jeu (ItemNameDesc.type = 10 : objets de déblocage, indices, ingrédients, trophées ; cases « special » et « paper » ici ; le Tutorial Cube, de type 5, reste portable) : jamais portés (swapAcc 3642 exige le type 5, accessoire). Ils se fusionnent, vont en garderie et s'utilisent depuis le sac. */
+export function idleAdventureObjetNonPortableV1(o){return Boolean(o)&&o.kind!=="cube"&&(o.slot==="special"||o.slot==="paper")}
+
 function estArmeAdventureV1(o){return Boolean(o)&&idleAdventureEmplacementV1(o.slot)==="weapon"}
 
 export function secondeArmeDebloqueeAdventureV1(s){return N(s&&s.dualWieldRatio)>0}
@@ -233,13 +236,16 @@ export function rangerPiecesEnAccessoireV1(s){
   if(!e)return 0;
   const parId=new Map([...(s.inventory||[]),...Object.values(s.coffre||{})].filter(Boolean).map(o=>[String(o.id),o]));
   const piece=id=>{const o=parId.get(String(id));const place=o?idleAdventureEmplacementV1(o.slot):"";return PIECES_PORTEES_V1.includes(place)?place:""};
+  /* Avant le 2026-12-08 les objets divers (type 10 du jeu) se portaient aussi en accessoire : ils retournent au sac. */
+  const divers=id=>idleAdventureObjetNonPortableV1(parId.get(String(id)));
   const ranger=cible=>{
     if(!cible||!Array.isArray(cible.accessories))return 0;
-    const sorties=cible.accessories.filter(id=>piece(id));
+    const sorties=cible.accessories.filter(id=>piece(id)||divers(id));
     if(!sorties.length)return 0;
-    cible.accessories=cible.accessories.filter(id=>!piece(id));
+    cible.accessories=cible.accessories.filter(id=>!piece(id)&&!divers(id));
     for(const id of sorties){
       const place=piece(id);
+      if(!place)continue;
       if(!cible[place])cible[place]=id;
       else if(place==="weapon"&&!cible.weapon2&&secondeArmeDebloqueeAdventureV1(s))cible.weapon2=id;
     }
@@ -286,7 +292,7 @@ export function retirerDoublonsEquipesV1(s){
   return retires;
 }
 
-export function equip(s,id,slot){const o=s.inventory.find(x=>x.id===id);if(!o||o.kind==="boost"||o.kind==="quest"||o.consumable||(o.kind==="cube"&&s.cube.unlocked))throw Error("EQUIPEMENT_INVALIDE");if(memeObjetDejaPorteV1(s,o))throw Error("OBJET_DEJA_EQUIPE");if(slot==="accessory"){if(PIECES_PORTEES_V1.includes(idleAdventureEmplacementV1(o.slot)))throw Error("SLOT_INVALIDE");if(!s.equipment.accessories.includes(id)){
+export function equip(s,id,slot){const o=s.inventory.find(x=>x.id===id);if(!o||o.kind==="boost"||o.kind==="quest"||o.consumable||idleAdventureObjetNonPortableV1(o)||(o.kind==="cube"&&s.cube.unlocked))throw Error("EQUIPEMENT_INVALIDE");if(memeObjetDejaPorteV1(s,o))throw Error("OBJET_DEJA_EQUIPE");if(slot==="accessory"){if(PIECES_PORTEES_V1.includes(idleAdventureEmplacementV1(o.slot)))throw Error("SLOT_INVALIDE");if(!s.equipment.accessories.includes(id)){
   /* Tout accessoire prend un emplacement, les anneaux d'UUG compris : dans le jeu (build 1260) ce sont des accessoires ordinaires (ItemNameDesc.type = 5) et InventoryController::accessorySpaces n'a aucune exception (2026-12-05). */
   if(s.equipment.accessories.length>=accessorySlotsCapacityAdventureV1(s))throw Error("EMPLACEMENT_ACCESSOIRE_PLEIN");
   s.equipment.accessories.push(id)
