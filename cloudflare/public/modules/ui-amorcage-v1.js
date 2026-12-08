@@ -966,7 +966,7 @@ window.__nukerBossIdleV1__=
       /* @amorce S:setInterval(function(){ try{ const j=idleEtat; const */
 function __amorcer_606(){
 /* Secondes avant le prochain Nuke automatique (même échéance que autoNukeDueIdleV1_ : 10 s après le début du run, puis toutes les minutes) ; null sans run connu. */
-window.__SOREAL_IDLE_AUTO_NUKE_RESTE_V1__=function(){
+window.__autoNukeResteIdleV1__=function(){
         const debut=Number(REG.idleEtat&&REG.idleEtat.renaissance&&REG.idleEtat.renaissance.runDebuteA)||0;
         if(debut<=0)return null;
         const dernier=debut===REG.idleAutoNukeRunV1?Number(REG.idleAutoNukeDernierV1)||0:0;

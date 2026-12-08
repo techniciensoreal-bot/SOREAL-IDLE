@@ -19,7 +19,7 @@
   function titre(on){return on?'Nuke automatique : activé (clique pour le couper)':'Nuke automatique : coupé (clique pour le remettre)';}
   /* Compte à rebours au survol, comme le jeu (ButtonShower::showAutoNukeTimer 3067 : « Time Until Auto Nuke », seulement acheté et allumé). L'échéance vient de la boucle de l'Auto Nuker (ui-amorcage-v1.js). */
   function titreAvecMinuterie(on){
-    var lire=window.__SOREAL_IDLE_AUTO_NUKE_RESTE_V1__;
+    var lire=window.__autoNukeResteIdleV1__;
     var reste=on&&typeof lire==='function'?lire():null;
     return titre(on)+(reste===null||reste===undefined?'':' · Prochain Nuke automatique dans '+reste+' s');
   }
