@@ -318,6 +318,42 @@ function installerSonSortBloodV1_(){
     try{const o=window.__SOREAL_IDLE_ORAGE_V1__;if(o&&typeof o.sort==='function')o.sort(String(id||''));}catch(e){}};
 }
 
+/*
+ * « Cap all » des rituels (lu dans le jeu, build 1260, 2026-12-08 : AllBloodMagicController::capAllRituals) : toute la Magic des rituels est reprise, puis BloodMagicController::cap du plus haut rituel débloqué au plus bas
+ * avec la Magic restante : le plafond s'il tient, sinon la fraction du jeu (plafond / ceil(plafond / libre), partie entière, + 1, au plus la Magic libre) ; le reste sert aux rituels d'en dessous.
+ * Le bouton « Cap » d'un rituel seul garde la règle demandée par Norman (2026-12-02).
+ */
+function montantCapToutRituelV1_(plafond,libre){
+  if(!(plafond>0)||!(libre>0))return 0;
+  if(libre>plafond)return plafond;
+  return Math.min(libre,Math.floor(plafond/Math.ceil(plafond/libre))+1);
+}
+function capToutRituelsV1_(d){
+  const H=window.__SOREAL_IDLE_META_HOST_V130__;
+  d.vider();
+  const j=H.getIdleEtat();
+  const s=d.systemeMeta(j,'bloodMagic');
+  const data=s&&s.state&&s.state.data;
+  const magie=j&&j.systemes&&j.systemes.resources&&j.systemes.resources.magic;
+  if(!data||!data.rituals||!magie)return;
+  /* Le serveur ne liste que les rituels débloqués, dans l'ordre du jeu. */
+  const ids=(Array.isArray(j.systemes.bloodRituals)?j.systemes.bloodRituals:[]).map(function(r){return r.id;});
+  let place=false;
+  for(let i=ids.length-1;i>=0;i--){
+    const id=ids[i],libre=Math.max(0,Math.floor(H.idleNombre_(magie.current)));
+    const montant=data.rituals[id]?montantCapToutRituelV1_(d.plafond(j,id),libre):0;
+    if(!(montant>0))continue;
+    data.rituals[id].magic=montant;
+    if(s.state.allocation)s.state.allocation.magic=Math.max(0,H.idleNombre_(s.state.allocation.magic))+montant;
+    magie.current=libre-montant;
+    d.recalculer(j,id,montant);
+    d.rafraichir(id,montant);
+    d.envoyer({action:'allocateRitual',ritual:id,value:montant});
+    place=true;
+  }
+  if(place&&H.jouerEffetAudioIdleV199_)H.jouerEffetAudioIdleV199_('bloodCap');
+}
+
 function creer(hote){
   const systemeMetaParIdIdleV130_=hote.systemeMeta;
   const envoyerAllocRapideV1_=hote.envoyerAllocRapide;
@@ -558,6 +594,7 @@ function creer(hote){
         envoyerAllocRapideV1_({action:'clearRitualAllocations'});
       }
       window.__viderBloodMagicIdleV1__=viderBloodMagicIdleV1_;
+      window.__capToutBloodMagicIdleV1__=function(){capToutRituelsV1_({vider:viderBloodMagicIdleV1_,systemeMeta:systemeMetaParIdIdleV130_,plafond:magieCapRituelBloodIdleV1_,recalculer:recalculerBloodLocalIdleV1_,rafraichir:rafraichirAllocationBloodMagicIdleV1_,envoyer:envoyerAllocRapideV1_});};
 
       /* Même raccourcis que la barre d'outils de Basic Training/Augmentation : "cap" part du plafond réel de Magic, "idle" part de la Magic actuellement libre. */
       /* presetBloodMagicIdleV1_ : remontée au niveau du module */
@@ -664,7 +701,7 @@ function creer(hote){
         const toolbar=legendeAllocationIdleV1_('Magic',false,true)+'<div class="soreal-idle-bt-toolbar-v120">'+
           '<div class="soreal-idle-bt-entree-v1"><div class="soreal-idle-bt-input-box-v120"><label for="sorealIdleBloodInputV1">🎚️ Input</label><input id="sorealIdleBloodInputV1" type="text" inputmode="decimal" value="'+hote.montant()+'" title="Un nombre, ou une fraction comme 1/8 (résolue en 1/8 de la Magic libre à la validation)" oninput="window.__saisirMontantAugmentIdleV1__(this.value)" onblur="window.__resoudreFractionInputIdleV1__(this);window.__saisirMontantAugmentIdleV1__(this.value)"></div></div>'+
           '<div class="soreal-idle-bt-info-v1">Magic libre : <b id="sorealIdleBloodLibreV1">'+H.formatGrandNombreIdleV70_(magicLibre)+'</b> 🔮 · Magic allouée aux rituels : <b id="sorealIdleBloodAllocV1" class="soreal-idle-bt-allocation-v120">'+H.formatGrandNombreIdleV70_(allocMagicActuelle)+'</b> 🔮</div>'+
-          '<div class="soreal-idle-bt-groupe-v1" data-bt-groupe-v1="magic"><div class="soreal-idle-bt-presets-v120"><span>🔮 Plafond de magie</span><button type="button" onclick="window.__presetBloodMagicIdleV1__(\'cap\',1)">Max</button><button type="button" onclick="window.__presetBloodMagicIdleV1__(\'cap\',.5)">1/2</button><button type="button" onclick="window.__presetBloodMagicIdleV1__(\'cap\',.25)">1/4</button></div>'+
+          '<div class="soreal-idle-bt-groupe-v1" data-bt-groupe-v1="magic"><div class="soreal-idle-bt-presets-v120"><span>🔮 Plafond de magie</span><button type="button" onclick="window.__presetBloodMagicIdleV1__(\'cap\',1)">Max</button><button type="button" onclick="window.__presetBloodMagicIdleV1__(\'cap\',.5)">1/2</button><button type="button" onclick="window.__presetBloodMagicIdleV1__(\'cap\',.25)">1/4</button><button type="button" data-sans-traduction="1" title="Reprendre toute la Magic des rituels, puis placer à chacun son plafond, du plus haut au plus bas" onclick="window.__capToutBloodMagicIdleV1__()">Cap all</button></div>'+
           '<div class="soreal-idle-bt-presets-v120"><span>💤 Idle</span><button type="button" onclick="window.__presetBloodMagicIdleV1__(\'idle\',.5)">1/2</button><button type="button" onclick="window.__presetBloodMagicIdleV1__(\'idle\',.25)">1/4</button><button type="button" class="clear" onclick="window.__viderBloodMagicIdleV1__()">Tout reprendre</button></div>'+
         (window.__SOREAL_IDLE_ALLOC_V1__?window.__SOREAL_IDLE_ALLOC_V1__.compteur('magic','bloodMagic'):'')+
         '</div></div>';
