@@ -460,6 +460,19 @@ export function idleSelloutShopEffectActiveV1(itemOrId) {
  * déjà câblé (grant de monnaie EXP/PP). Les autres effets restent
  * fidèlement enregistrés (voir en-tête de fichier) sans être bâclés.
  */
+/*
+ * Achat groupé des emplacements d'inventaire (ArbitraryController::startBuy10InventoryAP / buy10InventoryAP, méthodes 880 / 881 ; remainingInvCost 802, maxSpaces 763) : 10 d'un coup, ou ce qu'il reste
+ * sous 166 ; le prix est la somme des prix successifs. Seul « Extra Inventory Space » a cet achat.
+ */
+export function idleSelloutShopLotV1(item, purchased, quantity) {
+  const n = Math.max(0, I(purchased, 0));
+  const voulu = item.id === "extraInventorySpace" && I(quantity, 1) === 10 ? 10 : 1;
+  let cost = 0;
+  let nombre = 0;
+  while (nombre < voulu && idleSelloutShopNextCostV1(item, n + nombre) != null) { cost += idleSelloutShopNextCostV1(item, n + nombre); nombre += 1; }
+  return { nombre, cost };
+}
+
 export function idleSelloutShopBuyV1(state, itemId, options = {}) {
   const item = idleSelloutShopItemV1(String(itemId || ""));
   if (!item) throw new Error("OBJET_BOUTIQUE_INTROUVABLE");
@@ -477,12 +490,12 @@ export function idleSelloutShopBuyV1(state, itemId, options = {}) {
   const shop = state.selloutShop && typeof state.selloutShop === "object" ? state.selloutShop : { purchases: {} };
   const purchases = shop.purchases && typeof shop.purchases === "object" ? shop.purchases : {};
   const already = Math.max(0, I(purchases[item.id], 0));
-  const cost = idleSelloutShopNextCostV1(item, already);
-  if (cost == null) throw new Error("OBJET_AU_MAXIMUM");
+  const { nombre, cost } = idleSelloutShopLotV1(item, already, options.quantity);
+  if (!nombre) throw new Error("OBJET_AU_MAXIMUM");
   if (N(state.currencies.ap, 0) < cost) throw new Error("AP_INSUFFISANT");
 
   state.currencies.ap -= cost;
-  purchases[item.id] = already + 1;
+  purchases[item.id] = already + nombre;
   shop.purchases = purchases;
   state.selloutShop = shop;
 
@@ -495,12 +508,12 @@ export function idleSelloutShopBuyV1(state, itemId, options = {}) {
     if (item.grant.currency === "experience") experienceGagnee = montant;
     state.currencies[item.grant.currency] = N(state.currencies[item.grant.currency], 0) + montant;
   }
-  idleSelloutApplyEffectV1(state, item.id, 1);
+  idleSelloutApplyEffectV1(state, item.id, nombre);
 
   /* Popup du client : seulement un effet appliqué tout de suite (une potion rangée dans la valise n'en a pas encore, une capacité passive non plus). */
   const effet = IDLE_POTIONS_STOCK_V1.includes(item.id) ? null : effetPourReponseV1(state, item.id);
-  if (effet) return { itemId: item.id, cost, purchased: already + 1, max: item.max, effet, nom: item.name };
-  const reponse = { itemId: item.id, cost, purchased: already + 1, max: item.max };
+  if (effet) return { itemId: item.id, cost, purchased: already + nombre, max: item.max, effet, nom: item.name };
+  const reponse = { itemId: item.id, cost, purchased: already + nombre, max: item.max };
   if (experienceGagnee !== undefined) reponse.experience = experienceGagnee;
   return reponse;
 }

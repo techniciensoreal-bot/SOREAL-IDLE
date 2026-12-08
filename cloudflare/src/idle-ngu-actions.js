@@ -37,7 +37,7 @@ import { nerdLettreV1 } from "./idle-nerd-secret-v1.js";
 
 /*
  * Récompense de sauvegarde manuelle (OpenFileDialog::Save 4643 et startSaveStandalone 4690) : si dailySaveRewardTime atteint 82 800 s (23 h), il repart à zéro et le joueur reçoit addAP(200) (avec les bonus d'AP),
- * AVANT que le fichier soit construit (il contient donc la récompense). Le compteur avance aussi hors ligne (addOfflineProgress 2231) ; une partie neuve part de 0 : première récompense après 23 h de partie.
+ * AVANT que le fichier soit construit (il contient donc la récompense). records.sauvegardeRecompenseAt (absent = jamais) n'est écrit qu'au premier versement. Le compteur avance aussi hors ligne (addOfflineProgress 2231) ; une partie neuve part de 0 : première récompense après 23 h de partie.
  */
 export const IDLE_SAUVEGARDE_AP_V1 = 200;
 export const IDLE_SAUVEGARDE_DELAI_S_V1 = 82800;
@@ -494,7 +494,7 @@ export function applyIdleNguAction(raw, payload = {}, context = {}, now = Date.n
         r3Unlocked: Boolean(state.systems.hacks?.unlocked), wishesUnlocked: Boolean(state.systems.wishes?.unlocked), cardsUnlocked: Boolean(state.systems.cards?.unlocked)
       });
     } else {
-      result = idleSelloutShopBuyV1(state, payload.itemId, { expMultiplier: idleNguBonusesLectureV1(state).xpMultiplier });
+      result = idleSelloutShopBuyV1(state, payload.itemId, { expMultiplier: idleNguBonusesLectureV1(state).xpMultiplier, quantity: payload.quantity });
     }
   } else if (action === "sauvegardeManuelle") {
     /* « Exporter ma partie » (Réglages) : demandé par la page juste avant de construire le fichier. */

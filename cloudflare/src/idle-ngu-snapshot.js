@@ -5,7 +5,7 @@
  */
 import { nguActiveTiersV1, IDLE_NGU_TIERS_V1, IDLE_NGU_CATALOG_V1, nguParamsV1, IDLE_NGU_MAX_LEVEL_V1, nguEffectPctV1 } from "./idle-ngu-catalog-v1.js";
 import { span } from "./idle-spans-v1.js";
-import { IDLE_SELLOUT_SHOP_CATALOG_V1, idleSelloutShopEffectActiveV1, idleSelloutShopNextCostV1, idleSelloutApplyEffectV1 } from "./idle-sellout-shop-v1.js";
+import { IDLE_SELLOUT_SHOP_CATALOG_V1, idleSelloutShopEffectActiveV1, idleSelloutShopNextCostV1, idleSelloutShopLotV1, idleSelloutApplyEffectV1 } from "./idle-sellout-shop-v1.js";
 import { idleAdventureSnapshotV47, idleAdventureEquipmentStatsV47, idleEquipementEffectifV1, IDLE_ADVENTURE_SPECIALS, idleAdventureAddItemV1, idleAdventureSpecialItemV1, idleAdventureBoostV1, applyIdleAdventureActionV47 } from "./idle-adventure-v47.js";
 import { accessorySlotsCapacityAdventureV1 } from "./idle-adventure-inventaire.js";
 import { idleCardsSnapshotV1, idleCardsGrantChallengeMayoV1 } from "./idle-cards-v1.js";
@@ -266,7 +266,9 @@ function construireSnapshotNguV1(state, context, now) {
           purchased,
           /* ANTI-SPOIL : un achat réservé à une difficulté supérieure (emplacement d'accessoire maléfique) n'apparaît pas tant que le joueur est en Normal (sauf s'il l'a déjà acheté) ; son texte révélerait la difficulté. */
           effectActive: idleSelloutShopEffectActiveV1(item) && !(item.minDifficulty && (state.difficulty || "normal") === "normal" && purchased === 0),
-          nextCost: idleSelloutShopNextCostV1(item, purchased)
+          nextCost: idleSelloutShopNextCostV1(item, purchased),
+          /* Emplacements d'inventaire : achat groupé du jeu (10, ou ce qu'il reste) quand il en reste au moins deux. */
+          ...(idleSelloutShopLotV1(item, purchased, 10).nombre > 1 ? { lot: idleSelloutShopLotV1(item, purchased, 10) } : {})
         };
       })
     },
