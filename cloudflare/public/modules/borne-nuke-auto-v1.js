@@ -17,12 +17,19 @@
     return Boolean(a&&Number(a.autoNuker)>0);
   }
   function titre(on){return on?'Nuke automatique : activé (clique pour le couper)':'Nuke automatique : coupé (clique pour le remettre)';}
+  /* Compte à rebours au survol, comme le jeu (ButtonShower::showAutoNukeTimer 3067 : « Time Until Auto Nuke », seulement acheté et allumé). L'échéance vient de la boucle de l'Auto Nuker (ui-amorcage-v1.js). */
+  function titreAvecMinuterie(on){
+    var lire=window.__SOREAL_IDLE_AUTO_NUKE_RESTE_V1__;
+    var reste=on&&typeof lire==='function'?lire():null;
+    return titre(on)+(reste===null||reste===undefined?'':' · Prochain Nuke automatique dans '+reste+' s');
+  }
+  function minuterie(el){if(el)el.setAttribute('title',titreAvecMinuterie(actif()));}
 
   /* HTML de l'interrupteur pour le pupitre ; vide tant que l'Auto Nuker n'est pas acheté. */
   function boutonHtml(j){
     if(!possede(j))return '';
     var on=actif();
-    return '<button type="button" class="bna-sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" title="'+titre(on)+'" aria-label="Nuke automatique" onclick="window.__borneNukeAutoBasculerV1__(this)">'+
+    return '<button type="button" class="bna-sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" title="'+titre(on)+'" aria-label="Nuke automatique" onclick="window.__borneNukeAutoBasculerV1__(this)" onmouseenter="window.__borneNukeAutoMinuterieV1__(this)" onfocus="window.__borneNukeAutoMinuterieV1__(this)">'+
       '<span class="bna-rail"><span class="bna-levier"></span></span><span class="bna-txt">AUTO</span></button>';
   }
 
@@ -32,10 +39,11 @@
     if(el){
       el.classList.toggle('on',on);
       el.setAttribute('aria-checked',on?'true':'false');
-      el.setAttribute('title',titre(on));
+      el.setAttribute('title',titreAvecMinuterie(on));
     }
   }
 
   window.__borneNukeAutoBasculerV1__=basculer;
+  window.__borneNukeAutoMinuterieV1__=minuterie;
   window.__SOREAL_IDLE_BORNE_NUKE_AUTO_V1__={actif:actif,possede:possede,boutonHtml:boutonHtml,basculer:basculer};
 })();
