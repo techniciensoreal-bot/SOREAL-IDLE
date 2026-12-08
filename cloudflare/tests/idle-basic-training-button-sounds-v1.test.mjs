@@ -48,7 +48,7 @@ const cap = notes("btCap");
 assert.ok(cap.some((n) => n.to > n.from * 3) && cap.some((n) => n.from >= 1500 && n.at > 0.2), "Cap : une charge qui monte, puis un « ding » aigu à la fin");
 
 // 2. Branchement : seulement si l'allocation change ; +, − et Cap ont chacun leur son
-assert.ok(ui.includes("if(delta!==0){"), "aucun son si rien ne change");
+assert.ok(ui.includes("if(change){\n          jouerEffetAudioIdleV199_("), "aucun son si rien ne change");
 assert.ok(ui.includes("action==='plus'?'btPlus':(action==='moins'||action==='zero')?'btMinus':'btCap'"));
 /* Norman (2026-10-14) : le bouton de ligne de Basic Training s'appelle « Cap » (il ne place que le nécessaire) ; « Max » reste pour les menus sans plafond durable. */
 assert.ok(/data-sans-traduction[\s\S]{0,400}'cap'\)"\s*>Cap<\/button>/.test(ui), "Le bouton de ligne de Basic Training s'appelle Cap");

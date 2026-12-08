@@ -73,7 +73,7 @@ const runtime = lireSrc("idle-sqlite-runtime.js");
 
 // 6. Le bouton Max d'une barre redescend au cap (Norman, 2026-10-04) ; pas de faux message quand de l'énergie est rendue.
 {
-  assert.ok(ui.includes("cible=capBasicTrainingLocalIdleV120_(skill);\n\n            if(cible>courant){"), "cible = cap");
-  assert.ok(ui.includes("action!=='moins'&&\n          delta===0&&\n          idleAvant<=0"), "pas de faux message quand l'énergie est rendue");
+  assert.ok(ui.includes("cible=capPoseBasicTrainingIdleV1_(capBasicTrainingLocalIdleV120_(barre),libre+courant);"), "cible = cap (règle du jeu, voir idle-bt-cap-et-synchro-v1)");
+  assert.ok(ui.includes("action!=='moins'&&\n          !change&&\n          idleAvant<=0"), "pas de faux message quand l'énergie est rendue");
 }
 console.log("idle-bt-synchro-v1: OK");

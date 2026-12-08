@@ -766,6 +766,37 @@
         );
       }
 
+      /*
+       * Bouton Cap (jeu, OffenseTraining::cap 4359, relu 2026-12-08) : l'énergie de la barre est d'abord rendue ; s'il reste plus que le cap, la barre prend le cap ; sinon seulement ce qui sert :
+       * ceil(cap / ceil(cap / libre)) (même durée de remplissage, le surplus resterait inutile).
+       */
+      function capPoseBasicTrainingIdleV1_(cap,dispo){
+        if(!(dispo>0))return 0;
+        if(dispo>cap)return cap;
+        const c=Math.fround(cap);
+        return Math.min(dispo,Math.ceil(Math.fround(c/Math.ceil(Math.fround(c/Math.fround(dispo))))));
+      }
+
+      /* « Sync Training » du jeu (PlayerSettings.syncTraining, éteint par défaut, relu 2026-12-08) : +, − et Cap agissent aussi sur la compétence de même rang de l'autre colonne. Préférence liée au compte. */
+      const CLE_SYNC_BT_V1='soreal_idle_bt_sync_v1';
+      function syncBasicTrainingActifIdleV1_(){
+        try{return localStorage.getItem(CLE_SYNC_BT_V1)==='1';}catch(_e){return false;}
+      }
+      window.__syncBasicTrainingIdleV1__=function(actif){
+        try{
+          if(actif)localStorage.setItem('soreal_idle_bt_sync_v1','1');
+          else localStorage.removeItem(CLE_SYNC_BT_V1);
+        }catch(_e){}
+      };
+      function jumelleBasicTrainingIdleV1_(skill){
+        const bt=basicTrainingIdleV120_();
+        if(!bt||!Array.isArray(bt.skills))return null;
+        const groupe=function(g){return bt.skills.filter(function(x){return x&&x.group===g;});};
+        const rang=groupe(skill.group).findIndex(function(x){return x.id===skill.id;});
+        const autre=groupe(skill.group==='attack'?'defense':'attack')[rang];
+        return autre&&autre.unlocked?autre:null;
+      }
+
       function ajusterBasicTrainingIdleV120_(
         id,
         action
@@ -782,11 +813,6 @@
           return;
         }
 
-        const courant=
-          idleEntier_(
-            skill.allocation
-          );
-
         const idleAvant=
           Math.max(
             0,
@@ -796,37 +822,42 @@
             )
           );
 
-        const entree=inputBasicTrainingIdleV120_();
-        let plan;
+        let entree=inputBasicTrainingIdleV120_();
+        /* « 0 » reste propre à sa barre. Avec la synchro, un + prend au plus la moitié de l'énergie libre par colonne (jeu 4355). */
+        const synchro=action!=='zero'&&syncBasicTrainingActifIdleV1_();
+        if(synchro&&action==='plus')entree=Math.min(entree,Math.floor(idleAvant/2));
+        const jumelle=synchro?jumelleBasicTrainingIdleV1_(skill):null;
 
-        /* « 0 » (Norman, 2026-10-11) : retire TOUTE l'énergie de cette barre, et d'elle seule. */
-        if(action==='zero'){
-          plan={a:0,b:0};
-        }else{
+        let libre=idleAvant;
+        let delta=0;
+        let change=false;
+
+        (jumelle?[skill,jumelle]:[skill]).forEach(function(barre){
+          const courant=idleEntier_(barre.allocation);
           let cible=courant;
 
-          if(action==='plus'){
-            cible=courant+Math.min(entree,idleAvant);
+          /* « 0 » (Norman, 2026-10-11) : retire TOUTE l'énergie de cette barre, et d'elle seule. */
+          if(action==='zero'){
+            cible=0;
+          }else if(action==='plus'){
+            cible=courant+Math.min(entree,libre);
           }else if(action==='moins'){
             cible=Math.max(0,courant-entree);
           }else if(action==='cap'){
-            cible=capBasicTrainingLocalIdleV120_(skill);
-
-            if(cible>courant){
-              cible=courant+Math.min(cible-courant,idleAvant);
-            }
+            cible=capPoseBasicTrainingIdleV1_(capBasicTrainingLocalIdleV120_(barre),libre+courant);
           }
 
-          plan={a:Math.max(0,idleEntier_(cible)),b:0};
-        }
-
-        const delta=
-          (plan.a-courant);
+          cible=Math.max(0,idleEntier_(cible));
+          barre.allocation=cible;
+          libre-=cible-courant;
+          delta+=cible-courant;
+          if(cible!==courant)change=true;
+        });
 
         /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-18 */
         if(
           action!=='moins'&&
-          delta===0&&
+          !change&&
           idleAvant<=0
         ){
           messageFlottantIdleV32_(
@@ -835,14 +866,11 @@
         }
 
         /* Sons de +, − et Cap (2026-09-26) : seulement si l'allocation change vraiment. */
-        if(delta!==0){
+        if(change){
           jouerEffetAudioIdleV199_(
             action==='plus'?'btPlus':(action==='moins'||action==='zero')?'btMinus':'btCap'
           );
         }
-
-        skill.allocation=
-          plan.a;
 
         REG.idleEtat.energie=
           Math.max(
@@ -1657,6 +1685,11 @@
                 onblur="window.__resoudreFractionInputIdleV1__(this);window.__saisirMontantAugmentIdleV1__&&window.__saisirMontantAugmentIdleV1__(this.value)"
               >
             </div></div>
+
+            <label class="soreal-idle-bt-info-v1" title="Les boutons +, − et Cap agissent aussi sur la compétence de même rang de l’autre colonne.">
+              <input type="checkbox" ${syncBasicTrainingActifIdleV1_()?'checked':''} onchange="window.__syncBasicTrainingIdleV1__(this.checked)">
+              Synchroniser attaque et défense
+            </label>
 
             <div class="soreal-idle-bt-groupe-v1" data-bt-groupe-v1="energy">
             <div class="soreal-idle-bt-presets-v120">
