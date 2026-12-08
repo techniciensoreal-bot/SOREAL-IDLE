@@ -2053,7 +2053,7 @@
           idleNombre_(power)-idleNombre_(toughness)/2
         );
         /* Arrondi VERS LE BAS : EnemyAI::takeDamage / PlayerController::takeDamage font Floor (lu dans le jeu, build 1260). */
-        const coup=Math.max(0,Math.floor(base*Math.max(0,idleNombre_(idleBonus)||1)*Math.max(.8,Math.min(1.2,idleNombre_(facteur)||1))));
+        const coup=Math.max(0,Math.floor(base*(idleBonus===0?0:Math.max(0,idleNombre_(idleBonus)||1))*Math.max(.8,Math.min(1.2,idleNombre_(facteur)||1))));   /* 0 = titan invincible : aucun dégât (jamais remplacé par 1) */
         /* Plus gros coup (PlayerController::damageText : le coup entier, même au-delà de la vie qui restait) ; envoyé avec la fin du combat. */
         if(typeof REG!=='undefined'&&coup>(REG.idlePlusGrosCoupV1||0))REG.idlePlusGrosCoupV1=coup;
         return coup;
