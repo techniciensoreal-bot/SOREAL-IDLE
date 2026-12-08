@@ -3,7 +3,9 @@ import "../src/idle-ngu-progression.js"; // ordre d'import : évite le cycle idl
 import {
   createIdleAdventureStateV47,
   applyIdleAdventureActionV47,
-  IDLE_ADVENTURE_ZONES
+  IDLE_ADVENTURE_ZONES,
+  IDLE_ADVENTURE_MOB_BESTIARY_V1,
+  idleAdventureMobTypeV1
 } from "../src/idle-adventure-v47.js";
 
 /* Écarts de butin relevés contre le jeu (IL, build 1260, 2026-12-08). Source à côté de chaque bloc. */
@@ -35,5 +37,12 @@ assert.equal(niveauDe(kill("tutorial", false, 0, {}), "flubber"), 10, "Flubber s
 assert.equal(niveauDe(kill("tutorial", false, 0, {}, avecBonus), "flubber"), 11, "Flubber avec bonus de niveau : 11");
 assert.equal(niveauDe(kill("forest", false, 0, { forceMobName: "Goblin" }), "ringOfApathy"), 1, "Anneau sans bonus : niveau 1");
 assert.equal(niveauDe(kill("forest", false, 0, { forceMobName: "Goblin" }, avecBonus), "ringOfApathy"), 2, "Anneau avec bonus de niveau : 2");
+
+// AdventureController::createEnemyTable : The Elusive C.S a deux entrées (poison, paralysie), jamais les deux effets dans le même combat.
+const ennuyeux = IDLE_ADVENTURE_ZONES.find((x) => x.id === "boring");
+const iCs = IDLE_ADVENTURE_MOB_BESTIARY_V1.boring.boss.findIndex((m) => m.type === "poison/paralyze");
+assert.ok(iCs >= 0);
+assert.equal(idleAdventureMobTypeV1(ennuyeux, true, iCs, () => 0.2), "poison");
+assert.equal(idleAdventureMobTypeV1(ennuyeux, true, iCs, () => 0.8), "paralyze");
 
 console.log("idle-butin-zones-ecarts-v1: OK");

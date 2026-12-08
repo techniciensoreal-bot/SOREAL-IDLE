@@ -1027,9 +1027,11 @@ export function idleAdventureMobAttackFactorV1(z,boss,monsterIndex){
   return C(facteur,.2,3);
 }
 
-export function idleAdventureMobTypeV1(z,boss,monsterIndex){
+/* « poison/paralyze » (The Elusive C.S) : le jeu a DEUX entrées pour cet ennemi, l'une qui empoisonne, l'autre qui paralyse (AdventureController::createEnemyTable, build 1260, 2026-12-08) : une sur deux à chaque combat. */
+export function idleAdventureMobTypeV1(z,boss,monsterIndex,alea=Math.random){
   const entry=idleAdventureMobBestiaryEntryV1(z,boss,monsterIndex);
-  return entry?String(entry.type||"normal"):"";
+  const type=entry?String(entry.type||"normal"):"";
+  return type==="poison/paralyze"?(alea()<.5?"poison":"paralyze"):type;
 }
 
 export function playerHpMaxForAdventureV1(stats){return Math.max(0,N(stats&&stats.hp))}
