@@ -1072,17 +1072,15 @@ function tmTargetReached(target, level) {
   return num(target, 0) > 0 && num(level, 0) >= num(target, 0);
 }
 
-/* Niveau cible atteint : l'énergie (vitesse) ou la magie (Gold) allouée à la Time Machine est rendue automatiquement. */
+/* Niveau cible atteint : l'énergie (vitesse) ou la magie (Gold) allouée à la Time Machine est rendue automatiquement. La barre n'est PAS remise à zéro (jeu 4260 / 4261 : seule la ressource est retirée, relu 2026-12-08). */
 export function tmApplyTargets(state) {
   const s = state.systems.timeMachine;
   const d = s.data;
   if (tmTargetReached(d.speedTarget, d.speedLevel) && num(s.allocation.energy, 0) > 0) {
     setAllocation(state, "timeMachine", "energy", 0);
-    d.speedProgress = 0;
   }
   if (tmTargetReached(d.goldTarget, d.goldLevel) && num(s.allocation.magic, 0) > 0) {
     setAllocation(state, "timeMachine", "magic", 0);
-    d.goldProgress = 0;
   }
 }
 
