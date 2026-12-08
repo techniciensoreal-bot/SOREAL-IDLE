@@ -801,8 +801,8 @@ export function advanceIdleCardsV1(state, seconds, rng = Math.random) {
       while (data[key] >= 1 && data.deck.length < mods.deckSize) {
         data.deck.push(idleCardsCreateCardV1(state, { rng, mods, chonker }));
         data[key] -= 1;
-        /* Carte THE END (CardsController::addCard, lu dans le jeu 2026-11-16) : 1 % de chance, en Sadistic, à chaque carte ajoutée, sans autre condition. */
-        if (!chonker && state.difficulty === "extreme" && rng() < IDLE_THE_END_CARD_CHANCE_V1) {
+        /* Carte THE END (CardsController::addCard puis addEndCard, build 1260) : 1 % de chance, en Sadistic, à chaque carte ajoutée ; elle n'est posée que s'il reste une place dans le deck. */
+        if (!chonker && state.difficulty === "extreme" && rng() < IDLE_THE_END_CARD_CHANCE_V1 && data.deck.length < mods.deckSize) {
           const cout = {};
           for (const id of MAYO_IDS) cout[id] = IDLE_THE_END_CARD_MAYO_V1;
           data.deck.push({ id: "carte-" + data.nextId, type: IDLE_CARDS_TYPES_V1[0].id, tier: 1, rarity: 1, mayo: cout, bonusPct: 0, protected: false, chonker: false, theEnd: true });

@@ -170,6 +170,25 @@ for (const [id, w] of Object.entries(IDLE_CARDS_WISH_EFFECTS_V1)) {
   assert.equal(t.systems.cards.data.deck.length, 3, "1 carte offerte + 2 en 2 h");
 }
 
+// --- Carte THE END : jamais au-delà de la taille du deck (CardsController::addEndCard, build 1260) ---
+{
+  const s = base();
+  s.difficulty = "extreme";
+  s.systems.cards.data.premiereCarteOfferte = true;
+  advanceIdleCardsV1(s, 100 * 3600, () => 0.001);
+  const m = idleCardsModifiersV1(s);
+  assert.equal(s.systems.cards.data.deck.length, m.deckSize, "deck plein : la carte THE END ne dépasse pas la taille du deck");
+  assert.ok(s.systems.cards.data.deck.some((c) => c.theEnd), "la carte THE END arrive quand il reste une place");
+  const t = base();
+  t.difficulty = "extreme";
+  t.systems.cards.data.premiereCarteOfferte = true;
+  const taille = idleCardsModifiersV1(t).deckSize;
+  t.systems.cards.data.deck = Array.from({ length: taille - 1 }, (_, i) => ({ id: "c" + i, type: "stats", tier: 1, rarity: 1, mayo: { angry: 1 }, protected: false, chonker: false }));
+  advanceIdleCardsV1(t, 3600, () => 0.001);
+  assert.equal(t.systems.cards.data.deck.length, taille, "dernière place : la carte normale seule");
+  assert.ok(!t.systems.cards.data.deck.some((c) => c.theEnd));
+}
+
 // --- Mayo : 1 générateur = 1 mayo/h ; 2 générateurs = partage ; Mayo Infuser x2 ---
 {
   let s = base();
