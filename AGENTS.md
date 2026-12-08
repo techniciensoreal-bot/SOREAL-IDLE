@@ -19,7 +19,7 @@ tests, pas d'un outil de CI qui bloquerait un scope non déclaré.
 
 ## Règle n°0 (Norman, 2026-11-22) : le JEU est la source de vérité, pas le wiki
 
-Quand le jeu d'origine (code décompilé, IL build 1260, banc `cloudflare/tools/banc-vrai-jeu/`) et le wiki NGU Idle divergent, **c'est toujours le jeu qui gagne**. Le wiki ne sert que là où le jeu ne donne pas la valeur. Toute valeur tirée du wiki qu'on découvre fausse face au jeu se corrige sur le jeu (exemple : boosts de JRPGVille, 1,5e-6 plafond 8 % dans le jeu).
+Quand le jeu d'origine (code décompilé, IL build 1260, banc `cloudflare/tools/banc-vrai-jeu/`) et le wiki NGU Idle divergent, **c'est toujours le jeu qui gagne**. Le wiki ne sert que là où le jeu ne donne pas la valeur. Toute valeur tirée du wiki qu'on découvre fausse face au jeu se corrige sur le jeu (exemple : boosts de JRPGVille, 1,5e-5 plafond 10 % au tirage `LootDrop::zone29Drop`, alors que l'infobulle du jeu annonce 1,5e-6 et 8 % : le tirage fait foi).
 
 ## Règle n°1 (non négociable) : fidélité au wiki NGU Idle
 

@@ -108,12 +108,13 @@ export const IDLE_INFOBULLES_ZONES_V1 = Object.freeze({
 });
 
 /*
- * Dans le jeu, l'infobulle (AdventureController::zoneDescriptions) annonce trois plafonds différents de ceux que le tirage applique (LootDrop::zone27Drop, zone28Drop, zone33Drop, build 1260, 2026-12-08).
+ * Dans le jeu, l'infobulle (AdventureController::zoneDescriptions) annonce quatre lignes différentes de ce que le tirage applique (LootDrop::zone27Drop, zone28Drop, zone29Drop, zone33Drop, build 1260, 2026-12-08).
  * Le moteur suit le TIRAGE, et l'infobulle SOREAL affiche ce que le moteur tire (elle ne doit jamais promettre autre chose que ce qui tombe). « jeu » = valeur écrite dans l'infobulle du jeu.
  */
 export const DIFFERENCES_JEU_V1 = Object.freeze({
   "typozone:boost": { moteur: { base: 0.000022, cap: 0.09 }, jeu: { base: 0.000022, cap: 0.08 } },
   "fadlands:boost": { moteur: { base: 0.000018, cap: 0.10 }, jeu: { base: 0.000018, cap: 0.08 } },
+  "jrpgville:boost": { moteur: { base: 0.000015, cap: 0.10 }, jeu: { base: 0.0000015, cap: 0.08 } },
   "westworld:mob": { moteur: { base: 1e-7, cap: 0.04 }, jeu: { base: 1e-7, cap: 0.05 } }
 });
 

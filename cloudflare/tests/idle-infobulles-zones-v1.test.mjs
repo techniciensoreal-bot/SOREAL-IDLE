@@ -75,7 +75,7 @@ for (const [id, lignes] of Object.entries(JEU)) {
     assert.ok(Math.abs(capMoteur - l[1]) < 1e-9, id + " " + cles[i] + " : plafond moteur " + capMoteur + " <> jeu " + l[1]);
   });
 }
-assert.deepEqual(Object.keys(DIFFERENCES_JEU_V1), ["typozone:boost", "fadlands:boost", "westworld:mob"], "seuls écarts : les trois plafonds où le tirage du jeu diffère de son infobulle");
+assert.deepEqual(Object.keys(DIFFERENCES_JEU_V1), ["typozone:boost", "fadlands:boost", "jrpgville:boost", "westworld:mob"], "seuls écarts : les quatre lignes où le tirage du jeu diffère de son infobulle");
 
 // Client : texte ajouté à l'infobulle (title) de la zone, vide si rien ; branché dans les deux rendus de la liste de zones.
 const ctx = { window: {}, document: {} };
