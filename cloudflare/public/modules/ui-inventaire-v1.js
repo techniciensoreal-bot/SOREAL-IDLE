@@ -1148,7 +1148,9 @@
           /* Comme le moteur (jeu : alreadyEquipped) : un même objet n'est jamais porté deux fois. */
           const portes=REG.ADVENTURE_CORE_SLOTS_V138.map(function(s){return String(a.equipment[s]||'');}).concat(a.equipment.accessories.map(String));
           if(item.definitionId&&items.some(function(x){return x&&String(x.id)!==id&&x.definitionId===item.definitionId&&portes.indexOf(String(x.id))!==-1;}))return false;
+          const emplacement=(REG.ADVENTURE_SLOT_EMPLACEMENT_V1||{})[String(item.slot||'')]||String(item.slot||'');
           if(slot==='accessory'){
+            if(['head','chest','legs','boots','weapon'].indexOf(emplacement)!==-1||REG.ADVENTURE_SECOND_WEAPON_SLOTS_V1.indexOf(emplacement)!==-1)return false;
             if(a.equipment.accessories.map(String).indexOf(id)===-1){
               if(a.equipment.accessories.length>=Math.max(0,idleEntier_(a.accessorySlotsCapacity||2))){
                 return false;
@@ -1162,7 +1164,7 @@
             a.equipment.weapon2=id;
           }else if(
             REG.ADVENTURE_CORE_SLOTS_V138.indexOf(slot)!==-1&&
-            String(item.slot||'')===slot
+            emplacement===slot
           ){
             if(String(a.equipment.weapon2||'')===id)a.equipment.weapon2='';
             a.equipment[slot]=id;
@@ -1409,7 +1411,7 @@
           const slot=String(A.slot||B.slot||'');
           if(slot==='weapon')return 'mergeWeapon';
 
-          if(['head','chest','legs','boots'].indexOf(slot)!==-1){
+          if(['head','chest','legs','boots','left','right'].indexOf(slot)!==-1){
             return 'mergeArmor';
           }
 

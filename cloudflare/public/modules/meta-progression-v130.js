@@ -500,7 +500,7 @@
                     const H2=window.__SOREAL_IDLE_META_HOST_V130__;
                     const a2=H2.aventureMetaIdleV47_(H2.getIdleEtat());
                     const piece=((a2&&a2.inventory)||[]).find(function(x){return String(x&&x.id)===String(payload.itemId||'');});
-                    const empl=String(piece&&piece.slot||'');
+                    const nomCase=String(piece&&piece.slot||''),empl=nomCase==='left'||nomCase==='right'?'boots':nomCase;
                     const cue=empl==='weapon'?'mergeWeapon':(['head','chest','legs','boots'].indexOf(empl)!==-1?'mergeArmor':'mergeAccessory');
                     const audio=window.__SOREAL_IDLE_AUDIO_V199__;
                     if(audio&&typeof audio[cue]==='function')audio[cue]();

@@ -1590,6 +1590,13 @@ export function wikiItemIdAdventureV1(definitionId){
 
 const IDLE_ADVENTURE_SLOT_RANK_V1={weapon:0,head:1,chest:2,legs:3,boots:4};
 
+/*
+ * Emplacement porté d'une pièce, d'après le TYPE de l'objet dans le jeu (build 1260, ItemNameDesc.type : 3 = bottes, 4 = arme) : certaines pièces ont ici un nom de case propre dans leur set
+ * (Left / Right Edgy Boot, objets 216 et 219) tout en étant des pièces ordinaires. Une seule paire de bottes à la fois, jamais en accessoire.
+ */
+const EMPLACEMENT_DU_JEU_V1=Object.freeze({left:"boots",right:"boots"});
+export function idleAdventureEmplacementV1(slot){return EMPLACEMENT_DU_JEU_V1[slot]||slot}
+
 export function idleAdventureSlotRankV1(slot){
   return IDLE_ADVENTURE_SLOT_RANK_V1[slot]!=null?IDLE_ADVENTURE_SLOT_RANK_V1[slot]:5;
 }

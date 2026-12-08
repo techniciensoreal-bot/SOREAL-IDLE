@@ -13,6 +13,7 @@
 
       });
       Object.defineProperty(UI_PARTAGE_V1,'ADVENTURE_CORE_SLOTS_V138',{get:function(){return ADVENTURE_CORE_SLOTS_V138;},configurable:true});
+      Object.defineProperty(UI_PARTAGE_V1,'ADVENTURE_SLOT_EMPLACEMENT_V1',{get:function(){return ADVENTURE_SLOT_EMPLACEMENT_V1;},configurable:true});
       Object.defineProperty(UI_PARTAGE_V1,'ADVENTURE_SECOND_WEAPON_SLOTS_V1',{get:function(){return ADVENTURE_SECOND_WEAPON_SLOTS_V1;},configurable:true});
       Object.defineProperty(UI_PARTAGE_V1,'CHAMPS_VOIX_SIMPLE_IDLE_V1',{get:function(){return CHAMPS_VOIX_SIMPLE_IDLE_V1;},configurable:true});
       Object.defineProperty(UI_PARTAGE_V1,'CLE_RANGEES_MENU_IDLE_V1',{get:function(){return CLE_RANGEES_MENU_IDLE_V1;},configurable:true});
@@ -1683,6 +1684,8 @@ let idleVueAventureV1='zones';
 
       /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-234 */
       const ADVENTURE_CORE_SLOTS_V138=['head','chest','legs','boots','weapon','weapon2'];
+      /* Pièces à case propre dans leur set mais portées comme des pièces ordinaires (bottes Edgy : des bottes), comme idleAdventureEmplacementV1 côté moteur. */
+      const ADVENTURE_SLOT_EMPLACEMENT_V1={left:'boots',right:'boots'};
       /* Seconde arme (Dual Wielding) : les 9 secondes armes des sets tardifs ne vont que dans ce slot (idle-adventure-v47.js, IDLE_SECOND_WEAPON_SLOTS_V1). */
       const ADVENTURE_SECOND_WEAPON_SLOTS_V1=['baguette','vinylShard','apple','hammer','shotgun','tulip','cutlass','rocket','deathstick'];
 

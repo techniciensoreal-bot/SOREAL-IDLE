@@ -599,8 +599,9 @@ assert.equal(t.result.nextAt,7000+60*60*1000);
  */
 {
   let s=normalizeIdleAdventureStateV47({});  s.inventory=s.inventory.filter(function(i){return i.definitionId!=="tutorialCube";});  const ids=[];
-  for(let i=0;i<3;i++){
-    s=applyIdleAdventureActionV47(s,{action:"addItem",definitionId:"training:weapon",level:0},{bosses:7},1).state;
+  /* trois accessoires différents : un accessoire n'accepte ni arme ni armure, et jamais deux fois le même objet (jeu : swapAcc 3642). */
+  for(const definitionId of ["sewers:ring","sewers:amulet","forest:ring"]){
+    s=applyIdleAdventureActionV47(s,{action:"addItem",definitionId,level:0},{bosses:7},1).state;
     ids.push(s.inventory[s.inventory.length-1].id);
   }
   s=applyIdleAdventureActionV47(s,{action:"equip",id:ids[0],slot:"accessory"},{bosses:7},1).state;

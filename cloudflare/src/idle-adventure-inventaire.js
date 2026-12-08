@@ -6,7 +6,7 @@
 import { SET_ITEM_SPECIALS_V1 } from "./idle-adventure-set-specials-v1.js";
 import { C, I, MAX, N, X, idleAdventurePlafondNiveauV1 } from "./idle-adventure-base.js";
 import { base, cleanItem, idleAdventureApplySpecialPointsV1, idleAdventureBaseStatsV1, idleAdventureNiveauEstMaxV1, idleAdventureObjetPleinementMaxeV1, idleAdventureSetSpecialsV1, idleAdventureSpecialBaseStatsV1, idleAdventureSpecialsCappedV1, idleAdventureSpecialsRoomPointsV1, item, rafraichirAutoPortraitSetV1, record, special } from "./idle-adventure-objets.js";
-import { IDLE_ADVENTURE_ITEM_CATALOG_V1, IDLE_ADVENTURE_SPECIAL_ORDRE_V1, NOMS_SETS_EN_V1, SET_ITEM_NAMES_EN_V1, SPECIALS_EN_V1, defById, idleAdventureSlotRankV1 } from "./idle-adventure-sets.js";
+import { IDLE_ADVENTURE_ITEM_CATALOG_V1, IDLE_ADVENTURE_SPECIAL_ORDRE_V1, NOMS_SETS_EN_V1, SET_ITEM_NAMES_EN_V1, SPECIALS_EN_V1, defById, idleAdventureEmplacementV1, idleAdventureSlotRankV1 } from "./idle-adventure-sets.js";
 import { fluxBoostV1 } from "./idle-adventure-combat.js";
 import { IDLE_ADVENTURE_COFFRE_PLACE_V1, snapshotItemAdventureV1 } from "./idle-adventure-v47.js";
 
@@ -53,7 +53,9 @@ const ACCESSORY_SLOTS_BASE_V1=2;
  */
 export const IDLE_SECOND_WEAPON_SLOTS_V1=Object.freeze(["baguette","vinylShard","apple","hammer","shotgun","tulip","cutlass","rocket","deathstick"]);
 
-function estArmeAdventureV1(o){return Boolean(o)&&(o.slot==="weapon"||IDLE_SECOND_WEAPON_SLOTS_V1.includes(o.slot))}
+const PIECES_PORTEES_V1=Object.freeze(["head","chest","legs","boots","weapon"]);
+
+function estArmeAdventureV1(o){return Boolean(o)&&(idleAdventureEmplacementV1(o.slot)==="weapon"||IDLE_SECOND_WEAPON_SLOTS_V1.includes(o.slot))}
 
 export function secondeArmeDebloqueeAdventureV1(s){return N(s&&s.dualWieldRatio)>0}
 
@@ -221,6 +223,28 @@ export function retirerAnneauxEnTropV1(s){
 }
 
 /*
+ * Anciennes parties (avant le 2026-12-08) : les bottes Edgy étaient portées comme accessoires, et le serveur acceptait aussi une pièce d'armure dans un emplacement d'accessoire.
+ * Dans le jeu un emplacement d'accessoire n'accepte que les accessoires (swapAcc 3642) : la pièce passe dans son emplacement s'il est libre, sinon elle retourne au sac. Les configurations enregistrées suivent. Rien n'est détruit.
+ */
+export function rangerPiecesEnAccessoireV1(s){
+  const e=s?.equipment;
+  if(!e)return 0;
+  const parId=new Map([...(s.inventory||[]),...Object.values(s.coffre||{})].filter(Boolean).map(o=>[String(o.id),o]));
+  const piece=id=>{const o=parId.get(String(id));const place=o?idleAdventureEmplacementV1(o.slot):"";return place!=="weapon"&&PIECES_PORTEES_V1.includes(place)?place:""};
+  const ranger=cible=>{
+    if(!cible||!Array.isArray(cible.accessories))return 0;
+    const sorties=cible.accessories.filter(id=>piece(id));
+    if(!sorties.length)return 0;
+    cible.accessories=cible.accessories.filter(id=>!piece(id));
+    for(const id of sorties)if(!cible[piece(id)])cible[piece(id)]=id;
+    return sorties.length;
+  };
+  for(const lo of s.inventoryAuto?.loadouts||[])ranger(lo);
+  ranger(s.inventoryAuto?.loadoutActif?.avant);
+  return ranger(e);
+}
+
+/*
  * Un même objet n'est jamais porté deux fois (jeu, build 1260 : InventoryController::alreadyEquipped 3657, appelé par swapWeapon 3638, swapWeapon2 3639 et swapAcc 3642 : tête, torse, jambes, bottes, arme, seconde arme, accessoires).
  * « Même objet » = même définition ; l'exemplaire qu'on déplace d'une case à l'autre ne se compte pas lui-même.
  */
@@ -256,13 +280,13 @@ export function retirerDoublonsEquipesV1(s){
   return retires;
 }
 
-export function equip(s,id,slot){const o=s.inventory.find(x=>x.id===id);if(!o||o.kind==="boost"||o.kind==="quest"||o.consumable||(o.kind==="cube"&&s.cube.unlocked))throw Error("EQUIPEMENT_INVALIDE");if(memeObjetDejaPorteV1(s,o))throw Error("OBJET_DEJA_EQUIPE");if(slot==="accessory"){if(IDLE_SECOND_WEAPON_SLOTS_V1.includes(o.slot))throw Error("SLOT_INVALIDE");if(!s.equipment.accessories.includes(id)){
+export function equip(s,id,slot){const o=s.inventory.find(x=>x.id===id);if(!o||o.kind==="boost"||o.kind==="quest"||o.consumable||(o.kind==="cube"&&s.cube.unlocked))throw Error("EQUIPEMENT_INVALIDE");if(memeObjetDejaPorteV1(s,o))throw Error("OBJET_DEJA_EQUIPE");if(slot==="accessory"){if(PIECES_PORTEES_V1.includes(idleAdventureEmplacementV1(o.slot))||IDLE_SECOND_WEAPON_SLOTS_V1.includes(o.slot))throw Error("SLOT_INVALIDE");if(!s.equipment.accessories.includes(id)){
   /* Tout accessoire prend un emplacement, les anneaux d'UUG compris : dans le jeu (build 1260) ce sont des accessoires ordinaires (ItemNameDesc.type = 5) et InventoryController::accessorySpaces n'a aucune exception (2026-12-05). */
   if(s.equipment.accessories.length>=accessorySlotsCapacityAdventureV1(s))throw Error("EMPLACEMENT_ACCESSOIRE_PLEIN");
   s.equipment.accessories.push(id)
 }return}
 if(slot==="weapon2"){if(!secondeArmeDebloqueeAdventureV1(s))throw Error("SECONDE_ARME_VERROUILLEE");if(!estArmeAdventureV1(o))throw Error("SLOT_INVALIDE");if(s.equipment.weapon===id)s.equipment.weapon="";s.equipment.weapon2=id;return}
-if(!["head","chest","legs","boots","weapon"].includes(slot)||o.slot!==slot)throw Error("SLOT_INVALIDE");if(s.equipment.weapon2===id)s.equipment.weapon2="";s.equipment[slot]=id;rafraichirAutoPortraitSetV1(s)}
+if(!PIECES_PORTEES_V1.includes(slot)||idleAdventureEmplacementV1(o.slot)!==slot)throw Error("SLOT_INVALIDE");if(s.equipment.weapon2===id)s.equipment.weapon2="";s.equipment[slot]=id;rafraichirAutoPortraitSetV1(s)}
 
 /*
  * Norman (2026-09-11) : "je n'arrive plus à jeter des items ni à déséquiper
