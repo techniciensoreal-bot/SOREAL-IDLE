@@ -688,7 +688,7 @@ export function apercuYggFruitV1(state,def,f,poopFactor=1){
   else if(def.effect==="numbers")effets.push(["numbers",Math.ceil(factor*3*yieldFruit)]);
   else if(def.effect==="ap")effets.push(["ap",apWithBonusV1(state,Math.floor(Math.ceil(factor*15*firstHarvestMultiplier)))]);
   else if(def.effect==="pp")effets.push(["pp",Math.ceil(factor*60000*quirkYgg*gearPctV1(gearYgg,"yggdrasilYieldPct")*Math.max(1,num(idleNguBonusesLectureV1(state).ppMultiplier,1))*firstHarvestMultiplier)/1e6]);
-  else if(def.effect==="macguffinAlpha"||def.effect==="macguffinBeta")effets.push(["macguffin",macguffinFruitLevelsV1(def.effect==="macguffinAlpha"?"alpha":"beta",grownTier,quirkYgg*gearPctV1(gearYgg,"yggdrasilYieldPct")*firstHarvestMultiplier)]);
+  else if(def.effect==="macguffinAlpha"||def.effect==="macguffinBeta")effets.push(["macguffin",macguffinFruitLevelsV1(def.effect==="macguffinAlpha"?"alpha":"beta",grownTier,quirkYgg*gearPctV1(gearYgg,"yggdrasilYieldPct")*firstHarvestMultiplier*(def.effect==="macguffinAlpha"?1+0.2*wishLevelV1(state,60):1))]);
   else if(def.effect==="powerDelta")effets.push(["powerDelta",Math.ceil(factor*7*yieldFruit)]);
   else if(def.effect==="mayo")effets.push(["mayo",idleCardsMayoFruitApercuV1(state,def.mayo,idleYggMayoFruitBaseV1(grownTier,poopFactor>1?poopFactor:1))]);
   else if(def.effect==="quirks")effets.push(["quirks",idleYggFruitOfQuirksQpV1(grownTier,quirkYgg*gearPctV1(gearYgg,"yggdrasilYieldPct")*firstHarvestMultiplier*questRewardFactorTitansV1(state,{}))]);
