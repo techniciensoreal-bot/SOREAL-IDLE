@@ -156,6 +156,13 @@ let enQuete;
   assert.equal(un.result.handedIn, 1);
   assert.equal(un.result.progress, 3, "Perk 145 : le niveau 20 vaut 1 + 2");
   assert.deepEqual(dansLeSac(un.state), [0]);
+  /* IL 1255 / 1256 : avec le seul Perk 66 (sans le 145), « tout remettre » compte déjà 1 + niveau / 10 (pas / 11) ; le 145 seul ne réduit pas le ratio. */
+  let s3 = avecAleatoire(0, () => act(base(), { action: "questStart" })).state;
+  s3.systems.perks.unlocked = true;
+  s3.systems.perks.data = { levels: { 66: 1 } };
+  poser(s3, [[20, 1], [0, 1]]);
+  assert.equal(idleNguSnapshot(s3, ctx, T0).questing.handInDivider, 10);
+  assert.equal(act(s3, { action: "questHandIn" }).result.progress, 3 + 1, "Perk 66 seul : niv. 20 -> 3, niv. 0 -> 1");
 }
 
 // --- Idle : 800 s par objet (diviseur 8, respawn 4 s, speed 1 s), récompense non doublée ---

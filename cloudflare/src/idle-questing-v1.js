@@ -73,13 +73,13 @@ export const IDLE_QUEST_BASE_DROP_CHANCE_V1 = 0.05;
 export const IDLE_QUEST_IDLE_DIVIDER_BASE_V1 = 8;
 export const IDLE_QUEST_IDLE_DIVIDER_MIN_V1 = 3;
 /*
- * Hand-in : Perk 145 "The formula is 1 + (level/10) progress, rounded down." ; Perk 146 / Quirk 71 /
- * Souhaits 80-81 "reduce the level ratio ... by 1 per level". La page Questing écrit le diviseur
- * 11 - (Bonus Hand In Level), le total des 9 niveaux possibles (Perks 3, Quirks 2, Wishes 4) :
- * 1 niveau -> /10, 9 niveaux -> /2 ("from 10% of the item level up to a maximum of 50%").
- * Sans aucun de ces achats : "Higher level items don't give additional progress" (1 par objet).
+ * Hand-in, lu dans le jeu (build 1260, relu le 2026-12-08 : BeastQuestController::checkItemConsumed(id, niveau) 1255 et questHandinRatio 1256) :
+ * valeur = 1 + niveau / ratio (entière, au moins 1 ; niveau > 100 : 1) ; ratio = 10 - Perk 146 - Quirk 71 - Souhait 80 (à partir d'Evil) - Souhait 81 (Sadistic),
+ * au moins 2. Le niveau ne compte que si l'atout du geste est possédé : 145 pour un objet seul (ItemController::consumeItem), 66 pour « tout remettre »
+ * (InventoryController::dumpAllIntoQuest) ; sinon 1 par objet. Le Perk 145 ne réduit PAS le ratio (son entrée `questHandinReduction` du catalogue est retirée ici).
  */
-export const IDLE_QUEST_HANDIN_DIVIDER_BASE_V1 = 11;
+export const IDLE_QUEST_HANDIN_DIVIDER_BASE_V1 = 10;
+export const IDLE_QUEST_HANDIN_DIVIDER_MIN_V1 = 2;
 /* Questing : "Quest items drop at level 0" ; "For each unique quest item type you level to 100 ... +2% QP." */
 export const IDLE_QUEST_ITEM_MAX_LEVEL_V1 = 100;
 export const IDLE_QUEST_ITEM_COMPLETION_QP_PCT_V1 = 0.02;
@@ -169,6 +169,7 @@ export function idleQuestBonusTotalsV1(state) {
     /* Lu dans le jeu (BeastQuestController::minorQuestReward) : l'atout 87 (+2) s'ajoute dès qu'il est possédé, quelle que soit la difficulté ; l'atout 148 et le souhait 102 seulement à partir de Sadistic ; la base mineure totale (10 + bonus) est plafonnée à 16. */
     minorBaseBonus: Math.min(6, (totals.questMinorBaseAlways || 0) + (state?.difficulty === "extreme" ? totals.questMinorBaseQp || 0 : 0)),
     handInBonusLevel: totals.questHandinReduction || 0,
+    handInRatio: Math.max(IDLE_QUEST_HANDIN_DIVIDER_MIN_V1, IDLE_QUEST_HANDIN_DIVIDER_BASE_V1 - Math.max(0, (totals.questHandinReduction || 0) - (I(perkLevels[145]) > 0 ? 1 : 0))),
     idleDividerReduction: totals.questIdleDividerReduction || 0,
     questDropsPct: totals.questDropsPct || 0,
     trulyIdle: (totals.questTrulyIdle || 0) > 0,
@@ -188,12 +189,11 @@ export function idleQuestIdleDividerV1(bonus) {
   return Math.max(IDLE_QUEST_IDLE_DIVIDER_MIN_V1, IDLE_QUEST_IDLE_DIVIDER_BASE_V1 - Math.max(0, N(bonus?.idleDividerReduction)));
 }
 
-/* Valeur de remise d'un objet de quête de niveau `level` (voir IDLE_QUEST_HANDIN_DIVIDER_BASE_V1). */
-export function idleQuestHandInValueV1(level, handInBonusLevel) {
-  const b = Math.max(0, Math.min(9, I(handInBonusLevel)));
-  if (b <= 0) return 1;
-  const divider = IDLE_QUEST_HANDIN_DIVIDER_BASE_V1 - b;
-  return 1 + Math.floor(Math.max(0, I(level)) / divider);
+/* Valeur de remise d'un objet de quête de niveau `level` quand le niveau compte (voir IDLE_QUEST_HANDIN_DIVIDER_BASE_V1). */
+export function idleQuestHandInValueV1(level, ratio = IDLE_QUEST_HANDIN_DIVIDER_BASE_V1) {
+  const niveau = Math.max(0, I(level));
+  if (niveau > IDLE_QUEST_ITEM_MAX_LEVEL_V1) return 1;
+  return 1 + Math.floor(niveau / Math.max(IDLE_QUEST_HANDIN_DIVIDER_MIN_V1, I(ratio, IDLE_QUEST_HANDIN_DIVIDER_BASE_V1)));
 }
 
 /*
@@ -538,7 +538,7 @@ function handInV1(state, d, payload = {}) {
     if (o.locked) throw new Error("OBJET_VERROUILLE");
     if (o.zone !== q.zone) throw new Error("OBJET_QUETE_AUTRE_QUETE");
     if (q.progress >= q.required) throw new Error("QUETE_DEJA_REMPLIE");
-    const value = I(niveaux[145]) > 0 ? idleQuestHandInValueV1(o.level, bonus.handInBonusLevel) : 1;
+    const value = I(niveaux[145]) > 0 ? idleQuestHandInValueV1(o.level, bonus.handInRatio) : 1;
     q.progress = Math.min(q.required, q.progress + value);
     gained += value;
     retirer.add(o);
@@ -547,7 +547,7 @@ function handInV1(state, d, payload = {}) {
     for (const o of idleQuestBagItemsV1(adv, q.zone)) {
       if (q.progress >= q.required) break;
       if (o.locked) continue;
-      const value = perk66 ? idleQuestHandInValueV1(o.level, bonus.handInBonusLevel) : 1;
+      const value = perk66 ? idleQuestHandInValueV1(o.level, bonus.handInRatio) : 1;
       q.progress = Math.min(q.required, q.progress + value);
       gained += value;
       retirer.add(o);
@@ -740,6 +740,7 @@ export function idleQuestingSnapshotV1(state, env = {}) {
     par[String(o.level)] = (par[String(o.level)] || 0) + 1;
   }
   const maxedZones = new Set(idleQuestMaxedZonesV1(state));
+  const toutRemettreAuNiveau = I(idlePerkNiveauxV1(state)[66]) > 0;
   return {
     unlocked: true,
     idle: d.idle,
@@ -764,7 +765,7 @@ export function idleQuestingSnapshotV1(state, env = {}) {
       itemName: def.name,
       maxed: maxedZones.has(def.zone),
       levels: Object.entries(bagPar[def.zone] || {})
-        .map(([lv, count]) => ({ level: I(lv), count, handInValue: idleQuestHandInValueV1(I(lv), bonus.handInBonusLevel) }))
+        .map(([lv, count]) => ({ level: I(lv), count, handInValue: toutRemettreAuNiveau ? idleQuestHandInValueV1(I(lv), bonus.handInRatio) : 1 }))   /* valeur par « tout remettre » */
         .sort((a, b) => a.level - b.level)
     })),
     enAttente: attenteTotaleV1(d),
@@ -776,7 +777,7 @@ export function idleQuestingSnapshotV1(state, env = {}) {
     idleDivider: divider,
     idleSecondsPerItem: perItem,
     handInBonusLevel: bonus.handInBonusLevel,
-    handInDivider: bonus.handInBonusLevel > 0 ? IDLE_QUEST_HANDIN_DIVIDER_BASE_V1 - Math.min(9, bonus.handInBonusLevel) : null,
+    handInDivider: toutRemettreAuNiveau || I(idlePerkNiveauxV1(state)[145]) > 0 ? bonus.handInRatio : null,
     trulyIdle: bonus.trulyIdle,
     fixedItems: bonus.fixedItems,
     rewardPreview: { major: preview(true), minor: preview(false) },

@@ -56,7 +56,7 @@ assert.equal(IDLE_QUEST_ITEMS_SPREAD_V1, 10, "between 50-59");
 assert.equal(IDLE_QUEST_BASE_DROP_CHANCE_V1, 0.05, "5% from all enemies");
 assert.equal(IDLE_QUEST_IDLE_DIVIDER_BASE_V1, 8);
 assert.equal(IDLE_QUEST_IDLE_DIVIDER_MIN_V1, 3, "can be reduced to 3 by upgrades");
-assert.equal(IDLE_QUEST_HANDIN_DIVIDER_BASE_V1, 11, "Quest Item Level / (11 - Bonus Hand In Level)");
+assert.equal(IDLE_QUEST_HANDIN_DIVIDER_BASE_V1, 10, "questHandinRatio (IL 1256) : base 10");
 assert.equal(IDLE_QUEST_ITEM_MAX_LEVEL_V1, 100);
 assert.equal(IDLE_QUEST_ITEM_COMPLETION_QP_PCT_V1, 0.02, "+2% QP par type d'objet niveau 100");
 assert.equal(IDLE_QUEST_MOBSTER_SET_QP_PCT_V1, 0.15, "Mobster (set) : +15% QP Gain");
@@ -147,11 +147,11 @@ assert.equal(idleQuestIdleDividerV1(idleQuestBonusTotalsV1(etat())), 8);
 assert.equal(idleQuestIdleDividerV1(idleQuestBonusTotalsV1(etat({ 105: 1 }))), 6, "Gooder Idle Questing : -2");
 assert.equal(idleQuestIdleDividerV1(idleQuestBonusTotalsV1(etat({ 91: 1, 92: 1, 105: 1, 106: 1 }))), 3, "toutes les perks : 3");
 
-assert.equal(idleQuestHandInValueV1(100, 0), 1, "sans achat : 1 par objet quel que soit le niveau");
-assert.equal(idleQuestHandInValueV1(100, 1), 11, "Perk 145 : 1 + (100/10)");
-assert.equal(idleQuestHandInValueV1(9, 1), 1, "arrondi inférieur");
-assert.equal(idleQuestHandInValueV1(10, 1), 2);
-assert.equal(idleQuestHandInValueV1(100, 9), 51, "9 niveaux : diviseur 2 -> un objet 100 complète une quête de 50");
+assert.equal(idleQuestHandInValueV1(100), 11, "ratio 10 par défaut : 1 + 100 / 10");
+assert.equal(idleQuestHandInValueV1(101), 1, "au-delà du niveau 100 : 1 (IL 1255)");
+assert.equal(idleQuestHandInValueV1(9, 10), 1, "arrondi inférieur");
+assert.equal(idleQuestHandInValueV1(10, 10), 2);
+assert.equal(idleQuestHandInValueV1(100, 1), 51, "ratio plancher 2 : un objet 100 complète une quête de 50");
 assert.equal(idleQuestBonusTotalsV1(etat({ 145: 1, 146: 2 }, { 71: 2 }, { 80: 2, 81: 2 })).handInBonusLevel, 9);
 
 const env = { respawnSeconds: 4, idleAttackSeconds: 1 };
