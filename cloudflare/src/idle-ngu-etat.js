@@ -1395,20 +1395,26 @@ export function normalizeIdleNguState(raw, context = {}, now = Date.now()) {
 }
 
 /*
- * THE END (idle-the-end-v1.js) : pièces qui ne dépendent que de l'état — Perk 231 (482), Move 69 x69 (481), Quirk 176 (486), boss 300 vaincu en
- * Sadistic (487), Wish 203 (490), Traitor (495). Les autres viennent de leur propre action (transformation, drop, carte, sort, Hack, ITOPOD).
+ * THE END (idle-the-end-v1.js) : pièces qui ne dépendent que de l'état — Perk 231 (482), Move 69 x69 (481), Quirk 176 (486), 300 boss vaincus en
+ * Sadistic (487), dernier Hack (488), Wish 203 (490), Traitor (495). Les autres viennent de leur propre action (transformation, drop, carte, sort, ITOPOD).
  */
+/* InventoryController (Update 3573, runEndItemChecker 3780) : 482, 486, 487, 488, 490 ne sont donnés qu'en difficulté Sadistic ET après 225 boss vaincus en Sadistic. */
+function theEndVerificateurOuvertV1(state) {
+  return state.difficulty === "extreme" && num(state.difficultyPeaks?.extreme, 0) >= 225;
+}
+
 function idleTheEndSyncV1(state, now) {
   const adv = state.adventure;
   if (!adv || typeof adv !== "object") return;
-  /* Lu dans le jeu (build 1260, 2026-11-17 : InventoryController::runEndItemChecker, appelée par Update) : toute la fonction sort tant que la difficulté courante est < Sadistic (482, 486, 487, 488, 490). */
-  const sadistiqueCourant = state.difficulty === "extreme";
-  if (sadistiqueCourant && int(state.systems.perks?.data?.levels?.[231], 0) > 0) idleTheEndGrantV1(adv, 482, now);
-  if (sadistiqueCourant && int(state.systems.quirks?.data?.levels?.[176], 0) > 0) idleTheEndGrantV1(adv, 486, now);
-  if (sadistiqueCourant && int(state.systems.wishes?.data?.tracks?.["203"]?.level, 0) >= 1) idleTheEndGrantV1(adv, 490, now);
+  const ouvert = theEndVerificateurOuvertV1(state);
+  if (ouvert && int(state.systems.perks?.data?.levels?.[231], 0) > 0) idleTheEndGrantV1(adv, 482, now);
+  if (ouvert && int(state.systems.quirks?.data?.levels?.[176], 0) > 0) idleTheEndGrantV1(adv, 486, now);
+  if (ouvert && int(state.systems.wishes?.data?.tracks?.["203"]?.level, 0) >= 1) idleTheEndGrantV1(adv, 490, now);
+  /* Dernier Hack terminé avant que le vérificateur ne soit ouvert : la pièce arrive dès qu'il l'est. */
+  if (ouvert && num(adv.theEnd?.finalHackSeconds, 0) >= IDLE_THE_END_FINAL_HACK_SECONDS_V1 - 1e-9) idleTheEndGrantV1(adv, 488, now);
   if (adv.skillState?.endPiece481) idleTheEndGrantV1(adv, 481, now);
   if (adv.unlockFlags?.traitorDefeated) idleTheEndGrantV1(adv, 495, now);
-  if (sadistiqueCourant && num(state.difficultyPeaks?.extreme, 0) >= 301) idleTheEndGrantV1(adv, 487, now); /* lu dans le jeu (BossController::advanceBoss, audit 2026-11-16) : bossID > 300 après le 301e boss en Sadistic */
+  if (ouvert && num(state.difficultyPeaks?.extreme, 0) >= 300) idleTheEndGrantV1(adv, 487, now); /* runEndItemChecker : highestSadisticBoss >= 300 (advanceBoss le donne aussi, mais le vérificateur passe avant) */
 }
 
 /*
@@ -1426,7 +1432,7 @@ export function advanceTheEndFinalHackV1(state, seconds) {
   if (!(seconds > 0) || idleTheEndHasV1(state.adventure, 488) || !idleTheEndFinalHackVisibleV1(state)) return;
   const d = idleTheEndDataV1(state.adventure);
   d.finalHackSeconds = Math.min(IDLE_THE_END_FINAL_HACK_SECONDS_V1, d.finalHackSeconds + seconds);
-  if (d.finalHackSeconds >= IDLE_THE_END_FINAL_HACK_SECONDS_V1 - 1e-9) idleTheEndGrantV1(state.adventure, 488, Date.now());
+  if (d.finalHackSeconds >= IDLE_THE_END_FINAL_HACK_SECONDS_V1 - 1e-9 && theEndVerificateurOuvertV1(state)) idleTheEndGrantV1(state.adventure, 488, Date.now());
 }
 
 export function idleTheEndFinalHackSnapshotV1(state) {

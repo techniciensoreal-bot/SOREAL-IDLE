@@ -30,7 +30,7 @@ function avecRandom(valeur, fn) {
   assert.deepEqual(IDLE_THE_END_PIECES_V1.map((p) => p.id), Array.from({ length: 16 }, (_, i) => 480 + i));
 }
 
-// --- Pièces qui suivent l'état : Perk 231 (482), Quirk 176 (486), Wish 203 (490), boss 300 en Sadistic (487) ---
+// --- Pièces qui suivent l'état : Perk 231 (482), Quirk 176 (486), Wish 203 (490) à partir de 225 boss en Sadistic ; 300 boss (487) ---
 {
   let s = neuf();
   s.systems.perks.unlocked = true;
@@ -38,11 +38,13 @@ function avecRandom(valeur, fn) {
   s.systems.quirks.unlocked = true;
   s.systems.quirks.data.levels = Object.assign({}, s.systems.quirks.data.levels, { 176: 1 });
   s.systems.wishes.data.tracks[203] = { level: 1 };
-  s = normalizeIdleNguState(s, { bosses: 300 }, 1_000_001);
+  s = normalizeIdleNguState(s, { bosses: 224 }, 1_000_001);
+  assert.deepEqual([482, 486, 490].map((id) => has(s, id)), [false, false, false], "avant 225 boss en Sadistic : rien (InventoryController::Update)");
+  s = normalizeIdleNguState(s, { bosses: 299 }, 1_000_001);
   assert.deepEqual([482, 486, 490].map((id) => has(s, id)), [true, true, true]);
-  assert.equal(has(s, 487), false, "boss 300 : pas encore (le 301e boss est requis, lu dans le jeu)");
-  s = normalizeIdleNguState(s, { bosses: 301 }, 1_000_002);
-  assert.equal(has(s, 487), true, "301e boss vaincu en Sadistic");
+  assert.equal(has(s, 487), false, "299 boss : pas encore");
+  s = normalizeIdleNguState(s, { bosses: 300 }, 1_000_002);
+  assert.equal(has(s, 487), true, "300 boss vaincus en Sadistic (runEndItemChecker)");
   const normal = normalizeIdleNguState(neuf("normal"), { bosses: 301 }, 1_000_002);
   assert.equal(has(normal, 487), false, "hors Sadistic : rien");
   // premier instantané : les pièces trouvées seulement, sans compteur
@@ -111,7 +113,9 @@ function avecRandom(valeur, fn) {
   assert.ok(Math.abs(mi.seconds - 50000) < 1, "hors ligne : demi-vitesse (Character::addOfflineProgress, audit hors ligne 2026-11-16)");
   assert.equal(has(s, 488), false);
   s = advanceIdleNguState(s, 300000, ctx, 1_200_000);
-  assert.equal(has(s, 488), true);
+  assert.equal(has(s, 488), false, "Hack terminé mais moins de 225 boss en Sadistic");
+  s = normalizeIdleNguState(s, { bosses: 225 }, 1_200_001);
+  assert.equal(has(s, 488), true, "la pièce arrive dès que le vérificateur est ouvert");
 }
 
 // --- Dernier sort de Blood Magic (494) : 5e22 de sang ---
