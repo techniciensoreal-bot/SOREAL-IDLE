@@ -138,6 +138,10 @@ function sectionHtml(s){
   var h='';
   if(s.t)h+='<h4>'+esc(s.t)+'</h4>';
   h+='<table>';
+  if(s.niveaux){   /* des niveaux qui s'ajoutent, pas des facteurs */
+    s.niveaux.concat([s.total]).forEach(function(x,i){h+='<tr'+(i===s.niveaux.length?' class="total"':'')+'><td>'+esc(x.l)+'</td><td class="v">'+grand(x.v)+'</td></tr>';});
+    return h+'</table>';
+  }
   if(s.base){
     h+='<tr><td>'+esc(s.base.l)+(s.baseDont>0?'<small>dont '+grand(s.baseDont)+' de bonus fixes</small>':'')+'</td><td class="v">'+formatValeur(s.base.v,s.base.f)+'</td></tr>';
   }

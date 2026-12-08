@@ -222,6 +222,15 @@ function sectionBarbes(c, res) {
   return { t: `Vitesse des Barbes ${NOM_RES[res]}`, base: { l: "Base", v: 1, f: "p" }, lignes, total: { l: "Total (avant le diviseur propre à chaque barbe)", v: total, f: "p" } };
 }
 
+/* Niveaux d'OS par source (ButtonShower::showWandoosLevels) : seulement les sources qui en ont donné, sans le maximum de chacune (règle n°2). */
+function sectionNiveauxOs(c) {
+  const calc = wandoosCalculVitessesV1(c.state, 0, nowMs());
+  if (!calc) return null;
+  const noms = [["consumed98", "Wandoos 98"], ["moneyPit", "Trou sans fond"], ["consumedXl", "Wandoos XL"], ["itopod", "I.T.O.P.O.D."]];
+  const niveaux = noms.filter(([cle]) => calc.osSources[cle] > 0).map(([cle, l]) => ({ l, v: calc.osSources[cle] }));
+  return niveaux.length ? { t: "Niveaux d’OS par source", niveaux, total: { l: "Total", v: calc.totalOsLevel } } : null;
+}
+
 function sectionWandoos(c, res) {
   const { state, gear, mac, quirks, diggers, fx } = c;
   const magie = res === "magic";
@@ -402,7 +411,8 @@ export function idleStatsBreakdownV1(state) {
     if (state.systems?.wandoos?.unlocked) {
       const sections = [sectionWandoos(c, "energy")];
       if (magie) sections.push(sectionWandoos(c, "magic"));
-      if (sections.every(Boolean)) panneaux.wandoos = { t: "Vitesse de Wandoos", sections };
+      const niveauxOs = sectionNiveauxOs(c);
+      if (sections.every(Boolean)) panneaux.wandoos = { t: "Vitesse de Wandoos", sections: niveauxOs ? [niveauxOs, ...sections] : sections };
     }
     panneaux.gains = panneauGains(c);
     if (num(state.records?.highestBoss, 0) >= 4) panneaux.aventure = panneauAventure(c);

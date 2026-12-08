@@ -408,13 +408,15 @@ export function wandoosCalculVitessesV1(state, seconds, now) {
 
   const perkBonuses = perkBonusesV1(idlePerkNiveauxV1(state));
   const quirkBonuses = quirkBonusesV1(idleQuirkNiveauxV1(state));
-  const totalOsLevel = Math.min(400,
-    Math.max(0, perkBonuses.wandoosOsLevelBonus) +
+  /* Niveaux d'OS par source (détail « OS Level Breakdown » du jeu, ButtonShower::showWandoosLevels). */
+  const osSources = {
+    consumed98: Math.max(0, num(s.data.osLevels?.consumed98, 0)),
     /* Souhait 4 « I wish money Pit didn't suck » : « Also maxes your money pit Wandoos level » (page Wishes / Money Pit : 100). */
-    (wishLevelBrutV1(state, 4) >= 1 ? 100 : Math.max(0, num(s.data.osLevels?.moneyPit, 0))) +
-    Math.max(0, num(s.data.osLevels?.consumed98, 0)) +
-    Math.max(0, num(s.data.osLevels?.consumedXl, 0))
-  );
+    moneyPit: wishLevelBrutV1(state, 4) >= 1 ? 100 : Math.max(0, num(s.data.osLevels?.moneyPit, 0)),
+    consumedXl: Math.max(0, num(s.data.osLevels?.consumedXl, 0)),
+    itopod: Math.max(0, perkBonuses.wandoosOsLevelBonus)
+  };
+  const totalOsLevel = Math.min(400, osSources.itopod + osSources.moneyPit + osSources.consumed98 + osSources.consumedXl);
   const osLevelMultiplier = wandoosOsLevelSpeedMultiplierV1(totalOsLevel);
   const boot = wandoosBootFractionV1(state, now, seconds);
   const bootFraction = boot.fraction;
@@ -487,7 +489,7 @@ export function wandoosCalculVitessesV1(state, seconds, now) {
   const energyRaw = baseRaw(energyAlloc, atEnergyDumpMultiplier, quirkEnergyMultiplier, macguffinEffectMultiplierV1(state, "energyWandoos"));
   const magicRaw = baseRaw(magicAlloc, atMagicDumpMultiplier, quirkMagicMultiplier, macguffinEffectMultiplierV1(state, "magicWandoos"));
   const setPct = Math.max(0, num(state.adventure?.setRewards?.wandoosBootedSpeedPct, 0));
-  return { s, osId, os, requirement, totalOsLevel, osLevelMultiplier, boot, energySpeed, magicSpeed, energyAlloc, magicAlloc, energyCap, magicCap, energyRaw, magicRaw, setPct };
+  return { s, osId, os, requirement, totalOsLevel, osSources, osLevelMultiplier, boot, energySpeed, magicSpeed, energyAlloc, magicAlloc, energyCap, magicCap, energyRaw, magicRaw, setPct };
 }
 
 const WANDOOS_HORS_LIGNE_SECONDES_V1 = 300;
