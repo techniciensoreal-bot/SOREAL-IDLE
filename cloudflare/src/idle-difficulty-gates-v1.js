@@ -116,7 +116,7 @@ export function idleWishTracksActifsV1(state) {
   const cle = String(state?.difficulty) + "|" + Math.floor(Number(state?.challenge?.completionsTier?.difficile?.troll) || 0) + "|" + ids.length;
   let accessibles = cacheSouhaitsAccessiblesV1.get(tracks);
   if (!accessibles || accessibles.cle !== cle) {
-    accessibles = { cle, ids: ids.filter((id) => SOUHAITS_BRUTS_V1.has(Number(id)) || idleWishAccessibleV1(state, id)) };
+    accessibles = { cle, ids: ids.filter((id) => (SOUHAITS_BRUTS_V1.has(Number(id)) && souhaitTrollFaitV1(state, id)) || idleWishAccessibleV1(state, id)) };
     cacheSouhaitsAccessiblesV1.set(tracks, accessibles);
   }
   for (const id of accessibles.ids) if (id in tracks) out[id] = tracks[id];
@@ -131,7 +131,10 @@ export const IDLE_WISH_TROLL_EVIL_V1 = Object.freeze({ 28: 4, 45: 6 });
 
 /* Souhait accessible : difficulté suffisante ET, pour les souhaits de double arme, le Troll Challenge Evil requis. */
 export function idleWishAccessibleV1(state, id) {
-  if (!idleDifficulteSuffisanteV1(IDLE_WISH_DIFFICULTE_V1, id, state?.difficulty)) return false;
+  return idleDifficulteSuffisanteV1(IDLE_WISH_DIFFICULTE_V1, id, state?.difficulty) && souhaitTrollFaitV1(state, id);
+}
+
+function souhaitTrollFaitV1(state, id) {
   const troll = IDLE_WISH_TROLL_EVIL_V1[Number(id)];
   return !troll || Math.floor(Number(state?.challenge?.completionsTier?.difficile?.troll) || 0) >= troll;
 }

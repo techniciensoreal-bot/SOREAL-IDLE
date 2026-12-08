@@ -28,6 +28,8 @@ const etat = (difficulty) => {
 {
   const s = etat("normal");
   s.systems.wishes.data.tracks = {};
+  /* La double arme (28, 45) garde sa condition de Troll Challenge Evil, qu'une redescente ne retire pas. */
+  s.challenge.completionsTier.difficile.troll = 6;
   for (const id of [...IDLE_WISH_SANS_TEST_DIFFICULTE_V1, 0, 79]) s.systems.wishes.data.tracks[String(id)] = { level: 1, progress: 0 };
   const actifs = idleWishTracksActifsV1(s);
   for (const id of IDLE_WISH_SANS_TEST_DIFFICULTE_V1) {
