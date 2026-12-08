@@ -1728,6 +1728,7 @@ function advanceLateSystems(state, seconds, context, now) {
      * les kills de zone alimentent aussi le compteur de MacGuffins (comparé avant / après le farm, comme après une action d'Aventure).
      */
     const macguffinAvantFarm = macguffinAdventureBeforeV1(state.adventure);
+    const recompensesAvantFarm = photoRecompensesAventure(state);
     const envFarm = inventoryAutoEnvV1(state);
     const envQuetes = state.systems.questing?.unlocked ? questingEnvV1(state, context) : null;
     const tmFarm = state.systems.timeMachine?.data;
@@ -1756,6 +1757,8 @@ function advanceLateSystems(state, seconds, context, now) {
       respawnReduction: Math.max(0, Math.min(1, num(idleNguBonusesLectureV1(state).respawnReduction, 0)))
     }), seconds, now));
     idleInventoryProcessNewDropsV1(state.adventure, idsAvantFarm, inventoryAutoEnvV1(state));
+    /* L'Or, les AP et l'EXP du farm vont dans les monnaies, comme après une action d'Aventure (sans cela ils restaient dans adventure.permanent). */
+    crediterRecompensesAventure(state, recompensesAvantFarm);
     macguffinAfterAdventureV1(state, macguffinAvantFarm, null, { dropMultiplier: Math.max(0, num(idleNguBonusesLectureV1(state).dropMultiplier, 1)) });
     /*
      * Résumé de CE seul sync (jamais persisté) : lu et retiré par idle-sqlite-runtime.js
