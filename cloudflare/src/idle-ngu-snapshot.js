@@ -32,7 +32,7 @@ import { applyRebirthResetV56_, daycareFactorsV1, expShopSnapshotV1, idleNguDiff
 import { idleCookingAjouterNomsV1 } from "./idle-cooking-noms-v1.js";
 import { beardInfoV1, hackInfoV1, hackReductionsInfoV1 } from "./idle-ngu-pistes.js";
 import { IDLE_AT_ORDRE_V1, beardActiveIdsV1, beardSlotsV1, beardTrackUnlocked, bloodMagicViewV1, finiOuNullV1, timeMachineViewV1, wandoosViewV1, wishSlotCountV1, wishSlotsSnapshotV1, wishFiltresInfoV1 } from "./idle-ngu-pistes.js";
-import { IDLE_MONEY_PIT_HISTORIQUE_MAX_V1, castBloodSpell, createTrollStateV1, diggerLaboVisibleV1, diggerViewV1, ritualUnlocked, bloodParSecondeV1, pitGrainesGrenadeV1, yggMaxTier, yggTierUpgradeCost, apercuYggFruitV1 } from "./idle-ngu-systemes.js";
+import { towerProchainsButinsV1, IDLE_MONEY_PIT_HISTORIQUE_MAX_V1, castBloodSpell, createTrollStateV1, diggerLaboVisibleV1, diggerViewV1, ritualUnlocked, bloodParSecondeV1, pitGrainesGrenadeV1, yggMaxTier, yggTierUpgradeCost, apercuYggFruitV1 } from "./idle-ngu-systemes.js";
 import { idleInfobullesTitansV1, idleInfobullesZonesV1, idleObjetsAvecEchelleBossV1 } from "./idle-infobulles-aventure-v1.js";
 import { IDLE_WANDOOS_OS_V1, RICH_JERKS_COST_EXP_V1, RICH_JERKS_PCT_PER_LEVEL_V1, idleTheEndFinalHackSnapshotV1 } from "./idle-ngu-etat.js";
 /* Fruit à découvrir (anti-spoil, règle n°2) : les fruits de Mayo (système Cards), le Fruit of Numbers (5e complétion du défi Troll), le Fruit of Rage (ITOPOD), le Fruit of MacGuffin α (forme finale de Walderp) et le Fruit of Quirks (Titan 6) n'apparaissent qu'une fois obtenus, même Yggdrasil découvert. */const yggFruitSecretV1 = (id) => idleYggIsMayoFruitV1(id) || id === "numbers" || id === "rage" || id === "macguffinAlpha" || id === "quirks";
@@ -532,6 +532,7 @@ function construireSnapshotNguV1(state, context, now) {
       ...(def.id === "hacks" ? { finalHack: idleTheEndFinalHackSnapshotV1(state), avanceAuto: state.systems.hacks.data.autoAdvance !== false } : {}),
       /* Barbes : « Actives : x / y » (BeardController / AllBeardsController, nombre de barbes actives et d'emplacements possédés). */
       ...(def.id === "beards" && !ferme ? { barbesActives: { actives: beardActiveIdsV1(state).length, emplacements: beardSlotsV1(state) } } : {}),
+      ...(def.id === "tower" && !ferme ? { prochainsButins: towerProchainsButinsV1(state) } : {}),
       tracks: ferme ? [] : (IDLE_NGU_TRACKS[def.id] || []).filter(track => def.id !== "wishes" || (idleWishAccessibleV1(state, track.id) && systemesPerkOuvertsV1(idleWishByIdV1(Number(track.id)) || track, systemeOuvertPerkV1(state))) || num(state.systems.wishes?.data?.tracks?.[track.id]?.level, 0) > 0)   /* audit 2026-11-14 (règle n°2) : un souhait lié à un système fermé (cartes, barbes…) n'est listé qu'une fois ce système découvert */.map(track => ({
         ...track,
         unlocked: def.id !== "beards" || beardTrackUnlocked(state, track),

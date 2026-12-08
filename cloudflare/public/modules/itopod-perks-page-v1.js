@@ -231,6 +231,13 @@ function preparerItopodIdleV1_(j,sceneHtml){
         const atouts=systemeMetaParIdIdleV130_(j,'perks');
         const atoutsOuverts=Boolean(atouts&&atouts.state&&atouts.state.unlocked);
         const vueAtouts=atoutsOuverts&&window.__itopodVueIdleV1__==='atouts';
+        /* Kills restants avant les prochaines récompenses : le serveur n'envoie que ce qui est découvert. */
+        const butins=s.prochainsButins||null,tuilesButins=[];
+        if(butins){
+          const libelle=butins.ap?(butins.exp?'Kills avant AP et EXP':'Kills avant 1 AP'):(butins.exp?'Kills avant EXP':'');
+          if(libelle)tuilesButins.push(['🎁',libelle,H.formatGrandNombreIdleV70_(butins.kills)]);
+          if(butins.macguffin!=null)tuilesButins.push(['🍀','Kills avant un MacGuffin',H.formatGrandNombreIdleV70_(butins.macguffin)]);
+        }
         return {
           sousTitre:'Une tour sans fin : bats 10 ennemis pour monter d’un étage. Chaque ennemi vaincu te rapporte des PPP ('+ppBase+' + le numéro de l’étage). À 1 000 000 PPP, tu gagnes 1 PP à dépenser dans les Atouts. Tu choisis l’étage de départ et l’étage de fin : arrivé au bout, tu repars du départ.',
           atoutsOuverts:atoutsOuverts,vueAtouts:vueAtouts,
@@ -242,7 +249,7 @@ function preparerItopodIdleV1_(j,sceneHtml){
           modeEtages:auto?'Montée automatique jusqu’à l’étage optimal':(debut===fin?'Étage fixé : '+debut+(debut===optimal?' (ton meilleur étage)':''):'Départ '+debut+' → fin '+fin),
           champDebut:champDebut,champFin:champFin,
           shifter:shifterAchete?{actif:d.shifterOn===true}:null,
-          tuiles:[['🏢','Étage',etage],['⭐','PP disponibles',pp],['🗡️','Ennemis vaincus',H.formatGrandNombreIdleV70_(kills)],['⬆️','Prochain étage',versProchainEtage+' / 10'],['🏔️','Étage le plus haut',plusHaut],['🎯','Étage optimal',optimal]].concat(ppTotal>0?[['⭐','PP gagnés au total',H.formatGrandNombreIdleV70_(ppTotal)]]:[]),
+          tuiles:[['🏢','Étage',etage],['⭐','PP disponibles',pp],['🗡️','Ennemis vaincus',H.formatGrandNombreIdleV70_(kills)],['⬆️','Prochain étage',versProchainEtage+' / 10'],['🏔️','Étage le plus haut',plusHaut],['🎯','Étage optimal',optimal]].concat(ppTotal>0?[['⭐','PP gagnés au total',H.formatGrandNombreIdleV70_(ppTotal)]]:[],tuilesButins),
           ppTexte:Math.floor(ppProgress).toLocaleString('fr-FR')+' / 1 000 000',
           ppLargeur:pourcent.toFixed(2)+'%'
         };

@@ -11,7 +11,7 @@ import { beteDebutVisiteV1, beteItopodV1 } from "./idle-bete-secret-v1.js";
 import { dureeNiveauEnTicksV1 } from "./idle-tick-v1.js";
 import { span } from "./idle-spans-v1.js";
 import { idleQuirkNiveauxV1, idlePerkNiveauxV1, idleRangDifficulteV1 } from "./idle-difficulty-gates-v1.js";
-import { macguffinEffectMultiplierV1, macguffinEatFruitV1, macguffinFruitLevelsV1, macguffinOnItopodKillsV1, macguffinAdventureBeforeV1, macguffinAfterAdventureV1 } from "./idle-macguffins-v1.js";
+import { macguffinEffectMultiplierV1, macguffinEatFruitV1, macguffinFruitLevelsV1, macguffinOnItopodKillsV1, macguffinItopodKillsRestantsV1, macguffinAdventureBeforeV1, macguffinAfterAdventureV1 } from "./idle-macguffins-v1.js";
 import { IDLE_THE_END_LAST_SPELL_BLOOD_V1, idleTheEndGrantV1, IDLE_THE_END_TOWER_FIRST_FLOOR_V1, idleTheEndHasV1 } from "./idle-the-end-v1.js";
 import { perkBonusesV1 } from "./idle-perks-v1.js";
 import { idleLoginCalendarOctroiV1 } from "./idle-login-calendar-v1.js";
@@ -991,6 +991,24 @@ function towerTierV1(floor) { return Math.max(1, Math.floor(floor / 50) + 1); }
 function towerExpForTierV1(tier) { return tier <= 1 ? 1 : tier === 2 ? 2 : (tier - 1) * (tier - 2) + 2; }
 
 function towerKillsPerRewardV1(tier) { return tier <= 20 ? 40 - tier : 20; }
+
+/*
+ * Kills restants avant les prochaines récompenses de la Tour, à l'étage en cours (lu dans le jeu : AdventureController::zoneDescriptions, LootDrop::killsUntilAP 539 et killsUntilMacguffin 541). Le texte du jeu ne cite l'EXP qu'à partir du palier 4.
+ * L'AP n'est cité que si la boutique AP est déjà découverte, le MacGuffin que s'il peut tomber (règle n°2).
+ */
+export function towerProchainsButinsV1(state) {
+  const d = state.systems?.tower?.data;
+  if (!d) return null;
+  const tier = towerTierV1(int(d.floor, 0));
+  const recompense = Math.max(1, Math.ceil((1 - clamp(num(d.apProgress, 0), 0, 1)) * towerKillsPerRewardV1(tier) - 1e-9));
+  const macguffin = macguffinItopodKillsRestantsV1(state);
+  return {
+    kills: recompense,
+    ap: Boolean(state.selloutShop?.unlockedEver),
+    exp: tier >= 4,
+    ...(macguffin === null ? {} : { macguffin })
+  };
+}
 
 /*
  * Coups nécessaires pour tuer un ennemi de l'étage. Régénération de l'ennemi (Norman, 2026-11-22 : « les ennemis de l'ITOPOD n'ont pas de regen de vie dans le jeu original ? » ; AdventureController::manageFight : PV de l'ennemi + régénération x dt, plafonnés

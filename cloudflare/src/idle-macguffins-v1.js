@@ -589,6 +589,12 @@ export function macguffinOnZoneChangeV1(state, zoneId) {
   if (data.zoneCounter.zone !== String(zoneId || "")) data.zoneCounter = { zone: String(zoneId || ""), kills: 0 };
 }
 
+/* Kills restants avant le prochain MacGuffin de la Tour (LootDrop::killsUntilMacguffin, 541) ; null tant que le système et l'atout 68 ne sont pas acquis (règle n°2). Lecture seule. */
+export function macguffinItopodKillsRestantsV1(state) {
+  if (!macguffinUnlockedV1(state) || perkLevel(state, 68) <= 0) return null;
+  return Math.max(1, macguffinItopodKillsRequiredV1(state) - I(state?.systems?.macguffins?.data?.itopodKills, 0));
+}
+
 /* ITOPOD : compteur jamais remis à zéro (sauf au drop), actif avec la perk 68. */
 export function macguffinOnItopodKillsV1(state, kills, rng = Math.random, opts = {}) {
   const data = mgData(state);
