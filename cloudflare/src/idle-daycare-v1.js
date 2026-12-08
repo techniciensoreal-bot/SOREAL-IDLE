@@ -31,8 +31,7 @@
  * un objet de type 11 ; DaycareItemController::updateDaycareTimer / levelsAdded exemptent le type 11 du plafond de niveau 100 ; ItemNameDesc.daycareRate = 7 200 s,
  * soit 2 h par niveau, pour les 22 fragments) : placés depuis l'inventaire des fragments (state.systems.macguffins), repris avec leurs niveaux gagnés.
  * Non modélisé (système absent de SOREAL ou magnitude non publiée) : récompense
- * « All Equip OR Daycare » du Money Pit (répartition entre les deux cibles non documentée), objets
- * de quête (« Quest items take 48 hours », système Questing absent de l'inventaire).
+ * « All Equip OR Daycare » du Money Pit (répartition entre les deux cibles non documentée).
  *
  * Modèle : un objet placé quitte l'inventaire (comme le Coffre) et vit dans
  * state.systems.daycare.data.slots[] avec son niveau d'entrée et des « heures effectives »
@@ -339,6 +338,7 @@ export const IDLE_DAYCARE_BASE_HOURS_BY_WIKI_ID_V1 = Object.freeze({
   365: 72, // A Pink Bandana
   366: 72, // A 9mm Beretta
   372: 24, // GLOP
+  278: 48, 279: 48, 280: 48, 281: 48, 282: 48, 283: 48, 284: 48, 285: 48, 286: 48, 287: 48, // objets de quête (table daycareRate de la scène : 172 800 s chacun, build 1260, 2026-12-08)
   288: 48, // The Death Note (table daycareRate de la scène : 172 800 s, lu dans level0 @2343560, 2026-11-20)
   179: 24, 180: 24, 181: 24, 182: 24, 183: 24, // Note froissée et quatre indices de la Bête (table daycareRate de la scène : 86 400 s chacun)
   367: 24, 368: 24, 369: 24, 370: 24, 371: 24, 387: 24, // ingrédients et recette de GLOP (table daycareRate de la scène : 86 400 s chacun)
@@ -615,15 +615,15 @@ export function advanceIdleDaycareV1(data, seconds, factors) {
 function equippedIdsV1(adventure) {
   const e = (adventure && adventure.equipment) || {};
   const ids = new Set();
-  for (const slot of ["head", "chest", "legs", "boots", "weapon"]) if (e[slot]) ids.add(String(e[slot]));
+  for (const slot of ["head", "chest", "legs", "boots", "weapon", "weapon2"]) if (e[slot]) ids.add(String(e[slot]));
   for (const id of Array.isArray(e.accessories) ? e.accessories : []) if (id) ids.add(String(id));
   return ids;
 }
 
-/* Un objet peut aller en garderie s'il a un taux publié et n'est ni un Boost ni un consommable. */
+/* Un objet peut aller en garderie s'il a un taux publié et n'est pas un Boost. Consommables et objets de quête compris (jeu, InventoryController::swapDaycare 3643 : aucune restriction de ce genre). */
 export function idleDaycareEligibilityV1(item) {
   if (!item || typeof item !== "object") return "OBJET_INTROUVABLE";
-  if (item.kind === "boost" || item.kind === "quest" || item.consumable) return "OBJET_NON_ELIGIBLE_DAYCARE"; /* objets de quête : la montée de niveau en Garderie n'est pas modélisée (idle-questing-v1.js) */
+  if (item.kind === "boost") return "OBJET_NON_ELIGIBLE_DAYCARE";
   if (idleDaycareBaseHoursV1(item) == null) return "TAUX_DAYCARE_INCONNU";
   return "";
 }
@@ -694,6 +694,11 @@ export function idleDaycareRemoveV1(adventure, data, itemId, factors, ext) {
   }
   const added = idleAdventureAddItemV1(adventure, clone(entry.item));
   if (!added) throw new Error("SAC_PLEIN");
+  /* swapDaycare appelle checkIfItemMaxxed sur la pièce qui sort : un objet de quête au niveau 100 compte (il n'entre pas dans la collection). */
+  if (entry.item.kind === "quest" && entry.item.level >= IDLE_DAYCARE_MAX_LEVEL_V1 && entry.item.zone) {
+    if (!adventure.questMaxed || typeof adventure.questMaxed !== "object") adventure.questMaxed = {};
+    adventure.questMaxed[entry.item.zone] = true;
+  }
   data.slots.splice(idx, 1);
   adventure.revision = Math.max(0, int(adventure.revision, 0)) + 1;
   return { id: String(entry.item.id), level: entry.item.level, levelsGained: entry.item.level - entry.levelAtEntry };
@@ -733,7 +738,7 @@ export function idleDaycareSnapshotV1(data, adventure, factors, ext) {
   });
   const equipped = equippedIdsV1(adventure);
   const eligible = (adventure && Array.isArray(adventure.inventory) ? adventure.inventory : [])
-    .filter((o) => o && !equipped.has(String(o.id)) && o.kind !== "boost" && o.kind !== "quest" && !o.consumable)
+    .filter((o) => o && !equipped.has(String(o.id)) && o.kind !== "boost")
     .map((o) => ({
       id: String(o.id),
       definitionId: String(o.definitionId || ""),
