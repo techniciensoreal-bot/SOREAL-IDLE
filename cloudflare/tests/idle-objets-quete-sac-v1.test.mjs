@@ -147,13 +147,13 @@ const attente = (s) => { let n = 0; for (const par of Object.values(s.systems.qu
   assert.throws(() => act(q, { action: "questMerge", zone: "sewers", levelA: 7, levelB: 0 }), /OBJET_QUETE_ABSENT/);
 }
 
-/* --- 6. Pas d'équipement, de boost ni de Garderie sur un objet de quête --- */
+/* --- 6. Pas d'équipement ni de boost sur un objet de quête ; la Garderie l'accepte, comme le jeu (swapDaycare, 2026-12-08) --- */
 {
   let s = base();
   poser(s, [[0, 1]]);
   const o = objets(s)[0];
   assert.throws(() => act(s, { action: "adventure", adventure: { action: "equip", id: o.id, slot: "accessory" } }), /EQUIPEMENT_INVALIDE/);
-  assert.equal(idleDaycareEligibilityV1(o), "OBJET_NON_ELIGIBLE_DAYCARE");
+  assert.equal(idleDaycareEligibilityV1(o), "");
 }
 
 /* --- 7. Migration 56 -> 57 : l'ancien stock devient une file d'attente, rien n'est perdu --- */
