@@ -362,9 +362,8 @@ function creditTitanRewardsV1(s,id,ctx,tierKey,rebirthKills=0,horsLigne=false,re
  *    form », titanFormesKillsAutoKillV1), dont la première manuellement (unlockFlags.walderpFinalDefeated) -- le butin garanti de cette 1re victoire (la canne, le déblocage
  *    MacGuffins) n'est jamais accordé par Auto-Kill, uniquement par un combat manuel.
  *
- * Aucun objet ne tombe (ni butin garanti, ni tirage aléatoire) : seuls l'or, l'EXP, l'AP, la PP-progress et le QP
- * sont crédités, via creditTitanRewardsV1 -- jamais rollTitanLootV1 ni les objets garantis spéciaux (Wandoos 98,
- * canne de Walderp) que titan() (combat manuel) accorde en plus.
+ * Hors ligne aucun objet ne tombe : seuls l'or (aucun), l'EXP, l'AP, la PP-progress et le QP sont crédités (creditTitanRewardsV1).
+ * En ligne, le jeu appelle le même butin de zone qu'un combat (manageFight -> LootDrop::zoneNDrop) : rollTitanLootV1, puis ctx.apresAutoKill (MacGuffins, record d'Or de la Machine temporelle).
  */
 /* Walderp : nombre total de victoires exigé avant l'Auto-kill = formes 1 à 4 + « 3 kills on Walderp's final form » (wiki Walderp, infobox et section Fighting). */
 export function titanFormesKillsAutoKillV1(d){
@@ -437,7 +436,7 @@ export function advanceTitanAutoKillV1(s,ctx,seconds,t){
         if(!st.difficultyKills||typeof st.difficultyKills!=="object")st.difficultyKills={};
         st.difficultyKills[tierKey]=I(st.difficultyKills[tierKey],0)+1;
       }
-      creditTitanRewardsV1(s,d.id,ctx,tierKey,st.rebirthKills,horsLigneTitan);
+      const gains=creditTitanRewardsV1(s,d.id,ctx,tierKey,st.rebirthKills,horsLigneTitan);
       /*
        * BUTIN EN LIGNE (Norman, 2026-10-11 : « on garde l'auto kill hors ligne comme celui du Wiki (EXP, Or, AP, PP, QP), mais l'auto kill EN LIGNE doit donner les loots ») : quand le joueur est connecté (ctx.enLigne : synchro courte), chaque
        * kill tire le même butin qu'un combat manuel (rollTitanLootV1, même bonus de drop, même premier objet de déblocage) ; hors ligne, jamais aucun objet (wiki : « no items drop while you are offline »).
@@ -448,6 +447,7 @@ export function advanceTitanAutoKillV1(s,ctx,seconds,t){
         const multButin=Math.max(.1,N(ctx.dropMultiplier,1)*(ctx.dropMultiplierIncludesGear?1:(1+idleAdventureCubeTierV1(s.cube).dropChancePct/100)*idleAdventureSetRewardProductV1(s,"drop")));
         rollTitanLootV1(s,d.id,tierKey,Math.max(0,I(ctx.titanLootLevelBonus,0)),multButin,butin,aleaV1(ctx));
         s.dernierButinAutoKill={id:d.id,at:t,objets:butin.filter(Boolean).map(o=>({id:o.id,definitionId:o.definitionId,name:o.name}))};
+        if(typeof ctx.apresAutoKill==="function")ctx.apresAutoKill({id:d.id,tierKey,name:d.name,gold:gains.gold});
       }
       const cooldown=idleAdventureTitanCooldownMsV1(d.id,ctx,st.kills);
       cursor+=Math.max(TITAN_COOLDOWN_FLOOR_MS_V1,N(cooldown,d.cooldown));
@@ -772,7 +772,8 @@ function rollTitanLootV1(s,id,tierKey,bonus,dropMult,out,alea=Math.random){
     if(s.completedSets.uug&&chance(.001))objetB("uugSpecialRing",4);
     pendantForet(0,.02);
   }else if(id==="t5"){
-    /* IL zone16Drop : tous les objets spéciaux à niveau + titanLevelBonus (Wanderer's Cane 154 à 10, Candy Cane 159 à 0, Wandoos XL 163 à 20, pendentif 76 à 50, Fanny Pack 160 et Dorky Glasses 161 à 10). */
+    /* IL zone16Drop : tous les objets spéciaux à niveau + titanLevelBonus (Wanderer's Cane 154 à 10, Candy Cane 159 à 0, Wandoos XL 163 à 20, pendentif 76 à 50, Fanny Pack 160 et Dorky Glasses 161 à 10). La première canne est garantie à chaque victoire sur la forme finale, Auto-Kill en ligne compris (manageFight appelle zone16Drop). */
+    objet(...canneWalderpV1(bonus));
     if(chance(.005))objet(...canneWalderpV1(bonus));
     for(const slot of ["head","chest","legs","boots"]){
       if(chance(.005))equip("wanderer",slot,Math.min(MAX,4+bonus));
@@ -941,7 +942,7 @@ export function titan(s,id,ctx,t,difficulty,opts={}){const aliases={titan1:"t1",
  */
 /* 1er kill de GRB : Wandoos débloqué ; la copie elle-même vient de rollTitanLootV1 (garantie à chaque kill, 2026-09-24). */
 if(id==="t1"&&!s.unlockItems.wandoos98)s.unlockItems.wandoos98=true;
-if(id==="t5"&&st.kills>=d.forms.length){s.unlockFlags.walderpFinalDefeated=true;const [canne,niveauCanne]=canneWalderpV1(Math.max(0,I(challengeTitanLootLevel,0)));drops.push(add(s,special(canne,niveauCanne)))}
+if(id==="t5"&&st.kills>=d.forms.length)s.unlockFlags.walderpFinalDefeated=true;
 const titanFinalisee=id!=="t5"||st.kills>=d.forms.length;/* Succès « Defeat <titan> before they can attack even once » (2026-11-14) : t1 GRB, t2 Grand Corrupted Tree, t3 Jake, t4 UUG, t5 Walderp (forme finale). */if(opts.sansCoup===true&&titanFinalisee&&["t1","t2","t3","t4","t5"].includes(id))s.unlockFlags["noHit_"+id]=true;
 const titanDropMult=Math.max(.1,N(ctx.dropMultiplier,1)*(ctx.dropMultiplierIncludesGear?1:(1+idleAdventureCubeTierV1(s.cube).dropChancePct/100)*idleAdventureSetRewardProductV1(s,"drop")));
 if(titanFinalisee)rollTitanLootV1(s,id,tierKey,challengeTitanLootLevel,titanDropMult,drops,aleaV1(ctx));

@@ -12,7 +12,7 @@ import { beteDebutVisiteV1, beteItopodV1 } from "./idle-bete-secret-v1.js";
 import { dureeNiveauEnTicksV1 } from "./idle-tick-v1.js";
 import { span } from "./idle-spans-v1.js";
 import { idleQuirkNiveauxV1, idlePerkNiveauxV1, idleRangDifficulteV1 } from "./idle-difficulty-gates-v1.js";
-import { macguffinEffectMultiplierV1, macguffinEatFruitV1, macguffinFruitLevelsV1, macguffinOnItopodKillsV1, macguffinItopodKillsRestantsV1, macguffinAdventureBeforeV1, macguffinAfterAdventureV1 } from "./idle-macguffins-v1.js";
+import { macguffinEffectMultiplierV1, macguffinEatFruitV1, macguffinFruitLevelsV1, macguffinOnItopodKillsV1, macguffinItopodKillsRestantsV1, macguffinAdventureBeforeV1, macguffinAfterAdventureV1, macguffinOnTitanKillV1 } from "./idle-macguffins-v1.js";
 import { IDLE_THE_END_LAST_SPELL_BLOOD_V1, idleTheEndGrantV1, IDLE_THE_END_TOWER_FIRST_FLOOR_V1, idleTheEndHasV1 } from "./idle-the-end-v1.js";
 import { perkBonusesV1 } from "./idle-perks-v1.js";
 import { idleLoginCalendarOctroiV1 } from "./idle-login-calendar-v1.js";
@@ -1663,9 +1663,8 @@ function advanceLateSystems(state, seconds, context, now) {
    * Auto-Kill des Titans (Norman, 2026-09-27, correctif 1/4 de docs/HORS-LIGNE.md) : mêmes stats de combat que
    * l'ITOPOD ci-dessous (idleAdventureCombatStatsV1), mêmes bonus de récompense/cooldown que le combat manuel
    * (titanFight, plus haut dans ce fichier) -- reconstruits ici pour que l'avancement automatique (en ligne comme
-   * hors ligne, puisque cette fonction est appelée à chaque syncIdleNguState) donne EXACTEMENT les mêmes
-   * récompenses qu'un kill manuel, à l'exception du butin (jamais accordé par Auto-Kill, cf. le commentaire
-   * d'advanceTitanAutoKillV1).
+   * hors ligne, puisque cette fonction est appelée à chaque syncIdleNguState) donne les mêmes récompenses qu'un
+   * kill manuel ; le butin, les MacGuffins et le record d'Or ne valent qu'en ligne (voir advanceTitanAutoKillV1).
    */
   const gearAventure = idleEquipementEffectifLectureV1(state);   /* lecture seule */
   const combatAventure = idleAdventureCombatStatsV1(gearAventure, context, idleNguBonusesLectureV1(state));
@@ -1688,7 +1687,16 @@ function advanceLateSystems(state, seconds, context, now) {
       goldMultiplier: Math.max(0, num(idleNguBonusesLectureV1(state).adventureGoldMultiplier, 1)),
       titanCooldownReductionMs: titanChallengeBonuses.titanRespawnReductionMs,
       titanCooldownReductionEvilMs: titanChallengeBonuses.titanRespawnReductionEvilMs,
-      titanCooldownReductionSadisticMs: titanChallengeBonuses.titanRespawnReductionSadisticMs
+      titanCooldownReductionSadisticMs: titanChallengeBonuses.titanRespawnReductionSadisticMs,
+      /* Auto-Kill EN LIGNE = même fin de combat qu'un kill (LootDrop::zoneNDrop) : MacGuffins des titans Evil / Sadistic, et goldDrop -> TimeMachineController::setbaseGold (rien avant le boss 30). */
+      apresAutoKill: (kill) => {
+        macguffinOnTitanKillV1(state, kill.id, kill.tierKey, Math.max(0, num(idleNguBonusesLectureV1(state).dropMultiplier, 1)));
+        const tm = state.systems.timeMachine?.data;
+        if (tm && Math.max(0, int(context.bosses, 0)) >= 30 && kill.gold > Math.max(0, num(tm.bestGoldThisRun, 0))) {
+          tm.bestGoldThisRun = kill.gold;
+          tm.bestGoldMob = nettoyerMobMeilleurButinV1({ titan: kill.id, name: kill.name });
+        }
+      }
     }), seconds, now));
     idleInventoryProcessNewDropsV1(state.adventure, idsAvantTitansAuto, { ...inventoryAutoEnvV1(state), titanLoot: true });
   }

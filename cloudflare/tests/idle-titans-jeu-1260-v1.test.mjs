@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { normalizeIdleAdventureStateV47, applyIdleAdventureActionV47 } from "../src/idle-adventure-v47.js";
+import { normalizeIdleAdventureStateV47, applyIdleAdventureActionV47, advanceTitanAutoKillV1 } from "../src/idle-adventure-v47.js";
+import { normalizeIdleNguState, advanceIdleNguState } from "../src/idle-ngu-progression.js";
 
 /* Titans alignés sur le code du jeu (NGU Idle build 1260, 2026-12-08). Chaque bloc cite la méthode IL. */
 const sansHasard = (valeur, f) => {
@@ -26,6 +27,32 @@ const FORT = { power: 1e40, toughness: 1e40, regen: 1e40 };
   const niveau = (id) => r.result.drops.find((o) => o && o.definitionId === id)?.level;
   assert.equal(niveau("kingLooty"), 8);
   assert.equal(niveau("ascendedX4Pendant"), 9);
+}
+
+// --- AdventureController::manageFight (Auto-Kill en ligne) appelle LootDrop::zoneNDrop : canne garantie de Walderp, puis MacGuffins et record d'Or (ctx.apresAutoKill). ---
+{
+  const etat = normalizeIdleAdventureStateV47({});
+  etat.unlockFlags.walderpFinalDefeated = true;
+  etat.titans.t5 = { kills: 7, nextAt: 0, autoKill: true };
+  const recus = [];
+  sansHasard(0.5, () => advanceTitanAutoKillV1(etat, { bosses: 300, enLigne: true, stats: FORT, wishLevels: {}, apresAutoKill: (k) => recus.push(k) }, 60, 10_000_000));
+  assert.ok(etat.dernierButinAutoKill.objets.some((o) => o.definitionId === "wanderersCane"), "canne garantie");
+  assert.equal(recus.length, 1);
+  assert.ok(recus[0].id === "t5" && recus[0].gold > 0 && recus[0].name);
+  const absent = normalizeIdleAdventureStateV47({});
+  absent.unlockFlags.walderpFinalDefeated = true;
+  absent.titans.t5 = { kills: 7, nextAt: 0 };
+  advanceTitanAutoKillV1(absent, { bosses: 300, enLigne: false, stats: FORT, wishLevels: {}, apresAutoKill: () => assert.fail("hors ligne : ni MacGuffin ni record") }, 6 * 3600, 100_000_000);
+  assert.ok(absent.titans.t5.kills > 7);
+}
+// --- Le record d'Or de la Machine temporelle suit un Auto-Kill en ligne (goldDrop -> setbaseGold). ---
+{
+  const ctx = { bosses: 100, adventurePower: 1e9, adventureToughness: 1e9 };
+  const s = normalizeIdleNguState(null, ctx, 1000);
+  s.adventure.autoKillTitansEnabled = true;
+  const r = advanceIdleNguState(s, 60, ctx, 61_000);
+  assert.ok(r.systems.timeMachine.data.bestGoldThisRun > 0);
+  assert.ok(/^t[0-9]$/.test(r.systems.timeMachine.data.bestGoldMob.titan), "le titan au plus gros butin est retenu");
 }
 
 console.log("idle-titans-jeu-1260-v1 : OK");
