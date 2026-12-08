@@ -1150,7 +1150,7 @@
           if(item.definitionId&&items.some(function(x){return x&&String(x.id)!==id&&x.definitionId===item.definitionId&&portes.indexOf(String(x.id))!==-1;}))return false;
           const emplacement=(REG.ADVENTURE_SLOT_EMPLACEMENT_V1||{})[String(item.slot||'')]||String(item.slot||'');
           if(slot==='accessory'){
-            if(['head','chest','legs','boots','weapon'].indexOf(emplacement)!==-1||REG.ADVENTURE_SECOND_WEAPON_SLOTS_V1.indexOf(emplacement)!==-1)return false;
+            if(['head','chest','legs','boots','weapon'].indexOf(emplacement)!==-1)return false;
             if(a.equipment.accessories.map(String).indexOf(id)===-1){
               if(a.equipment.accessories.length>=Math.max(0,idleEntier_(a.accessorySlotsCapacity||2))){
                 return false;
@@ -1159,7 +1159,7 @@
             }
           }else if(slot==='weapon2'){
             if(!a.secondWeaponUnlocked)return false;
-            if(String(item.slot||'')!=='weapon'&&REG.ADVENTURE_SECOND_WEAPON_SLOTS_V1.indexOf(String(item.slot||''))===-1)return false;
+            if(emplacement!=='weapon')return false;
             if(String(a.equipment.weapon||'')===id)a.equipment.weapon='';
             a.equipment.weapon2=id;
           }else if(
@@ -1408,10 +1408,11 @@
             return '';
           }
 
-          const slot=String(A.slot||B.slot||'');
+          const nomCase=String(A.slot||B.slot||'');
+          const slot=(REG.ADVENTURE_SLOT_EMPLACEMENT_V1||{})[nomCase]||nomCase;
           if(slot==='weapon')return 'mergeWeapon';
 
-          if(['head','chest','legs','boots','left','right'].indexOf(slot)!==-1){
+          if(['head','chest','legs','boots'].indexOf(slot)!==-1){
             return 'mergeArmor';
           }
 

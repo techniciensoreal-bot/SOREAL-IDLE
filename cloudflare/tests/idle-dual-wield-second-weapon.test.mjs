@@ -5,8 +5,7 @@ import {
   idleAdventureUnequipItemV1,
   idleAdventureItemAtLevelV47,
   idleAdventureEquipmentStatsV47,
-  normalizeIdleAdventureStateV47,
-  IDLE_SECOND_WEAPON_SLOTS_V1
+  normalizeIdleAdventureStateV47
 } from "../src/idle-adventure-v47.js";
 import { normalizeIdleNguState, applyIdleNguAction, idleNguSnapshot } from "../src/idle-ngu-progression.js";
 
@@ -40,15 +39,15 @@ near(etat(3, 2, 4).adventure.dualWieldRatio, 0.15, "Troll Evil 4 : le 28 seul co
 near(etat(3, 2, 6).adventure.dualWieldRatio, 0.25, "Troll Evil 6 : Improved Dual Wielding");
 assert.throws(() => applyIdleNguAction(etat(0, 0, 3), { action: "setWishSlot", slot: 0, wish: "28" }, ctx, 1), /DIFFICULTE_REQUISE/);
 
-// Équipement : la seconde arme n'est acceptée que dans son slot, et seulement une fois débloquée
+// Équipement : le slot de seconde arme n'est utilisable qu'une fois débloqué ; les armes des sets tardifs sont des armes ordinaires (type 4 du jeu)
 {
   const bloque = etat(0, 0);
   const cutlass = donne(bloque, "pirate:cutlass", 50);
   const arme = donne(bloque, "forest:weapon", 20);
-  assert.ok(IDLE_SECOND_WEAPON_SLOTS_V1.includes("cutlass"));
   assert.throws(() => idleAdventureEquipItemV1(bloque.adventure, cutlass.id, "weapon2"), /SECONDE_ARME_VERROUILLEE/);
   assert.throws(() => idleAdventureEquipItemV1(bloque.adventure, cutlass.id, "accessory"), /SLOT_INVALIDE/, "plus d'accessoire à 100 %");
-  assert.throws(() => idleAdventureEquipItemV1(bloque.adventure, cutlass.id, "weapon"), /SLOT_INVALIDE/);
+  idleAdventureEquipItemV1(bloque.adventure, cutlass.id, "weapon");
+  assert.equal(bloque.adventure.equipment.weapon, cutlass.id, "une arme tardive se porte en arme principale");
 
   const s = etat(6, 4); // ratio 0,5
   const c = donne(s, "pirate:cutlass", 50);
@@ -81,20 +80,29 @@ assert.throws(() => applyIdleNguAction(etat(0, 0, 3), { action: "setWishSlot", s
   assert.equal(s.adventure.equipment.weapon2, "");
 }
 
-// Sauvegarde existante : une seconde arme rangée en accessoire par l'ancienne version est migrée vers le slot dédié (ou retirée si verrouillé)
+// Sauvegarde existante : une arme rangée en accessoire par l'ancienne version passe dans un emplacement d'arme libre (principale, puis seconde arme), sinon au sac
 {
   const s = etat(5, 0);
+  const f = donne(s, "forest:weapon", 20);
   const c = donne(s, "pirate:cutlass", 50);
+  s.adventure.equipment.weapon = f.id;
   s.adventure.equipment.accessories = [c.id];
   const n = normalizeIdleAdventureStateV47(s.adventure);
   assert.deepEqual(n.equipment.accessories, []);
   assert.equal(n.equipment.weapon2, c.id);
   const v = etat(0, 0);
+  const f2 = donne(v, "forest:weapon", 20);
   const c2 = donne(v, "pirate:cutlass", 50);
+  v.adventure.equipment.weapon = f2.id;
   v.adventure.equipment.accessories = [c2.id];
   const n2 = normalizeIdleAdventureStateV47(v.adventure);
   assert.deepEqual(n2.equipment.accessories, []);
   assert.equal(n2.equipment.weapon2, "");
+  assert.ok(n2.inventorySlots.includes(c2.id), "seconde arme verrouillée : l'arme retourne au sac");
+  const w = etat(0, 0);
+  const c3 = donne(w, "pirate:cutlass", 50);
+  w.adventure.equipment.accessories = [c3.id];
+  assert.equal(normalizeIdleAdventureStateV47(w.adventure).equipment.weapon, c3.id, "arme principale libre");
 }
 
 // Snapshot : le slot n'est annoncé qu'une fois débloqué

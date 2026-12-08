@@ -177,7 +177,6 @@
       function emplacementEquipementAdventureIdleV138_(item){
         const nom=String(item&&item.slot||'');
         const slot=(REG.ADVENTURE_SLOT_EMPLACEMENT_V1||{})[nom]||nom;
-        if(REG.ADVENTURE_SECOND_WEAPON_SLOTS_V1.indexOf(slot)!==-1)return 'weapon2';
         return slot!=='weapon2'&&REG.ADVENTURE_CORE_SLOTS_V138.indexOf(slot)!==-1?slot:'accessory';
       }
 
@@ -1660,7 +1659,7 @@
        * de pièces (règle n°2) : seulement la récompense, jamais « x / y pièces ».
        */
       const COULEURS_RARETE_FICHE_IDLE_V1={'idle-rarity-0':'#c9d1dd','idle-rarity-1':'#4ade80','idle-rarity-2':'#60a5fa','idle-rarity-3':'#c084fc','idle-rarity-4':'#fb923c','idle-rarity-5':'#f87171','idle-rarity-6':'#facc15'};
-      const EMPLACEMENTS_FICHE_IDLE_V1={head:'Tête',chest:'Torse',legs:'Jambes',boots:'Bottes',left:'Bottes',right:'Bottes',weapon:'Arme',weapon2:'Arme secondaire',ring:'Anneau',amulet:'Amulette',pendant:'Pendentif',combat:'Combat',accessory:'Accessoire',special:'Objet spécial',quest:'Objet de quête'};
+      const EMPLACEMENTS_FICHE_IDLE_V1={head:'Tête',chest:'Torse',legs:'Jambes',boots:'Bottes',left:'Bottes',right:'Bottes',baguette:'Arme',vinylShard:'Arme',apple:'Arme',hammer:'Arme',shotgun:'Arme',tulip:'Arme',cutlass:'Arme',rocket:'Arme',deathstick:'Arme',weapon:'Arme',weapon2:'Arme secondaire',ring:'Anneau',amulet:'Amulette',pendant:'Pendentif',combat:'Combat',accessory:'Accessoire',special:'Objet spécial',quest:'Objet de quête'};
 
       function couleurRareteFicheObjetIdleV1_(item){
         if(item&&item.kind==='boost'){

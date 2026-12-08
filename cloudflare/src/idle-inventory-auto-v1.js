@@ -93,7 +93,6 @@ import {
   idleAdventureInventoryUsedV1,
   idleAdventureBoostRoomV1,
   idleAdventureItemAtLevelV47,
-  IDLE_SECOND_WEAPON_SLOTS_V1,
   idleAdventureEmplacementV1,
   IDLE_ADVENTURE_ZONES
 } from "./idle-adventure-v47.js";
@@ -538,10 +537,8 @@ export function idleInventoryTransformAllBoostsV1(s, type, env) {
  */
 function basicFilterTypeV1(o) {
   if (!o || o.kind === "boost" || o.kind === "quest" || o.consumable) return "";   /* objet de quête : « objets divers » (jamais filtré par type) */
-  const place = idleAdventureEmplacementV1(o.slot);   /* bottes Edgy : des bottes */
+  const place = idleAdventureEmplacementV1(o.slot);   /* bottes Edgy : des bottes ; armes tardives : des armes */
   if (CORE_SLOTS.includes(place)) return place;
-  /* Les secondes armes des sets tardifs sont de type Weapon sur le wiki. */
-  if (IDLE_SECOND_WEAPON_SLOTS_V1.includes(o.slot)) return "weapon";
   if (o.kind === "cube") return "accessory";
   if (o.slot === "special" || o.slot === "consumable") return "";
   return "accessory";

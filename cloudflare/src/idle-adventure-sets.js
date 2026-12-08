@@ -1592,9 +1592,10 @@ const IDLE_ADVENTURE_SLOT_RANK_V1={weapon:0,head:1,chest:2,legs:3,boots:4};
 
 /*
  * Emplacement porté d'une pièce, d'après le TYPE de l'objet dans le jeu (build 1260, ItemNameDesc.type : 3 = bottes, 4 = arme) : certaines pièces ont ici un nom de case propre dans leur set
- * (Left / Right Edgy Boot, objets 216 et 219) tout en étant des pièces ordinaires. Une seule paire de bottes à la fois, jamais en accessoire.
+ * (Left / Right Edgy Boot, objets 216 et 219 ; armes des sets tardifs, objets 396, 407, 412, 420, 457, 465, 473, 500 et 511) tout en étant des pièces ordinaires.
+ * Une seule paire de bottes à la fois, jamais en accessoire ; une arme tardive va en arme principale comme en seconde arme.
  */
-const EMPLACEMENT_DU_JEU_V1=Object.freeze({left:"boots",right:"boots"});
+const EMPLACEMENT_DU_JEU_V1=Object.freeze({left:"boots",right:"boots",baguette:"weapon",vinylShard:"weapon",apple:"weapon",hammer:"weapon",shotgun:"weapon",tulip:"weapon",cutlass:"weapon",rocket:"weapon",deathstick:"weapon"});
 export function idleAdventureEmplacementV1(slot){return EMPLACEMENT_DU_JEU_V1[slot]||slot}
 
 export function idleAdventureSlotRankV1(slot){

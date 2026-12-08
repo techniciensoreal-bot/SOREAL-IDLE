@@ -48,14 +48,13 @@ const ACCESSORY_SLOTS_BASE_V1=2;
  * Wish ») et Evil Troll Challenge 4 / 6. « Each level will yield +5% of the 2nd weapon's stats to your overall equipment bonus » (souhait 28) et
  * « an additional 5% effectiveness to the 2nd weapon slot » (souhait 45) : ratio = 0,05 x (niveau 28 + niveau 45), maximum 1 (source tierce
  * player.ts, identique), synchronisé dans state.dualWieldRatio par le moteur NGU. Le ratio s'applique à toutes les stats de l'objet (Power,
- * Toughness, HP, Regen, Special, Specials). Les 9 secondes armes des sets tardifs (type Weapon sur le wiki, slot propre dans SOREAL) ne
- * s'équipent QUE dans ce slot ; n'importe quelle arme y va aussi. Le Bloody Cleaver / les set bonus ne comptent que l'arme principale.
+ * Toughness, HP, Regen, Special, Specials). N'importe quelle arme va dans ce slot ; les armes des sets tardifs sont des armes ordinaires (type 4 du jeu,
+ * swapWeapon 3638 et swapWeapon2 3639). Le Bloody Cleaver / les set bonus ne comptent que l'arme principale.
  */
-export const IDLE_SECOND_WEAPON_SLOTS_V1=Object.freeze(["baguette","vinylShard","apple","hammer","shotgun","tulip","cutlass","rocket","deathstick"]);
 
 const PIECES_PORTEES_V1=Object.freeze(["head","chest","legs","boots","weapon"]);
 
-function estArmeAdventureV1(o){return Boolean(o)&&(idleAdventureEmplacementV1(o.slot)==="weapon"||IDLE_SECOND_WEAPON_SLOTS_V1.includes(o.slot))}
+function estArmeAdventureV1(o){return Boolean(o)&&idleAdventureEmplacementV1(o.slot)==="weapon"}
 
 export function secondeArmeDebloqueeAdventureV1(s){return N(s&&s.dualWieldRatio)>0}
 
@@ -223,20 +222,25 @@ export function retirerAnneauxEnTropV1(s){
 }
 
 /*
- * Anciennes parties (avant le 2026-12-08) : les bottes Edgy étaient portées comme accessoires, et le serveur acceptait aussi une pièce d'armure dans un emplacement d'accessoire.
- * Dans le jeu un emplacement d'accessoire n'accepte que les accessoires (swapAcc 3642) : la pièce passe dans son emplacement s'il est libre, sinon elle retourne au sac. Les configurations enregistrées suivent. Rien n'est détruit.
+ * Anciennes parties (avant le 2026-12-08) : les bottes Edgy et les armes tardives étaient portées comme accessoires, et le serveur acceptait aussi une arme ou une armure dans un emplacement d'accessoire.
+ * Dans le jeu un emplacement d'accessoire n'accepte que les accessoires (swapAcc 3642) : la pièce passe dans son emplacement s'il est libre (une arme : principale, sinon seconde arme si débloquée), sinon elle
+ * retourne au sac. Les configurations enregistrées suivent. Rien n'est détruit.
  */
 export function rangerPiecesEnAccessoireV1(s){
   const e=s?.equipment;
   if(!e)return 0;
   const parId=new Map([...(s.inventory||[]),...Object.values(s.coffre||{})].filter(Boolean).map(o=>[String(o.id),o]));
-  const piece=id=>{const o=parId.get(String(id));const place=o?idleAdventureEmplacementV1(o.slot):"";return place!=="weapon"&&PIECES_PORTEES_V1.includes(place)?place:""};
+  const piece=id=>{const o=parId.get(String(id));const place=o?idleAdventureEmplacementV1(o.slot):"";return PIECES_PORTEES_V1.includes(place)?place:""};
   const ranger=cible=>{
     if(!cible||!Array.isArray(cible.accessories))return 0;
     const sorties=cible.accessories.filter(id=>piece(id));
     if(!sorties.length)return 0;
     cible.accessories=cible.accessories.filter(id=>!piece(id));
-    for(const id of sorties)if(!cible[piece(id)])cible[piece(id)]=id;
+    for(const id of sorties){
+      const place=piece(id);
+      if(!cible[place])cible[place]=id;
+      else if(place==="weapon"&&!cible.weapon2&&secondeArmeDebloqueeAdventureV1(s))cible.weapon2=id;
+    }
     return sorties.length;
   };
   for(const lo of s.inventoryAuto?.loadouts||[])ranger(lo);
@@ -280,7 +284,7 @@ export function retirerDoublonsEquipesV1(s){
   return retires;
 }
 
-export function equip(s,id,slot){const o=s.inventory.find(x=>x.id===id);if(!o||o.kind==="boost"||o.kind==="quest"||o.consumable||(o.kind==="cube"&&s.cube.unlocked))throw Error("EQUIPEMENT_INVALIDE");if(memeObjetDejaPorteV1(s,o))throw Error("OBJET_DEJA_EQUIPE");if(slot==="accessory"){if(PIECES_PORTEES_V1.includes(idleAdventureEmplacementV1(o.slot))||IDLE_SECOND_WEAPON_SLOTS_V1.includes(o.slot))throw Error("SLOT_INVALIDE");if(!s.equipment.accessories.includes(id)){
+export function equip(s,id,slot){const o=s.inventory.find(x=>x.id===id);if(!o||o.kind==="boost"||o.kind==="quest"||o.consumable||(o.kind==="cube"&&s.cube.unlocked))throw Error("EQUIPEMENT_INVALIDE");if(memeObjetDejaPorteV1(s,o))throw Error("OBJET_DEJA_EQUIPE");if(slot==="accessory"){if(PIECES_PORTEES_V1.includes(idleAdventureEmplacementV1(o.slot)))throw Error("SLOT_INVALIDE");if(!s.equipment.accessories.includes(id)){
   /* Tout accessoire prend un emplacement, les anneaux d'UUG compris : dans le jeu (build 1260) ce sont des accessoires ordinaires (ItemNameDesc.type = 5) et InventoryController::accessorySpaces n'a aucune exception (2026-12-05). */
   if(s.equipment.accessories.length>=accessorySlotsCapacityAdventureV1(s))throw Error("EMPLACEMENT_ACCESSOIRE_PLEIN");
   s.equipment.accessories.push(id)
