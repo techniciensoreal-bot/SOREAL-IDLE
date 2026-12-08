@@ -710,8 +710,9 @@ export function advanceAugmentations(state, seconds, context) {
 }
 
 /*
- * Cibles et « Advance Energy » des Augments (Norman, 2026-10-10 : « dans Augmentations on doit pouvoir faire Advance Energy »), même règle que l'Entraînement avancé : quand une piste atteint son niveau cible, son
- * énergie passe à la piste suivante (dans l'ordre de l'écran : Augment puis son Upgrade, paire après paire) qui est débloquée et n'a pas atteint sa propre cible ; sans suivante, ou sans Advance, elle est rendue.
+ * Cibles et « Advance Energy » des Augments (Norman, 2026-10-10 : « dans Augmentations on doit pouvoir faire Advance Energy »). Destination relue dans le jeu (2026-12-08 : moveToNextAug 1054, moveToNextUpgrade 1055) :
+ * quand une piste atteint son niveau cible, son énergie passe à la suivante DU MÊME TYPE (Augment vers Augment, Upgrade vers Upgrade) débloquée et sans cible atteinte, en revenant à la première après la dernière ;
+ * sans destination, ou sans Advance, elle est rendue.
  */
 function augPistesV1(state, context) {
   const bosses = num(context?.bosses, 0);
@@ -739,12 +740,14 @@ export function augApplyTargetsV1(state, context = {}) {
   const pistes = augPistesV1(state, context);
   const pairs = s.data.pairs;
   const energie = (p, up) => Math.max(0, num(up ? p.upgradeEnergy : p.energy, 0));
-  pistes.forEach((piste, index) => {
+  pistes.forEach((piste) => {
     const p = pairs[piste.id];
-    /* Cible -1 + « Faire suivre l'énergie » (Norman, 2026-11-07 : « quand une cible est à -1 elle doit juste faire passer à la ligne suivante l'énergie ») : une ligne à -1 n'est jamais une destination ET fait passer tout de suite son énergie à la ligne suivante, comme une ligne qui a atteint sa cible ; sans suivante, l'énergie est rendue. Sans « Faire suivre l'énergie », -1 ne change rien. */
+    /* Cible -1 + « Faire suivre l'énergie » (Norman, 2026-11-07 : « quand une cible est à -1 elle doit juste faire passer à la ligne suivante l'énergie ») : une ligne à -1 n'est jamais une destination ET fait passer tout de suite son énergie à la suivante du même type, comme une ligne qui a atteint sa cible ; sans suivante, l'énergie est rendue. Sans « Faire suivre l'énergie », -1 ne change rien. */
     if (!p || !(augCibleAtteinteV1(p, piste.upgrade) || (s.data.advanceEnergy && augCibleIgnoreeV1(p, piste.upgrade))) || energie(p, piste.upgrade) <= 0) return;
+    const memeType = pistes.filter(n => n.upgrade === piste.upgrade);
+    const rang = memeType.findIndex(n => n.id === piste.id);
     const suivante = s.data.advanceEnergy
-      ? pistes.slice(index + 1).find(n => pairs[n.id] && !augCibleIgnoreeV1(pairs[n.id], n.upgrade) && !augCibleAtteinteV1(pairs[n.id], n.upgrade))
+      ? [...memeType.slice(rang + 1), ...memeType.slice(0, rang)].find(n => pairs[n.id] && !augCibleIgnoreeV1(pairs[n.id], n.upgrade) && !augCibleAtteinteV1(pairs[n.id], n.upgrade))
       : null;
     if (suivante) {
       const q = pairs[suivante.id];

@@ -225,7 +225,7 @@
         h('div',{class:'soreal-idle-bt-info-v1'},'Énergie libre : ',h(Vivant_,{tag:'b',attrs:{id:'sorealIdleAugEnergieLibreV1'},texte:p.libre}),' ⚡'),
         h(Ilot_,{tag:'div',attrs:{'class':'soreal-idle-bt-groupe-v1','data-bt-groupe-v1':'energy'},html:p.groupe})),
       h('label',{class:'aug-avance-v2'},h('input',{type:'checkbox',checked:p.avance,onChange:function(e){window.__avanceAugmentsIdleV1__(e.currentTarget.checked);}}),
-        h('span',null,h('b',null,'Faire suivre l’énergie'),' Quand une piste atteint sa cible, son énergie passe à la suivante (l’Augment, puis sa version puissante, paire après paire).')),
+        h('span',null,h('b',null,'Faire suivre l’énergie'),' Quand une piste atteint sa cible, son énergie passe à la suivante du même type (Augment vers Augment, version puissante vers version puissante), puis revient à la première.')),
       h('div',{style:'display:grid;gap:10px;margin-top:10px'},p.liste.map(function(l){return h(Ligne_,Object.assign({key:l.id},l));})));
   }
 

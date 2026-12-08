@@ -21,7 +21,7 @@ function depart() {
 const act = (s, p) => applyIdleNguAction(s, p, ctx, T).state;
 const pairs = (s) => s.systems.augmentations.data.pairs;
 
-/* Augmentations : l'énergie saute la piste à -1 (suivante dans l'ordre : Upgrade de la paire, puis paire suivante) */
+/* Augmentations : l'énergie saute la piste à -1 (suivante du même type : Augment vers Augment, 2026-12-08) */
 {
   let s = depart();
   s = act(s, { action: "setAugmentTarget", pair: "scissors", upgrade: false, value: -7 });

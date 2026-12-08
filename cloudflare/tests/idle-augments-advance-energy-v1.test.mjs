@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { normalizeIdleNguState, applyIdleNguAction, advanceIdleNguState, idleNguSnapshot } from "../src/idle-ngu-progression.js";
 
 /*
- * Norman (2026-10-10) : « dans Augmentations, on doit pouvoir faire Advance Energy ». Chaque piste (Augment, puis son Upgrade, paire après paire) a un niveau cible ; à l'atteinte, l'énergie passe à la piste suivante
- * (Advance Energy activé) ou est rendue (désactivé). La puissance des Augments n'est pas touchée.
+ * Norman (2026-10-10) : « dans Augmentations, on doit pouvoir faire Advance Energy ». Chaque piste a un niveau cible ; à l'atteinte, l'énergie passe à la piste suivante du même type
+ * (Augment vers Augment, Upgrade vers Upgrade, en boucle : jeu 1054 / 1055, relu 2026-12-08) si Advance Energy est activé, sinon elle est rendue. La puissance des Augments n'est pas touchée.
  */
 const ctx = { bosses: 120, bestGold: 1e12, adventurePower: 1e9 };
 const T = 1_000_000;
@@ -32,7 +32,7 @@ const pairs = (s) => s.systems.augmentations.data.pairs;
   assert.ok(s.resources.energy.current >= avant, "l'énergie est revenue dans la réserve");
 }
 
-// Avec Advance : l'énergie passe à la piste suivante (Upgrade de la même paire si débloqué, sinon l'Augment suivant).
+// Avec Advance : un Augment passe son énergie à l'Augment suivant (jamais à un Upgrade).
 {
   let s = depart();
   s = act(s, { action: "setAugmentAdvance", enabled: true });
@@ -41,9 +41,31 @@ const pairs = (s) => s.systems.augmentations.data.pairs;
   s = act(s, { action: "setAugmentTarget", pair: "scissors", upgrade: false, value: 1 });
   s = advanceIdleNguState(s, 600, ctx, T + 600_000);
   const p = pairs(s);
-  const suivant = p.scissors.upgradeEnergy + p.milk.energy + p.milk.upgradeEnergy;
-  assert.ok(suivant >= 1e6 - 1, "l'énergie est passée à la piste suivante (obtenu : " + suivant + ")");
+  assert.ok(p.milk.energy >= 1e6 - 1, "l'énergie est passée à l'Augment suivant (obtenu : " + p.milk.energy + ")");
+  assert.equal(p.scissors.upgradeEnergy + p.milk.upgradeEnergy, 0, "jamais à un Upgrade");
   assert.equal(p.scissors.energy, 0);
+}
+
+// Upgrade vers Upgrade ; après la dernière piste débloquée, retour à la première.
+{
+  const ids = Object.keys(pairs(depart()));
+  const debloquees = idleNguSnapshot(depart(), ctx, T).augmentations.map((d) => d.id).filter((id) => ids.includes(id));
+  const derniere = debloquees[debloquees.length - 1];
+  let s = depart();
+  s = act(s, { action: "setAugmentAdvance", enabled: true });
+  pairs(s)[derniere].level = 5;
+  s = act(s, { action: "allocateAugment", pair: derniere, upgrade: false, value: 1e6 });
+  s = act(s, { action: "setAugmentTarget", pair: derniere, upgrade: false, value: 5 });
+  assert.equal(pairs(s)[derniere].energy, 0);
+  assert.ok(pairs(s).scissors.energy >= 1e6 - 1, "après la dernière (" + derniere + "), retour à la première");
+
+  let u = depart();
+  u = act(u, { action: "setAugmentAdvance", enabled: true });
+  pairs(u).scissors.upgradeLevel = 3;
+  u = act(u, { action: "allocateAugment", pair: "scissors", upgrade: true, value: 1e6 });
+  u = act(u, { action: "setAugmentTarget", pair: "scissors", upgrade: true, value: 3 });
+  assert.ok(pairs(u).milk.upgradeEnergy >= 1e6 - 1, "Upgrade vers Upgrade");
+  assert.equal(pairs(u).milk.energy, 0);
 }
 
 // Une cible déjà atteinte ne garde pas l'énergie qu'on y place ; la réponse expose cibles et réglage.
