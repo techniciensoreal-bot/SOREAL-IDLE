@@ -159,7 +159,7 @@
         return titre+resume+cadresVoeux+
           '<div style="display:grid;gap:10px">'+slots.map(carte).join('')+'</div>'+
           barreFiltresV1(filtres)+
-          '<details class="soreal-idle-section-v8" style="margin-top:12px"><summary><b>Tous les souhaits ('+visibles.length+')</b></summary>'+liste+'</details>';
+          '<details class="soreal-idle-section-v8" style="margin-top:12px"><summary><b>Tous les souhaits</b></summary>'+liste+'</details>';
       }
 
   window.__SOREAL_IDLE_WISHES_PAGE_V1__={

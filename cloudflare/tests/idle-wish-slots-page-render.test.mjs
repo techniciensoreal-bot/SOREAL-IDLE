@@ -83,7 +83,8 @@ for (const k of ["energy", "magic", "r3"]) s = act(s, { action: "allocateWishSlo
   assert.ok(!selects[1].includes('<option value="1"'), "souhait déjà dans un autre slot");
   // 100 % du slot 2 = cap - 100 (déjà alloué au slot 1).
   assert.ok(html.includes("ajusterVoeu(1,'energy','max',0,9000000000000000)"), "Max du slot 2 : tout ce qui reste (1e16 - 1e15 déjà au slot 1)");
-  assert.ok(html.includes("Tous les souhaits (229)"), "231 souhaits moins Dual Wielding I et II, qui exigent les Troll Challenges Evil 4 et 6 (page Wishes)");
+  assert.ok(html.includes("<summary><b>Tous les souhaits</b></summary>"), "aucun total affiché (règle n°2 : ni « (N) » ni nombre de souhaits)");
+  assert.equal((html.split("<b>Tous les souhaits</b></summary>")[1].match(/<b>#/g) || []).length, 229, "231 souhaits moins Dual Wielding I et II, qui exigent les Troll Challenges Evil 4 et 6 (page Wishes)");
 }
 
 console.log("idle-wish-slots-page-render: OK");
