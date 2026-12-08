@@ -82,7 +82,7 @@ assert.equal(M.explosion(mob("exploder", { titanId: "t1", mobPower: 33 }), 3.3),
 const combat = readFileSync(new URL("../public/modules/ui-combat-2-v1.js", import.meta.url), "utf8");
 const aventure = readFileSync(new URL("../public/modules/ui-aventure-1-v1.js", import.meta.url), "utf8");
 assert.ok(combat.includes("window.SorealMobTypesV1.reinit(maintenantTick)") && combat.includes("window.SorealMobTypesV1.tourEnnemi(fight,Math.random(),momentEvenement)") && combat.includes("if(tourMob.saute){modifie=true;evenements+=1;continue;}") && !combat.includes("tickPoison") && !combat.includes("apresCoupEnnemi"), "combat branché sur les cycles lus dans le jeu");
-assert.ok(combat.includes("mt.explosion(fight,degatsCoup,true);") && combat.includes("function explosionEnnemiAdventureIdleV1_(fight,degatsCoup)") && combat.includes("buffDefenseCoup,window.SorealMobTypesV1.constantes.explosionMult));") && !aventure.includes("const explosion=explosionEnnemiAdventureIdleV1_(fight);"), "explosion au compte à rebours : coup ordinaire x1000 appliqué avant l'arrondi (C9)");
+assert.ok(combat.includes("mt.explosion(fight,degatsCoup,true);") && combat.includes("function explosionEnnemiAdventureIdleV1_(fight,degatsCoup,a,maintenant)") && combat.includes("buffDefenseCoup,window.SorealMobTypesV1.constantes.explosionMult),a,momentEvenement);") && !aventure.includes("const explosion=explosionEnnemiAdventureIdleV1_(fight);"), "explosion au compte à rebours : coup ordinaire x1000 appliqué avant l'arrondi (C9)");
 // Audit 2026-11-16 (C8) : EnemyAI::explode = attack(1000) et rien d'autre : l'ennemi survivant NE disparaît PAS, le combat continue (aucune victoire automatique).
 assert.ok(combat.includes("if(issueExplosion==='survie'){if(fight.playerHp>1)REG.idleExploderSurvivedV1=true;modifie=true;evenements+=1;continue;}") && !combat.includes("if(issueExplosion==='survie'){if(fight.playerHp>1)REG.idleExploderSurvivedV1=true;terminerCombatAdventureLocalV2_(fight,true)"), "explosif : il survit à son explosion et recommence");
 assert.equal(M.explosion(mob("exploder", { mobPower: 33 }), 33400, true), 33400, "coup déjà multiplié avant l'arrondi : aucun x1000 de plus");
@@ -110,4 +110,7 @@ import { IDLE_ADVENTURE_MOB_BESTIARY_V1 } from "../src/idle-adventure-zones.js";
   assert.ok(parType.exploder.length >= 10 && parType.exploder.every((v) => v >= 5 && v <= 14), "explosifs : Attack Rate de 5 à 14 s (compte à rebours)");
   for (const [type, taux] of Object.entries(parType)) if (type !== "exploder") assert.ok(taux.every((v) => v >= 0.8 && v <= 1.5), type + " : Attack Rate ordinaire (0,8 à 1,5 s)");
 }
+// 2026-12-08 : EnemyAI::explode = attack(1000) -> PlayerController::takeDamage : Blocage, Parade (et riposte) et Beast Mode valent aussi pour l'explosion, et aucun coup n'est borné aux PV avant ces réductions.
+assert.ok(combat.includes("const pare=paradeCoupAdventureIdleV1_(a,blocageCoupAdventureIdleV1_(a,degats,maintenant));") && combat.includes("riposterParadeAdventureIdleV1_(a,fight,maintenant,pare.riposte);"), "explosion : blocage, parade et riposte");
+assert.ok(!combat.includes("Math.min(avant,degatsEnnemiAdventureIdleV2_("), "le coup n'est pas borné aux PV avant le blocage");
 console.log("idle-mobs-types-v1 : OK");

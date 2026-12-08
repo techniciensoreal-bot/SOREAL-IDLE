@@ -1201,20 +1201,26 @@
        * Ennemi explosif (mobs-types-v1.js, Norman 2026-11-14) : son « Attack Rate » publié par le wiki (5 à 14 s, contre ~1,1 s pour tous les autres) est le compte à rebours de son explosion ; à cet instant (le moment de sa première attaque) il explose :
        * EnemyAI::explode = attack(1000) et RIEN d'autre (lu dans le jeu, 2026-11-16 : aucun appel à suicide) : l'ennemi NE disparaît PAS, il rappelle explode à chaque `attackRate`. Le tuer AVANT n'inflige rien (wiki : « enough Power to kill any exploder »).
        * `degatsCoup` : les dégâts du coup DÉJÀ multipliés par 1000 avant l'arrondi (C9 : floor( max x aléa x 1000 / buff / débuff )).
+       * attack(1000) finit dans PlayerController::takeDamage (IL 674) comme tout autre coup : Blocage, Parade (et sa riposte) et Beast Mode s'appliquent à l'explosion (2026-12-08). `degatsCoup` n'est jamais borné aux PV avant ces réductions.
        * Renvoie 'mort' (le joueur est tombé), 'survie' (explosion survécue : succès « Survive an attack from an exploder enemy » ; le combat continue) ou '' (pas d'explosion).
        */
-      function explosionEnnemiAdventureIdleV1_(fight,degatsCoup){
+      function explosionEnnemiAdventureIdleV1_(fight,degatsCoup,a,maintenant){
         const mt=window.SorealMobTypesV1;
         if(!mt||!fight||fight.titanId)return '';
-        const degats=mt.explosion(fight,degatsCoup,true);
+        let degats=mt.explosion(fight,degatsCoup,true);
         if(!(degats>0))return '';
+        const pare=paradeCoupAdventureIdleV1_(a,blocageCoupAdventureIdleV1_(a,degats,maintenant));
+        degats=Math.max(0,Math.round(pare.degats));
+        if(beastModeActifAdventureIdleV4_(a))degats=Math.max(0,Math.round(degats*3));
         const avant=idleNombre_(fight.playerHp);
         const subis=Math.min(avant,degats);
         fight.playerHp=Math.max(0,avant-subis);
         fxIdleV1_('mob','explosion');fxIdleV1_('joueur','degats','-'+idleEntier_(subis));jouerEffetAudioIdleV199_('skill_mobExplosion');
         ajouterLogAventureIdleV1_('enemy',window.__SOREAL_IDLE_JOURNAL_JEU_V1__.titan('explodeMob',libelleEnnemiAdventureIdleV1_(fight),{n:window.__SOREAL_IDLE_JOURNAL_JEU_V1__.fmt(subis)})[0]);
         window.__SOREAL_IDLE_JOURNAL_JEU_V1__.titan('presqueMort').forEach(function(t){ajouterLogAventureIdleV1_('enemy',t);});
-        return fight.playerHp<=0?'mort':'survie';
+        if(fight.playerHp<=0)return 'mort';
+        riposterParadeAdventureIdleV1_(a,fight,maintenant,pare.riposte);
+        return 'survie';
       }
 
       /*
@@ -1625,13 +1631,15 @@
             buffDefenseCoup;
           const facteurAleaDegats=facteurAleatoireDegatsAdventureIdleV2_();
           /* Le multiplicateur du coup (puissante, croissance, explosion...) entre AVANT l'arrondi : floor( max x aléa x mult / buff / débuff ) (C9). */
-          const degatsAvecMult=function(mult){return Math.min(avant,degatsEnnemiAdventureIdleV2_(fight.mobPower,toughnessEffectif,facteurAleaDegats,buffDefenseCoup,mult));};
+          /* Jamais borné aux PV ici : le jeu réduit le coup entier (Blocage, Parade) avant de le retirer ; la borne vient après. */
+          const degatsAvecMult=function(mult){return degatsEnnemiAdventureIdleV2_(fight.mobPower,toughnessEffectif,facteurAleaDegats,buffDefenseCoup,mult);};
           let degats=degatsAvecMult(1);
           let fxTypeAttaque='degats';
           /* Ennemi explosif : au moment de son attaque (son « Attack Rate » est son compte à rebours) il EXPLOSE : EnemyAI::explode = attack(1000) (lu dans le jeu), à chaque attackRate : il ne disparaît pas (mobs-types-v1.js). */
           if(window.SorealMobTypesV1&&!fight.titanId&&window.SorealMobTypesV1.types(fight).exploder){
-            const issueExplosion=explosionEnnemiAdventureIdleV1_(fight,degatsEnnemiAdventureIdleV2_(fight.mobPower,toughnessEffectif,facteurAleaDegats,buffDefenseCoup,window.SorealMobTypesV1.constantes.explosionMult));
+            const issueExplosion=explosionEnnemiAdventureIdleV1_(fight,degatsEnnemiAdventureIdleV2_(fight.mobPower,toughnessEffectif,facteurAleaDegats,buffDefenseCoup,window.SorealMobTypesV1.constantes.explosionMult),a,momentEvenement);
             if(issueExplosion==='mort'){terminerCombatAdventureLocalV2_(fight,false);return;}
+            if(issueExplosion==='survie'&&!fight.active){if(fight.playerHp>1)REG.idleExploderSurvivedV1=true;return;}   /* la riposte de la parade l'a tué */
             if(issueExplosion==='survie'){if(fight.playerHp>1)REG.idleExploderSurvivedV1=true;modifie=true;evenements+=1;continue;}   /* il survit à son explosion et recommence au prochain attackRate */
           }
           /* Types d'ennemis (mobs-types-v1.js) : cycles lus dans le jeu (poison, chargeur, paralysie, rapide, grandisseur) ; certains tours l'ennemi n'attaque pas. */
