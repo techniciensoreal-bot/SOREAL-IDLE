@@ -501,6 +501,7 @@ export function idleInventoryTransformBoostV1(s, itemId, type, env) {
   if (!IDLE_BOOST_TYPES_V1.includes(type)) throw new Error("TYPE_BOOST_INVALIDE");
   const o = s.inventory.find((x) => String(x.id) === String(itemId));
   if (!o || o.kind !== "boost") throw new Error("BOOST_INVALIDE");
+  if (o.locked) throw new Error("OBJET_VERROUILLE");
   if (o.boostType === type) throw new Error("BOOST_DEJA_DE_CE_TYPE");
   const idx = IDLE_ADVENTURE_BOOSTS.indexOf(N(o.strength, -1));
   if (idx < 0) throw new Error("BOOST_INVALIDE");

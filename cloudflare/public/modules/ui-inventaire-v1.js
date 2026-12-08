@@ -1203,7 +1203,9 @@
           const A=trouver(payload.a);
           const B=trouver(payload.b);
           if(!A||!B||A===B||A.definitionId!==B.definitionId)return false;
-          if(B.locked)return false;
+          /* Comme le moteur (jeu : mergeable) : refus si les deux sont protégés ou si un objet protégé est au niveau 100 ; la protection passe au résultat. */
+          if((A.locked&&B.locked)||(A.locked&&idleNombre_(A.level)>=100)||(B.locked&&idleNombre_(B.level)>=100))return false;
+          if(B.locked)A.locked=true;
 
           /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-183 */
           REG.ADVENTURE_CORE_SLOTS_V138.forEach(function(slot){
@@ -1232,7 +1234,7 @@
           });
         }else if(action==='boost'){
           const boost=trouver(payload.boostId);
-          if(!boost||boost.kind!=='boost')return false;
+          if(!boost||boost.kind!=='boost'||boost.locked)return false;
           if(payload.toCube){
             a.inventory=a.inventory.filter(function(x){
               return String(x&&x.id)!==String(boost.id);
@@ -1269,7 +1271,7 @@
           }
         }else if(action==='cube'){
           const boost=trouver(payload.boostId||payload.id);
-          if(!boost||boost.kind!=='boost')return false;
+          if(!boost||boost.kind!=='boost'||boost.locked)return false;
           a.inventory=a.inventory.filter(function(x){
             return String(x&&x.id)!==String(boost.id);
           });

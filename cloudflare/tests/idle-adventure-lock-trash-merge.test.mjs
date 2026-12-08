@@ -33,8 +33,18 @@ test("locked objects cannot be destroyed by merge, delete or Trash",()=>{
   state=act(state,{action:"setLock",id:boots[1].id,locked:true});
   assert.equal(idleAdventureSnapshotV47(state).inventory.find(x=>x.id===boots[1].id).locked,true);
 
+  /* Fusion (jeu : mergeable) : un objet protégé sous le niveau 100 fusionne et le résultat est protégé ; refus si les deux sont protégés ou si le protégé est au niveau 100. */
+  const fusion=applyIdleAdventureActionV47(state,{action:"merge",a:boots[0].id,b:boots[1].id},{},Date.now()).state;
+  assert.equal(fusion.inventory.find(x=>x.id===boots[0].id).locked,true);
+  const deux=applyIdleAdventureActionV47(state,{action:"setLock",id:boots[0].id,locked:true},{},Date.now()).state;
   assert.throws(
-    ()=>applyIdleAdventureActionV47(state,{action:"merge",a:boots[0].id,b:boots[1].id},{},Date.now()),
+    ()=>applyIdleAdventureActionV47(deux,{action:"merge",a:boots[0].id,b:boots[1].id},{},Date.now()),
+    /OBJET_VERROUILLE/
+  );
+  const plein=structuredClone(state);
+  plein.inventory.find(x=>x.id===boots[1].id).level=100;
+  for(const [a,b] of [[boots[0].id,boots[1].id],[boots[1].id,boots[0].id]])assert.throws(
+    ()=>applyIdleAdventureActionV47(plein,{action:"merge",a,b},{},Date.now()),
     /OBJET_VERROUILLE/
   );
   assert.throws(

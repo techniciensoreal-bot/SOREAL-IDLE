@@ -992,6 +992,7 @@ export function useUnlockItem(s,itemId){
   const flag=cle?unlockMap[cle]:"";
   if(!flag)throw Error("OBJET_NON_DEBLOCAGE");
   if(s.unlockFlags[flag])throw Error("SYSTEME_DEJA_DEBLOQUE");
+  if(o.locked)throw Error("OBJET_VERROUILLE");   /* objet protégé : ni consommé ni transformé (jeu : consumeItem 3794 exige removable) */
   s.unlockFlags[flag]=true;
   s.unlockItems[cle]=false;
   retirerObjetAdventureV1(s,o.id);
@@ -1027,6 +1028,7 @@ export function consumeAdventureSkillItemV1(s,itemId){
   const o=s.inventory.find(x=>x.id===String(itemId||""));
   const flag=o&&ADVENTURE_SKILL_CONSUMABLES_V1[o.definitionId];
   if(!o||!o.consumable||!flag)throw Error("CONSOMMABLE_SKILL_INVALIDE");
+  if(o.locked)throw Error("OBJET_VERROUILLE");
   retirerObjetAdventureV1(s,o.id);
   s.unlockFlags[flag]=true;
   return{definitionId:o.definitionId,flag};
@@ -1044,6 +1046,7 @@ export function transformAdventureItemV1(s,itemId,ctx){
    * retenu le 2026-09-23). A Small Gerbil -> Mysterious Grey Liquid : en plus, SADISTIC seulement
    * (fiche : "A Small Gerbil can only be transformed in SADISTIC difficulty").
    */
+  if(o&&o.locked)throw Error("OBJET_VERROUILLE");
   /* Dernières ascensions (page THE END) : Ascended x9 Pendant -> pièce 480, GLITCHY LOOTY -> pièce 485. L'objet est consommé, la pièce est rangée à part. */
   const piece=o?THE_END_ASCENSIONS_V1[o.definitionId]:0;
   if(piece){

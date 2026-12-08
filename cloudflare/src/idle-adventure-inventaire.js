@@ -169,7 +169,8 @@ export function merge(s,a,b){
    * consommation. On respecte ainsi "objet 2 absorbe objet 1" sans jamais
    * laisser un slot d'équipement pointer vers un id supprimé.
    */
-  if(B.locked)throw Error("OBJET_VERROUILLE");
+  /* Protection (jeu, build 1260 : InventoryController::mergeable 3650) : refus si les deux sont protégés, ou si un objet protégé est au niveau 100 ; le résultat est protégé si l'un des deux l'était (Equipment::mergeItem). */
+  if((A.locked&&B.locked)||(A.locked&&I(A.level)>=MAX)||(B.locked&&I(B.level)>=MAX))throw Error("OBJET_VERROUILLE");
   if(
     A.kind==="boost"&&
     idleAdventureNiveauEstMaxV1(
@@ -189,6 +190,7 @@ export function merge(s,a,b){
   }
 
   A.level=idleAdventureMergeLevelV47(A.level,B.level);
+  if(B.locked)A.locked=true;
   A.power=Math.max(N(A.power),N(B.power));
   A.toughness=Math.max(N(A.toughness),N(B.toughness));
   A.special=Math.max(N(A.special),N(B.special));
@@ -434,6 +436,7 @@ function boostEffectivenessFactorV1(s){
 export function applyBoost(s,boostId,targetId,ctx){
   const b=s.inventory.find(x=>x.id===boostId),o=s.inventory.find(x=>x.id===targetId);
   if(!b||b.kind!=="boost"||!o||o.kind==="boost"||o.kind==="quest")throw Error("BOOST_INVALIDE");
+  if(b.locked)throw Error("OBJET_VERROUILLE");   /* un boost protégé ne se consomme pas (jeu : removable exigé) */
   const type=b.boostType;
   /*
    * Norman (2026-09-16) : "Sébastien a toujours le boost spécial qui est
@@ -506,6 +509,7 @@ export function applyBoost(s,boostId,targetId,ctx){
 export function cube(s,boostId,ctx){
   const b=s.inventory.find(x=>x.id===boostId);
   if(!b||b.kind!=="boost"||!["power","toughness","special"].includes(b.boostType))throw Error("CUBE_BOOST_INVALIDE");
+  if(b.locked)throw Error("OBJET_VERROUILLE");
   /*
    * V183 — le wiki définit le gain Cube à partir de la valeur TOTALE du
    * boost. Le +2% de chaque boost maxé fait partie de cette valeur totale,
