@@ -354,17 +354,16 @@
         const tousLesSlots=objetsPortes.concat(Array(vides).fill(null));
 
         /*
-         * Norman (2026-12-10) : « à partir du moment où on a 5 accessoires, les cases d'accessoires soient 4 fois plus petites » : toutes dans la colonne de gauche, quatre par case normale (les 16 emplacements y tiennent), plus aucun bloc sous le paperdoll.
+         * Norman (2026-12-10) : dès 5 emplacements, les accessoires forment un bloc large de deux colonnes et haut comme le set : 2 × 4 à taille normale jusqu'à 8, 3 colonnes × 5 lignes au-delà ; le 16e, seul, se place sous la seconde arme à la taille des pièces.
          */
         if(tousLesSlots.length>=5){
-          /* Un paquet de quatre par rangée du set (casque, torse, pantalon, bottes) : la colonne tombe pile à sa hauteur. */
-          let paquets='';
-          for(let i=0;i<tousLesSlots.length;i+=4){
-            paquets+='<div class="soreal-idle-v138-acc-mini soreal-idle-v138-acc-mini'+(i/4+1)+'">'+
-              tousLesSlots.slice(i,i+4).map(function(item){return rendreEmplacementAccessoireAdventureIdleV138_(item,'');}).join('')+
-            '</div>';
-          }
-          return {enGrille:paquets,debordement:''};
+          const seul=tousLesSlots.length===16;
+          return {
+            enGrille:'<div class="soreal-idle-v138-acc-bloc soreal-idle-v138-acc-bloc'+(tousLesSlots.length>8?3:2)+'">'+
+              tousLesSlots.slice(0,seul?15:tousLesSlots.length).map(function(item){return rendreEmplacementAccessoireAdventureIdleV138_(item,'');}).join('')+
+            '</div>'+(seul?rendreEmplacementAccessoireAdventureIdleV138_(tousLesSlots[15],'soreal-idle-v138-slot-acc-seul'):''),
+            debordement:''
+          };
         }
 
         /*

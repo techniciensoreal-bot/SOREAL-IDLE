@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Équipement : quand les accessoires deviennent nombreux, leurs cases rapetissent et tiennent pile sur la hauteur de ton set."
+    "Équipement : quand les accessoires deviennent nombreux, ils se rangent en un bloc compact à côté de ton set."
   ] };
 })();
