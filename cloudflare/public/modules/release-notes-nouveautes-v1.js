@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Équipement : quand les accessoires deviennent nombreux, ils se rangent en un bloc compact à côté de ton set."
+    "Équipement : sur ordinateur, les cases ne deviennent plus minuscules quand les accessoires sont nombreux."
   ] };
 })();
