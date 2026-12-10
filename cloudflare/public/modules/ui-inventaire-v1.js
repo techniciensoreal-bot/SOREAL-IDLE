@@ -945,6 +945,12 @@
         const classes=[
           'soreal-idle-v138-slot-acc1',
           'soreal-idle-v138-slot-acc2',
+          'soreal-idle-v138-slot-acc3',
+          'soreal-idle-v138-slot-acc4',
+          'soreal-idle-v138-acc-mini1',
+          'soreal-idle-v138-acc-mini2',
+          'soreal-idle-v138-acc-mini3',
+          'soreal-idle-v138-acc-mini4',
           'soreal-idle-v138-slot-head',
           'soreal-idle-v138-slot-chest',
           'soreal-idle-v138-slot-legs',
@@ -1014,18 +1020,6 @@
           noeudsFinaux.forEach(function(node,i){
             if(courantPaper.children[i]!==node)courantPaper.insertBefore(node,courantPaper.children[i]||null);
           });
-        }
-
-        const courantOverflow=root.querySelector('.soreal-idle-v138-accessories');
-        const vouluOverflow=virtuel.querySelector('.soreal-idle-v138-accessories');
-        if(courantOverflow&&vouluOverflow){
-          if(courantOverflow.innerHTML!==vouluOverflow.innerHTML){
-            courantOverflow.replaceWith(vouluOverflow);
-          }
-        }else if(courantOverflow&&!vouluOverflow){
-          courantOverflow.remove();
-        }else if(!courantOverflow&&vouluOverflow){
-          courantPaper.insertAdjacentElement('afterend',vouluOverflow);
         }
 
         return true;

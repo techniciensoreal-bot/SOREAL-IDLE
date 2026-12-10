@@ -354,21 +354,28 @@
         const tousLesSlots=objetsPortes.concat(Array(vides).fill(null));
 
         /*
+         * Norman (2026-12-10) : « à partir du moment où on a 5 accessoires, les cases d'accessoires soient 4 fois plus petites » : toutes dans la colonne de gauche, quatre par case normale (les 16 emplacements y tiennent), plus aucun bloc sous le paperdoll.
+         */
+        if(tousLesSlots.length>=5){
+          /* Un paquet de quatre par rangée du set (casque, torse, pantalon, bottes) : la colonne tombe pile à sa hauteur. */
+          let paquets='';
+          for(let i=0;i<tousLesSlots.length;i+=4){
+            paquets+='<div class="soreal-idle-v138-acc-mini soreal-idle-v138-acc-mini'+(i/4+1)+'">'+
+              tousLesSlots.slice(i,i+4).map(function(item){return rendreEmplacementAccessoireAdventureIdleV138_(item,'');}).join('')+
+            '</div>';
+          }
+          return {enGrille:paquets,debordement:''};
+        }
+
+        /*
          * Norman (2026-10-09) : le 3e accessoire se place SOUS les deux premiers, à côté du Pantalon ; le 4e SOUS le 3e, à côté des Bottes (colonne de gauche de la grille). Les suivants restent en dessous du paperdoll.
          */
         const classesGrille=['soreal-idle-v138-slot-acc1','soreal-idle-v138-slot-acc2','soreal-idle-v138-slot-acc3','soreal-idle-v138-slot-acc4'];
-        const enGrille=tousLesSlots.slice(0,4).map(function(item,index){
+        const enGrille=tousLesSlots.map(function(item,index){
           return rendreEmplacementAccessoireAdventureIdleV138_(item,classesGrille[index]);
         }).join('');
 
-        const debordement=tousLesSlots.slice(4);
-        const debordementHtml=debordement.length
-          ?'<div class="soreal-idle-v138-accessories">'+
-            debordement.map(function(item){return rendreEmplacementAccessoireAdventureIdleV138_(item,'');}).join('')+
-          '</div>'
-          :'';
-
-        return {enGrille:enGrille,debordement:debordementHtml};
+        return {enGrille:enGrille,debordement:''};
       }
 
       function rendreCarteSacAdventureIdleV138_(item,slotIndex){

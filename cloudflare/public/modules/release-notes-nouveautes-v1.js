@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Fiche d’objet : une statistique pleine reste en vert, même quand ses valeurs sont réduites."
+    "Équipement : quand les accessoires deviennent nombreux, leurs cases rapetissent et tiennent pile sur la hauteur de ton set."
   ] };
 })();

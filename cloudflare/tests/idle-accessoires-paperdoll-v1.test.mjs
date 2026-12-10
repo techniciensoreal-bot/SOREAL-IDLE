@@ -25,9 +25,13 @@ assert.equal(r.enGrille, "[soreal-idle-v138-slot-acc1:a][soreal-idle-v138-slot-a
 assert.equal(r.debordement, "");
 r = rendre({ accessories: ["a", "b", "c", "d"] }, objets, 4);
 assert.ok(r.enGrille.includes("slot-acc3:c") && r.enGrille.includes("slot-acc4:d"));
-// 5e et suivants : sous le paperdoll, comme avant
-r = rendre({ accessories: ["a", "b", "c", "d", "e"] }, objets, 5);
-assert.ok(r.debordement.includes("[debord:e]") && !r.enGrille.includes(":e]"));
+// Norman (2026-12-10) : dès 5 emplacements, tous les accessoires deviennent 4 fois plus petits, par paquets de quatre face au casque, au torse, au pantalon et aux bottes ; plus rien sous le paperdoll
+r = rendre({ accessories: ['a', 'b', 'c', 'd', 'e'] }, objets, 5);
+assert.equal(r.debordement, '');
+assert.equal(r.enGrille, '<div class="soreal-idle-v138-acc-mini soreal-idle-v138-acc-mini1">[debord:a][debord:b][debord:c][debord:d]</div><div class="soreal-idle-v138-acc-mini soreal-idle-v138-acc-mini2">[debord:e]</div>');
+r = rendre({ accessories: ['a'] }, objets, 16);
+assert.equal((r.enGrille.match(/class="soreal-idle-v138-acc-mini /g) || []).length, 4, '16 emplacements : la hauteur du set, sans reste');
+for (const i of [1, 2, 3, 4]) assert.ok(css.includes('.soreal-idle-v138-acc-mini' + i + '{grid-row:' + i + '}'));
 // Grille : acc3 à gauche du pantalon, acc4 à gauche des bottes
 assert.match(css, /"acc3 legs\s+weapon2"\s*\n\s*"acc4 boots\s+\."/, "acc3 face au pantalon, acc4 face aux bottes");
 assert.ok(css.includes(".soreal-idle-v138-slot-acc3{grid-area:acc3}") && css.includes(".soreal-idle-v138-slot-acc4{grid-area:acc4}"));

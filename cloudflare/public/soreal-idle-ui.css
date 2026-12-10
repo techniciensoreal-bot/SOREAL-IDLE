@@ -2172,18 +2172,18 @@ html,body{overflow-x:hidden}
             line-height:1.25;
           }
 
-          .soreal-idle-v138-accessories{
-            display:flex;
-            flex-wrap:wrap;
-            gap:8px;
-            justify-content:center;
-            margin-top:14px;
-          }
-
-          .soreal-idle-v138-accessories .soreal-idle-v138-slot{
-            width:72px;
-            flex:0 0 auto;
-          }
+          /* Dès 5 emplacements d'accessoire (2026-12-10) : cases 4 fois plus petites, dans la colonne de gauche, quatre par case normale. */
+          .soreal-idle-v138-acc-mini{grid-column:1;justify-self:center;width:100%;max-width:72px;aspect-ratio:1/1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px}
+          .soreal-idle-v138-acc-mini1{grid-row:1}.soreal-idle-v138-acc-mini2{grid-row:2}
+          .soreal-idle-v138-acc-mini3{grid-row:3}.soreal-idle-v138-acc-mini4{grid-row:4}
+          :is(.soreal-idle-v151-inventory-columns[data-volet],.soreal-idle-volet-tiroir-v1) .soreal-idle-v138-acc-mini{max-width:none}
+          .soreal-idle-v138-acc-mini .soreal-idle-v138-slot{width:100%;max-width:none;min-width:0;min-height:0;padding:1px;gap:0;box-sizing:border-box}
+          .soreal-idle-v138-acc-mini .soreal-idle-v138-slot-icon{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:18px}
+          .soreal-idle-v138-acc-mini .soreal-idle-v138-slot-icon img{width:100%;height:100%;border-radius:4px}
+          .soreal-idle-v138-acc-mini .idle-lvl-badge-v1{right:0;font-size:8px;-webkit-text-stroke-width:2px}
+          .soreal-idle-v138-acc-mini .idle-maxok-badge-v1{left:0;top:0;width:11px;height:11px;font-size:8px;border-width:1px;box-shadow:0 0 0 1px #070b16}
+          .soreal-idle-v138-acc-mini .idle-boostpts-v1{left:1px;bottom:1px;gap:0}
+          .soreal-idle-v138-acc-mini .idle-boostpts-v1 b{width:3px;height:3px;border-width:0}
 
           /*
            * Correctif 2026-09-15 (Norman : "l'icône suffit... profite-en
