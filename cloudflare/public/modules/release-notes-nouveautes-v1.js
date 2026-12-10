@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Le trou nomme et donne maintenant tous ses lots, avec les chances du jeu d’origine."
+    "Fiche d’objet : une statistique pleine reste en vert, même quand ses valeurs sont réduites."
   ] };
 })();

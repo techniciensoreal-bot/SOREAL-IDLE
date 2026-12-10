@@ -1589,8 +1589,9 @@
         const maxToughness=window.__SOREAL_IDLE_PLAFOND_NIVEAU_V1__(baseToughness,niveau);
         /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-265 */
         /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-266 */
-        const powerMaxAtteint=basePower>0&&curPower+1e-9>=maxPower;
-        const toughnessMaxAtteint=baseToughness>0&&curToughness+1e-9>=maxToughness;
+        /* « Plein » (vert) se juge sur la VRAIE valeur de l'objet, pas sur la valeur réduite par le boss atteint (Norman, 2026-12-10 : l'anneau semblait pouvoir encore recevoir des boosts). */
+        const powerMaxAtteint=basePower>0&&idleNombre_(item.power)+1e-9>=maxPower;
+        const toughnessMaxAtteint=baseToughness>0&&idleNombre_(item.toughness)+1e-9>=maxToughness;
 
         /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-267 */
         const itemHp=curPower*3;
@@ -1599,8 +1600,8 @@
         const baseRegen=baseToughness*.03;
         const maxHp=maxPower*3;
         const maxRegen=maxToughness*.03;
-        const hpMaxAtteint=baseHp>0&&itemHp+1e-9>=maxHp;
-        const regenMaxAtteint=baseRegen>0&&itemRegen+1e-9>=maxRegen;
+        const hpMaxAtteint=baseHp>0&&powerMaxAtteint;
+        const regenMaxAtteint=baseRegen>0&&toughnessMaxAtteint;
 
         /*
          * Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-268 -- Ordre (2026-09-27, Norman : « Dans NGU, c'est Power / Max HP /
@@ -1609,7 +1610,7 @@
          * Power/Toughness/MaxHP/Regen (ordre "brut" du moteur, qui sépare les deux paires).
          */
         return '<div class="soreal-idle-v138-details-stats">'+
-            (eb?'<div class="soreal-idle-v138-details-stat idle-echelle-boss-v1"><b>Stats ('+(window.__SOREAL_IDLE_INFOBULLES_AVENTURE_V1__?window.__SOREAL_IDLE_INFOBULLES_AVENTURE_V1__.formaterEchelle(eb.pct):String(eb.pct).replace('.',','))+' %)</b></div>':'')+
+            (eb?'<div class="soreal-idle-v138-details-stat idle-echelle-boss-v1"><b>Stats ('+(window.__SOREAL_IDLE_INFOBULLES_AVENTURE_V1__?window.__SOREAL_IDLE_INFOBULLES_AVENTURE_V1__.formaterEchelle(eb.pct):String(eb.pct).replace('.',','))+' %)</b></div><div class="soreal-idle-v138-details-stat idle-echelle-boss-note-v1"><small>Réduites par le boss atteint. En vert : plein à ce niveau.</small></div>':'')+
             (basePower>0
               ?'<div class="soreal-idle-v138-details-stat" data-cmp-cle="Puissance" data-cmp-val="'+curPower+'"><span class="sb-power-v1">Puissance</span><b>'+
                 '<span class="soreal-idle-v138-stat-value-v1'+(powerMaxAtteint?' maxed':'')+'">'+formatGrandNombreIdleV70_(curPower)+'</span>'+
@@ -1643,7 +1644,7 @@
               if(Array.isArray(item.specialsAll)&&item.specialsAll.length){
                 return item.specialsAll.map(function(sv,iSv){
                   const valSv=eb&&Array.isArray(eb.specials)&&Number.isFinite(Number(eb.specials[iSv]))?Number(eb.specials[iSv]):idleNombre_(sv.value);
-                  const atteint=valSv+1e-9>=idleNombre_(sv.max);
+                  const atteint=idleNombre_(sv.value)+1e-9>=idleNombre_(sv.max);
                   return '<div class="soreal-idle-v138-details-stat" data-cmp-cle="'+idleHtml_('Special: '+idleLabelSpecialBonusV1_(sv.type))+'" data-cmp-val="'+valSv+'"><span class="sb-special-v1">'+idleHtml_(idleLabelSpecialBonusV1_(sv.type))+'</span><b>'+
                     '<span class="soreal-idle-v138-stat-value-v1'+(atteint?' maxed':'')+'">'+formatGrandNombreIdleV70_(valSv,2)+'%</span>'+
                     ' / '+formatGrandNombreIdleV70_(idleNombre_(sv.max),2)+'%'+

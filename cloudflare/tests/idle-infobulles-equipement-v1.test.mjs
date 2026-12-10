@@ -68,4 +68,23 @@ assert.equal(IB.formaterEchelle(33.3), "33,3");
 assert.equal(IB.formaterEchelle(50), "50", "« ##.# » : pas de décimale inutile");
 ctx.window.__SOREAL_IDLE_LANGUE_V1__ = () => "en";
 assert.equal(IB.formaterEchelle(33.3), "33.3");
+// Une statistique réellement pleine reste verte même quand sa valeur affichée est réduite par le boss atteint.
+const source = readFileSync("cloudflare/public/modules/ui-aventure-2-v1.js", "utf8").split("\r\n").join("\n");
+const debut = source.indexOf("function statsHtmlObjetAdventureIdleV138_");
+const fin = source.indexOf("\n      /*", source.indexOf("return '<div class=\"soreal-idle-v138-details-stats\">'", debut));
+const fiche = vm.runInNewContext("(" + source.slice(debut, fin).trim() + ")", {
+  window: { __SOREAL_IDLE_PLAFOND_NIVEAU_V1__: (base, niveau) => Math.floor(base * (1 + niveau / 100)) },
+  idleNombre_: (v) => Number(v) || 0,
+  idleEntier_: (v) => Math.floor(Number(v) || 0),
+  idleHtml_: (v) => String(v),
+  formatGrandNombreIdleV70_: (v) => String(v),
+  idleLabelSpecialBonusV1_: (v) => String(v),
+});
+const anneau = { kind: "equipment", level: 5, basePower: 1000, baseToughness: 1000, power: 1050, toughness: 700, specialsAll: [{ type: "ngu", value: 52.5, max: 52.5 }], echelleBoss: { pct: 71, power: 745, toughness: 497, specials: [37.27] } };
+const html = fiche(anneau);
+const vert = (v) => html.includes('stat-value-v1 maxed">' + v);
+assert.ok(vert("745") && vert("2235"), "Puissance et PV Max pleins : verts malgré la réduction");
+assert.ok(vert("37.27%"), "bonus plein : vert");
+assert.ok(!vert("497"), "Endurance pas pleine : pas verte");
+assert.ok(html.includes("En vert : plein à ce niveau."), "la fiche dit pourquoi les valeurs sont réduites");
 console.log("idle-infobulles-equipement-v1: OK");

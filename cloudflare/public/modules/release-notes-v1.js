@@ -20,10 +20,20 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'8.3',
+    courante:'8.4',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'8.4',
+        nom:'Plein, c’est vert',
+        date:'2026-12-10',
+        groupes:[
+          {menu:'aventure', titre:'Aventure', points:[
+            'Fiche d’objet : une statistique pleine reste en vert, même quand ses valeurs sont réduites.'
+          ]}
+        ]
+      },
       {
         version:'8.3',
         nom:'Au choix',
