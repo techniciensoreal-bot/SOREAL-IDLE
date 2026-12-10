@@ -30,6 +30,7 @@
         date:'2026-12-10',
         groupes:[
           {menu:'aventure', titre:'Aventure', points:[
+            'Équipement : sur ordinateur, son cadre a la même taille que le sac, avec le set et les armes en grand et les accessoires bien rangés à côté.',
             'Équipement : sur ordinateur, les cases ne deviennent plus minuscules quand les accessoires sont nombreux.',
             'Équipement : quand les accessoires deviennent nombreux, ils se rangent en un bloc compact à côté de ton set.',
             'Fiche d’objet : une statistique pleine reste en vert, même quand ses valeurs sont réduites.'

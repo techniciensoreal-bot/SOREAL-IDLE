@@ -104,3 +104,19 @@
 .ic-tenue.ic-actif{border-color:#4ade80;box-shadow:0 0 0 2px #4ade8055,0 2px 0 #0008}
 @media (max-width:700px){.soreal-idle-v79-tenues-v1{right:3px;top:6px;gap:4px}.ic-tenue{width:30px;height:30px}}
 .ic-diff .ic-gain{color:#4ade80}.ic-diff .ic-perte{color:#f87171}
+/* Ordinateur (2026-12-10) : le cadre Équipement a la même taille que l'inventaire ; set, armes et cube en grand ; accessoires à la moitié, deux colonnes calées sur le set (le 16e dans la dernière case). */
+@media (min-width:900px){
+  html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>#soreal-idle-v138-bag-section{align-self:stretch}
+  html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky{align-self:stretch;display:flex;flex-direction:column;position:static}
+  html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll{--eq-h:min(136px,calc((100% - 16px)/3));grid-template-columns:var(--eq-h) var(--eq-h) var(--eq-h);gap:8px;justify-content:center;width:100%;max-width:none;margin:auto}
+  html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll>.soreal-idle-v138-slot{width:100%;max-width:none;min-width:0;min-height:0;justify-self:stretch;box-sizing:border-box}
+  html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll>.soreal-idle-v138-slot>.soreal-idle-v138-slot-icon{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:56px}
+  html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll>.soreal-idle-v138-slot>.soreal-idle-v138-slot-icon img{width:100%;height:100%}
+  html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll>.soreal-idle-v138-slot .idle-lvl-badge-v1{font-size:22px}
+  html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll>.soreal-idle-v138-acc-bloc{grid-template-columns:1fr 1fr;gap:8px}
+  html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll>.soreal-idle-v138-acc-bloc .soreal-idle-v138-slot{max-width:none}
+  html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll>.soreal-idle-v138-acc-bloc .idle-lvl-badge-v1{right:1px;font-size:14px;-webkit-text-stroke-width:3px}
+  html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll>.soreal-idle-v138-slot-acc-seul{grid-area:acc;width:calc((100% - 8px)/2);justify-self:end;align-self:end}
+  html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll>.soreal-idle-v138-slot-acc-seul .idle-lvl-badge-v1{font-size:14px}
+}

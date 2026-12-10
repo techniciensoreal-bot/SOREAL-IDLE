@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Équipement : sur ordinateur, les cases ne deviennent plus minuscules quand les accessoires sont nombreux."
+    "Équipement : sur ordinateur, son cadre a la même taille que le sac, avec le set et les armes en grand et les accessoires bien rangés à côté."
   ] };
 })();
