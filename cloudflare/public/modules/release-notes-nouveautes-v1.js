@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Un signe « % » affiché en double dans une description a été corrigé."
+    "Équipement : sur ordinateur, les cadres sont plus compacts, et les accessoires se rangent en colonnes qui apparaissent au fil de tes emplacements."
   ] };
 })();
