@@ -1,9 +1,12 @@
 # Profileur d'échantillonnage de la page (API « JS Self-Profiling », Chromium), utilisé SEULEMENT par la mesure de référence de l'administrateur (modules/mesure-reference-v1.js, option « avec profil par fonction ») pour attribuer le temps du fil principal sur un téléphone.
 # Sans cet en-tête le navigateur refuse de construire un Profiler ; avec lui, une page ne peut que se profiler elle-même (aucun accès à d'autres origines).
+# Inclusion dans un cadre (audit 2026-12-11) : Cloudflare sert index.html SANS passer par le Worker, l'en-tête doit donc être posé ICI. Seuls le jeu lui-même, SOREAL TV et SOREAL APP (production et test) peuvent l'afficher dans un cadre.
 /
   Document-Policy: js-profiling
+  Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'self' https://soreal-tv.technicien-soreal.workers.dev https://soreal-app.technicien-soreal.workers.dev https://soreal-tv-staging.technicien-soreal.workers.dev https://soreal-app-staging.technicien-soreal.workers.dev
 /index.html
   Document-Policy: js-profiling
+  Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'self' https://soreal-tv.technicien-soreal.workers.dev https://soreal-app.technicien-soreal.workers.dev https://soreal-tv-staging.technicien-soreal.workers.dev https://soreal-app-staging.technicien-soreal.workers.dev
 
 # Fichiers du frontend versionnés par ?v=N (voir cloudflare/tools/maj-pins.mjs et le test idle-pins-assets-v1) : jamais redemandés tant que leur adresse ne change pas.
 /modules/*

@@ -14,7 +14,7 @@
   if(window.__SOREAL_IDLE_TRADUCTION_ANGLAIS_V1__)return;
 
   var CLE_LANGUE='soreal_idle_langue_v1';
-  var URL_DICO='/modules/traduction-anglais-dict-v1.json?v=1258';
+  var URL_DICO='/modules/traduction-anglais-dict-v1.json?v=1259';
   var ATTRIBUTS=['title','placeholder','aria-label','alt'];
 
   function langue_(){
@@ -113,7 +113,8 @@
 
   /* Attributs affichés d'un champ de saisie (texte de saisie, aide) : traduits ; sa valeur, jamais. Même exclusions que le texte (chat, administration). */
   function exclAttr_(el){
-    return Boolean(el.closest&&el.closest('.sic-txt,.sic-nom,[data-sans-traduction],.soreal-idle-page-root-v28[data-menu="admin"]'));
+    /* data-sans-traduction="texte" (audit 2026-12-11) : seul le libellé garde son nom d'origine (« Cap ») ; son info-bulle est traduite. */
+    return Boolean(el.closest&&el.closest('.sic-txt,.sic-nom,[data-sans-traduction]:not([data-sans-traduction="texte"]),.soreal-idle-page-root-v28[data-menu="admin"]'));
   }
 
   function traduireNoeudTexte_(n){

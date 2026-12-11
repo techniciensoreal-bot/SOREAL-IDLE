@@ -438,7 +438,7 @@ function barre_(b){
     h('button',{type:'button',class:'max',title:'Placer toute l’énergie ou la magie libre',onClick:function(){ajusterCmd_(id,'max');}},'Max')
   ];
   /* Bouton Cap (lu dans le jeu, build 1260, 2026-11-17 : NGUController::cap / updateCapButton) : présent seulement quand le moteur envoie le plafond (Questing débloqué, comme le jeu : PlayerSettings.beastOn). */
-  if(b.avecCap)boutons.push(h('button',{type:'button',class:'max cap','data-sans-traduction':'1',title:'Placer le plafond de ce NGU : l’énergie ou la magie qui fait gagner un niveau par tick',onClick:function(){ajusterCmd_(id,'cap');}},'Cap'));
+  if(b.avecCap)boutons.push(h('button',{type:'button',class:'max cap','data-sans-traduction':'texte',title:'Placer le plafond de ce NGU : l’énergie ou la magie qui fait gagner un niveau par tick',onClick:function(){ajusterCmd_(id,'cap');}},'Cap'));
   boutons.push(h('button',{type:'button',title:'Retirer toute l’énergie de cette barre',onClick:function(){ajusterCmd_(id,'zero');}},'0'));
   return h('div',{class:'nl-barre'+(b.alloc>0?' actif':'')+(b.pleine?' pleine':''),'data-nl-ngu':id,'data-nl-res':b.res,'data-nl-p':b.p,'data-nl-spl':b.spl,'data-nl-n':b.niveau,'data-nl-cible':b.cible,'data-nl-t0':b.t0,'data-nl-nuage':b.nuage?'1':undefined,style:b.style,key:id,
       ref:function(f){if(f)synchroniserBarre_(f,b);}},
@@ -782,7 +782,7 @@ function Outils_(o){
       h('span',{'data-nl-libre-label':''},o.libre+' : ',h('b',{id:'sorealIdleNguLibreV1',dangerouslySetInnerHTML:{__html:esc_(o.libreTxt)}}),' '+o.emoji))),
     h('div',{class:'soreal-idle-bt-groupe-v1','data-bt-groupe-v1':o.res},
       h('div',{class:'nl-ligne','data-nl-plafond':'1'},h('span',null,o.plafond),pre('cap',1,'Max'),pre('cap',0.5,'1/2'),pre('cap',0.25,'1/4'),
-        o.capTout?h('button',{type:'button',class:'nl-large','data-sans-traduction':'1',title:'Retirer toute l’énergie ou la magie des NGU, puis placer à chacun son plafond (ceux dont la cible est atteinte sont ignorés)',onClick:function(){var A=window.__SOREAL_IDLE_NGU_LABO_V1__;if(A)A.capTout();}},'Cap all'):null),
+        o.capTout?h('button',{type:'button',class:'nl-large','data-sans-traduction':'texte',title:'Retirer toute l’énergie ou la magie des NGU, puis placer à chacun son plafond (ceux dont la cible est atteinte sont ignorés)',onClick:function(){var A=window.__SOREAL_IDLE_NGU_LABO_V1__;if(A)A.capTout();}},'Cap all'):null),
       h('div',{class:'nl-ligne'},h('span',null,'💤 Idle'),pre('idle',0.5,'1/2'),pre('idle',0.25,'1/4'),
         h('button',{type:'button',class:'nl-large',onClick:function(){var A=window.__SOREAL_IDLE_NGU_LABO_V1__;if(A)A.vider(A.ongletCourant());}},'Tout reprendre'))),
     o.totaux?h('div',{class:'nl-ligne nl-totaux',dangerouslySetInnerHTML:{__html:o.totaux}}):null);

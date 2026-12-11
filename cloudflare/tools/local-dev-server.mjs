@@ -161,8 +161,8 @@ http.createServer(async (req, res) => {
     req.on("data", (c) => { corps += c; });
     req.on("end", () => {
       try {
-        const { operation, args, catalogHashes } = JSON.parse(corps || "{}");
-        const a2 = Array.isArray(args) ? args.slice() : []; if (TOK) a2[0] = TOK; const resultat = allegerCataloguesV1(TOK ? coord.runStandaloneSessionOperationV1({ sessionToken: TOK, operation, args: a2 }) : runSorealIdleOperation(sql, operation, args || [], user), catalogHashes);
+        const { operation, args, catalogHashes, langue } = JSON.parse(corps || "{}");
+        const a2 = Array.isArray(args) ? args.slice() : []; if (TOK) a2[0] = TOK; const resultat = allegerCataloguesV1(TOK ? coord.runStandaloneSessionOperationV1({ sessionToken: TOK, operation, args: a2, langue }) : runSorealIdleOperation(sql, operation, args || [], user), catalogHashes);
         /* LATENCE_MS : simule le réseau + le serveur réel (en local tout répond en quelques ms, et les bugs de synchronisation n'apparaissent jamais). */
         const corpsReponse = JSON.stringify(resultat);
         setTimeout(() => {

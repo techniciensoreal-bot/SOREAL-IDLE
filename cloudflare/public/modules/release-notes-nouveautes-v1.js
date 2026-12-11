@@ -4,7 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Entraînement de base : « Synchroniser attaque et défense » reprend ton ancien réglage.",
-    "Sets d’équipement : changer de set est refusé s’il faut d’abord libérer de l’énergie ou de la magie, au lieu de vider l’Entraînement de base."
+    "En anglais, des info-bulles et des textes restés en français sont maintenant traduits.",
+    "Sécurité : le jeu ne peut plus être affiché à l’intérieur d’un autre site que SOREAL."
   ] };
 })();

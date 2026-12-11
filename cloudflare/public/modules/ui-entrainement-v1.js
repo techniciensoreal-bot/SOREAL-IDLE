@@ -1586,7 +1586,7 @@
               >−</button>
               <button
                 type="button"
-                data-sans-traduction
+                data-sans-traduction="texte"
                 title="Cap : place seulement l’énergie nécessaire pour atteindre le plafond de cette compétence"
                 onclick="window.__ajusterBasicTrainingIdleV120__('${idleHtml_(skill.id)}','cap')"
               >Cap</button>

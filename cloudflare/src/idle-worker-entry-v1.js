@@ -581,11 +581,11 @@ export default {
        * soreal-idle-module.html) dès que le bug de cache Cloudflare
        * ci-dessous (en-tête qui n'atteint pas encore les vrais clients)
        * serait résolu -- silencieusement, sans erreur applicative visible.
-       * Origines de production listées explicitement.
+       * Origines listées explicitement. En production Cloudflare sert index.html SANS passer par ici (audit 2026-12-11) : la même politique est posée dans public/_headers (test idle-entete-cadre-v1).
        */
       headers.set(
         "content-security-policy",
-        "object-src 'none'; base-uri 'self'; frame-ancestors 'self' https://soreal-tv.technicien-soreal.workers.dev https://soreal-app.technicien-soreal.workers.dev"
+        "object-src 'none'; base-uri 'self'; frame-ancestors 'self' https://soreal-tv.technicien-soreal.workers.dev https://soreal-app.technicien-soreal.workers.dev https://soreal-tv-staging.technicien-soreal.workers.dev https://soreal-app-staging.technicien-soreal.workers.dev"
       );
       return new Response(asset.body, {
         status: asset.status,

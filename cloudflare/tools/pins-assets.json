@@ -128,12 +128,12 @@
   "sha": "6a92bf269fc1b49f17497cc69eeeca3cff34ca05"
  },
  "/modules/blood-magic-v1.js": {
-  "pin": 46,
-  "sha": "5381cc9eff4fbd0ce8438de6b8efa093cda2ba77"
+  "pin": 47,
+  "sha": "c45c56b3a6c0d2bcaae58a08ef5a8730fbaa4c11"
  },
  "/modules/blood-magic-vdom-v1.js": {
-  "pin": 8,
-  "sha": "0a65db531087a1a560efb376526d8c18170404ad"
+  "pin": 9,
+  "sha": "6b9486c5de2038d2dab43a9372d422cf394d10bf"
  },
  "/modules/borne-bandes-sync-v1.js": {
   "pin": 2,
@@ -640,8 +640,8 @@
   "sha": "5f7c2621ad1fec81ee0aa0b27bc6caf41bece885"
  },
  "/modules/ngu-labo-v1.js": {
-  "pin": 116,
-  "sha": "b7377408a972181a289339b211c33a42157c1aa1"
+  "pin": 117,
+  "sha": "7538c6aeae98d635d90d108ca4d314fee2e162ad"
  },
  "/modules/nombres-couleur-v1.js": {
   "pin": 7,
@@ -672,8 +672,8 @@
   "sha": "25872a549af6da0a037b02ed5bcbcd6d60905c27"
  },
  "/modules/perso-boutons-v1.js": {
-  "pin": 25,
-  "sha": "b74a95836d8aa3511fe611177f51920ea191d9b3"
+  "pin": 26,
+  "sha": "2bf03cef8a0a20c32780c9fa2cdd17198965fe3f"
  },
  "/modules/phrases-coffre-valise-v1.js": {
   "pin": 8,
@@ -760,12 +760,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 538,
-  "sha": "ae713840b1f7887c773aa11658fecee8417ae393"
+  "pin": 539,
+  "sha": "cf2efe890ba181d712592ee13e74a135fdb8ab92"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1186,
-  "sha": "4bab676964d7f741429d7af36b3c5d8398273ef0"
+  "pin": 1187,
+  "sha": "0e32a0b5a9590e85fe1f51888963bd4b1b994298"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -880,12 +880,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1258,
-  "sha": "e2e4c16c2089fc78ed78b5c8cb051b107fdce5de"
+  "pin": 1259,
+  "sha": "1b999d9c2629af7b19a95164fe8d8e71923fba9b"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1078,
-  "sha": "a17164c98a5f1053366c946ff4a12541fedc8a9d"
+  "pin": 1080,
+  "sha": "0d7cd9f4d6dff378c4711504171625fe21cc082c"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -968,8 +968,8 @@
   "sha": "e96957a354877249aa733e57f01ce4a2d00a230c"
  },
  "/modules/ui-entrainement-v1.js": {
-  "pin": 25,
-  "sha": "5c3ca620e6ee28e79288658ef5be891133107a81"
+  "pin": 26,
+  "sha": "44198cb5d05bd379c5120cf50924946d50e37a71"
  },
  "/modules/ui-inventaire-v1.js": {
   "pin": 34,

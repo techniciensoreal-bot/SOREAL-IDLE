@@ -29,6 +29,10 @@
         nom:'À sa taille',
         date:'2026-12-11',
         groupes:[
+          {menu:'parametres', titre:'Réglages', points:[
+            'En anglais, des info-bulles et des textes restés en français sont maintenant traduits.',
+            'Sécurité : le jeu ne peut plus être affiché à l’intérieur d’un autre site que SOREAL.'
+          ]},
           {menu:'entrainement', titre:'Entraînement de base', points:[
             'Entraînement de base : « Synchroniser attaque et défense » reprend ton ancien réglage.'
           ]},
