@@ -4,7 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "En anglais, des info-bulles et des textes restés en français sont maintenant traduits.",
-    "Sécurité : le jeu ne peut plus être affiché à l’intérieur d’un autre site que SOREAL."
+    "Un signe « % » affiché en double dans une description a été corrigé."
   ] };
 })();

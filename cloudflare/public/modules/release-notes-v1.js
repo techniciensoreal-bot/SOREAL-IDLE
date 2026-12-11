@@ -29,6 +29,9 @@
         nom:'À sa taille',
         date:'2026-12-11',
         groupes:[
+          {menu:'wishes', titre:'Souhaits', points:[
+            'Un signe « % » affiché en double dans une description a été corrigé.'
+          ]},
           {menu:'parametres', titre:'Réglages', points:[
             'En anglais, des info-bulles et des textes restés en français sont maintenant traduits.',
             'Sécurité : le jeu ne peut plus être affiché à l’intérieur d’un autre site que SOREAL.'

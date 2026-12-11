@@ -35,11 +35,11 @@ jobs:
     runs-on: ubuntu-22.04   # ubuntu-latest passe a Ubuntu 26 (Playwright 1.55 n'y installe plus Chromium) ; ubuntu-24.04 est reste « Queued » plus de 10 min (run #1057)
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # Version de Node épinglée : les tests sont validés localement sous Node 24, le runner ne doit pas dériver avec l'image.
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "24"
 

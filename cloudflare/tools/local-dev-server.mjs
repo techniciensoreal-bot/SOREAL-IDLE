@@ -24,6 +24,7 @@ const REPO = fileURLToPath(new URL("../../", import.meta.url));
 const { SorealIdleCoordinatorV1 } = await import(pathToFileURL(REPO + "cloudflare/src/index-idle-coordinator-v1.js").href);
 const { runSorealIdleOperation } = await import(pathToFileURL(REPO + "cloudflare/src/idle-sqlite-runtime.js").href);
 const { exporterPourMoteurLocalV1, recevoirDuMoteurLocalV1, textesPourMoteurLocalV1 } = await import(pathToFileURL(REPO + "cloudflare/src/idle-local-sync-v1.js").href);
+const { traduireReponseV1 } = await import(pathToFileURL(REPO + "cloudflare/src/idle-traductions-v1.js").href);
 const { allegerCataloguesV1 } = await import(pathToFileURL(REPO + "cloudflare/src/idle-catalogues-v1.js").href);
 
 const db = new DatabaseSync(":memory:");
@@ -162,7 +163,7 @@ http.createServer(async (req, res) => {
     req.on("end", () => {
       try {
         const { operation, args, catalogHashes, langue } = JSON.parse(corps || "{}");
-        const a2 = Array.isArray(args) ? args.slice() : []; if (TOK) a2[0] = TOK; const resultat = allegerCataloguesV1(TOK ? coord.runStandaloneSessionOperationV1({ sessionToken: TOK, operation, args: a2, langue }) : runSorealIdleOperation(sql, operation, args || [], user), catalogHashes);
+        const a2 = Array.isArray(args) ? args.slice() : []; if (TOK) a2[0] = TOK; const resultat = allegerCataloguesV1(TOK ? coord.runStandaloneSessionOperationV1({ sessionToken: TOK, operation, args: a2, langue }) : traduireReponseV1(runSorealIdleOperation(sql, operation, args || [], user), langue, sql), catalogHashes);
         /* LATENCE_MS : simule le réseau + le serveur réel (en local tout répond en quelques ms, et les bugs de synchronisation n'apparaissent jamais). */
         const corpsReponse = JSON.stringify(resultat);
         setTimeout(() => {

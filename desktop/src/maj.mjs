@@ -109,7 +109,7 @@ export function calculerDelta(manifeste, etat) {
 
 function manifesteSain(m) {
   return m && m.v === 1 && typeof m.version === "string" && m.version.length <= 40 && typeof m.date === "string" && Number.isFinite(Date.parse(m.date)) && Array.isArray(m.medias)
-    && m.medias.every((x) => Array.isArray(x) && typeof x[0] === "string" && x[0].startsWith("idle/") && !x[0].split("/").some((seg) => seg === ".." || seg === "") && !/[\:]/.test(x[0]) && Number.isInteger(x[1]) && x[1] >= 0 && typeof x[2] === "string")
+    && m.medias.every((x) => Array.isArray(x) && typeof x[0] === "string" && x[0].startsWith("idle/") && !x[0].split("/").some((seg) => seg === ".." || seg === "") && !/[\\:]/.test(x[0]) && Number.isInteger(x[1]) && x[1] >= 0 && typeof x[2] === "string")
     && (!m.code || (typeof m.code.cle === "string" && m.code.cle.startsWith("idle/_maj/") && /^[0-9a-f]{64}$/.test(m.code.sha256) && Number.isInteger(m.code.taille)));
 }
 

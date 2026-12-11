@@ -410,7 +410,7 @@ function normaliserNomItemR2_(value){
 }
 function paramItemR2_(url,name,max){
   const value=String(url.searchParams.get(name)||"").trim();
-  if(!value||value.length>max||value.includes(" ")||value.includes(".."))return "";
+  if(!value||value.length>max||value.includes("\0")||value.includes(".."))return "";
   return value;
 }
 async function objetsDossierItemR2_(env,prefix){

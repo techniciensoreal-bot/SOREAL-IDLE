@@ -17,7 +17,7 @@ assert.ok(!/\bcontents:\s*write\b|\bpermissions:\s*write-all\b/.test(workflow), 
 assert.match(workflow, /group: soreal-idle-cloudflare-production\n  cancel-in-progress: false/, "un run de production commencé n'est jamais annulé");
 assert.ok(!/^[^#\n]*cancel-in-progress:\s*true/m.test(workflow), "aucune ligne de configuration (hors commentaire) n'active l'annulation");
 
-const setupAt = workflow.indexOf("uses: actions/setup-node@v4");
+const setupAt = workflow.indexOf("uses: actions/setup-node@v5");
 assert.ok(setupAt > 0, "Node doit être épinglé par actions/setup-node");
 assert.match(workflow, /node-version: "\d+"/, "version de Node explicite (majeure)");
 const firstNodeAt = Math.min(...["node cloudflare/", 'node "$f"', "npx --yes"].map((s) => workflow.indexOf(s)).filter((i) => i >= 0));

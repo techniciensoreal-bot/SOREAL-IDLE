@@ -26,14 +26,19 @@ Correctif appliqué : en-têtes posés dans `cloudflare/public/_headers` pour `/
 - Réels : trois récompenses du Trou sans fond, des info-bulles (bouton « Cap » de l'Entraînement de base, de la Magie du sang, des NGU : le bouton était exclu de la traduction, info-bulle comprise) et quelques libellés (classeur de cartes, journal, ITOPOD).
 - Faux positif : les noms de la page NGU restés en français venaient du serveur de test local, qui ne transmettait pas la langue au moteur (corrigé aussi). Le jeu en ligne n'était pas touché.
 
-### 3. Redessin forcé non transparent (règle n°4, faible)
-`__auditerRedessinIdleV1__` signale, sur des menus mis à jour en direct : scène de l'ITOPOD entièrement remplacée, attributs perdus sur la Machine temporelle (`data-tm-*`, `title`, `aria-valuenow`), barre de vie et image du joueur remplacées sur le Combat de boss, 11 éléments remplacés sur Yggdrasil. En observation normale (9 s par menu), aucun élément n'a disparu : à reproduire avant de corriger.
+### 3. Redessin forcé (règle n°4) : reproduit, rien de visible, non modifié
+La Machine temporelle retire exprès les attributs de son compte à rebours à chaque rendu (le code en direct les repose) ; la scène de l'ITOPOD est refaite à chaque nouvel ennemi et lors d'un redessin complet, pas à intervalle régulier ; la barre de vie du Combat de boss n'est redessinée que sur une action ; Yggdrasil ne se reproduit plus.
 
 ### 4. Détails
-- `cloudflare/src/idle-media-v1.js` contient un octet nul écrit tel quel : les outils de recherche traitent le fichier comme binaire. Le remplacer par `\u0000`.
-- Le dépôt n'a pas de `package.json` : Node va lire celui du dossier personnel pour décider du format des modules (avertissement à chaque test ou banc).
-- Démarrage : 310 scripts et feuilles, 9,2 Mo bruts (2,5 Mo compressés), plus le moteur (1,9 Mo). Mis en cache ensuite. En hausse depuis le 2026-11-09 (231 scripts, 6,2 Mo).
-- Dépôt git : 664 Mo.
+- Corrigés : octet nul de `idle-media-v1.js` ; format des modules déclaré (`cloudflare/src/package.json`) ; signe « % » affiché en double ; faille critique des outils de fabrication de l'exe (verrou de dépendances) ; versions des actions de déploiement.
+- Restent : 12 failles de fabrication (11 moyennes, 1 haute), corrigeables seulement en changeant de version majeure d'`electron-builder`.
+- Démarrage : 310 scripts et feuilles, 9,2 Mo bruts (2,5 Mo compressés), plus le moteur (1,9 Mo). Dépôt git : 664 Mo.
+
+## Second passage (même jour)
+- Exe : fenêtre isolée (pas de Node dans la page, bac à sable), liens extérieurs filtrés, mises à jour signées et vérifiées fichier par fichier. Le contrôle des chemins du manifeste ne refusait pas la barre inverse : corrigé.
+- APK : mises à jour signées, accès aux fichiers coupé, pas de trafic en clair. Le débogage de la page par câble USB est resté activé dans la version distribuée : à couper à la prochaine reconstruction de l'APK.
+- SOREAL APP : même version de protocole ; son instantané liste encore trois opérations retirées, auxquelles le serveur répond toujours comme avant.
+- Joueur neuf : introduction, premiers menus (rien de verrouillé visible) et premier combat sans erreur ; en anglais, une seule étiquette restait en français (corrigée).
 
 ## Non couvert par cet audit
-Fidélité des formules face au code du jeu d'origine ; exe et APK ; liens avec SOREAL APP et TV ; voix ; présence des sauvegardes quotidiennes dans R2 ; fluidité sur un vrai téléphone ; parcours complet d'un joueur neuf (couvert seulement par les tests) ; les chantiers de structure de `design/AUDIT-COHERENCE-2026-11-09.md`, non réexaminés un par un.
+Fidélité des formules face au code du jeu d'origine ; liens avec SOREAL TV ; voix ; présence des sauvegardes quotidiennes dans R2 ; fluidité sur un vrai téléphone ; parcours d'un joueur neuf au-delà du début ; les chantiers de structure de `design/AUDIT-COHERENCE-2026-11-09.md`, non réexaminés un par un.

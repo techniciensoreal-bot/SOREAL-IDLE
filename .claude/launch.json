@@ -68,6 +68,13 @@
       ],
       "env": { "PORT": "8883", "PARTIE_B_OPTIONS": "{\"boss\":3,\"energieCap\":1e12,\"energie\":1e12,\"energiePuissance\":1e12,\"magieCap\":1e12,\"magie\":1e12,\"magiePuissance\":1e9,\"systemes\":true}" },
       "port": 8883
+    },
+    {
+      "name": "idle-local-neuf",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["cloudflare/tools/local-dev-server.mjs"],
+      "env": { "PORT": "8861" },
+      "port": 8861
     }
   ]
 }
