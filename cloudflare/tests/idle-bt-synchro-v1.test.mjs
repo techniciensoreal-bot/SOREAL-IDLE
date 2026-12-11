@@ -77,3 +77,7 @@ const runtime = lireSrc("idle-sqlite-runtime.js");
   assert.ok(ui.includes("action!=='moins'&&\n          !change&&\n          idleAvant<=0"), "pas de faux message quand l'énergie est rendue");
 }
 console.log("idle-bt-synchro-v1: OK");
+
+/* Le réglage de l'ancienne case (clé soreal_idle_bt_synchro_v1) reste honoré par la case actuelle. */
+assert.ok(ui.includes("localStorage.getItem('soreal_idle_bt_synchro_v1')==='1'"));
+assert.ok(ui.includes("localStorage.removeItem('soreal_idle_bt_synchro_v1')"));

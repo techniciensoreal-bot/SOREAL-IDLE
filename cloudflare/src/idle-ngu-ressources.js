@@ -302,7 +302,7 @@ function formatCapMessageV1(n) {
   return (i === 0 ? String(Math.ceil(v)) : v.toFixed(2)) + (i ? " " + SUFFIXES_CAP_V1[i] : "");
 }
 
-export function verifierCapApresEquipementV1(state, adventureApres, context) {
+export function verifierCapApresEquipementV1(state, adventureApres, context, geste = "de retirer cette pièce") {
   const apres = Object.assign({}, state, { adventure: adventureApres });
   for (const [resource, mot] of [["energy", "d'énergie"], ["magic", "de magie"]]) {
     if (!state.resources?.[resource]) continue;
@@ -312,7 +312,7 @@ export function verifierCapApresEquipementV1(state, adventureApres, context) {
     const capAvant = idleNguEffectiveResourceStatV1(state, resource, "cap");
     const capApres = idleNguEffectiveResourceStatV1(apres, resource, "cap");
     if (capApres < capAvant && place > capApres && place <= capAvant) {
-      throw new Error("Libère " + formatCapMessageV1(place - capApres) + " " + mot + " avant de retirer cette pièce.");
+      throw new Error("Libère " + formatCapMessageV1(place - capApres) + " " + mot + " avant " + geste + ".");
     }
   }
 }

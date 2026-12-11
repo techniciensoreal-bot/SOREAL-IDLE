@@ -33,3 +33,18 @@ leger.systems.wandoos.unlocked = true; leger.systems.wandoos.allocation = { ener
 const ok = applyIdleNguAction(leger, { action: "adventure", adventure: { action: "unequip", itemId: hat.id, id: hat.id } }, {}, 10);
 assert.ok(ok, "retrait accepté");
 console.log("idle-retrait-piece-cap-energie-v1: OK");
+
+/* Changer de SET vers un casque sans cap : refusé aussi (jeu : equipLoadout passe par les mêmes swaps qui refusent) ; avant, l'Entraînement de base se retrouvait vidé. */
+{
+  const set = JSON.parse(JSON.stringify(state));
+  set.adventure = applyIdleAdventureActionV47(set.adventure, { action: "addItem", definitionId: "forest:head", level: 0 }, { bosses: 100 }, 4).state;
+  const autre = set.adventure.inventory.find((i) => i.definitionId === "forest:head");
+  set.adventure.inventoryAuto = { loadouts: [{ head: autre.id, chest: "", legs: "", boots: "", weapon: "", weapon2: "", accessories: [] }] };
+  set.bonuses.expShop.loadoutSlots = 1;
+  set.systems.wandoos.unlocked = true; set.systems.wandoos.allocation = { energy: capAvec };
+  assert.throws(
+    () => applyIdleNguAction(set, { action: "inventoryAuto", mode: "loadoutApply", index: 0 }, { bosses: 100 }, 10),
+    /^Error: Libère .+ d'énergie avant de changer de set\.$/
+  );
+  assert.equal(set.adventure.equipment.head, hat.id, "le casque n'a pas changé");
+}

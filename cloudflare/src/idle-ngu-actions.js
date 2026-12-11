@@ -589,10 +589,10 @@ export function applyIdleNguAction(raw, payload = {}, context = {}, now = Date.n
     result = idleCardsActionV1(state, payload);
   } else if (action === "inventoryAuto") {   /* Auto Merge/Auto Boost, A/D + clic, transformation de boost, loadouts, filtre de butin (idle-inventory-auto-v1.js). */
     const avantInventaireAuto = photoRecompensesAventure(state);
-    /* Changement de configuration avec « retirer les ressources » (éteint par défaut, comme le jeu) : on retire AVANT de changer les pièces (equipLoadout 3686). */
-    const retirer = String(payload.mode || "") === "loadoutApply" && Boolean(state.adventure?.inventoryAuto?.unassignWhenSwapping);
+    const retirer = String(payload.mode || "") === "loadoutApply" && Boolean(state.adventure?.inventoryAuto?.unassignWhenSwapping); /* éteint par défaut : on retire AVANT de changer les pièces (equipLoadout 3686) */
     if (retirer) retirerToutesRessourcesV1(state, context);
-    result = applyIdleInventoryAutoActionV1(state, payload, inventoryAutoEnvV1(state));
+    const adventureAvant = state.adventure; result = applyIdleInventoryAutoActionV1(state, payload, inventoryAutoEnvV1(state));
+    if (!retirer && payload.mode === "loadoutApply") verifierCapApresEquipementV1({ ...state, adventure: adventureAvant }, state.adventure, context, "de changer de set"); /* jeu : chaque swap d'equipLoadout refuse (« You need to free up … Idle Energy ») */
     if (retirer) result = { ...result, ressourcesRetirees: true };
     /* A / D + clic, « tout booster »… : un set complété par ce geste verse aussitôt ses EXP / AP de complétion. */
     crediterRecompensesAventure(state, avantInventaireAuto);

@@ -29,7 +29,11 @@
         nom:'À sa taille',
         date:'2026-12-11',
         groupes:[
+          {menu:'entrainement', titre:'Entraînement de base', points:[
+            'Entraînement de base : « Synchroniser attaque et défense » reprend ton ancien réglage.'
+          ]},
           {menu:'aventure', titre:'Aventure', points:[
+            'Sets d’équipement : changer de set est refusé s’il faut d’abord libérer de l’énergie ou de la magie, au lieu de vider l’Entraînement de base.',
             'Équipement : sur ordinateur, les pièces du set et les armes sont un peu moins grandes, et les accessoires nombreux forment un rectangle avec elles.'
           ]}
         ]

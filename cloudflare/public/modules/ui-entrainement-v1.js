@@ -780,12 +780,13 @@
       /* « Sync Training » du jeu (PlayerSettings.syncTraining, éteint par défaut, relu 2026-12-08) : +, − et Cap agissent aussi sur la compétence de même rang de l'autre colonne. Préférence liée au compte. */
       const CLE_SYNC_BT_V1='soreal_idle_bt_sync_v1';
       function syncBasicTrainingActifIdleV1_(){
-        try{return localStorage.getItem(CLE_SYNC_BT_V1)==='1';}catch(_e){return false;}
+        /* soreal_idle_bt_synchro_v1 : l'ancienne case « Synchro Basic Training » (achat retiré) ; son réglage est repris. */
+        try{return localStorage.getItem(CLE_SYNC_BT_V1)==='1'||localStorage.getItem('soreal_idle_bt_synchro_v1')==='1';}catch(_e){return false;}
       }
       window.__syncBasicTrainingIdleV1__=function(actif){
         try{
           if(actif)localStorage.setItem('soreal_idle_bt_sync_v1','1');
-          else localStorage.removeItem(CLE_SYNC_BT_V1);
+          else{localStorage.removeItem(CLE_SYNC_BT_V1);localStorage.removeItem('soreal_idle_bt_synchro_v1');}
         }catch(_e){}
       };
       function jumelleBasicTrainingIdleV1_(skill){
