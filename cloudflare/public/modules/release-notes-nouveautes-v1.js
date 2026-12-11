@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Équipement : sur ordinateur, les cadres sont plus compacts, et les accessoires se rangent en colonnes qui apparaissent au fil de tes emplacements."
+    "Équipement : sur ordinateur, ton personnage est à gauche du sac, à sa propre hauteur, avec les accessoires rangés en dessous."
   ] };
 })();
