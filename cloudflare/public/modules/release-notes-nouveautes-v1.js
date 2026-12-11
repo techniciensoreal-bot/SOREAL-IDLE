@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Équipement : sur ordinateur, son cadre a la même taille que le sac, avec le set et les armes en grand et les accessoires bien rangés à côté."
+    "Équipement : sur ordinateur, les pièces du set et les armes sont un peu moins grandes, et les accessoires nombreux forment un rectangle avec elles."
   ] };
 })();

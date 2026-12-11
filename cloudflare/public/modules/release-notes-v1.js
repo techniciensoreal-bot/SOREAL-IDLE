@@ -20,10 +20,20 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'8.4',
+    courante:'8.5',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'8.5',
+        nom:'À sa taille',
+        date:'2026-12-11',
+        groupes:[
+          {menu:'aventure', titre:'Aventure', points:[
+            'Équipement : sur ordinateur, les pièces du set et les armes sont un peu moins grandes, et les accessoires nombreux forment un rectangle avec elles.'
+          ]}
+        ]
+      },
       {
         version:'8.4',
         nom:'Plein, c’est vert',
