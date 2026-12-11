@@ -40,6 +40,7 @@
             'Entraînement de base : « Synchroniser attaque et défense » reprend ton ancien réglage.'
           ]},
           {menu:'aventure', titre:'Aventure', points:[
+            'Équipement : sur ordinateur, le sac prend maintenant toute la largeur, sans vide sur les côtés.',
             'Équipement : sur ordinateur, ton personnage est à gauche du sac, à sa propre hauteur, avec les accessoires rangés en dessous.',
             'Sets d’équipement : changer de set est refusé s’il faut d’abord libérer de l’énergie ou de la magie, au lieu de vider l’Entraînement de base.',
             'Équipement : sur ordinateur, les pièces du set et les armes sont un peu moins grandes, et les accessoires nombreux forment un rectangle avec elles.'

@@ -106,10 +106,9 @@
 .ic-diff .ic-gain{color:#4ade80}.ic-diff .ic-perte{color:#f87171}
 /* Ordinateur (2026-12-11, disposition choisie par Norman) : Équipement à gauche du sac, à sa propre hauteur (jamais étiré sur celle du sac), en forme de personnage :
    armes de part et d'autre du casque, cube sous la première arme, 16e accessoire sous la seconde ; accessoires EN DESSOUS (2 à 4 sur une ligne, dès 5 emplacements en rangées de 5).
-   La grille a 12 sous-colonnes : une pièce en occupe 4, ce qui centre aussi 2, 3 ou 4 accessoires. Bloc de 1100 px centré (valise et automatisation à la même largeur). */
+   La grille a 12 sous-colonnes : une pièce en occupe 4, ce qui centre aussi 2, 3 ou 4 accessoires. Le sac prend TOUTE la largeur restante (jamais de bloc limité et centré : vide sur les côtés). */
 @media (min-width:900px){
-  html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns{grid-template-columns:minmax(390px,420px) minmax(0,1fr);align-items:start;box-sizing:border-box;width:min(100%,1100px);margin-left:auto;margin-right:auto}
-  html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns~.soreal-idle-section-v8{box-sizing:border-box;width:min(100%,1100px);margin-left:auto;margin-right:auto}
+  html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns{grid-template-columns:minmax(390px,420px) minmax(0,1fr);align-items:start}
   html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky{align-self:start;position:static}
   html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll{grid-template-columns:repeat(12,18px);grid-template-areas:none;grid-auto-rows:auto;gap:8px;justify-content:center;align-items:start;width:100%;max-width:none;margin:0}
   html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll>.soreal-idle-v138-slot{width:96px;height:96px;min-width:0;min-height:0;max-width:none;justify-self:center;box-sizing:border-box}
@@ -123,6 +122,10 @@
   html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll>.soreal-idle-v138-slot-acc-seul{grid-area:2/9/3/13}
   html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll>.soreal-idle-v138-slot-legs{grid-area:3/5/4/9}
   html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll>.soreal-idle-v138-slot-boots{grid-area:4/5/5/9}
+  /* Sans seconde arme (ni 16e accessoire), la colonne de droite n'existe pas : le personnage est recentré. */
+  html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll:not(:has(>.soreal-idle-v138-slot-weapon2)):not(:has(>.soreal-idle-v138-slot-acc-seul))>.soreal-idle-v138-slot-weapon{grid-column:3/7}
+  html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll:not(:has(>.soreal-idle-v138-slot-weapon2)):not(:has(>.soreal-idle-v138-slot-acc-seul))>.soreal-idle-v138-slot-cube{grid-column:3/7}
+  html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll:not(:has(>.soreal-idle-v138-slot-weapon2)):not(:has(>.soreal-idle-v138-slot-acc-seul))>:is(.soreal-idle-v138-slot-head,.soreal-idle-v138-slot-chest,.soreal-idle-v138-slot-legs,.soreal-idle-v138-slot-boots){grid-column:7/11}
   /* Moins de 5 accessoires : une ligne centrée sous le personnage. */
   html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll>:is(.soreal-idle-v138-slot-acc1,.soreal-idle-v138-slot-acc2,.soreal-idle-v138-slot-acc3,.soreal-idle-v138-slot-acc4){width:70px;height:70px;margin-top:8px}
   html body .soreal-idle-v151-inventory-columns.soreal-idle-v151-inventory-columns>.soreal-idle-v138-equipment-sticky>.soreal-idle-v138-paperdoll>.soreal-idle-v138-slot-acc1{grid-area:5/3/6/7}

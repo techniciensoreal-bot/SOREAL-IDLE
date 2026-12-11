@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Équipement : sur ordinateur, ton personnage est à gauche du sac, à sa propre hauteur, avec les accessoires rangés en dessous."
+    "Équipement : sur ordinateur, le sac prend maintenant toute la largeur, sans vide sur les côtés."
   ] };
 })();
