@@ -32,6 +32,9 @@
           {menu:'general', titre:'Général', points:[
             '« En direct » : une annonce qui revenait trop souvent se fait maintenant bien plus rare.'
           ]},
+          {menu:'combat', titre:'Combat de boss', points:[
+            'Borne : les petits boutons au bas du pupitre sont maintenant placés de façon symétrique.'
+          ]},
           {menu:'challenges', titre:'Défis', points:[
             'Défis : un défi pouvait s’ouvrir un peu trop tôt ; il attend maintenant la bonne condition.'
           ]}

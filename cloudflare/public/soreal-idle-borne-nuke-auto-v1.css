@@ -2,7 +2,8 @@
  * Interrupteur « Nuke automatique » sur la tranche du pupitre de la borne (2026-11-22). Posé à côté du bouton « 1P » ; aucune animation en boucle (seulement le basculement du levier, coupé par prefers-reduced-motion).
  */
 html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="combat"] .soreal-idle-boss-controls-v39 button.bna-sw.bna-sw{
-  position:absolute;z-index:30;left:66.7cqw;top:calc(31.35cqw - 15.97px);width:max(40px,7cqw);height:max(40px,7cqw);min-width:0;min-height:0;margin:0;padding:0;
+  /* Norman (2026-12-12) : aussi loin du bord droit que le bouton « 1P » (left:calc(13cqw + 20px), soreal-idle-borne-joueur-v1.css) l'est du bord gauche. */
+  position:absolute;z-index:30;left:calc(100% - 13cqw - 20px);top:calc(31.35cqw - 15.97px);width:max(40px,7cqw);height:max(40px,7cqw);min-width:0;min-height:0;margin:0;padding:0;
   transform:translateX(-50%);background:none;border:0;border-radius:0;box-shadow:none;clip-path:none;overflow:visible;cursor:pointer;-webkit-tap-highlight-color:transparent;
   font-size:0;letter-spacing:0;text-transform:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="combat"] .soreal-idle-boss-controls-v39 button.bna-sw.bna-sw::before,
