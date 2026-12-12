@@ -4,6 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Équipement : sur ordinateur, le sac prend maintenant toute la largeur, sans vide sur les côtés."
+    "« En direct » : une annonce qui revenait trop souvent se fait maintenant bien plus rare.",
+    "Défis : un défi pouvait s’ouvrir un peu trop tôt ; il attend maintenant la bonne condition."
   ] };
 })();

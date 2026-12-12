@@ -324,6 +324,13 @@ pour pouvoir la réutiliser telle quelle :
 
 L'ITOPOD tournant 24 h sur 24 (règle précédente), la progression de PP de la tour (PPP par kill) est multipliée par `IDLE_ITOPOD_PP_RATE_V1` (0,6, `idle-ngu-systemes.js`) ; formule du jeu, coûts et plafonds des atouts inchangés (tout reste accessible, plus lentement) ; 1 = valeurs du jeu. Écart volontaire, à ne pas « corriger » lors d'un audit. Ne touche pas les PP de première atteinte, des titans ni de l'Yggdrasil.
 
+## Règle SOREAL : choix volontaires du Troll Challenge (Norman, 2026-11-02 ; inscrits le 2026-12-11)
+
+Le Troll Challenge reprend les 9 petits trolls et les gros du jeu (`doSmallTroll`, rythme, seuils), avec deux écarts VOLONTAIRES à ne pas « corriger » lors d'un audit contre le jeu (`design/audit-code-jeu/defis.md`, `defis-2026-12-07.md`) :
+- **Seul un système POSSÉDÉ est visé** (`trollPossibleV1`, `idle-ngu-systemes.js`) : règle n°2 (aucun spoil), un troll ne révèle jamais un système encore verrouillé. Le jeu, lui, ne retire un troll que si `bossID < 17 / 30 / 37` (Augmentations / Time Machine / Blood Magic) ou Wandoos éteint ; SOREAL exige en plus la possession (les seuils 17, 30 et 37 sont gardés, dans la Renaissance en cours).
+- **Un historique des 3 derniers petits trolls évite les répétitions** (le jeu tire au hasard, `Range(1,10)`, sans mémoire).
+Le déblocage du défi, lui, suit le jeu : `TrollChallengeController::unlocked` = succès 129 = menu Yggdrasil débloqué (Giant Seed du titan 2 CONSOMMÉE), pas le titan tué (`challengeUnlocked`, `idle-ngu-snapshot.js` ; lu dans l'IL le 2026-12-11, le `switch` d'`achievementCondition` est indexé directement par l'id : 128 = NGU, 129 = Yggdrasil, 130 = barbes). Le x3 de vitesse des NGU d'énergie (Troll Sadistic) est dans la vitesse totale, donc aussi dans le plafond d'allocation (`nguPlafondAllocationV1`) : `energyNGUCapAmount` n'a pas de x3 à part.
+
 ## Règle n°3 (barres et boucles d'animation) : aucune boucle imparfaite
 
 Demande de Norman (2026-10-09) : toute animation qui se répète dans une barre (braises, étoiles, runes, aurore, plasma, code, gouttes…) doit boucler SANS À-COUP. À appliquer d'office pour toute barre existante ou

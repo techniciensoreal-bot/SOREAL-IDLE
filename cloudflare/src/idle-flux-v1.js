@@ -34,8 +34,10 @@ export const IDLE_FLUX_FRAICHEUR_MS_V1 = 90 * 1000;
 export const IDLE_FLUX_DELAI_CONNEXION_MS_V1 = 5 * 60 * 1000;
 /* Boss en cours de combat : un boss n'est annoncé qu'une fois toutes les 3 minutes. Plus aucune annonce de « menu visité » (Norman, 2026-10-31 : En direct ne rapporte que des ACTIONS, jamais le menu où se trouve le joueur). */
 export const IDLE_FLUX_DELAI_BOSS_MS_V1 = 3 * 60 * 1000;
-/* Boosts versés dans une pièce ou le Cube : une annonce par minute au plus. */
+/* Boosts versés dans une pièce : une annonce par minute au plus. */
 export const IDLE_FLUX_DELAI_BOOST_MS_V1 = 60 * 1000;
+/* Cube de l'infini nourri (Norman, 2026-12-12 : « diminue les notifications en direct ») : une annonce toutes les 10 minutes au plus, à part de celle des pièces. */
+export const IDLE_FLUX_DELAI_CUBE_MS_V1 = 10 * 60 * 1000;
 /* Magie placée dans un rituel : une annonce par minute au plus (réglages en rafale, « tout allouer »). */
 export const IDLE_FLUX_DELAI_RITUEL_MS_V1 = 60 * 1000;
 /* Énergie ou Magie ajoutée à la Machine temporelle (Norman, 2026-11-08) : une annonce par minute au plus, avec l'Or par seconde qu'elle produit. */
@@ -404,6 +406,7 @@ export function enregistrerJalonsV1(sql, { email, nom, visible = true, instantan
     bossVu: precedent ? N(precedent.bossVu, 0) : 0,
     bossVuAt: precedent ? N(precedent.bossVuAt, 0) : 0,
     boostAt: precedent ? N(precedent.boostAt, 0) : 0,
+    cubeAt: precedent ? N(precedent.cubeAt, 0) : 0,
     accidentVu: precedent ? N(precedent.accidentVu, 0) : 0,
     nettoyeVu: precedent ? N(precedent.nettoyeVu, 0) : 0,
     nettoyeApVu: precedent ? N(precedent.nettoyeApVu, 0) : 0,
@@ -475,11 +478,13 @@ export function enregistrerJalonsV1(sql, { email, nom, visible = true, instantan
     const sortie = evenements.filter((e) => {
       if (e.type === "rituel") return now - N(precedent.rituelAt, 0) >= IDLE_FLUX_DELAI_RITUEL_MS_V1;
       if (e.type === "tmOr") return now - N(precedent.tmOrAt, 0) >= IDLE_FLUX_DELAI_TM_OR_MS_V1;
-      if (e.type !== "cube" && e.type !== "piece") return true;
+      if (e.type === "cube") return now - N(precedent.cubeAt, 0) >= IDLE_FLUX_DELAI_CUBE_MS_V1;
+      if (e.type !== "piece") return true;
       if (now - N(precedent.boostAt, 0) < IDLE_FLUX_DELAI_BOOST_MS_V1) return false;
       return true;
     });
-    if (sortie.some((e) => e.type === "cube" || e.type === "piece")) etat.boostAt = now;
+    if (sortie.some((e) => e.type === "piece")) etat.boostAt = now;
+    if (sortie.some((e) => e.type === "cube")) etat.cubeAt = now;
     if (sortie.some((e) => e.type === "rituel")) etat.rituelAt = now;
     if (sortie.some((e) => e.type === "tmOr")) etat.tmOrAt = now;
     evenements.length = 0;

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { lireSrc } from "./_src-sources.mjs";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { instantaneJoueurV1, evenementsV1, IDLE_FLUX_DELAI_BOOST_MS_V1 } from "../src/idle-flux-v1.js";
+import { instantaneJoueurV1, evenementsV1, IDLE_FLUX_DELAI_BOOST_MS_V1, IDLE_FLUX_DELAI_CUBE_MS_V1 } from "../src/idle-flux-v1.js";
 
 /*
  * « En direct » (Norman, 2026-10-09) : annoncer quand quelqu'un met des boosts dans le Cube de l'infini ou dans une pièce en particulier, avec des phrases d'humour. Les compteurs sont tenus par le moteur
@@ -24,6 +24,7 @@ assert.deepEqual(evenementsV1(avant, lire({ cube: 4, piece: 1, last: "x" }), nom
 assert.deepEqual(evenementsV1(avant, lire({ cube: 1, piece: 2, last: "magitech_boots" }), noms), [{ type: "piece", donnees: { def: "magitech_boots", n: 1 } }]);
 assert.deepEqual(evenementsV1({ bossMax: 5, succes: [], titans: {}, defis: {}, rebirths: 0 }, lire({ cube: 9, piece: 9, last: "x" }), noms).map((e) => e.type), [], "ancien instantané : pas de comparaison");
 assert.ok(IDLE_FLUX_DELAI_BOOST_MS_V1 >= 30000, "au plus une annonce de boost par minute environ");
+assert.ok(IDLE_FLUX_DELAI_CUBE_MS_V1 >= 5 * 60000, "cube nourri : annonce rare (Norman, 2026-12-12)");
 
 // Phrases côté lecteur.
 const ctx = { window: { __SOREAL_IDLE_ACTIVITE_V1__: () => null }, document: { addEventListener() {}, getElementById: () => null, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), head: { appendChild() {} }, body: { appendChild() {} } }, setInterval() {}, setTimeout() {}, localStorage: { getItem: () => null, setItem() {} }, console };

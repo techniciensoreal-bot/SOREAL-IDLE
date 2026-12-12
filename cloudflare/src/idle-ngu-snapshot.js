@@ -1499,7 +1499,8 @@ function challengeUnlocked(def,state,context={}) {
     const grbVues=["head","chest","legs","boots","weapon","necklace","meat"].every(slot=>Boolean(state.adventure?.itemList?.["grb:"+slot]?.seen));
     return Boolean(grbVues||state.adventure?.completedSets?.grb||state.adventure?.setRewards?.noEquipmentChallenge);
   }
-  if(def.id==="troll")return int(state.adventure?.titans?.t2?.kills,0)>0;
+  /* Lu dans le jeu (TrollChallengeController::unlocked, build 1260, 2026-12-11) : achievementComplete[129], dont la condition (AllAchievementsController::achievementCondition, switch indexé directement par l'id : 128 = nguOn, 129 = yggdrasilOn, 130 = beardsOn) est le menu Yggdrasil débloqué, donc la Giant Seed du titan 2 CONSOMMÉE, pas seulement le titan tué. */
+  if(def.id==="troll")return Boolean(state.systems.yggdrasil?.unlocked);
   if(def.id==="noRebirth")return int(state.adventure?.titans?.t3?.kills,0)>0;
   if(def.id==="laserSword")return Boolean(state.challenge.laserUnlocked)||(laserSwordPair(state).level>=1&&laserSwordPair(state).upgradeLevel>=1);
   if(def.id==="blind")return int(state.adventure?.titans?.t4?.kills,0)>0;

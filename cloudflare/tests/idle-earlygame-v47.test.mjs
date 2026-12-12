@@ -848,6 +848,7 @@ const fresh=(context={}, now=1_000_000)=>
   for (const id of ["twentyFourHours","hundredLevels","troll"]) {
     let state=fresh({bosses:100},0);
     state.adventure.titans.t2={kills:1,nextAt:0};
+    state.systems.yggdrasil.unlocked=true; /* le Troll exige le menu Yggdrasil (jeu : TrollChallengeController::unlocked) */
     state.challenge.bestMs.basic=3600000;
     state.systems.ngu.data.ngus.normal.powerAlpha.level=10;
     state=applyIdleNguAction(state,{action:"challenge",mode:"start",challenge:id},{bosses:100},10_000).state;

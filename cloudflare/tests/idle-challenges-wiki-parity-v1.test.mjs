@@ -25,6 +25,7 @@ const fresh = (difficulty = "normal", now = 1_000_000) => {
   s.records.highestBoss = 100;
   /* prérequis de déblocage des défis (page Challenges) */
   for (const t of ["t2", "t3", "t4"]) { s.adventure.titans[t] = Object.assign({}, s.adventure.titans[t], { kills: 1 }); }
+  s.systems.yggdrasil.unlocked = true; /* le Troll exige le menu Yggdrasil (TrollChallengeController::unlocked, cas 129), pas seulement le titan 2 tué */
   s.adventure.itemList = s.adventure.itemList || {};
   for (const slot of ["head", "chest", "legs", "boots", "weapon", "necklace", "meat"]) s.adventure.itemList["grb:" + slot] = { seen: true };
   s.challenge.bestMs = { basic: 1000 };

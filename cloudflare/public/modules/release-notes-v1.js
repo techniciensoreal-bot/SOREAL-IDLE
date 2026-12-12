@@ -20,10 +20,23 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'8.5',
+    courante:'8.6',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'8.6',
+        nom:'Chaque chose en son temps',
+        date:'2026-12-12',
+        groupes:[
+          {menu:'general', titre:'Général', points:[
+            '« En direct » : une annonce qui revenait trop souvent se fait maintenant bien plus rare.'
+          ]},
+          {menu:'challenges', titre:'Défis', points:[
+            'Défis : un défi pouvait s’ouvrir un peu trop tôt ; il attend maintenant la bonne condition.'
+          ]}
+        ]
+      },
       {
         version:'8.5',
         nom:'À sa taille',
