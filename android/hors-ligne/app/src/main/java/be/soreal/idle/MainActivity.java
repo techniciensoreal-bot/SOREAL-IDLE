@@ -216,7 +216,7 @@ public class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setStatusBarColor(Color.parseColor("#0B1B39"));
         getWindow().setNavigationBarColor(Color.parseColor("#0B1B39"));
-        WebView.setWebContentsDebuggingEnabled(true);
+        WebView.setWebContentsDebuggingEnabled(false);   /* pas d'inspection de la page par câble (chrome://inspect) dans l'application distribuée (Norman, 2026-12-12) */
         maj = new Maj(this);
         maj.demarrer();   /* active le code téléchargé au lancement précédent (ou revient en arrière s'il n'a jamais démarré) */
         vue = new WebView(this);
