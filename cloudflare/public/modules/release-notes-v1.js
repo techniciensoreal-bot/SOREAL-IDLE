@@ -30,7 +30,8 @@
         date:'2026-12-12',
         groupes:[
           {menu:'general', titre:'Général', points:[
-            '« En direct » : une annonce qui revenait trop souvent se fait maintenant bien plus rare.'
+            '« En direct » : une annonce qui revenait trop souvent se fait maintenant bien plus rare.',
+            'Application Android : une nouvelle version à installer renforce la sécurité.'
           ]},
           {menu:'combat', titre:'Combat de boss', points:[
             'Borne : les petits boutons au bas du pupitre sont maintenant placés de façon symétrique.'

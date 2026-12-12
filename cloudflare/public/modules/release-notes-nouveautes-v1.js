@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Borne : les petits boutons au bas du pupitre sont maintenant placés de façon symétrique."
+    "Application Android : une nouvelle version à installer renforce la sécurité."
   ] };
 })();
