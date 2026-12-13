@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Application Android : une nouvelle version à installer renforce la sécurité."
+    "Applications Windows et Android : une nouvelle version à installer prend moins de place."
   ] };
 })();

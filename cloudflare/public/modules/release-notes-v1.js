@@ -20,10 +20,20 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'8.6',
+    courante:'8.7',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'8.7',
+        nom:'Voyager léger',
+        date:'2026-12-13',
+        groupes:[
+          {menu:'general', titre:'Général', points:[
+            'Applications Windows et Android : une nouvelle version à installer prend moins de place.'
+          ]}
+        ]
+      },
       {
         version:'8.6',
         nom:'Chaque chose en son temps',
