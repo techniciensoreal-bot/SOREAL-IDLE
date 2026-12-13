@@ -1,0 +1,360 @@
+{
+ "gauche": [
+  6499,
+  6500,
+  7446,
+  7448,
+  7449,
+  7495,
+  7496,
+  7497,
+  9473,
+  9474
+ ],
+ "fixes": {
+  "1854": [
+   "PAS DE RAGE !"
+  ],
+  "1855": [
+   "PAS DE RAGE !"
+  ],
+  "2497": [
+   "DESOLE, C'EST UNE SOIREE PRIVEE."
+  ],
+  "3418": [
+   "CINEMATIQUE ",
+   "BIENTOT... ",
+   "PREPARE-TOI ",
+   "POUR LE ",
+   "NIVEAU ",
+   "SUIVANT !"
+  ],
+  "4919": [
+   "Test du niveau  beta Megabobo  termine ! ",
+   "Merci  de  prendre  un  moment  pour  nous ",
+   "donner   ton   avis   sur   le  niveau  et   ",
+   "signaler  les  bugs  avec  le  formulaire. ",
+   "Merci    encore    d'avoir    joue !"
+  ],
+  "4921": [
+   "Flash de rage"
+  ],
+  "5001": [
+   "APPUIE SUR 'M' POUR REVENIR AU MENU A TOUT MOMENT"
+  ],
+  "6499": [
+   "S:POING",
+   "A:PIED"
+  ],
+  "6500": [
+   "A+DIRECTION:PRISE",
+   "S+DIRECTION:CORDES"
+  ],
+  "6501": [
+   "DEBOUT"
+  ],
+  "6502": [
+   "AU CORPS A CORPS"
+  ],
+  "6503": [
+   "ASTUCE : APPUIE SUR 1 PENDANT ",
+   "LES BALLONS POUR ALLER AU BOSS !"
+  ],
+  "6508": [
+   "CONTINUER"
+  ],
+  "7445": [
+   "\"PROFIL\""
+  ],
+  "7446": [
+   "DE :"
+  ],
+  "7448": [
+   "AGE:???"
+  ],
+  "7449": [
+   "POIDS : 325"
+  ],
+  "7453": [
+   "POIDS 107"
+  ],
+  "7454": [
+   "AGE 18"
+  ],
+  "7455": [
+   "DU BRONX"
+  ],
+  "7476": [
+   "APPUIE SUR 'M' POUR REVENIR AU MENU A TOUT MOMENT"
+  ],
+  "7495": [
+   "JAB TOURNANT :"
+  ],
+  "7496": [
+   "CROCHET :"
+  ],
+  "7497": [
+   "UPPERCUT :"
+  ],
+  "7498": [
+   "A ou S"
+  ],
+  "7499": [
+   "[Rien]"
+  ],
+  "7500": [
+   "+ Bas"
+  ],
+  "7501": [
+   "+ Haut"
+  ],
+  "8973": [
+   "PAR ",
+   "DECISION",
+   "LE",
+   "VAINQUEUR",
+   "EST"
+  ],
+  "8980": [
+   "PAR ",
+   "DECISION",
+   "LE",
+   "VAINQUEUR",
+   "EST",
+   "MAC !!"
+  ],
+  "9118": [
+   "REPRISE DANS ",
+   "5"
+  ],
+  "9119": [
+   "REPRISE DANS ",
+   "4"
+  ],
+  "9120": [
+   "REPRISE DANS ",
+   "3"
+  ],
+  "9121": [
+   "REPRISE DANS ",
+   "2"
+  ],
+  "9122": [
+   "REPRISE DANS ",
+   "1"
+  ],
+  "9473": [
+   "Merci ",
+   "tout special a :",
+   "Tom Fulp",
+   "Dave Fulton ",
+   "Brad Webb",
+   "John Bower",
+   "Jeff ",
+   "Bandelin ",
+   "Darby Davis",
+   "Matt Cochran",
+   "             "
+  ],
+  "9474": [
+   "Nous voulons ",
+   "remercier nos ",
+   "fans, amis et ",
+   "familles pour ",
+   "leur soutien ",
+   "et leur ",
+   "patience tout ",
+   "au long de ",
+   "ces annees ",
+   "de travail. ",
+   "Cela comptait ",
+   "enormement ",
+   "pour nous et ",
+   "nous a fait ",
+   "tenir bon ",
+   "jusqu'au bout."
+  ],
+  "9475": [
+   " Les Goonies",
+   "n'abandonnent",
+   "jamais."
+  ],
+  "11747": [
+   "PRESENTE"
+  ],
+  "11815": [
+   "UN JEU DE :"
+  ],
+  "12192": [
+   "APPUIE SUR 'A'"
+  ],
+  "12584": [
+   "CHOIX DU",
+   "NIVEAU"
+  ],
+  "13033": [
+   "APPUIE SUR 'M' POUR REVENIR AU MENU A TOUT MOMENT"
+  ],
+  "13857": [
+   "personne ici",
+   "a part des",
+   "zombies danseurs !"
+  ],
+  "14564": [
+   "APPUIE"
+  ],
+  "15868": [
+   "LA SUITE ",
+   "ARRIVE BIENTOT !"
+  ],
+  "15887": [
+   "MERCI D'AVOIR JOUE !"
+  ],
+  "15897": [
+   "1 JOUEUR : ",
+   "V",
+   "   2 JOUEURS : ",
+   "P"
+  ]
+ },
+ "chaines": {
+  "THE OLD MAN HATES BEEF": "LE VIEUX HAIT LE BOEUF",
+  "SORRY ABOBO BUT OUR PRINCESS IS IN ANOTHER DUNGEON.": "DESOLE ABOBO, NOTRE PRINCESSE EST DANS UN AUTRE DONJON.",
+  "IT'S A SECRET TO EVERBODY!": "C'EST UN SECRET POUR TOUT LE MONDE !",
+  "In the year 1985, the Nintendo Entertainment System": "En 1985, la Nintendo Entertainment System",
+  "Until now...": "Jusqu'a aujourd'hui...",
+  "Battle Mode": "Mode combat",
+  "Face-off against a friend in this 2-player battle to the death! (Note: This is a semi-buggy build of a bonus game that never made the cut for the full game.)": "Affronte un ami dans ce combat a mort a 2 joueurs ! (Note : version un peu boguee d'un jeu bonus qui n'a pas ete garde dans le jeu complet.)",
+  "Beat the game to unlock!": "Finis le jeu pour le debloquer !",
+  "The Ending": "La fin",
+  "Yeah, we weren't satisfied with watching the ending just once either. Now you can watch the most incredible ending ever as many times as you like!": "Nous non plus, voir la fin une seule fois ne nous suffisait pas. Regarde la fin la plus incroyable de tous les temps autant que tu veux !",
+  "Luck Dragon Lunacy": "La folie du dragon",
+  "Ride your faithful steed through the eternal clouds in this bonus game. Get a high enough score to unlock something special!": "Chevauche ta fidele monture dans les nuages eternels. Fais un assez gros score pour debloquer un truc special !",
+  "Download this amazing high-resolution poster crammed with the characters from Abobo's Big Adventure! (Press 'A' to open the link in a new window)": "Un superbe poster en haute resolution rempli des personnages d'Abobo's Big Adventure ! (Appuie sur 'A' pour ouvrir le lien)",
+  "Get enough points in Luck Dragon Lunacy to unlock!": "Marque assez de points dans La folie du dragon pour le debloquer !",
+  "ULTRA GREAT!!!": "ULTRA GENIAL !!!",
+  "UNIMAGINABLE!!!": "INIMAGINABLE !!!",
+  "FABTACULAR!!!": "FABULEUTASTIQUE !!!",
+  "SUPERTASTICULAR!!!": "SUPERTASTIQUE !!!",
+  "CLASSIC!!!": "CLASSIQUE !!!",
+  "SPIFFY!!!": "CHOUETTE !!!",
+  "DANG!!!": "PUNAISE !!!",
+  "TERRIFIC!!!": "FORMIDABLE !!!",
+  "SWELL!!!": "EPATANT !!!",
+  "FABULOUS!": "FABULEUX !",
+  "AMAZING!": "INCROYABLE !",
+  "WELL DONE!!!": "BIEN JOUE !!!",
+  "HURRAY!": "HOURRA !",
+  "WEEEEEEEEE!": "YOUPIIIII !",
+  "YAAAAAAY!": "OUAAAAIS !",
+  "SWEETASTIC!!!": "DELICIEUX !!!",
+  "COLORFUL!!!": "HAUT EN COULEUR !!!",
+  "CRUNK!!!": "DE FOLIE !!!",
+  "MAGIRIFIC!!!": "MAGIRIFIQUE !!!",
+  "KEWL!!!": "TROP COOL !!!",
+  "SUPER!!!": "SUPER !!!",
+  "AWESOME!!!": "DEMENT !!!",
+  "BACON STRIPS!!!": "DU BACON !!!",
+  "SUPERMAGICAL!": "SUPERMAGIQUE !",
+  "FUNKADELIC!!": "FUNKY !!",
+  "WATCH THE HAIR! IT TAKES ME HOURS TO GET IT LOOKING THIS GOOD!": "TOUCHE PAS AUX CHEVEUX ! IL ME FAUT DES HEURES POUR AVOIR CE STYLE !",
+  "APPARENTLY YOU MISTOOK MY HEAD AS A FOOTSTOOL. BAD ABOBO! BAD!": "TU AS PRIS MA TETE POUR UN MARCHEPIED. MECHANT ABOBO ! MECHANT !",
+  "EVERYBODY GETS LUCKY NOW 'N THEN. EVEN COMPLETE MORONS LIKE YOU.": "TOUT LE MONDE A DE LA CHANCE PARFOIS. MEME LES CRETINS COMME TOI.",
+  "WHEN WAS THE LAST TIME YOU WASHED YOUR FEET? THE EIGHTIES?": "TU T'ES LAVE LES PIEDS QUAND POUR LA DERNIERE FOIS ? DANS LES ANNEES 80 ?",
+  "BACK OFF MAN, I'M A SCIENTIST.": "RECULE, MEC, JE SUIS UN SCIENTIFIQUE.",
+  "STUPID GNATS BUZZING AROUND MY FACE. OH WAIT, THAT WAS YOU.": "DES MOUCHERONS STUPIDES AUTOUR DE MA TETE. AH NON, C'ETAIT TOI.",
+  "TRY THAT AGAIN AND I'LL FEED ABOBOY TO MY PRIZED PIRANHAS!": "RECOMMENCE ET JE DONNE ABOBOY A MES PIRANHAS PREFERES !",
+  "HA! LET'S SEE YOUR STUPID BALLOONS KEEP UP WITH MY JETPACK, ABOBO!": "HA ! TES BALLONS STUPIDES NE SUIVRONT JAMAIS MON JETPACK, ABOBO !",
+  "FIRST YOU HAVE NO BRAINS, NOW NO REFLEXES. WAY TO GO, SLOWBOBO!": "PAS DE CERVEAU, ET MAINTENANT PAS DE REFLEXES. BRAVO, MOLLOBOBO !",
+  "AWWW, DID POOR WITTLE ABOBO GET SWIME ALL OVER HIS WITTO FACE?": "OOOH, LE PAUVRE TI ABOBO A DE LA BAVE PLEIN SA TITE FIGURE ?",
+  "WHAT INSPIRED YOUR AERIAL ACROBATICS? THE CHALLENGER SHUTTLE?": "QUI T'A APPRIS LA VOLTIGE ? LA NAVETTE CHALLENGER ?",
+  "NO WONDER YOUR BALLOONS LOOK SAD. THEY HAVE TO CARRY YOUR WORTHLESS BODY!": "PAS ETONNANT QUE TES BALLONS SOIENT TRISTES. ILS DOIVENT PORTER TA CARCASSE !",
+  "HA HA! TOO EASY. I SHOULD FIGHT YOU BLINDFOLDED TO MAKE IT MORE INTERESTING!": "HA HA ! TROP FACILE. JE DEVRAIS ME BANDER LES YEUX POUR QUE CA DEVIENNE AMUSANT !",
+  "MY SLIME BALLS ARE NOSE-PICKED FOR YOU! ENJOY YOUR FACE FULL O' BOOGERS?": "MES BOULES GLUANTES SORTENT DE MON NEZ ! TU AIMES LES CROTTES DE NEZ EN PLEINE FACE ?",
+  "HITTING YOUR BIG HEAD IS EASIER THAN HITTING THE BROAD SIDE OF A BARN!": "TOUCHER TA GROSSE TETE EST PLUS FACILE QUE TOUCHER UNE GRANGE !",
+  "YOU DON'T BELONG ON THE NES. YOU MOVE MORE LIKE PONG!": "TU N'AS RIEN A FAIRE SUR NES. TU BOUGES COMME DANS PONG !",
+  "WHEN YOU DROWN IN THE OCEAN, IT'LL BE YOUR FIRST BATH EVER!": "QUAND TU TE NOIERAS DANS L'OCEAN, CE SERA TON PREMIER BAIN !",
+  "HA! EVEN KIN CORN KARN PUTS UP A BETTER FIGHT THAN YOU!": "HA ! MEME KIN CORN KARN SE BAT MIEUX QUE TOI !",
+  "GIVE UP NOW AND I'LL SPARE YOU THE AGONY OF MY PATENTED PIRANHA BITE!": "ABANDONNE ET JE T'EPARGNE MA CELEBRE MORSURE DE PIRANHA !",
+  "A LOSER IS YOU!": "UN PERDANT EST TOI !",
+  "NICE TRY ABOBO, BUT MY JETPACK WILL NEVER RUN OUT OF FUEL! *SPUT* *SPUT* AHHHHH!!!": "BIEN ESSAYE ABOBO, MAIS MON JETPACK NE TOMBERA JAMAIS EN PANNE ! *TEUF* *TEUF* AHHHHH !!!",
+  "YOU HAVE DIED: ": "TU ES MORT : ",
+  " TIMES!": " FOIS !",
+  "WHAT THE... WHERE THE HELL DID *THAT* COME FROM!?": "C'EST QUOI CE... D'OU EST-CE QUE *CA* SORT !?",
+  "ACK! THAT WAS 1.21 GIGAWATTS OF PAIN! FORGET THIS, I'M GOING BACK TO THE FUTURE.": "AIE ! 1.21 GIGAWATTS DE DOULEUR ! LAISSE TOMBER, JE RETOURNE VERS LE FUTUR.",
+  "HOGWASH! YOU SIR, ARE A CHARLATAN AND A REPROBATE!": "BALIVERNES ! VOUS, MONSIEUR, ETES UN CHARLATAN ET UN VAURIEN !",
+  "UP, UP, DOWN, DOWN, LEFT, RIGHT, LEFT, RIGHT, B, A, FART!": "HAUT, HAUT, BAS, BAS, GAUCHE, DROITE, GAUCHE, DROITE, B, A, PROUT !",
+  "IT'S 23 MINUTES PAST THE HOUR, NOW HERE'S THE BUCKINGHAMS WITH 'KIND OF A DRAG'": "IL EST 23 MINUTES PASSEES, VOICI LES BUCKINGHAMS AVEC 'KIND OF A DRAG'",
+  "The bigger they are, the harder they fall!": "Plus ils sont grands, plus ils tombent de haut !",
+  "You are so ugly, Abobo! But, the more I punch you, the better you look! By the end of this fight, I'll make you beautiful.": "Tu es si laid, Abobo ! Mais plus je te cogne, mieux tu es ! A la fin du combat, tu seras magnifique.",
+  "Doc is training you now? Have him fight for you instead... he sure hits harder than you do! Ha, ha, ha!": "Doc t'entraine ? Qu'il se batte a ta place... il frappe surement plus fort que toi ! Ha, ha, ha !",
+  "Prepare for the deadly Mac Attack!": "Prepare-toi a la terrible Mac Attaque !",
+  "Tonight I dine on Aboboy soup!": "Ce soir, je mange de la soupe d'Aboboy !",
+  "My brain doesn't know when to quit... Do you?": "Mon cerveau ne sait pas abandonner... Et toi ?",
+  "Even the smallest person can change the course of the future!": "Meme le plus petit peut changer le cours de l'avenir !",
+  "How many fingers am I holding up? Trick question! I'm wearing boxing gloves! You're so stupid, Abobo!": "Combien de doigts je montre ? Piege ! Je porte des gants de boxe ! Que tu es bete, Abobo !",
+  "They say I can’t lose. I say you can't read! Ha, ha, ha... stupid Abobo!": "On dit que je ne peux pas perdre. Moi je dis que tu ne sais pas lire ! Ha, ha, ha... idiot d'Abobo !",
+  "Hey Doc! Shut your yapper and stuff it with some Twinkies before I stuff it with my fists!": "Hey Doc ! Ferme-la et remplis-la de gateaux avant que je la remplisse de mes poings !",
+  "Big Mac's fire punches can only be dodged in one direction. Watch out for which side he starts out on!": "Les poings de feu de Big Mac ne s'esquivent que d'un cote. Regarde bien par ou il commence !",
+  "Mac's smart Abobo! Dodge then counter-attack to land your punches!": "Mac est malin, Abobo ! Esquive puis contre-attaque pour le toucher !",
+  "After dodging, stun him with your spinning jab to get some extra hits in Abobo!": "Apres l'esquive, sonne-le avec ton jab tournant pour placer d'autres coups, Abobo !",
+  "I taught that little bastard everything I know! Now it's time for you to teach him everything you know... with your fists!": "J'ai tout appris a ce petit salopard ! A toi de lui apprendre tout ce que tu sais... avec tes poings !",
+  "We've all heard the tale of David & Goliath. Well this isn't a tale, it's real life... so take his head off, Abobo!": "On connait tous David et Goliath. Ici ce n'est pas un conte, c'est la vraie vie... alors arrache-lui la tete, Abobo !",
+  "Dance like a fly, bite like a Bobo!": "Danse comme une mouche, mords comme un Bobo !",
+  "Word on the street is that there's a secret south wall you can break through somewhere in the Zelda dungeon level! I wonder what's in it?": "On raconte qu'un mur secret, au sud, peut se casser quelque part dans le donjon de Zelda ! Qu'y a-t-il derriere ?",
+  "Dodge then counter-attack to land your punches Abobo!": "Esquive puis contre-attaque pour le toucher, Abobo !",
+  "After dodging, stun him with your spin punch to get some extra hits in!": "Apres l'esquive, sonne-le avec ton poing tournant pour placer d'autres coups !",
+  "Don't give up, Abobo! Remember, he's got your son and that ain't no fun, so punch his face 'til you have him on the run!": "N'abandonne pas, Abobo ! Il a ton fils et ce n'est pas rigolo, alors cogne jusqu'a ce qu'il detale !",
+  "Hey Abobo, did you know I once auditioned for the role of Carl Winslow? True story.": "Hey Abobo, tu savais que j'ai passe une audition pour le role de Carl Winslow ? Histoire vraie.",
+  "Hey Abobo, did you happen to find the secret at the end of level 1 before the boss fight? No? Guess you'll have to look again after you defeat Little Mac!": "Hey Abobo, tu as trouve le secret a la fin du niveau 1, avant le boss ? Non ? Il faudra chercher encore apres avoir battu Little Mac !",
+  "Think of yourself as a professor and Little Mac as your student. It's time to teach him about pain!": "Tu es le professeur et Little Mac ton eleve. C'est l'heure de la lecon de douleur !",
+  "Get the special bonus game starring Aboboy!": "Le jeu bonus special avec Aboboy !",
+  "More games on Newgrounds!": "Plus de jeux sur Newgrounds !",
+  "Visit the official game website!": "Visite le site officiel du jeu !",
+  "Learn how to use a gamepad with this game!": "Apprends a jouer a la manette !",
+  "YOU'RE FAT! DON'T LET THE BAD GUYS POP YOU!": "TU ES GROS ! NE TE LAISSE PAS ECLATER PAR LES MECHANTS !",
+  "ABOBO SMASH! ABOBO DESTROY! ABOBO WIN! ABOBO GO EAT PORRIDGE TO CELEBRATE VICTORY!": "ABOBO COGNE ! ABOBO DETRUIT ! ABOBO GAGNE ! ABOBO MANGER BOUILLIE POUR FETER VICTOIRE !",
+  "WHEN YOU WISH UPON A STAR..... IT LAUGH IN YOUR FACE AND GRANT MY WISH OF BEATING YOU INSTEAD!": "QUAND TOI FAIRE VOEU A UNE ETOILE..... ELLE RIRE DE TOI ET EXAUCER MON VOEU DE TE BATTRE !",
+  "GREENOBO SMASH YOUR FACE AND NOW ALL LADY PEOPLES LOVE ME! YOU MUST BE GREEN WITH ENVY!": "GREENOBO ECRASER TA FACE ET TOUTES LES DAMES M'AIMER ! TOI ETRE VERT DE JALOUSIE !",
+  "ME STRONG LIKE INCREDIBLE HULK! YOU PUNY LIKE PONY!": "MOI FORT COMME HULK ! TOI MINUS COMME PONEY !",
+  "ME AM A LEAN, MEAN, GREEN SMASHING MACHINE!": "MOI ETRE MACHINE A COGNER VERTE ET MECHANTE !",
+  "MAYBE YOU CRY LESS IF I GIVE YOU PURPLE NURPLE INSTEAD OF CRUSHING YOUR FACE?": "TOI PLEURER MOINS SI MOI PINCER TETON AU LIEU D'ECRASER FACE ?",
+  "ME NO LIKE COLOR PURPLE, SO ME PAINT SELF RED WITH YOUR BLOOD!": "MOI PAS AIMER LE VIOLET, MOI ME PEINDRE EN ROUGE AVEC TON SANG !",
+  "LOOKS LIKE SOMEBODY HAD A BLUE, BLUE, BLUE CHRISTMAS!": "QUELQU'UN A PASSE UN NOEL BLEU, BLEU, BLEU !",
+  "MY BLUE SUEDE SHOES LEAVE FOOTMARKS ON YOUR FACE!": "MES CHAUSSURES EN DAIM BLEU MARQUER TA FACE !",
+  "YOUR BONES MAKE CRUNCHY BLUE LAGOON!": "TES OS FAIRE LAGON BLEU CROQUANT !",
+  "DON'T FEEL SO BLUE. IT OK YOU WEAKLING. GO TAKE KNITTING CLASS INSTEAD AND LIVE LIFE OF WEAK POTATO BUG!": "PAS AVOIR LE BLUES. PAS GRAVE SI TOI FAIBLE. ALLER FAIRE DU TRICOT ET VIVRE VIE DE PUCERON !",
+  "Los Bobos kick your ass! Los Bobos kick your face! Los Bobos kick your balls into outer spaaaaace!": "Los Bobos te bottent les fesses ! Los Bobos te bottent la face ! Los Bobos envoient tes bijoux dans l'espaaaace !",
+  "BEFORE WE FOUGHT, YOU WERE HANDSOME LIKE ME. NOW YOU AM UGLY PILE OF STUPID!": "AVANT COMBAT, TOI ETRE BEAU COMME MOI. MAINTENANT TOI MOCHE TAS DE BETISE !",
+  "ABOBO CAME HERE TO CHEW ASS AND KICK BUBBLE-GUM... AND ME ALL OUT OF ASS!": "ABOBO VENU MACHER DES FESSES ET BOTTER DU CHEWING-GUM... ET MOI PLUS AVOIR DE FESSES !",
+  "A WINNER IS ME! A LOSER IS YOU!": "UN GAGNANT EST MOI ! UN PERDANT EST TOI !",
+  "YOU LOOK LIKE HAMBURGER, BUT YOU TASTE LIKE DEFEATS!": "TOI RESSEMBLER A HAMBURGER, MAIS AVOIR GOUT DE DEFAITE !",
+  "COLOR ME BAD. COLOR YOU SAD.": "MOI EN COULEUR MECHANT. TOI EN COULEUR TRISTE.",
+  "JOIN THE NINTENDO FAN CLUB TODAY!": "INSCRIS-TOI AU NINTENDO FAN CLUB !",
+  "EVERYBODY WAS KUNG FU FIGHTING. EXCEPT YOU. YOU WERE JUST BEATEN TO JUICY PULP JUICES.": "TOUT LE MONDE FAISAIT DU KUNG FU. SAUF TOI. TOI JUSTE REDUIT EN PUREE BIEN JUTEUSE.",
+  "MAY THE FORCE OF MY FIST BE WITH YOU.": "QUE LA FORCE DE MON POING SOIT AVEC TOI.",
+  "GO HOME AND BE A FAMILY MAN.": "RENTRE T'OCCUPER DE TA FAMILLE.",
+  "I HAVE A BACHELOR'S DEGREE IN BEATING UP BACHELORS!": "MOI AVOIR UN DIPLOME DE CASSEUR DE DIPLOMES !",
+  "LET'S KISS AND MAKE UP. OH WAIT, WE CAN'T, BECAUSE I PUNCHED YOUR LIPS OFF!": "BISOU ET ON FAIT LA PAIX. AH NON, J'AI ARRACHE TES LEVRES !",
+  "BEATING YOU SO EASILY WAS LIKE EATING RICE CAKES... UNFULFILLING.": "TE BATTRE SI FACILEMENT, C'EST COMME MANGER DES GALETTES DE RIZ... CA NE NOURRIT PAS.",
+  "THIS GAME IS FREE TO PLAY, BUT YOU SHOULD INSERT QUARTERS ANYWAY FOR DISGRACING IT WITH THAT SO-CALLED FIGHT!": "CE JEU EST GRATUIT, MAIS PAIE QUAND MEME POUR L'AVOIR DESHONORE AVEC CE SOI-DISANT COMBAT !",
+  "DO YOU HAVE ANY INFANTS OR KITTENS I CAN BATTLE? I NEED MORE OF A CHALLENGE.": "TU AS DES BEBES OU DES CHATONS A COMBATTRE ? IL ME FAUT UN VRAI DEFI.",
+  "Scenic Canals": "Canaux pittoresques",
+  "Spooky Yard": "Cour hantee",
+  "War Zone": "Zone de guerre",
+  "Sacred Dojo": "Dojo sacre",
+  "Big City Nightlife": "La nuit en ville",
+  "was created. It brought\nmuch joy to people": "fut creee. Elle apporta\nbeaucoup de joie aux gens",
+  "all around the world.\nBut one NES character": "du monde entier.\nMais un personnage NES",
+  "never got a chance\nto share his story.": "n'a jamais eu la chance\nde raconter son histoire.",
+  "SORRY ABOBO BUT OUR PRINCESS ": "DESOLE ABOBO, NOTRE PRINCESSE ",
+  "IS IN ANOTHER DUNGEON": "EST DANS UN AUTRE DONJON",
+  "Bluebobo dominated": "Bluebobo a domine",
+  "the battle with his": "le combat avec ses",
+  "grunts of clouds and sky. Better luck next time loser.": "grognements celestes. Retente ta chance, loser."
+ },
+ "polices": {
+  "4921": 5000,
+  "7476": 5000
+ }
+}

@@ -96,7 +96,7 @@
   /* TÉLÉPHONE, SON (Norman, 2026-11-24 : « il faut que les sons soient joués, juste les voix ça ne va pas ; le MIDI fait craquer ») : la musique est TOUJOURS jouée, par l'émulateur AdLib intégré au jeu (OPL léger, mixage à 22 kHz dans scummvm.ini). Sans pilote imposé, ScummVM choisit tout seul le pilote WebMIDI du navigateur (le moteur contient requestMIDIAccess : c'est la demande « modifier un truc MIDI » vue sur le téléphone) et envoie la musique au synthétiseur du téléphone, lent et saccadé : on le contourne. Choix SOREAL, à confirmer à l'écoute sur un vrai téléphone. */
   function estFlash(jeu){return Boolean(jeu&&jeu.moteur==='flash');}
   function urlLancement(jeu){
-    if(estFlash(jeu))return BASE()+'moteur-flash/flash.html#id='+encodeURIComponent(jeu.id)+'&dossier='+encodeURIComponent(jeu.dossier)+'&swf='+encodeURIComponent(jeu.swf||(jeu.cible+'.swf'));
+    if(estFlash(jeu))return BASE()+'moteur-flash/flash.html#id='+encodeURIComponent(jeu.id)+'&dossier='+encodeURIComponent(dossierDe(jeu))+'&swf='+encodeURIComponent(jeu.swf||(jeu.cible+'.swf'));
     /* --path : ScummVM détecte le jeu par son dossier (mesuré le 2026-11-22 avec Day of the Tentacle) : aucune entrée à écrire dans scummvm.ini, un nouveau jeu n'a besoin que de son dossier sur R2. */
     return BASE()+'moteur/scummvm.html#--path=/data/games/'+dossierDe(jeu).replace(/[^A-Za-z0-9._+()-]/g,'')+(langueJeu()==='en'?' --no-subtitles':' --subtitles')+(appareilTactile()?' --opl-driver=db --music-driver=adlib':'')+' --save-slot=0 '+jeu.cible;   /* Norman, 2026-11-22 : sous-titres en français si le jeu Soreal est en français, désactivés en anglais (--no-subtitles écrase aussi un réglage gardé par ScummVM) */
   }
