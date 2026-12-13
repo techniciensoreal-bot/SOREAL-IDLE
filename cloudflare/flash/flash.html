@@ -19,16 +19,10 @@ ruffle-player{width:100%;height:100%;display:block}
 .actions{display:flex;gap:10px}
 .actions button{width:58px!important;height:58px!important;border-radius:50%!important}
 .menus{display:flex;flex-direction:column;gap:6px}
-#trophees{position:fixed;left:0;right:0;top:8px;z-index:10;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
-.trophee{max-width:92%;padding:8px 14px;border:2px solid #ffd24a;border-radius:10px;background:rgba(20,14,4,.94);color:#fff;font:700 14px/1.3 system-ui,sans-serif;text-align:center;animation:trophee 4.5s ease both}
-.trophee b{display:block;color:#ffd24a;font-size:12px;letter-spacing:.5px}
-@keyframes trophee{0%{opacity:0;transform:translateY(-14px)}8%,88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
-@media (prefers-reduced-motion:reduce){.trophee{animation:none}}
 </style>
 </head>
 <body>
 <div id="jeu"></div>
-<div id="trophees" role="status"></div>
 <div id="manette">
   <div class="croix">
     <button type="button" data-k="ArrowUp" data-c="38" style="grid-area:h">▲</button>
@@ -94,16 +88,6 @@ ruffle-player{width:100%;height:100%;display:block}
     if(!Array.isArray(l))l=[];
     if(l.indexOf(t)>=0||l.length>=300)return;
     l.push(t);hote.localStorage.setItem(CLE_TROPHEES,JSON.stringify(l));
-    annoncer(String(nom));
-  }
-  /* Bandeau à chaque NOUVEAU trophée : le jeu affichait les siens par le site Newgrounds, coupé ici. */
-  function annoncer(nom){
-    var en=false;try{en=hote.localStorage.getItem('soreal_idle_langue_v1')==='en';}catch(_e){}
-    var d=document.createElement('div');d.className='trophee';
-    var b=document.createElement('b');b.textContent=en?'🏆 Trophy unlocked':'🏆 Trophée débloqué';
-    d.appendChild(b);d.appendChild(document.createTextNode(nom.slice(0,80)));
-    document.getElementById('trophees').appendChild(d);
-    window.setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},4600);
   }
 
   window.Module={calledRun:false};
