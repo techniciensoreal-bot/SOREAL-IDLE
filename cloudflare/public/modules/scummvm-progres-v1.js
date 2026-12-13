@@ -120,6 +120,7 @@
   /* Charge la liste du jeu (une fois par jeu) : dossier de la langue d'abord, puis le dossier du catalogue. Résout toujours (liste ou null). */
   function chargerTrophees(j,dossier){
     if(!j||!j.id)return Promise.resolve(null);
+    if(j.moteur==='flash'){tropheesDe[j.id]=null;return Promise.resolve(null);}   /* pas de liste : les trophées viennent du jeu lui-même */
     if(tropheesDe[j.id]!==undefined)return Promise.resolve(tropheesDe[j.id]);
     if(chargements[j.id])return chargements[j.id];
     const dossiers=[dossier,j.dossier].filter(function(d,i,t){return d&&t.indexOf(d)===i;}).map(function(d){return String(d).replace(/[^A-Za-z0-9._+()-]/g,'');});
@@ -194,11 +195,27 @@
     }catch(_e){return {};}
   }
 
+  /* ---------- jeux FLASH (moteur 'flash', Norman 2026-12-13) : le lecteur (cloudflare/flash/flash.html) range lui-même les trophées signalés par le jeu dans une clé liée au compte ; ici on envoie les nouveaux. ---------- */
+  const envoyesFlash={};   /* mémoire de la page seulement : le serveur ignore tout trophée déjà crédité */
+  function tropheesFlash(id){try{const l=JSON.parse(window.localStorage.getItem('soreal_idle_flash_trophees_'+id+'_v1')||'[]');return Array.isArray(l)?l.filter(function(x){return typeof x==='string'&&/^[a-z0-9-]{1,60}$/.test(x);}):[];}catch(_e){return [];}}
+  function verifierFlash(J){
+    const liste=tropheesFlash(J.id),a=J.ap,f=window.__actionMetaIdleV130__;
+    etat={ok:true,raison:'',le:Date.now()};
+    const connus=tropheesServeur(J.id),dits=envoyesFlash[J.id]||(envoyesFlash[J.id]={});
+    const neufs=liste.filter(function(t){return !dits[t]&&!Object.prototype.hasOwnProperty.call(connus,t);}).slice(0,50);
+    if(AP_ACTIF&&neufs.length&&typeof f==='function'){
+      f({action:'scummvmTrophees',jeu:String(J.id),plafond:Number(a.plafond),reference:Number(a.unitesReference),croissance:Number(a.croissance),trophees:neufs.map(function(t){return {id:t};})});
+      neufs.forEach(function(t){dits[t]=1;});
+    }
+    return liste.length;
+  }
+
   /* Une vérification : lit l'autosave, ajoute les unités vues, puis (jeu avec liste de trophées) envoie les trophées NOUVEAUX, ou (sinon) l'action par unités si leur nombre a augmenté.
      Renvoie le nombre d'unités atteintes (ou -1). */
   async function verifier(){
     const J=jeu;
     if(enCours||!J||!J.ap||!J.cible)return -1;
+    if(J.moteur==='flash')return verifierFlash(J);
     const L=window.__SOREAL_IDLE_SCUMMVM_SAVE_V1__;
     const profil=L&&L.PROFILS?L.PROFILS[J.cible]:null;
     const plafond=Number(J.ap.plafond),parUnite=Number(J.ap.parUnite),reference=Number(J.ap.unitesReference),croissance=Number(J.ap.croissance);
@@ -260,6 +277,8 @@
   /* Nombre d'unités DÉJÀ découvertes (objets et dialogues) d'un jeu : la mémoire cumulative du compte (jamais de total : règle n°2). */
   function decouvertes(jeuId){
     try{
+      const flash=tropheesFlash(String(jeuId||''));
+      if(flash.length)return flash.length;
       const e=lireMemoire()[String(jeuId||'')];
       return e&&e.vu?compter(depuisBase64(e.vu,4096)):0;
     }catch(_e){return 0;}

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Aucune sortie vers l'extérieur : le jeu essaie de charger des publicités et les services de son ancien hébergeur. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src data: blob:; font-src 'self' data: blob:; worker-src 'self' blob:; form-action 'none'">
+<title>Jeu</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+body{display:flex;flex-direction:column}
+#jeu{flex:1;min-height:0}
+ruffle-player{width:100%;height:100%;display:block}
+#manette{display:none;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;font:700 15px sans-serif}
+@media (pointer:coarse){#manette{display:flex}}
+#manette button{border:1px solid #666;background:#222;color:#fff;border-radius:10px;font:inherit;width:46px;height:40px;padding:0;touch-action:none}
+#manette button.appui{background:#b3261e}
+.croix{display:grid;grid-template-columns:repeat(3,46px);grid-template-areas:". h ." "g . d" ". b .";gap:2px}
+.actions{display:flex;gap:10px}
+.actions button{width:58px!important;height:58px!important;border-radius:50%!important}
+.menus{display:flex;flex-direction:column;gap:6px}
+</style>
+</head>
+<body>
+<div id="jeu"></div>
+<div id="manette">
+  <div class="croix">
+    <button type="button" data-k="ArrowUp" data-c="38" style="grid-area:h">▲</button>
+    <button type="button" data-k="ArrowLeft" data-c="37" style="grid-area:g">◀</button>
+    <button type="button" data-k="ArrowRight" data-c="39" style="grid-area:d">▶</button>
+    <button type="button" data-k="ArrowDown" data-c="40" style="grid-area:b">▼</button>
+  </div>
+  <div class="menus">
+    <button type="button" data-k="p" data-c="80" aria-label="Pause">⏸</button>
+    <button type="button" data-k="m" data-c="77" aria-label="Menu">☰</button>
+  </div>
+  <div class="actions">
+    <button type="button" data-k="s" data-c="83">S</button>
+    <button type="button" data-k="a" data-c="65">A</button>
+  </div>
+</div>
+<script>
+/* Lecteur des jeux Flash du menu « Énigmes » (Ruffle). Adresse : flash.html#id=<jeu>&dossier=<dossier>&swf=<fichier>.
+ * La sauvegarde du jeu et la liste des trophées sont rangées dans le stockage de la page de Soreal sous des clés soreal_idle_… : elles suivent donc le compte (prefs-compte-v1.js). */
+(function(){
+  'use strict';
+  var q=new URLSearchParams(location.hash.slice(1));
+  var id=q.get('id')||'',dossier=q.get('dossier')||'',swf=q.get('swf')||'';
+  if(!/^[a-z0-9-]{1,40}$/.test(id)||!/^[A-Za-z0-9_-]{1,60}$/.test(dossier)||!/^[A-Za-z0-9_-]{1,60}\.swf$/.test(swf))return;
+  var CLE_SAUVE='soreal_idle_flash_save_'+id+'_v1',CLE_TROPHEES='soreal_idle_flash_trophees_'+id+'_v1';
+  var hote;try{hote=window.parent.localStorage?window.parent:window;}catch(_e){hote=window;}
+
+  /* SAUVEGARDE : Ruffle range la sauvegarde Flash (« RAGE ») sous une clé qui contient l'adresse du fichier, donc le jeton d'accès (qui change). La valeur est recopiée du compte vers cette clé avant le lancement, puis
+     de cette clé vers le compte pendant la partie (Ruffle écrit par accès direct, localStorage[clé] : impossible à intercepter). La version du compte l'emporte ; effacée du compte (« Recommencer ») = effacée ici. */
+  var adresse=new URL('../jeux/'+dossier+'/'+swf,location.href);
+  var BRUTE=location.hostname+adresse.pathname+'/RAGE',FIN='/jeux/'+dossier+'/'+swf+'/RAGE';
+  try{
+    Object.keys(localStorage).forEach(function(k){if(k!==BRUTE&&k.slice(-FIN.length)===FIN)localStorage.removeItem(k);});
+    var compte=hote.localStorage.getItem(CLE_SAUVE);
+    if(compte)localStorage.setItem(BRUTE,compte);else localStorage.removeItem(BRUTE);
+  }catch(_e){}
+  var derniere=localStorage.getItem(BRUTE);
+  function recopier(){
+    try{var v=localStorage.getItem(BRUTE);if(v&&v!==derniere){derniere=v;hote.localStorage.setItem(CLE_SAUVE,v);}}catch(_e){}
+  }
+  function surveiller(){recopier();window.setTimeout(surveiller,1000);}
+  surveiller();
+  window.addEventListener('pagehide',recopier);
+
+  function noter(nom){
+    var t=String(nom).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
+    if(!t)return;
+    var l=[];try{l=JSON.parse(hote.localStorage.getItem(CLE_TROPHEES)||'[]');}catch(_e){}
+    if(!Array.isArray(l))l=[];
+    if(l.indexOf(t)>=0||l.length>=300)return;
+    l.push(t);hote.localStorage.setItem(CLE_TROPHEES,JSON.stringify(l));
+  }
+
+  window.Module={calledRun:false};
+  window.RufflePlayer={config:{publicPath:'./',polyfills:false}};
+  var script=document.createElement('script');script.src='ruffle.js';
+  script.onload=function(){
+    var lecteur=window.RufflePlayer.newest().createPlayer();
+    document.getElementById('jeu').appendChild(lecteur);
+    var api=lecteur.ruffle();
+    api.load({url:'../jeux/'+dossier+'/'+swf,autoplay:'on',unmuteOverlay:'visible',allowScriptAccess:false,allowNetworking:'none',openUrlMode:'deny',letterbox:'on',logLevel:'error',splashScreen:false,contextMenu:'off'}).then(function(){
+      /* posé APRÈS le chargement : avant, Ruffle ignore l'écoute */
+      api.traceObserver=function(m){var x=/^UNLOCKING: (.+)$/.exec(String(m));if(x)noter(x[1]);};
+      window.Module.calledRun=true;
+      lecteur.focus();
+    });
+    window.__sorealPause=function(oui){try{if(oui)api.suspend();else api.resume();}catch(_e){}};
+
+    function touche(b,type){
+      var k=b.getAttribute('data-k'),c=Number(b.getAttribute('data-c'));
+      var e=new KeyboardEvent(type,{key:k,code:k.length===1?'Key'+k.toUpperCase():k,bubbles:true,cancelable:true,composed:true});
+      Object.defineProperty(e,'keyCode',{get:function(){return c;}});Object.defineProperty(e,'which',{get:function(){return c;}});
+      lecteur.dispatchEvent(e);
+      b.classList.toggle('appui',type==='keydown');
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('#manette button'),function(b){
+      var tenu=false;
+      var lacher=function(){if(tenu){tenu=false;touche(b,'keyup');}};
+      b.addEventListener('pointerdown',function(e){e.preventDefault();lecteur.focus();tenu=true;touche(b,'keydown');});
+      ['pointerup','pointercancel','pointerleave'].forEach(function(t){b.addEventListener(t,lacher);});
+      b.addEventListener('contextmenu',function(e){e.preventDefault();});
+    });
+  };
+  document.body.appendChild(script);
+})();
+</script>
+</body>
+</html>

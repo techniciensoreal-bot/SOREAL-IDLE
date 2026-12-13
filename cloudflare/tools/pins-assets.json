@@ -592,8 +592,8 @@
   "sha": "a5688fb34e5b915f8804f5ecf9859ca24923f0d9"
  },
  "/modules/meta-progression-v130.js": {
-  "pin": 202610208,
-  "sha": "b79b85f54c3342e24d194faa6fe7a41e6cdc2cba"
+  "pin": 202610209,
+  "sha": "a5614d63abc5009cb2be0eac7f93c1524141d470"
  },
  "/modules/mobs-types-v1.js": {
   "pin": 9,
@@ -628,8 +628,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 423,
-  "sha": "1e0751bc59b58355c6755ba8f8de5734cd80d145"
+  "pin": 425,
+  "sha": "8cd2cf7227e55a5df72483e049e300a9517866a4"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -792,12 +792,12 @@
   "sha": "fcd3725b7d4bee6dad6dd2a173241d4db203a447"
  },
  "/modules/scummvm-page-v1.js": {
-  "pin": 69,
-  "sha": "3df6e6423a1f9c263a5acc905ed943480e96bfd4"
+  "pin": 71,
+  "sha": "38da7b12f1cf8abf83ff2163dbbf53fe07c33235"
  },
  "/modules/scummvm-progres-v1.js": {
-  "pin": 17,
-  "sha": "81356c41d260cf880b8f58a8943576e64fc1222f"
+  "pin": 19,
+  "sha": "ab617f999d91c54d57525b9f5797ed10a5e8a468"
  },
  "/modules/scummvm-sauvegarde-v1.js": {
   "pin": 3,

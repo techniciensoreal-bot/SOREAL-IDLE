@@ -3,6 +3,7 @@
  *
  *   node cloudflare/tools/scummvm-envoyer.mjs moteur <dossier-du-moteur>             moteur : scummvm.html, scummvm.js, scummvm.wasm, data/… (compilé par dists/emscripten/build.sh de ScummVM)
  *   node cloudflare/tools/scummvm-envoyer.mjs jeu <dossier-du-jeu> [--nom <dossier>]  un jeu (fichiers de données) -> scummvm/jeux/<nom>/ (par défaut le nom du dossier)
+ *   node cloudflare/tools/scummvm-envoyer.mjs flash <dossier-ruffle>               lecteur des jeux Flash : ruffle.js, ses .wasm et cloudflare/flash/flash.html -> scummvm/moteur-flash/
  *   node cloudflare/tools/scummvm-envoyer.mjs catalogue <jeux.json>                   le catalogue des jeux par difficulté (voir le format dans idle-scummvm-v1.js)
  *   node cloudflare/tools/scummvm-envoyer.mjs trophees <fichier.json> --nom <dossier>   la liste des trophées d'un jeu -> scummvm/jeux/<nom>/soreal-trophees.json (validée avant l'envoi, mêmes règles que le client)
  *   node cloudflare/tools/scummvm-envoyer.mjs acces <acces.json>                      la liste d'accès par compte -> scummvm/acces.json (voir design/SCUMMVM.md, « Qui a accès »)
@@ -22,7 +23,7 @@ const BUCKET = "soreal";
 const PREFIXE = "scummvm/";
 const BASE_URL_JEUX = "/api/idle/scummvm/jeux";
 /* types SANS « ; charset=… » : sous Windows wrangler est lancé par un shell qui coupe l'argument au point-virgule (« Unknown argument: charset=utf-8 ») ; la route (idle-scummvm-v1.js) ajoute le charset elle-même à la réponse. */
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".zip": "application/zip", ".txt": "text/plain" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".zip": "application/zip", ".txt": "text/plain", ".swf": "application/x-shockwave-flash" };
 
 const args = process.argv.slice(2);
 const commande = args[0];
@@ -92,6 +93,13 @@ if (commande === "moteur") {
   console.log("moteur : " + liste.length + " fichiers");
   for (const f of liste) envoyer(path.join(tmp, f), "moteur/" + f);
   fs.rmSync(tmp, { recursive: true, force: true });
+} else if (commande === "flash") {
+  const src = positionnels[0];
+  if (!src || !fs.existsSync(path.join(src, "ruffle.js"))) { console.error("usage : flash <dossier du paquet Ruffle : ruffle.js et ses .wasm>"); process.exit(2); }
+  const liste = fs.readdirSync(src).filter((f) => f === "ruffle.js" || f.endsWith(".wasm"));
+  for (const f of liste) envoyer(path.join(src, f), "moteur-flash/" + f);
+  envoyer(path.join(import.meta.dirname, "..", "flash", "flash.html"), "moteur-flash/flash.html");
+  console.log("lecteur Flash : " + (liste.length + 1) + " fichiers");
 } else if (commande === "jeu") {
   const src = positionnels[0];
   if (!src || !fs.existsSync(src) || !fs.statSync(src).isDirectory()) { console.error("usage : jeu <dossier du jeu> [--nom <dossier>]"); process.exit(2); }

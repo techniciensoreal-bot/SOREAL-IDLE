@@ -81,7 +81,7 @@ if (process.env.PARTIE_B) {
     op("obtenirEtatSorealIdle");
   }
 }
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".webp": "image/webp", ".woff2": "font/woff2", ".wasm": "application/wasm", ".png": "image/png", ".m4a": "audio/mp4" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".webp": "image/webp", ".woff2": "font/woff2", ".wasm": "application/wasm", ".swf": "application/x-shockwave-flash", ".png": "image/png", ".m4a": "audio/mp4" };
 const ROOT = REPO + "cloudflare/public";
 const port = Number(process.env.PORT || 8799);
 

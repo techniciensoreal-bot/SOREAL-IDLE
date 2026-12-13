@@ -17,7 +17,7 @@ import { idleScummvmFormeJetonV1, idleScummvmVerifierJetonV1 } from "./idle-scum
 export const IDLE_SCUMMVM_PREFIXE_R2_V1 = "scummvm/";
 export const IDLE_SCUMMVM_PREFIXE_URL_V1 = "/api/idle/scummvm/";
 
-const TYPES_V1 = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".wasm": "application/wasm", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".css": "text/css; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".zip": "application/zip" };
+const TYPES_V1 = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".wasm": "application/wasm", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".css": "text/css; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".zip": "application/zip", ".swf": "application/x-shockwave-flash" };
 
 /* Clé R2 sûre : segments de lettres, chiffres, point, tiret, souligné, espace ; jamais « .. » ni segment vide ni caractère de contrôle. null si invalide. */
 export function idleScummvmCleV1(chemin) {
@@ -39,7 +39,7 @@ function typeDe(cle) {
 /* Cache : le moteur change rarement (une semaine) ; les jeux et le catalogue sont revalidés à chaque fois (ETag : 304 sans retélécharger) pour qu'un jeu remplacé soit pris tout de suite.
  * PRIVÉ (jamais de cache partagé : ces fichiers ne sont pas publics, 2026-11-22) ; l'adresse contient le jeton, valable 12 à 24 h et identique pour un même compte pendant ce temps : la page rechargée réutilise le cache. */
 function cacheDe(cle) {
-  return cle.startsWith(IDLE_SCUMMVM_PREFIXE_R2_V1 + "moteur/") ? "private, max-age=604800" : "private, no-cache";
+  return cle.startsWith(IDLE_SCUMMVM_PREFIXE_R2_V1 + "moteur/") || cle.startsWith(IDLE_SCUMMVM_PREFIXE_R2_V1 + "moteur-flash/") ? "private, max-age=604800" : "private, no-cache";
 }
 
 /* Requête partielle « bytes=a-b » (un seul intervalle) -> {offset, length} ou null (aucune) ou "invalide". */

@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
    Le moteur lit des PointerEvent (SDL3) : les MouseEvent/TouchEvent simulés sont ignorés (mesuré). */
 const src = readFileSync("cloudflare/public/modules/scummvm-page-v1.js", "utf8");
 const css = readFileSync("cloudflare/public/soreal-idle-scummvm-v1.css", "utf8");
-assert.ok(src.includes("function htmlPad(){return appareilTactile()&&jeuCourant?"), "pavé seulement sur appareil tactile");
+assert.ok(src.includes("function htmlPad(){return appareilTactile()&&jeuCourant&&!estFlash(jeuCourant)?"), "pavé seulement sur appareil tactile");
 assert.ok(src.includes("id=\"scvPadV1\"") && src.includes("data-morph-vivant"), "nœud persistant (règle n°4)");
 assert.ok(src.includes("new w.PointerEvent(type,") && src.includes("pointerType:'mouse'"), "événements de pointeur de type souris envoyés au canvas du moteur");
 assert.ok(src.includes("'pointerenter'") && src.includes("'pointermove'") && src.includes("'pointerdown'") && src.includes("'pointerup'"), "entrée, déplacement, appui et relâchement");

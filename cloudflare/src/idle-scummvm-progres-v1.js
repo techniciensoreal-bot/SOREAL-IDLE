@@ -188,6 +188,8 @@ export function idleScummvmProgresV1(state, payload) {
  *   - Même plafond par jeu que `scummvmProgres` (apCredite commun), borné aussi par IDLE_SCUMMVM_AP_MAX_PAR_JEU_V1. Un trophée crédité à moitié (plafond atteint) compte comme obtenu.
  *   - État léger sans horodatage : jeux[id].trophees = { id: apCrédité } et jeux[id].ordre = [ids dans l'ordre d'obtention] (un objet seul réordonnerait les clés numériques).
  *   - Un jeu qui a une liste de trophées ne rapporte plus rien par `scummvmProgres` (pas de double crédit) : voir idleScummvmProgresV1.
+ *   - JEU À TROPHÉES COMPTÉS (Norman, 2026-12-13 : « chaque trophée du jeu rapporte de l’AP ») : avec { reference, croissance } le montant n’est plus envoyé par le client, il vient de l’ORDRE d’obtention sur la même courbe
+ *     croissante que scummvmProgres (le n-ième trophée rapporte F(n) − F(n−1), donc un peu plus que le précédent quel qu’il soit) ; les `reference` trophées donnent exactement le plafond.
  */
 const TROPHEES_MAX_V1 = 500;
 const ID_TROPHEE_V1 = /^[a-z0-9-]{1,60}$/;
@@ -201,11 +203,14 @@ export function idleScummvmTropheesV1(state, payload) {
   const plafond = Math.floor(num(payload.plafond, -1));
   const liste = Array.isArray(payload.trophees) ? payload.trophees : null;
   if (!(plafond > 0) || !liste || liste.length > 50) throw new Error("PAYLOAD_INVALIDE");
+  const reference = Math.floor(num(payload.reference, 0));
+  const croissance = num(payload.croissance, 0);
+  const compte = reference >= 2 && reference <= TROPHEES_MAX_V1 && croissance > 1 && croissance <= 1e6;
   const entrees = [];
   for (const t of liste) {
     const tid = String(t?.id ?? "");
     const ap = Math.floor(num(t?.ap, -1));
-    if (!ID_TROPHEE_V1.test(tid) || !(ap > 0)) throw new Error("PAYLOAD_INVALIDE");
+    if (!ID_TROPHEE_V1.test(tid) || (!compte && !(ap > 0))) throw new Error("PAYLOAD_INVALIDE");
     entrees.push({ id: tid, ap });
   }
   const sys = state.systems.scummvm;
@@ -222,7 +227,9 @@ export function idleScummvmTropheesV1(state, payload) {
   const nouveaux = [];
   for (const e of entrees) {
     if (Object.prototype.hasOwnProperty.call(trophees, e.id) || ordre.length >= TROPHEES_MAX_V1) continue;   /* déjà crédité : jamais deux fois */
-    const ap = Math.max(0, Math.min(e.ap, limite - apCredite));
+    const rang = ordre.length + 1;
+    const prevu = compte ? courbeCumulV1(rang, limite, reference, croissance) - courbeCumulV1(rang - 1, limite, reference, croissance) : e.ap;
+    const ap = Math.max(0, Math.min(prevu, limite - apCredite));
     trophees[e.id] = ap;
     ordre.push(e.id);
     nouveaux.push(e.id);

@@ -56,7 +56,7 @@
   }
   let introEnCours=false;
   function introVue(){try{return window.localStorage.getItem(CLE_INTRO)==='1';}catch(_e){return false;}}
-  function introAttendue(){return !gestePage&&lire()!=='lance'&&!introVue();}
+  function introAttendue(){return !estFlash(jeuCourant)&&!gestePage&&lire()!=='lance'&&!introVue();}
   function lancerIntro(){
     if(introEnCours||!introAttendue())return;
     const T=window.__SOREAL_IDLE_TUTORIEL_V1__;
@@ -94,7 +94,9 @@
   function appareilTactile(){try{return Boolean(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)||((navigator.maxTouchPoints||0)>1&&'ontouchstart' in window);}catch(_e){return false;}}
   const REGLAGES_INI_TACTILE={audio_buffer_size:'8192',output_rate:'22050'};
   /* TÉLÉPHONE, SON (Norman, 2026-11-24 : « il faut que les sons soient joués, juste les voix ça ne va pas ; le MIDI fait craquer ») : la musique est TOUJOURS jouée, par l'émulateur AdLib intégré au jeu (OPL léger, mixage à 22 kHz dans scummvm.ini). Sans pilote imposé, ScummVM choisit tout seul le pilote WebMIDI du navigateur (le moteur contient requestMIDIAccess : c'est la demande « modifier un truc MIDI » vue sur le téléphone) et envoie la musique au synthétiseur du téléphone, lent et saccadé : on le contourne. Choix SOREAL, à confirmer à l'écoute sur un vrai téléphone. */
+  function estFlash(jeu){return Boolean(jeu&&jeu.moteur==='flash');}
   function urlLancement(jeu){
+    if(estFlash(jeu))return BASE()+'moteur-flash/flash.html#id='+encodeURIComponent(jeu.id)+'&dossier='+encodeURIComponent(jeu.dossier)+'&swf='+encodeURIComponent(jeu.swf||(jeu.cible+'.swf'));
     /* --path : ScummVM détecte le jeu par son dossier (mesuré le 2026-11-22 avec Day of the Tentacle) : aucune entrée à écrire dans scummvm.ini, un nouveau jeu n'a besoin que de son dossier sur R2. */
     return BASE()+'moteur/scummvm.html#--path=/data/games/'+dossierDe(jeu).replace(/[^A-Za-z0-9._+()-]/g,'')+(langueJeu()==='en'?' --no-subtitles':' --subtitles')+(appareilTactile()?' --opl-driver=db --music-driver=adlib':'')+' --save-slot=0 '+jeu.cible;   /* Norman, 2026-11-22 : sous-titres en français si le jeu Soreal est en français, désactivés en anglais (--no-subtitles écrase aussi un réglage gardé par ScummVM) */
   }
@@ -153,7 +155,7 @@
       /* REMISE À ZÉRO de Day of the Tentacle pour l'ADMINISTRATEUR (Norman, 2026-11-24 : « reset ma progression sur DOTT, je veux recommencer à 0 ; enlève-moi les 2 811 AP ») : une seule fois par compte (repère lié au compte), jamais pour un autre joueur. */
       try{
         const R=window.__SOREAL_IDLE_REG__||{};
-        if(typeof R.estAdminSorealIdle_==='function'&&R.estAdminSorealIdle_()&&window.localStorage.getItem('soreal_idle_scummvm_reset_admin_v2')!=='1'){
+        if(jeuCourant&&jeuCourant.id==='dott'&&typeof R.estAdminSorealIdle_==='function'&&R.estAdminSorealIdle_()&&window.localStorage.getItem('soreal_idle_scummvm_reset_admin_v2')!=='1'){
           let essais=0;
           const tenter=function(){if(recommencer(true)){try{window.localStorage.setItem('soreal_idle_scummvm_reset_admin_v2','1');}catch(_e){}}else if(++essais<8)window.setTimeout(tenter,1500);};
           window.setTimeout(tenter,2500);
@@ -189,7 +191,7 @@
   }
   function precharger(jeu){
     const racine=BASE()+'moteur/';
-    const fichiers=[racine+'scummvm.html',racine+'scummvm.js',racine+'scummvm.wasm',racine+'data/index.json'];
+    const fichiers=estFlash(jeu)?[BASE()+'moteur-flash/flash.html',BASE()+'moteur-flash/ruffle.js']:[racine+'scummvm.html',racine+'scummvm.js',racine+'scummvm.wasm',racine+'data/index.json'];
     const dossier=BASE()+'jeux/'+encodeURIComponent(dossierDe(jeu))+'/';
     precharge.total=60e6;   /* estimation tant que les tailles ne sont pas connues ; remplacée par la somme réelle */
     return fetch(dossier+'index.json').then(function(r){return r.ok?r.json():{};}).catch(function(){return {};}).then(function(idx){
@@ -220,7 +222,7 @@
    * Comment : le moteur (ScummVM / SDL3) lit des PointerEvent sur son canvas (mesuré le 2026-11-24 : pointerenter + pointermove déplacent le curseur et changent le survol ; les MouseEvent et TouchEvent simulés sont ignorés) ; on lui envoie donc des PointerEvent
    * (type « mouse ») dans la fenêtre du jeu (même origine). Le nœud du pavé est persistant (data-morph-vivant) ; les écouteurs sont sur le document (règle n°4 : rien à remettre après un redessin).
    */
-  function htmlPad(){return appareilTactile()&&jeuCourant?'<div id="scvPadV1" class="scv-pad" data-morph-vivant data-no-swipe="1" role="application" aria-label="Pavé tactile"><span class="scv-pad-aide">Pavé tactile</span></div>':'';}
+  function htmlPad(){return appareilTactile()&&jeuCourant&&!estFlash(jeuCourant)?'<div id="scvPadV1" class="scv-pad" data-morph-vivant data-no-swipe="1" role="application" aria-label="Pavé tactile"><span class="scv-pad-aide">Pavé tactile</span></div>':'';}
   const PAD={id:null,x:0,y:0,t:0,bouge:0,cx:null,cy:null,minuterie:0,droit:false,entre:null};
   function cibleJeu(){
     const w=fenetreJeu();let c=null;
@@ -300,7 +302,7 @@
     }catch(_e){}
   }
   function touchesDuJeu(){
-    if(!jeuCourant)return null;
+    if(!jeuCourant||estFlash(jeuCourant))return null;   /* jeu Flash : sa manette est dans le lecteur */
     return TOUCHES_TENTACLE_FR.filter(function(x){return x.special!=='sensibilite'||appareilTactile();});   /* souris lente : appareils tactiles seulement */
   }
   function htmlTouches(classe){
@@ -403,7 +405,7 @@
     iframe.setAttribute('allow','autoplay; fullscreen');
     iframe.setAttribute('title',jeuCourant.nom||'');
     iframe.style.touchAction='none';
-    iframe.addEventListener('load',function(){iframeCharge=true;chargeLe=Date.now();espionnerAudio();installerSouris(fenetreJeu());suivrePause(fenetreJeu());});
+    iframe.addEventListener('load',function(){iframeCharge=true;chargeLe=Date.now();espionnerAudio();if(!estFlash(jeuCourant)){installerSouris(fenetreJeu());suivrePause(fenetreJeu());}});
     host.insertBefore(iframe,cover);
     calerDecor();
     /* Autosave rapproché (Norman, 2026-11-22 : un objet pris puis perdu dans la minute n'était pas vu avec 60 s) : le réglage autosave_period de ScummVM est écrit dans sa config (IndexedDB) AVANT le lancement ; sans IndexedDB on lance tout de suite. */
@@ -411,8 +413,11 @@
     /* Sauvegardes liées au compte (modules/scummvm-sync-v1.js, Norman, 2026-11-22) : la reprise de la dernière partie du compte (autre appareil) se fait AVANT le lancement (3 s au plus, jamais d'erreur), le suivi (envoi des fichiers changés) après. */
     const reprise=function(){const S=window.__SOREAL_IDLE_SCUMMVM_SYNC_V1__;try{return S?S.reprendre(jeuCourant):Promise.resolve();}catch(_e){return Promise.resolve();}};
     const apres=function(){if(!window.indexedDB||typeof window.indexedDB.databases!=='function')lancer();else reglerAutosave().then(lancer,lancer);};
-    reprise().then(apres,apres);
-    try{const S=window.__SOREAL_IDLE_SCUMMVM_SYNC_V1__;if(S)S.suivre(jeuCourant);}catch(_e){}
+    if(estFlash(jeuCourant))lancer();   /* la sauvegarde d'un jeu Flash est une préférence liée au compte : rien à reprendre */
+    else{
+      reprise().then(apres,apres);
+      try{const S=window.__SOREAL_IDLE_SCUMMVM_SYNC_V1__;if(S)S.suivre(jeuCourant);}catch(_e){}
+    }
     /* AP par progrès (modules/scummvm-progres-v1.js) : un minuteur de 10 s lit l'autosave du jeu tant que la page vit. */
     try{const P=window.__SOREAL_IDLE_SCUMMVM_PROGRES_V1__;if(P)P.demarrer(jeuCourant,dossierDe(jeuCourant));}catch(_e){}
     /* Tactile : AUCUNE couche au-dessus du jeu (2026-11-23). La couche précédente envoyait des événements de souris SIMULÉS, que ScummVM ignore (mesuré : le clic réel passe, le clic simulé non) ; un toucher natif sur l'iframe devient un vrai clic de souris pour le navigateur. */
@@ -475,6 +480,7 @@
   }
   function geler(oui){
     const w=fenetreJeu();if(!w||!w.document||!iframe||!moteurPret)return;
+    if(estFlash(jeuCourant)){if(typeof w.__sorealPause==='function')w.__sorealPause(oui);return;}
     if(oui){if(jeuEnPause||geleParNous)return;frappeEspace(w);jeuEnPause=true;geleParNous=true;}
     else if(geleParNous){if(jeuEnPause)frappeEspace(w);jeuEnPause=false;geleParNous=false;}
   }
@@ -575,7 +581,10 @@
       try{majRecommencer();majTrophees();}catch(_e){}
     };
     let p;
-    try{p=S&&S.effacer?S.effacer(jeu):Promise.resolve({ok:false});}catch(_e){p=Promise.resolve({ok:false});}
+    try{
+      if(estFlash(jeu)){window.localStorage.removeItem('soreal_idle_flash_save_'+jeu.id+'_v1');p=Promise.resolve({ok:true});}   /* les trophées gagnés restent */
+      else p=S&&S.effacer?S.effacer(jeu):Promise.resolve({ok:false});
+    }catch(_e){p=Promise.resolve({ok:false});}
     p.then(fin,function(){fin({ok:false});});
     return true;
   }
@@ -646,7 +655,7 @@
       /* IMAGE ENTIÈRE sur TOUTE la largeur (Norman, 2026-11-25 : « agrandis le cadre pour que la résolution corresponde à l'image ») : le cadre prend toute la largeur de la page et la hauteur de l'image (3:2) ; si la fenêtre est moins haute, la page défile au lieu de réduire l'image. Le jeu se place au pixel près dans la fenêtre de l'image (échelle s, aucun décalage). */
       const s=W/DECOR_IMG.w,ox=0,oy=0;
       /* rien n'est réécrit si les mesures sont les mêmes : un redimensionnement inutile du jeu en cours le fait saccader (2026-11-25) */
-      const wd=Math.round(DECOR_IMG.w*s)+'px',tr=iframe&&!plein?'scaleX('+((DECOR_IMG.lw/DECOR_IMG.lh)/(4/3)).toFixed(4)+')':'';
+      const wd=Math.round(DECOR_IMG.w*s)+'px',tr=iframe&&!plein&&!estFlash(jeuCourant)?'scaleX('+((DECOR_IMG.lw/DECOR_IMG.lh)/(4/3)).toFixed(4)+')':'';
       /* la comparaison porte sur les styles RÉELLEMENT posés (un redessin de la page les retire : le décor reprenait alors sa taille par défaut et s'écrasait au retour du plein écran) */
       if(d.style.width!==wd||d.style.height!==Math.round(DECOR_IMG.h*s)+'px'||z.style.width!==Math.round(DECOR_IMG.lw*s)+'px'||z.style.left!==Math.round(ox+DECOR_IMG.x*s)+'px'||z.style.top!==Math.round(oy+DECOR_IMG.y*s)+'px'||z.style.height!==Math.round(DECOR_IMG.lh*s)+'px'){
         d.style.width=wd;d.style.height=Math.round(DECOR_IMG.h*s)+'px';
