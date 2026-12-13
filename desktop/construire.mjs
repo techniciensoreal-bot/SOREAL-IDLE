@@ -58,7 +58,9 @@ if (avecMedias) {
   const { copierChiffre } = await import(pathToFileURL(path.join(ICI, "src", "coffre-medias.mjs")).href);
   /* Règle STRICTE des voix (src/voix-utiles.mjs) : une voix obsolète n'entre pas dans l'installateur ; desktop/medias n'est pas modifié. */
   const { voixObsoletesAEcarter } = await import(pathToFileURL(path.join(ICI, "src", "voix-utiles.mjs")).href);
-  const r = copierChiffre(mediasClairs, medias, { exclure: await voixObsoletesAEcarter(mediasClairs) });
+  const voix = await voixObsoletesAEcarter(mediasClairs);
+  /* « _externes » = l'ancienne voix de secours, plus lue par le jeu (111 Mo) : jamais embarquée (Norman, 2026-12-13). */
+  const r = copierChiffre(mediasClairs, medias, { exclure: { has: (cle) => cle.startsWith("_externes/") || voix.has(cle) } });
   console.log("médias chiffrés : " + r.fichiers + " fichiers, " + (r.octets / 1048576).toFixed(0) + " Mo");
 }
 console.log(avecMedias ? "médias embarqués : " + medias : "ATTENTION : desktop/medias est vide ou absent : les images et voix du serveur ne seront PAS dans l'installateur (lancer desktop/recolter.mjs).");

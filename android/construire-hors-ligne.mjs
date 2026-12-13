@@ -73,12 +73,13 @@ if (!sansMedias) {
   const marcher = (dossier, prefixe) => {
     for (const e of fs.readdirSync(dossier, { withFileTypes: true })) {
       const cleM = prefixe + e.name, f = path.join(dossier, e.name);
+      if (cleM === "_externes") continue;   /* ancienne voix de secours, plus lue par le jeu (111 Mo) : jamais embarquée (Norman, 2026-12-13) */
       if (e.isDirectory()) { marcher(f, cleM + "/"); continue; }
       if (cleM === "_index.json" || cleM === "_recolte.json" || voixEcartees.has(cleM)) continue;
       const dst = path.join(assets, "medias", ...cleM.split("/"));
       fs.mkdirSync(path.dirname(dst), { recursive: true });
       fs.copyFileSync(f, dst);
-      if (!cleM.startsWith("_externes/")) index[cleM] = fs.statSync(f).size;
+      index[cleM] = fs.statSync(f).size;
       if (indexRecolte[cleM]) etags[cleM] = String(indexRecolte[cleM][1] || "");
     }
   };
