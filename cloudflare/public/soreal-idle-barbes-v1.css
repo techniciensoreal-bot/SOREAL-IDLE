@@ -155,7 +155,20 @@ html body .barbes-page-v1 .barbes-grille-v1 [data-barbe="gold"]{--acc:#c9822e}
 .barbes-page-v1 .barbe-nom-v1{display:block;text-align:center;font-family:Bangers,"Russo One",Impact,sans-serif;font-size:1.35rem;letter-spacing:.06em;text-shadow:0 2px 0 #000}
 html body .barbes-page-v1 .barbe-carte-v1 > small{display:block;color:#ecE8e0;line-height:1.45}
 html body .barbes-page-v1 .barbe-carte-v1 small:first-of-type{text-align:center;color:color-mix(in srgb,var(--acc) 55%,#fff);font-weight:700;letter-spacing:.03em}
-html body .barbes-page-v1 .barbe-carte-v1 small:nth-of-type(2){border-top:2px dashed color-mix(in srgb,var(--acc) 55%,transparent);padding-top:7px}
+/* les chiffres : libellé à gauche, valeur en gros à droite, une couleur par donnée */
+.barbe-info-v1{display:flex;flex-direction:column;gap:5px;font-family:"Russo One",system-ui,sans-serif}
+.barbe-ligne-v1{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 10px;border:2px solid #000;border-radius:10px;background:rgba(0,0,0,.45);color:#cfcad6;font-size:.85rem}
+.barbe-ligne-v1 > b{color:var(--val,#fff);font-size:1.15rem;font-weight:400;text-align:right;text-shadow:0 2px 0 #000;font-variant-numeric:tabular-nums;white-space:nowrap}
+.barbe-ligne-v1 > b i{font-style:normal;font-size:.9rem;color:#b9b4c2}
+.barbe-ligne-v1[data-ligne="prochain"]{--val:#5fe3ff;border-color:#2b9ab8}
+.barbe-ligne-v1[data-ligne="prochain"] > b{font-size:1.35rem}
+.barbe-ligne-v1[data-ligne="temp"]{--val:#7dff8a}
+.barbe-ligne-v1[data-ligne="perm"]{--val:#ffd24a}
+.barbe-ligne-v1[data-ligne="gain"]{--val:#ff9a3d}
+.barbe-ligne-v1[data-ligne="apres"]{--val:#ffd24a}
+.barbe-rebirth-v1{display:flex;flex-direction:column;gap:5px;margin-top:4px;padding-top:7px;border-top:2px dashed color-mix(in srgb,var(--acc) 55%,transparent)}
+.barbe-rebirth-titre-v1{text-align:center;font-size:.8rem;letter-spacing:.06em;color:#ff9a3d}
+.barbe-pause-v1{display:block;padding:6px 10px;border:2px solid #000;border-radius:10px;background:#8f241c;color:#fff;text-align:center;font-size:.9rem}
 
 /* Barre d'avancement : celle du vrai jeu (fond blanc, cadre noir, remplissage bleu-gris uni, angles droits). */
 .barbes-grille-v1 .barbe-barre-v1{display:block;flex:none;width:100%;height:22px;box-sizing:border-box;border:1px solid #000;overflow:hidden;background:#fff}

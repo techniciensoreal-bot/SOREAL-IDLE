@@ -189,7 +189,20 @@
       plein.__anim.currentTime=p*t*1000;
     }
   }
-  (window.__SOREAL_IDLE_APRES_REDESSIN_V1__=window.__SOREAL_IDLE_APRES_REDESSIN_V1__||[]).push(function(){try{animerBarres();}catch(_e){}});
+  /* Compte à rebours « Prochain niveau » : lu sur l'animation de la barre (même horloge), réécrit seulement quand la valeur change ; la minuterie s'arrête dès que la page des barbes n'est plus là. */
+  var minuterie=0;
+  function decompter(frais){
+    minuterie=0;
+    var restes=document.querySelectorAll('[data-barbe-reste]'),page=window.__SOREAL_IDLE_BARBES_PAGE_V1__;
+    for(var i=0;i<restes.length;i++){
+      var el=restes[i],carte=el.closest('.barbe-carte-v1'),plein=carte&&carte.querySelector('[data-barbe-barre] i'),anim=plein&&plein.__anim,t=Number(el.getAttribute('data-t'))||0;
+      if(!anim||!page||!(t>0))continue;
+      var texte=page.reste(t-((Number(anim.currentTime)||0)/1000)%t);
+      if(el.__ecrit!==texte||frais){el.__ecrit=texte;el.textContent=texte;}
+    }
+    if(restes.length)minuterie=window.setTimeout(decompter,200);
+  }
+  (window.__SOREAL_IDLE_APRES_REDESSIN_V1__=window.__SOREAL_IDLE_APRES_REDESSIN_V1__||[]).push(function(){try{animerBarres();if(minuterie)window.clearTimeout(minuterie);decompter(true);}catch(_e){}});
 
   window.__SOREAL_IDLE_BARBES_DESSINS_V1__={
     svg:function(id){var f=DESSINS[id];return f?f():'';},

@@ -4,6 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Applications Windows et Android : certaines énigmes se jouent maintenant sans internet."
+    "Le temps avant le prochain niveau d’une barbe diminue maintenant en direct.",
+    "Sous chaque barbe, les chiffres sont rangés ligne par ligne, avec une couleur par information."
   ] };
 })();

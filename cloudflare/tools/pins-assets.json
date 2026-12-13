@@ -104,12 +104,12 @@
   "sha": "59688099f793f6c0435bcd7a4d68c898c432d778"
  },
  "/modules/barbes-dessins-v1.js": {
-  "pin": 12,
-  "sha": "0cc8e773c97179ec1e37a24ab77d38fe3494c68a"
+  "pin": 13,
+  "sha": "61dc0e95104cad8a9ef60472768c7a78b1d979c3"
  },
  "/modules/barbes-page-v1.js": {
-  "pin": 2,
-  "sha": "592db51da9258c04ee5fc77069514c29ee69a5f2"
+  "pin": 3,
+  "sha": "56999e39215d6b1ed14ef07d53f27683daa40fe5"
  },
  "/modules/barre-allocation-v1.js": {
   "pin": 14,
@@ -760,12 +760,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 548,
-  "sha": "67e9a3df1d6ff7a1dee0f1d15709e536473b3fa5"
+  "pin": 549,
+  "sha": "a57ef8565ce9358070458a42552f08c846e85e5f"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1197,
-  "sha": "fde08fa269ce42726223a7e985118cfeb1acc41c"
+  "pin": 1198,
+  "sha": "b78358b1a7065b7c005a9a70c0bd61ced34a70b8"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -880,12 +880,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1268,
-  "sha": "b6171e258097761c6e3e63011e86c1d7ffb49e6d"
+  "pin": 1270,
+  "sha": "4bdc97acf5aeffdef677511da0f833b5ee06fb61"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1089,
-  "sha": "a03b1b77f1ce270c32512a64e06d8bdf96aad510"
+  "pin": 1091,
+  "sha": "cef0dd09a57a752d1ea38af646f22cb35e32d80b"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1104,8 +1104,8 @@
   "sha": "4c92d869c01294b08a2a3591b0471b32593f0cd3"
  },
  "/soreal-idle-barbes-v1.css": {
-  "pin": 14,
-  "sha": "6033a3b1029f1964f91cdce7d8ebd6e4a59c13b9"
+  "pin": 15,
+  "sha": "332c6a916b102cb3c74c45485c3183c7490e721c"
  },
  "/soreal-idle-barre-outils.css": {
   "pin": 16,

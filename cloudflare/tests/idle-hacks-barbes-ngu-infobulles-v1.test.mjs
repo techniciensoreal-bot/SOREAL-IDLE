@@ -173,7 +173,7 @@ const page = window.__SOREAL_IDLE_META_V130__.pageSystemeMetaIdleV130_;
   const hh = page({ systemes: snap }, "hacks", "Hacks");
   for (const t of ["Effet actuel : ", "Niveau suivant : ", "Jalons atteints : 2", "Prochain jalon dans 5 niveau(x)", "Bonus de jalon : 102"]) assert.ok(hh.includes(t), "Hacks : " + t);
   const hb = page({ systemes: snap }, "beards", "Beards");
-  for (const t of ["ACTIVE", "Bonus temporaire : 2K", "Bonus permanent : ", "Si elle est active au Rebirth, cette barbe gagnera ", "Actives : 1 / 1"]) assert.ok(hb.includes(t), "Barbes : " + t);
+  for (const t of ["ACTIVE", "<span>Bonus temporaire</span><b>2K %</b>", "<span>Bonus permanent</span><b>", "Si elle est active au Rebirth", "Niveaux permanents gagnés", "data-barbe-reste data-t=", "Actives : 1 / 1"]) assert.ok(hb.includes(t), "Barbes : " + t);
   assert.ok(!/Fu Manchu[^]*INACTIVE[^]*ACTIVE/.test("") && hb.includes("INACTIVE"), "les barbes inactives le disent");
 }
 console.log("idle-hacks-barbes-ngu-infobulles-v1: OK");

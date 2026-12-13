@@ -34,6 +34,10 @@
           ]},
           {menu:'scummvm', titre:'Énigmes', points:[
             'Applications Windows et Android : certaines énigmes se jouent maintenant sans internet.'
+          ]},
+          {menu:'beards', titre:'Barbes', points:[
+            'Le temps avant le prochain niveau d’une barbe diminue maintenant en direct.',
+            'Sous chaque barbe, les chiffres sont rangés ligne par ligne, avec une couleur par information.'
           ]}
         ]
       },

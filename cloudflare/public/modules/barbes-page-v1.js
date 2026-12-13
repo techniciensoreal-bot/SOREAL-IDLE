@@ -43,19 +43,27 @@
     var mm=Math.floor(t/60);t-=mm*60;
     return (j?j+' j ':'')+((j||hh)?hh+' h ':'')+((j||hh||mm)?mm+' min ':'')+t+' s';
   }
-  /* Info-bulle du jeu (BeardController::showTooltip) ; l'état ACTIVE / INACTIVE est l'étiquette de la carte. */
+  /* Temps RESTANT avant le niveau suivant (la durée d'un niveau entier ne bouge pas : Norman, 2026-12-13, « le timer ne diminue pas »). Décompté en direct par barbes-dessins-v1.js. */
+  function reste_(sec){return sec<1?'< 1 s':duree_(sec);}
+  /* Les chiffres sous la barbe (BeardController::showTooltip) : une ligne par donnée, chaque chiffre dans sa couleur ; l'état ACTIVE / INACTIVE est l'étiquette de la carte. */
   function info_(p){
     var i=p&&p.info;
     if(!i)return '';
     var f=function(v){return H().formatGrandNombreIdleV70_(Number(v)||0,2);};
-    var l=[];
-    l.push(i.ressource==='magic'?'Pousse tant que ta barre de Magic est pleine.':'Pousse tant que ta barre d’Energy est pleine.');
-    if(i.actif&&i.pleine===false)l.push(i.ressource==='magic'?'En pause : ta barre de Magic n’est pas pleine.':'En pause : ta barre d’Energy n’est pas pleine.');
-    l.push('Bonus temporaire : '+f(i.bonusTemp)+' %');
-    l.push('Bonus permanent : '+f(i.bonusPerm)+' %');
-    if(i.secondsPerLevel!=null)l.push('Temps avant le niveau suivant : '+duree_(i.secondsPerLevel));
-    l.push('Si elle est active au Rebirth, cette barbe gagnera '+H().idleEntier_(i.gagneAuRebirth)+' niveau(x) permanent(s), de '+f(i.permAvant)+' % à '+f(i.permApres)+' %');
-    return '<small>'+l.map(function(t){return H().idleHtml_(t);}).join('<br>')+'</small>';
+    var ligne=function(cle,libelle,valeur){return '<span class="barbe-ligne-v1" data-ligne="'+cle+'"><span>'+H().idleHtml_(libelle)+'</span>'+valeur+'</span>';};
+    var l='';
+    if(i.actif&&i.pleine===false)l+='<span class="barbe-pause-v1">'+H().idleHtml_(i.ressource==='magic'?'En pause : ta barre de Magic n’est pas pleine.':'En pause : ta barre d’Energy n’est pas pleine.')+'</span>';
+    if(i.secondsPerLevel!=null){
+      var s=Number(i.secondsPerLevel)||0;
+      l+=ligne('prochain','Prochain niveau','<b data-barbe-reste data-t="'+s+'">'+reste_(s*(1-Math.min(1,Math.max(0,Number(i.progression)||0))))+'</b>');
+    }
+    l+=ligne('temp','Bonus temporaire','<b>'+f(i.bonusTemp)+' %</b>');
+    l+=ligne('perm','Bonus permanent','<b>'+f(i.bonusPerm)+' %</b>');
+    l+='<span class="barbe-rebirth-v1"><span class="barbe-rebirth-titre-v1">Si elle est active au Rebirth</span>'+
+      ligne('gain','Niveaux permanents gagnés','<b>+'+H().idleEntier_(i.gagneAuRebirth)+'</b>')+
+      ligne('apres','Bonus permanent','<b><i>'+f(i.permAvant)+' %</i> → '+f(i.permApres)+' %</b>')+
+    '</span>';
+    return '<span class="barbe-info-v1">'+l+'</span>';
   }
   /* Barre d'avancement d'une barbe, au-dessus du dessin comme dans le jeu (BeardController::updateSlider). */
   function barre_(p){
@@ -112,5 +120,5 @@
     '</div>';
   }
 
-  window.__SOREAL_IDLE_BARBES_PAGE_V1__={corps:corps,choisir:choisir,toutBasculer:toutBasculer};
+  window.__SOREAL_IDLE_BARBES_PAGE_V1__={corps:corps,reste:reste_,choisir:choisir,toutBasculer:toutBasculer};
 })();
