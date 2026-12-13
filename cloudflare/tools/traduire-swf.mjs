@@ -1,12 +1,13 @@
 /*
  * Traduit les textes d'un jeu Flash (menu « Énigmes », Norman 2026-12-13 : « traduis le jeu en français »).
  *   node cloudflare/tools/traduire-swf.mjs <jeu.swf> <traductions.json> <jeu-traduit.swf>
- * traductions.json : { "polices": { "<id du texte fixe>": id d'une police de remplacement }, "chaines": { "texte d'origine": "traduction" }, "fixes": { "<id du texte fixe>": ["ligne", …] }, "gauche": [ids alignés à gauche] }.
+ * traductions.json : { "polices": { "<id du texte fixe>": id d'une police de remplacement }, "medailles": { "<id>": "description" }, "chaines": { "texte d'origine": "traduction" }, "fixes": { "<id du texte fixe>": ["ligne", …] }, "gauche": [ids alignés à gauche] }.
  * Trois sortes de textes sont traités : les chaînes des scripts (réserve de constantes), les textes fixes (DefineText) et le contenu des champs de texte. Les textes DESSINÉS ne sont pas touchés.
  * Les polices embarquées du jeu n'ont pas de lettres accentuées : les accents sont retirés. Le fichier d'origine n'est jamais modifié ; le résultat n'entre pas dans le dépôt.
  */
 import fs from "node:fs";
 import zlib from "node:zlib";
+import path from "node:path";
 
 const [entree, table, sortie] = process.argv.slice(2);
 if (!entree || !table || !sortie) { console.error("usage : traduire-swf.mjs <jeu.swf> <traductions.json> <sortie.swf>"); process.exit(2); }
@@ -211,3 +212,18 @@ const absentes = [...chaines.keys()].filter((k) => !vues.has(k)), fixesAbsents =
 console.log("chaînes traduites : " + vues.size + " / " + chaines.size + " ; textes fixes : " + fixesVus.size + " / " + Object.keys(T.fixes || {}).length);
 if (absentes.length) console.log("chaînes introuvables :\n  " + absentes.join("\n  "));
 if (fixesAbsents.length) console.log("textes fixes introuvables : " + fixesAbsents.join(", "));
+
+/* descriptions des médailles (liste « medailles.json » à côté du jeu) : traduites à côté du jeu traduit ; les NOMS ne changent jamais (le jeu débloque par le nom). Le « 07 - » du niveau est gardé. */
+const listeMedailles = path.join(path.dirname(entree), "medailles.json");
+if (T.medailles && fs.existsSync(listeMedailles)) {
+  const liste = JSON.parse(fs.readFileSync(listeMedailles, "utf8"));
+  let n = 0;
+  for (const m of liste) {
+    const v = T.medailles[String(m.medal_id)];
+    if (!v) continue;
+    m.medal_description = (/^\w+ - /.exec(m.medal_description) || [""])[0] + sansAccents(v);
+    n += 1;
+  }
+  fs.writeFileSync(path.join(path.dirname(sortie), "medailles.json"), JSON.stringify(liste));
+  console.log("médailles traduites : " + n + " / " + liste.length);
+}
