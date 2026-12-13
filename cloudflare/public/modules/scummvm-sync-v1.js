@@ -156,6 +156,29 @@
   }
   function majLocal(f){return Math.round(f.ts+ecart());}
 
+  /* --- JEUX FLASH : la sauvegarde est dans une clé liée au compte ; elle est en plus envoyée au serveur, qui la FUSIONNE avec ce qu'il a (rien n'est jamais perdu, aucun conflit). --- */
+  let minuteurFlash=0,jeuFlash=null;
+  function cleFlash(id){return 'soreal_idle_flash_save_'+id+'_v1';}
+  function synchroniserFlash(jeu,keepalive){
+    const id=String(jeu&&jeu.id||'');
+    if(!id)return Promise.resolve(false);
+    let local='';try{local=window.localStorage.getItem(cleFlash(id))||'';}catch(_e){}
+    const corps=local?{action:'ecrire',jeu:id,fichiers:[{nom:'flash.sol',maj:Math.round(Date.now()+ecart()),donnees:local}]}:{action:'lire',jeu:id};
+    return appeler(corps,keepalive).then(function(r){
+      if(!r||r.ok!==true||!Array.isArray(r.fichiers))return false;
+      const d=r.fichiers.find(function(f){return f&&f.nom==='flash.sol'&&typeof f.donnees==='string';});
+      if(d&&d.donnees!==local){try{window.localStorage.setItem('soreal_idle_flash_save_'+id+'_v1',d.donnees);}catch(_e){}}   /* le lecteur refusionne avec la partie en cours */
+      return true;
+    },function(){return false;});
+  }
+  function tourFlash(){
+    if(minuteurFlash)window.clearTimeout(minuteurFlash);
+    minuteurFlash=window.setTimeout(function(){minuteurFlash=0;synchroniserFlash(jeuFlash).then(tourFlash,tourFlash);},PERIODE_MS);
+  }
+  function finFlash(){try{if(jeuFlash)synchroniserFlash(jeuFlash,true);}catch(_e){}}
+  window.addEventListener('pagehide',finFlash);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')finFlash();});
+
   /* --- reprise avant le lancement --- */
   function reprendreVraiment(jeu,essai){
     const cible=String(jeu.cible||''),id=String(jeu.id||'');
@@ -194,6 +217,7 @@
       const fin=function(){if(!fini){fini=true;resolve();}};
       try{
         if(!jeu||!jeu.id||!jeu.cible)return fin();
+        if(jeu.moteur==='flash'){window.setTimeout(fin,ATTENTE_REPRISE_MS);synchroniserFlash(jeu).then(fin,fin);return;}
         etat.jeu=jeu;etat.cible=String(jeu.cible);etat.connu={};etat.dernierTs={};etat.lu=false;
         const essai={abandon:false};
         /* après 3 s le jeu démarre : plus aucune écriture dans la base (elle ne serait pas vue par le moteur) ; le suivi relira le serveur et signalera un conflit s'il a mieux */
@@ -385,6 +409,7 @@
   function suivre(jeu){
     try{
       if(!jeu||!jeu.id||!jeu.cible)return;
+      if(jeu.moteur==='flash'){jeuFlash=jeu;tourFlash();return;}
       if(!etat.jeu||etat.jeu.id!==jeu.id){etat.jeu=jeu;etat.cible=String(jeu.cible);}
       planifier();
     }catch(_e){}

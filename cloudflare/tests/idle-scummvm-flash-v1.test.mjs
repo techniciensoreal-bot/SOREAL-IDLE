@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { idleScummvmSauvegardesTraiterV1, idleFlashFusionnerSauvegardeV1 } from "../src/idle-scummvm-sauvegardes-v1.js";
 import { idleScummvmDefinirApActifV1, idleScummvmTropheesV1 } from "../src/idle-scummvm-progres-v1.js";
 import { idleScummvmAliasV1, idleScummvmCleV1 } from "../src/idle-scummvm-v1.js";
 
@@ -34,7 +36,23 @@ const lecteur = readFileSync("cloudflare/flash/flash.html", "utf8");
 assert.ok(lecteur.includes("Content-Security-Policy") && lecteur.includes("default-src 'self'") && !/https?:\/\//.test(lecteur), "aucune adresse extérieure");
 assert.ok(lecteur.includes("'soreal_idle_flash_save_'+id+'_v1'") && lecteur.includes("'soreal_idle_flash_trophees_'+id+'_v1'"));
 assert.ok(lecteur.indexOf("api.traceObserver=") > lecteur.indexOf("}).then(function(){"), "écoute après le chargement (avant, Ruffle l'ignore)");
-assert.ok(lecteur.includes("localStorage.setItem(BRUTE,compte)") && lecteur.includes("hote.localStorage.setItem(CLE_SAUVE,v)"), "sauvegarde recopiée dans les deux sens (Ruffle écrit sans passer par setItem)");
+assert.ok(lecteur.includes("localStorage.setItem(BRUTE,debut)") && lecteur.includes("hote.localStorage.setItem(CLE_SAUVE,f)") && !lecteur.includes("removeItem(BRUTE"), "sauvegarde réunie puis recopiée, jamais effacée");
 assert.equal(idleScummvmCleV1("moteur-flash/flash.html"), "scummvm/moteur-flash/flash.html");
 assert.equal(idleScummvmAliasV1("/moteur-flash/ruffle.js"), null);
+/* sauvegarde sur le serveur : fusionnée, jamais écrasée ni effacée (commencer sur un appareil, continuer sur l'autre) */
+const db = new DatabaseSync(":memory:");
+const sql = { exec(q, ...v) { const s = db.prepare(q); if (/^\s*SELECT/i.test(q)) { const l = s.all(...v); return { toArray: () => l, [Symbol.iterator]: () => l[Symbol.iterator]() }; } s.run(...v); return { toArray: () => [] }; } };
+const ctx = { autorise: async () => true, maintenant: 1_000_000 };
+const sol = (...verrous) => btoa(String.fromCharCode(7, ...verrous, 9));
+const ecrire = (donnees, maj) => idleScummvmSauvegardesTraiterV1(sql, "a@b.c", { action: "ecrire", jeu: "abobo", force: true, fichiers: [{ nom: "flash.sol", maj, donnees }] }, ctx);
+let r = await ecrire(sol(0, 0, 1, 1), 900_000);
+assert.equal(r.ok, true);
+r = await ecrire(sol(0, 1, 0, 1), 800_000);   /* appareil en retard : ses niveaux ouverts s'ajoutent, rien n'est refermé */
+assert.equal(r.fichiers[0].donnees, sol(0, 0, 0, 1));
+assert.deepEqual(r.conflits, []);
+await ecrire(sol(1, 1, 1, 1), 999_000);       /* partie neuve : n'efface rien */
+await idleScummvmSauvegardesTraiterV1(sql, "a@b.c", { action: "effacer", jeu: "abobo" }, ctx);
+r = await idleScummvmSauvegardesTraiterV1(sql, "a@b.c", { action: "lire", jeu: "abobo" }, ctx);
+assert.equal(r.fichiers[0].donnees, sol(0, 0, 0, 1));
+assert.equal(idleFlashFusionnerSauvegardeV1(sol(0, 1), sol(0, 1, 1)), sol(0, 1, 1), "structure différente : la plus longue");
 console.log("idle-scummvm-flash-v1: OK");

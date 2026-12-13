@@ -50,18 +50,32 @@ ruffle-player{width:100%;height:100%;display:block}
   var CLE_SAUVE='soreal_idle_flash_save_'+id+'_v1',CLE_TROPHEES='soreal_idle_flash_trophees_'+id+'_v1';
   var hote;try{hote=window.parent.localStorage?window.parent:window;}catch(_e){hote=window;}
 
-  /* SAUVEGARDE : Ruffle range la sauvegarde Flash (« RAGE ») sous une clé qui contient l'adresse du fichier, donc le jeton d'accès (qui change). La valeur est recopiée du compte vers cette clé avant le lancement, puis
-     de cette clé vers le compte pendant la partie (Ruffle écrit par accès direct, localStorage[clé] : impossible à intercepter). La version du compte l'emporte ; effacée du compte (« Recommencer ») = effacée ici. */
+  /* SAUVEGARDE : Ruffle range la sauvegarde Flash (« RAGE ») sous une clé qui contient l'adresse du fichier, donc le jeton d'accès (qui change), et l'écrit par accès direct (impossible à intercepter).
+     Elle est fusionnée avec celle du compte avant le lancement, puis recopiée vers le compte pendant la partie. RIEN n'est jamais effacé ni remplacé par une partie moins avancée : un niveau ouvert le reste. */
   var adresse=new URL('../jeux/'+dossier+'/'+swf,location.href);
-  var BRUTE=location.hostname+adresse.pathname+'/RAGE',FIN='/jeux/'+dossier+'/'+swf+'/RAGE';
+  var BRUTE=location.hostname+adresse.pathname+'/RAGE';
+  function fusion(a,b){
+    if(!a)return b||'';
+    if(!b)return a;
+    try{
+      var x=atob(a),y=atob(b),r='';
+      if(x.length!==y.length)return x.length>y.length?a:b;
+      for(var i=0;i<x.length;i++){var c=x.charCodeAt(i),d=y.charCodeAt(i);if(c!==d&&(c>1||d>1))return a;r+=String.fromCharCode(Math.min(c,d));}
+      return btoa(r);
+    }catch(_e){return a;}
+  }
   try{
-    Object.keys(localStorage).forEach(function(k){if(k!==BRUTE&&k.slice(-FIN.length)===FIN)localStorage.removeItem(k);});
-    var compte=hote.localStorage.getItem(CLE_SAUVE);
-    if(compte)localStorage.setItem(BRUTE,compte);else localStorage.removeItem(BRUTE);
+    /* anciennes clés (autre jeton, autre langue) et version du compte : tout est réuni */
+    var debut=hote.localStorage.getItem(CLE_SAUVE)||'';
+    Object.keys(localStorage).forEach(function(k){if(/\/jeux\/[^\/]+\/[^\/]+\.swf\/RAGE$/.test(k))debut=fusion(debut,localStorage.getItem(k));});
+    if(debut){localStorage.setItem(BRUTE,debut);hote.localStorage.setItem(CLE_SAUVE,debut);}
   }catch(_e){}
-  var derniere=localStorage.getItem(BRUTE);
   function recopier(){
-    try{var v=localStorage.getItem(BRUTE);if(v&&v!==derniere){derniere=v;hote.localStorage.setItem(CLE_SAUVE,v);}}catch(_e){}
+    try{
+      var v=localStorage.getItem(BRUTE),c=hote.localStorage.getItem(CLE_SAUVE)||'';
+      var f=fusion(c,v||'');
+      if(f&&f!==c)hote.localStorage.setItem(CLE_SAUVE,f);
+    }catch(_e){}
   }
   function surveiller(){recopier();window.setTimeout(surveiller,1000);}
   surveiller();

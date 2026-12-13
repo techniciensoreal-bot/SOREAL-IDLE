@@ -19,7 +19,7 @@ import { sqlRows } from "./core/sqlite-core.js";
 
 export const IDLE_SCUMMVM_SAUV_JEU_V1 = /^[a-z0-9-]{1,40}$/;
 /* Liste blanche : <cible>.s00 à <cible>.s99 (créneaux de ScummVM) et « timestamps » (index des dates de ScummVM). */
-export const IDLE_SCUMMVM_SAUV_NOM_V1 = /^(?:[A-Za-z0-9_-]{1,40}\.s[0-9]{2}|timestamps)$/;
+export const IDLE_SCUMMVM_SAUV_NOM_V1 = /^(?:[A-Za-z0-9_-]{1,40}\.s[0-9]{2}|timestamps|flash\.sol)$/;
 export const IDLE_SCUMMVM_SAUV_MAX_FICHIERS_V1 = 12;
 export const IDLE_SCUMMVM_SAUV_MAX_FICHIER_V1 = 300000;
 export const IDLE_SCUMMVM_SAUV_MAX_COMPTE_V1 = 1500000;
@@ -32,6 +32,23 @@ export function idleScummvmSauvegardesAssurerTableV1(sql) {
   sql.exec("CREATE TABLE IF NOT EXISTS idle_scummvm_sauvegardes(compte TEXT NOT NULL, jeu TEXT NOT NULL, nom TEXT NOT NULL, donnees TEXT NOT NULL, maj INTEGER NOT NULL, taille INTEGER NOT NULL, PRIMARY KEY(compte, jeu, nom))");
   sql.exec("CREATE TABLE IF NOT EXISTS idle_scummvm_effacements(compte TEXT NOT NULL, jeu TEXT NOT NULL, effacee_ms INTEGER NOT NULL, PRIMARY KEY(compte, jeu))");
   if (sql && typeof sql === "object") TABLES_PRETES_V1.add(sql);
+}
+
+/*
+ * JEUX FLASH (Norman, 2026-12-13 : « commencer une partie sur un appareil et la continuer sur l'autre ; la sauvegarde ne doit jamais être perdue »). Leur sauvegarde (fichier « flash.sol ») n'est qu'une suite de verrous
+ * de niveaux (booléens, vrai = verrouillé) : elle n'est jamais remplacée mais FUSIONNÉE (un niveau ouvert quelque part reste ouvert), sans conflit possible, et « effacer » ne la touche pas.
+ * Structure différente (ne devrait pas arriver) : la plus longue est gardée, à longueur égale celle du serveur.
+ */
+export function idleFlashFusionnerSauvegardeV1(serveur, entrant) {
+  const a = atob(serveur), b = atob(entrant);
+  if (a.length !== b.length) return a.length > b.length ? serveur : entrant;
+  let r = "";
+  for (let i = 0; i < a.length; i++) {
+    const x = a.charCodeAt(i), y = b.charCodeAt(i);
+    if (x !== y && (x > 1 || y > 1)) return serveur;
+    r += String.fromCharCode(Math.min(x, y));
+  }
+  return btoa(r);
 }
 
 function fichierValide(f, maintenant) {
@@ -64,7 +81,7 @@ export async function idleScummvmSauvegardesTraiterV1(sql, compte, corps, ctx = 
   }
   if (c.action === "effacer") {
     const n = Number(sqlRows(sql.exec("SELECT COUNT(*) AS n FROM idle_scummvm_sauvegardes WHERE compte=? AND jeu=?", email, jeu))[0]?.n) || 0;
-    sql.exec("DELETE FROM idle_scummvm_sauvegardes WHERE compte=? AND jeu=?", email, jeu);
+    sql.exec("DELETE FROM idle_scummvm_sauvegardes WHERE compte=? AND jeu=? AND nom<>'flash.sol'", email, jeu);   /* la sauvegarde d'un jeu Flash n'est jamais effacée */
     const quand = maintenant;
     sql.exec("INSERT INTO idle_scummvm_effacements(compte,jeu,effacee_ms) VALUES(?,?,?) ON CONFLICT(compte,jeu) DO UPDATE SET effacee_ms=excluded.effacee_ms", email, jeu, quand);
     return { ok: true, effaces: n };
@@ -88,7 +105,16 @@ export async function idleScummvmSauvegardesTraiterV1(sql, compte, corps, ctx = 
   const perimes = [];   /* sous-ensemble de `conflits` : fichiers antérieurs à « Recommencer » (le client les abandonne au lieu d'afficher un conflit sans issue) */
   const eff = sqlRows(sql.exec("SELECT effacee_ms FROM idle_scummvm_effacements WHERE compte=? AND jeu=?", email, jeu))[0];
   const effaceeMs = eff ? Number(eff.effacee_ms) : 0;
+  const fusions = [];
   for (const f of entrants) {
+    if (f.nom === "flash.sol") {
+      const ligne = sqlRows(sql.exec("SELECT donnees,maj FROM idle_scummvm_sauvegardes WHERE compte=? AND jeu=? AND nom=?", email, jeu, f.nom))[0];
+      const donnees = ligne ? idleFlashFusionnerSauvegardeV1(String(ligne.donnees), f.donnees) : f.donnees;
+      const fusion = { nom: f.nom, donnees, maj: Math.max(f.maj, ligne ? Number(ligne.maj) : 0) };
+      fusions.push(fusion);
+      if (!ligne || donnees !== String(ligne.donnees)) aEcrire.push(fusion);
+      continue;
+    }
     if (f.maj < effaceeMs) { conflits.push(f.nom); perimes.push(f.nom); continue; }   /* partie antérieure à « Recommencer » : jamais ressuscitée */
     const ex = existants.get(f.nom);
     if (!ex) { aEcrire.push(f); continue; }
@@ -108,5 +134,6 @@ export async function idleScummvmSauvegardesTraiterV1(sql, compte, corps, ctx = 
     sql.exec("INSERT INTO idle_scummvm_sauvegardes(compte,jeu,nom,donnees,maj,taille) VALUES(?,?,?,?,?,?) ON CONFLICT(compte,jeu,nom) DO UPDATE SET donnees=excluded.donnees,maj=excluded.maj,taille=excluded.taille", email, jeu, f.nom, f.donnees, f.maj, f.donnees.length);
   }
   const etat = [...apres.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([nom, v]) => ({ nom, maj: v.maj }));
+  for (const u of fusions) { const e = etat.find((x) => x.nom === u.nom); if (e) e.donnees = u.donnees; }   /* le client reprend la fusion */
   return { ok: true, fichiers: etat, conflits, perimes, effaceeMs, maintenant };
 }

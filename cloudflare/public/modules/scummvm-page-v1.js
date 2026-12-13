@@ -412,12 +412,9 @@
     const lancer=function(){if(iframe&&!iframe.src){iframeSrcLe=Date.now();iframe.src=urlLancement(jeuCourant);}};
     /* Sauvegardes liées au compte (modules/scummvm-sync-v1.js, Norman, 2026-11-22) : la reprise de la dernière partie du compte (autre appareil) se fait AVANT le lancement (3 s au plus, jamais d'erreur), le suivi (envoi des fichiers changés) après. */
     const reprise=function(){const S=window.__SOREAL_IDLE_SCUMMVM_SYNC_V1__;try{return S?S.reprendre(jeuCourant):Promise.resolve();}catch(_e){return Promise.resolve();}};
-    const apres=function(){if(!window.indexedDB||typeof window.indexedDB.databases!=='function')lancer();else reglerAutosave().then(lancer,lancer);};
-    if(estFlash(jeuCourant))lancer();   /* la sauvegarde d'un jeu Flash est une préférence liée au compte : rien à reprendre */
-    else{
-      reprise().then(apres,apres);
-      try{const S=window.__SOREAL_IDLE_SCUMMVM_SYNC_V1__;if(S)S.suivre(jeuCourant);}catch(_e){}
-    }
+    const apres=function(){if(estFlash(jeuCourant)||!window.indexedDB||typeof window.indexedDB.databases!=='function')lancer();else reglerAutosave().then(lancer,lancer);};
+    reprise().then(apres,apres);
+    try{const S=window.__SOREAL_IDLE_SCUMMVM_SYNC_V1__;if(S)S.suivre(jeuCourant);}catch(_e){}
     /* AP par progrès (modules/scummvm-progres-v1.js) : un minuteur de 10 s lit l'autosave du jeu tant que la page vit. */
     try{const P=window.__SOREAL_IDLE_SCUMMVM_PROGRES_V1__;if(P)P.demarrer(jeuCourant,dossierDe(jeuCourant));}catch(_e){}
     /* Tactile : AUCUNE couche au-dessus du jeu (2026-11-23). La couche précédente envoyait des événements de souris SIMULÉS, que ScummVM ignore (mesuré : le clic réel passe, le clic simulé non) ; un toucher natif sur l'iframe devient un vrai clic de souris pour le navigateur. */
@@ -543,7 +540,7 @@
   function majRecommencer(){
     const noeud=document.getElementById('scvRecomV1');
     if(!noeud)return;
-    if(!jeuCourant){while(noeud.firstChild)noeud.removeChild(noeud.firstChild);rNoeud=null;rB={};return;}   /* visible seulement quand un jeu est affiché */
+    if(!jeuCourant||estFlash(jeuCourant)){while(noeud.firstChild)noeud.removeChild(noeud.firstChild);rNoeud=null;rB={};return;}   /* visible seulement quand un jeu est affiché */
     if(noeud!==rNoeud||!rB.recom||!rB.recom.isConnected){
       while(noeud.firstChild)noeud.removeChild(noeud.firstChild);
       rB={};
@@ -559,7 +556,7 @@
   }
   /* remiseAZero (administrateur, 2026-11-24) : en plus d'effacer la partie, remet à zéro le compteur de découvertes ET retire l'AP gagné avec le jeu (action scummvmReinitialiser). Renvoie vrai si la remise a démarré. */
   function recommencer(remiseAZero){
-    if(rOccupe||!jeuCourant)return false;
+    if(rOccupe||!jeuCourant||estFlash(jeuCourant))return false;   /* la sauvegarde d'un jeu Flash ne s'efface jamais */
     rOccupe=true;rMaj();
     if(rTimer){window.clearTimeout(rTimer);rTimer=0;}
     const jeu=jeuCourant;
@@ -581,10 +578,7 @@
       try{majRecommencer();majTrophees();}catch(_e){}
     };
     let p;
-    try{
-      if(estFlash(jeu)){window.localStorage.removeItem('soreal_idle_flash_save_'+jeu.id+'_v1');p=Promise.resolve({ok:true});}   /* les trophées gagnés restent */
-      else p=S&&S.effacer?S.effacer(jeu):Promise.resolve({ok:false});
-    }catch(_e){p=Promise.resolve({ok:false});}
+    try{p=S&&S.effacer?S.effacer(jeu):Promise.resolve({ok:false});}catch(_e){p=Promise.resolve({ok:false});}
     p.then(fin,function(){fin({ok:false});});
     return true;
   }

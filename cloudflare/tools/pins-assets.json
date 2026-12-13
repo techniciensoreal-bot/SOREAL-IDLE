@@ -792,8 +792,8 @@
   "sha": "fcd3725b7d4bee6dad6dd2a173241d4db203a447"
  },
  "/modules/scummvm-page-v1.js": {
-  "pin": 71,
-  "sha": "38da7b12f1cf8abf83ff2163dbbf53fe07c33235"
+  "pin": 72,
+  "sha": "47eadbd40073cd2171828b448f2acb2398dca4e4"
  },
  "/modules/scummvm-progres-v1.js": {
   "pin": 19,
@@ -804,8 +804,8 @@
   "sha": "8798a49d897c6c5c736df2c2ae5bf33e8baf057d"
  },
  "/modules/scummvm-sync-v1.js": {
-  "pin": 5,
-  "sha": "f56d59e986e42f200f9a1f1213d13cb41beb86b0"
+  "pin": 7,
+  "sha": "0438f1f951f53b3d710b0ba1f35380e55c1aca34"
  },
  "/modules/sets-zoom-v1.js": {
   "pin": 1,
