@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { idleFlashRepondreV1 } from "../src/idle-scummvm-v1.js";
 import { DatabaseSync } from "node:sqlite";
 import { idleScummvmSauvegardesTraiterV1, idleFlashFusionnerSauvegardeV1 } from "../src/idle-scummvm-sauvegardes-v1.js";
 import { idleScummvmDefinirApActifV1, idleScummvmTropheesV1 } from "../src/idle-scummvm-progres-v1.js";
@@ -55,4 +56,13 @@ await idleScummvmSauvegardesTraiterV1(sql, "a@b.c", { action: "effacer", jeu: "a
 r = await idleScummvmSauvegardesTraiterV1(sql, "a@b.c", { action: "lire", jeu: "abobo" }, ctx);
 assert.equal(r.fichiers[0].donnees, sol(0, 0, 0, 1));
 assert.equal(idleFlashFusionnerSauvegardeV1(sol(0, 1), sol(0, 1, 1)), sol(0, 1, 1), "structure différente : la plus longue");
+/* applications sans internet : la copie idle/flash/ est servie sans jeton, et rien d'autre */
+const objets = { "idle/flash/moteur-flash/flash.html": "page", "idle/flash/jeux.json": "{}", "scummvm/jeux/DOTT/x.dat": "secret", "idle/secret": "non" };
+const env = { SOREAL_R2: { head: async (k) => (k in objets ? { size: objets[k].length } : null), get: async (k) => (k in objets ? { body: objets[k] } : null) } };
+const lire = (chemin) => idleFlashRepondreV1(new Request("http://x" + chemin), env, new URL("http://x" + chemin));
+let rep = await lire("/api/idle/flash/moteur-flash/flash.html");
+assert.equal(rep.status, 200);
+assert.match(rep.headers.get("content-type"), /^text\/html/);
+assert.equal((await lire("/api/idle/flash/jeux.json")).status, 200);
+for (const c of ["/api/idle/flash/jeux/DOTT/x.dat", "/api/idle/flash/%2e%2e/secret", "/api/idle/flash/..%2Fsecret"]) assert.equal((await lire(c)).status, 404, c);
 console.log("idle-scummvm-flash-v1: OK");

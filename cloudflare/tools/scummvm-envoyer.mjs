@@ -4,6 +4,7 @@
  *   node cloudflare/tools/scummvm-envoyer.mjs moteur <dossier-du-moteur>             moteur : scummvm.html, scummvm.js, scummvm.wasm, data/… (compilé par dists/emscripten/build.sh de ScummVM)
  *   node cloudflare/tools/scummvm-envoyer.mjs jeu <dossier-du-jeu> [--nom <dossier>]  un jeu (fichiers de données) -> scummvm/jeux/<nom>/ (par défaut le nom du dossier)
  *   node cloudflare/tools/scummvm-envoyer.mjs flash <dossier-ruffle>               lecteur des jeux Flash : ruffle.js, ses .wasm et cloudflare/flash/flash.html -> scummvm/moteur-flash/
+ *   node cloudflare/tools/scummvm-envoyer.mjs hors-ligne <miroir/scummvm>            copie des jeux Flash pour l'exe et l'APK -> idle/flash/
  *   node cloudflare/tools/scummvm-envoyer.mjs catalogue <jeux.json>                   le catalogue des jeux par difficulté (voir le format dans idle-scummvm-v1.js)
  *   node cloudflare/tools/scummvm-envoyer.mjs trophees <fichier.json> --nom <dossier>   la liste des trophées d'un jeu -> scummvm/jeux/<nom>/soreal-trophees.json (validée avant l'envoi, mêmes règles que le client)
  *   node cloudflare/tools/scummvm-envoyer.mjs acces <acces.json>                      la liste d'accès par compte -> scummvm/acces.json (voir design/SCUMMVM.md, « Qui a accès »)
@@ -23,7 +24,7 @@ const BUCKET = "soreal";
 const PREFIXE = "scummvm/";
 const BASE_URL_JEUX = "/api/idle/scummvm/jeux";
 /* types SANS « ; charset=… » : sous Windows wrangler est lancé par un shell qui coupe l'argument au point-virgule (« Unknown argument: charset=utf-8 ») ; la route (idle-scummvm-v1.js) ajoute le charset elle-même à la réponse. */
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".zip": "application/zip", ".txt": "text/plain", ".swf": "application/x-shockwave-flash" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml", ".gif": "image/gif", ".png": "image/png", ".zip": "application/zip", ".txt": "text/plain", ".swf": "application/x-shockwave-flash" };
 
 const args = process.argv.slice(2);
 const commande = args[0];
@@ -55,17 +56,17 @@ function indexer(dossier) {
   fs.writeFileSync(path.join(dossier, "index.json"), JSON.stringify(arbre(dossier)));
 }
 
-function envoyer(fichierLocal, cle) {
+function envoyer(fichierLocal, cle, prefixe = PREFIXE) {
   const type = TYPES[path.extname(cle).toLowerCase()] || "application/octet-stream";
-  if (simuler) { console.log("(simulation) " + PREFIXE + cle + "  <-  " + fichierLocal + "  [" + type + "]"); return; }
+  if (simuler) { console.log("(simulation) " + prefixe + cle + "  <-  " + fichierLocal + "  [" + type + "]"); return; }
   if (local) {
-    const dest = path.join(local, PREFIXE, cle);
+    const dest = path.join(local, prefixe, cle);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.copyFileSync(fichierLocal, dest);
     console.log("copié " + dest);
     return;
   }
-  const r = spawnSync(process.platform === "win32" ? "npx.cmd" : "npx", ["--yes", "wrangler", "r2", "object", "put", BUCKET + "/" + PREFIXE + cle, "--file", fichierLocal, "--content-type", type, "--remote"], { stdio: "inherit", shell: process.platform === "win32" });
+  const r = spawnSync(process.platform === "win32" ? "npx.cmd" : "npx", ["--yes", "wrangler", "r2", "object", "put", BUCKET + "/" + prefixe + cle, "--file", fichierLocal, "--content-type", type, "--remote"], { stdio: "inherit", shell: process.platform === "win32" });
   if (r.status !== 0) { console.error("ÉCHEC de l'envoi de " + cle); process.exit(1); }
 }
 
@@ -114,6 +115,19 @@ if (commande === "moteur") {
   /* index de la liste des jeux (comme le fait la démo de ScummVM) : lu seulement si on parcourt le dossier racine, sans effet sur le catalogue. */
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log("pense à déclarer ce jeu dans le catalogue (commande « catalogue »).");
+} else if (commande === "hors-ligne") {
+  /* copie des jeux FLASH pour les applications (sans internet) : lecteur, jeux et catalogue réduit sous idle/flash/ (les mises à jour les déposent sur l'appareil). Jamais les jeux ScummVM. */
+  const src = positionnels[0];
+  if (!src || !fs.existsSync(path.join(src, "jeux.json"))) { console.error("usage : hors-ligne <miroir scummvm : jeux.json, moteur-flash/, jeux/>"); process.exit(2); }
+  const jeux = JSON.parse(fs.readFileSync(path.join(src, "jeux.json"), "utf8")).jeux.filter((j) => j && j.moteur === "flash");
+  const dossiers = [...new Set(jeux.flatMap((j) => [j.dossier, ...Object.values(j.dossiers || {})]))];
+  let n = 0;
+  for (const d of ["moteur-flash", ...dossiers.map((x) => "jeux/" + x)]) for (const f of fichiers(path.join(src, d))) { envoyer(path.join(src, d, f), d + "/" + f, "idle/flash/"); n += 1; }
+  const tmp = path.join(process.env.TEMP || process.env.TMPDIR || ".", "flash-jeux-" + process.pid + ".json");
+  fs.writeFileSync(tmp, JSON.stringify({ jeux }));
+  envoyer(tmp, "jeux.json", "idle/flash/");
+  fs.rmSync(tmp, { force: true });
+  console.log("jeux Flash pour les applications : " + jeux.length + " jeu(x), " + (n + 1) + " fichiers");
 } else if (commande === "catalogue") {
   const src = positionnels[0];
   if (!src || !fs.existsSync(src)) { console.error("usage : catalogue <jeux.json>"); process.exit(2); }

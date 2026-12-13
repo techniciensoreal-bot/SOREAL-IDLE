@@ -628,8 +628,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 425,
-  "sha": "8cd2cf7227e55a5df72483e049e300a9517866a4"
+  "pin": 426,
+  "sha": "7feb5fc9a441d2080707dab95112f24c5d8471bb"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -792,8 +792,8 @@
   "sha": "fcd3725b7d4bee6dad6dd2a173241d4db203a447"
  },
  "/modules/scummvm-page-v1.js": {
-  "pin": 73,
-  "sha": "c79677f35330e01387146b83967b93fc9e5440ae"
+  "pin": 74,
+  "sha": "8f432312641e443e478dae5030d8925a5c9be2d1"
  },
  "/modules/scummvm-progres-v1.js": {
   "pin": 19,

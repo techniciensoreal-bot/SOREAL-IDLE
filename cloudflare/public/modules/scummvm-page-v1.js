@@ -95,8 +95,12 @@
   const REGLAGES_INI_TACTILE={audio_buffer_size:'8192',output_rate:'22050'};
   /* TÉLÉPHONE, SON (Norman, 2026-11-24 : « il faut que les sons soient joués, juste les voix ça ne va pas ; le MIDI fait craquer ») : la musique est TOUJOURS jouée, par l'émulateur AdLib intégré au jeu (OPL léger, mixage à 22 kHz dans scummvm.ini). Sans pilote imposé, ScummVM choisit tout seul le pilote WebMIDI du navigateur (le moteur contient requestMIDIAccess : c'est la demande « modifier un truc MIDI » vue sur le téléphone) et envoie la musique au synthétiseur du téléphone, lent et saccadé : on le contourne. Choix SOREAL, à confirmer à l'écoute sur un vrai téléphone. */
   function estFlash(jeu){return Boolean(jeu&&jeu.moteur==='flash');}
+  /* APPLICATIONS (exe, APK) : les jeux Flash sont embarqués (copie idle/flash/… déposée par les mises à jour) et se jouent sans internet ; le web garde les fichiers protégés par jeton. */
+  const RACINE_APP='/api/idle/flash/',CLE_ACCES='soreal_idle_enigmes_acces_v1',JETON_APP='appareil-local.fichiers-embarques-app';
+  function appEmbarquee(){try{return Boolean(window.AndroidSoreal||window.sorealDesktop);}catch(_e){return false;}}
+  function baseDe(jeu){return appEmbarquee()&&estFlash(jeu)?RACINE_APP:BASE();}
   function urlLancement(jeu){
-    if(estFlash(jeu))return BASE()+'moteur-flash/flash.html#id='+encodeURIComponent(jeu.id)+'&dossier='+encodeURIComponent(dossierDe(jeu))+'&swf='+encodeURIComponent(jeu.swf||(jeu.cible+'.swf'));
+    if(estFlash(jeu))return baseDe(jeu)+'moteur-flash/flash.html#id='+encodeURIComponent(jeu.id)+'&dossier='+encodeURIComponent(dossierDe(jeu))+'&swf='+encodeURIComponent(jeu.swf||(jeu.cible+'.swf'));
     /* --path : ScummVM détecte le jeu par son dossier (mesuré le 2026-11-22 avec Day of the Tentacle) : aucune entrée à écrire dans scummvm.ini, un nouveau jeu n'a besoin que de son dossier sur R2. */
     return BASE()+'moteur/scummvm.html#--path=/data/games/'+dossierDe(jeu).replace(/[^A-Za-z0-9._+()-]/g,'')+(langueJeu()==='en'?' --no-subtitles':' --subtitles')+(appareilTactile()?' --opl-driver=db --music-driver=adlib':'')+' --save-slot=0 '+jeu.cible;   /* Norman, 2026-11-22 : sous-titres en français si le jeu Soreal est en français, désactivés en anglais (--no-subtitles écrase aussi un réglage gardé par ScummVM) */
   }
@@ -119,33 +123,43 @@
     try{const g=JSON.parse(window.localStorage.getItem('soreal_idle_google_session_v1')||'null');if(g&&g.token)return String(g.token);}catch(_e){}
     try{return String(window.localStorage.getItem('horsligne_soreal_jeton_v1')||'');}catch(_e){return '';}
   }
-  /* L'APK hors ligne (pont window.AndroidSoreal) ne relaie pas encore les fichiers du jeu (moteur, jeux) : le menu y reste CACHÉ plutôt que cassé (2026-11-22). Le site (navigateur, application TWA) fonctionne ; l'exe Windows (pont window.sorealDesktop) les relaie depuis le serveur (desktop/src/liaison.mjs, 2026-11-24). */
+  /* L'APK hors ligne (pont window.AndroidSoreal) ne relaie pas les fichiers des jeux ScummVM : seuls les jeux Flash embarqués y sont proposés. L'exe Windows (pont window.sorealDesktop) les relaie depuis le serveur (desktop/src/liaison.mjs, 2026-11-24). */
   function horsSite(){try{return Boolean(window.AndroidSoreal);}catch(_e){return false;}}
   function interroger(){
-    if(horsSite()){ouvert=false;ouvertLeMs=Date.now();return;}
     if(ouvertEnCours)return;
     ouvertEnCours=true;ouvertLeMs=Date.now();
     const a=apkAcces(),t=a?a.jeton:jetonSession();
-    const fermer=function(){return {autorise:false};};
+    const fermer=function(){return {autorise:false,sansReponse:true};};
     if(!t)ouvertLeMs=Date.now()-50000;   /* pas encore de session (connexion en cours) : aucune requête, nouvel essai dans 10 s */
     (t?fetch((a?a.base:'')+'/api/v1/scummvm-acces',{method:'POST',cache:'no-store',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:'{}'}).then(function(r){return r.ok?r.json():fermer();}).catch(fermer):Promise.resolve(fermer())).then(function(d){
       const nouveau=Boolean(d&&d.autorise===true&&typeof d.jeton==='string'&&d.jeton);
       ouvertEnCours=false;
-      if(nouveau){jetonFichiers=d.jeton;jetonExpire=Number(d.expire)||0;}else{jetonFichiers='';jetonExpire=0;}
-      ouvert=nouveau;   /* le menu apparaît au prochain rendu normal (synchro), sans rendu forcé */
+      let horsLigne=false;
+      try{
+        if(nouveau)window.localStorage.setItem('soreal_idle_enigmes_acces_v1','1');
+        else if(d&&d.sansReponse)horsLigne=appEmbarquee()&&window.localStorage.getItem(CLE_ACCES)==='1';   /* application sans internet : l'accès déjà accordé reste */
+        else window.localStorage.removeItem('soreal_idle_enigmes_acces_v1');
+      }catch(_e){}
+      if(nouveau){jetonFichiers=d.jeton;jetonExpire=Number(d.expire)||0;}else{jetonFichiers=horsLigne?JETON_APP:'';jetonExpire=0;}
+      ouvert=nouveau||horsLigne;   /* le menu apparaît au prochain rendu normal (synchro), sans rendu forcé */
     });
   }
   function estOuvert(){
     /* renouvelé au plus toutes les 60 s, et aussitôt si le jeton expire dans moins de 10 minutes */
     if(!ouvertLeMs||Date.now()-ouvertLeMs>60000||(ouvert&&jetonExpire&&jetonExpire*1000-Date.now()<600000&&Date.now()-ouvertLeMs>5000))interroger();
-    return ouvert;
+    if(!ouvert||!horsSite())return ouvert;
+    /* APK : le menu n'apparaît que s'il y a un jeu embarqué pour la difficulté en cours */
+    chargerCatalogue();
+    const d=difficulteDe((window.__SOREAL_IDLE_REG__||{}).idleEtat),g=catalogue&&choisirJeu(catalogue,d);
+    return Boolean(g&&ORDRE_DIFF.indexOf(g.difficulte)<=ORDRE_DIFF.indexOf(DIFF_CATALOGUE[d]||d));   /* jamais un jeu d'une difficulté pas encore atteinte */
   }
   window.__SOREAL_IDLE_SCUMMVM_OUVERT_V1__=estOuvert;
   interroger();   /* une requête au démarrage */
   function chargerCatalogue(){
     if(catalogue!==null||catalogueEnCours||Date.now()-catalogueEssaiLe<5000)return;
     catalogueEnCours=true;catalogueEssaiLe=Date.now();
-    fetch(BASE()+'jeux.json').then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(d){
+    const lire=function(adresse){return fetch(adresse).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});};
+    (horsSite()?lire(RACINE_APP+'jeux.json'):lire(BASE()+'jeux.json').then(function(d){return d||!appEmbarquee()?d:lire(RACINE_APP+'jeux.json');})).then(function(d){
       catalogueEnCours=false;
       if(!d||!Array.isArray(d.jeux))return;   /* échec : catalogue toujours « pas encore lu », on réessaiera */
       catalogue=d.jeux;
@@ -190,9 +204,9 @@
     }).catch(function(){});
   }
   function precharger(jeu){
-    const racine=BASE()+'moteur/';
-    const fichiers=estFlash(jeu)?[BASE()+'moteur-flash/flash.html',BASE()+'moteur-flash/ruffle.js']:[racine+'scummvm.html',racine+'scummvm.js',racine+'scummvm.wasm',racine+'data/index.json'];
-    const dossier=BASE()+'jeux/'+encodeURIComponent(dossierDe(jeu))+'/';
+    const racine=baseDe(jeu)+'moteur/';
+    const fichiers=estFlash(jeu)?[baseDe(jeu)+'moteur-flash/flash.html',baseDe(jeu)+'moteur-flash/ruffle.js']:[racine+'scummvm.html',racine+'scummvm.js',racine+'scummvm.wasm',racine+'data/index.json'];
+    const dossier=baseDe(jeu)+'jeux/'+encodeURIComponent(dossierDe(jeu))+'/';
     precharge.total=60e6;   /* estimation tant que les tailles ne sont pas connues ; remplacée par la somme réelle */
     return fetch(dossier+'index.json').then(function(r){return r.ok?r.json():{};}).catch(function(){return {};}).then(function(idx){
       let somme=0;const noms=Object.keys(idx||{});

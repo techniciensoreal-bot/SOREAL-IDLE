@@ -17,7 +17,7 @@ import { idleScummvmFormeJetonV1, idleScummvmVerifierJetonV1 } from "./idle-scum
 export const IDLE_SCUMMVM_PREFIXE_R2_V1 = "scummvm/";
 export const IDLE_SCUMMVM_PREFIXE_URL_V1 = "/api/idle/scummvm/";
 
-const TYPES_V1 = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".wasm": "application/wasm", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".css": "text/css; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".zip": "application/zip", ".swf": "application/x-shockwave-flash" };
+const TYPES_V1 = { ".gif": "image/gif", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".wasm": "application/wasm", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".css": "text/css; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".zip": "application/zip", ".swf": "application/x-shockwave-flash" };
 
 /* Clé R2 sûre : segments de lettres, chiffres, point, tiret, souligné, espace ; jamais « .. » ni segment vide ni caractère de contrôle. null si invalide. */
 export function idleScummvmCleV1(chemin) {
@@ -97,12 +97,29 @@ export async function idleScummvmRepondreV1(request, env, url) {
   if (reste === null) return INTROUVABLE_V1();
   const cle = idleScummvmCleV1(reste);
   if (!cle) return new Response("Chemin invalide", { status: 400, headers: { "cache-control": "no-store" } });
+  return servirCleV1(request, env, cle, cacheDe(cle));
+}
+
+/*
+ * JEUX FLASH DANS LES APPLICATIONS (Norman, 2026-12-13 : « ça doit pouvoir se jouer en local, sans internet, dans l'exe ou l'apk ») : une copie du lecteur, des jeux Flash et de leur catalogue vit sous
+ * `idle/flash/…` : les mises à jour habituelles (préfixe idle/) la déposent sur l'appareil et le moteur local la sert par `/api/idle/flash/…`, sans jeton. Jamais pour les jeux ScummVM (jeux du commerce).
+ */
+export const IDLE_FLASH_PREFIXE_URL_V1 = "/api/idle/flash/";
+export async function idleFlashRepondreV1(request, env, url) {
+  if (request.method !== "GET" && request.method !== "HEAD") return new Response("Méthode refusée", { status: 405, headers: { allow: "GET, HEAD" } });
+  const cle = idleScummvmCleV1(url.pathname.slice(IDLE_FLASH_PREFIXE_URL_V1.length));
+  if (!cle) return INTROUVABLE_V1();
+  return servirCleV1(request, env, "idle/flash/" + cle.slice(IDLE_SCUMMVM_PREFIXE_R2_V1.length), "no-cache");
+}
+
+async function servirCleV1(request, env, cle, cache) {
+  const methode = request.method;
   if (!env || !env.SOREAL_R2 || typeof env.SOREAL_R2.get !== "function") return new Response("Média indisponible", { status: 503, headers: { "cache-control": "no-store" } });
   const tete = await env.SOREAL_R2.head(cle);
   if (!tete) return INTROUVABLE_V1();
   const entetes = new Headers();
   entetes.set("content-type", typeDe(cle));
-  entetes.set("cache-control", cacheDe(cle));
+  entetes.set("cache-control", cache);
   entetes.set("accept-ranges", "bytes");
   entetes.set("x-content-type-options", "nosniff");
   if (tete.httpEtag) entetes.set("etag", tete.httpEtag);

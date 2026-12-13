@@ -205,15 +205,21 @@ const jeux = [
     assert.equal(e.sb.__SOREAL_IDLE_SCUMMVM_OUVERT_V1__(), true, "exe : menu ouvert");
     assert.equal(acces(e).length, 1, "exe : une demande d'accès");
   }
-  /* APK hors ligne (window.AndroidSoreal) : les fichiers du jeu n'y sont pas relayés : menu fermé, aucune requête (2026-11-22) */
-  for (const pont of ["AndroidSoreal"]) {
-    const x = faux({ differe: true });
-    x.sb[pont] = {};
-    x.demarrer();
+  /* APK (window.AndroidSoreal) : seuls les jeux Flash embarqués ; catalogue local, menu caché tant qu'aucun jeu n'existe pour la difficulté (2026-12-13) */
+  {
+    const x = faux();
+    x.sb.AndroidSoreal = {};
+    x.sb.__catalogue = { jeux: [{ id: "abobo", nom: "A", dossier: "ABOBO", cible: "abobo", moteur: "flash", difficulte: "evil" }] };
+    const page = x.sb.__SOREAL_IDLE_SCUMMVM_PAGE_V1__;
+    x.sb.__SOREAL_IDLE_REG__.idleEtat = { systemes: { difficulty: "normal", systems: [] } };
     await attendre();
-    assert.equal(x.sb.__SOREAL_IDLE_SCUMMVM_OUVERT_V1__(), false, pont + " : menu fermé");
-    assert.equal(acces(x).length, 0, pont + " : aucune demande d'accès");
-    assert.ok(!x.sb.__appels.some((u) => u.includes("scummvm")), pont + " : aucun appel ScummVM");
+    x.sb.__SOREAL_IDLE_SCUMMVM_OUVERT_V1__();
+    await attendre();
+    assert.equal(x.sb.__SOREAL_IDLE_SCUMMVM_OUVERT_V1__(), false, "APK, aucun jeu embarqué en Normal : menu fermé");
+    x.sb.__SOREAL_IDLE_REG__.idleEtat.systemes.difficulty = "difficile";
+    assert.equal(x.sb.__SOREAL_IDLE_SCUMMVM_OUVERT_V1__(), true, "APK en Evil : menu ouvert");
+    assert.ok(x.sb.__appels.includes("/api/idle/flash/jeux.json"), "catalogue embarqué : " + x.sb.__appels.join(","));
+    assert.ok(page.urlLancement(x.sb.__catalogue.jeux[0]).startsWith("/api/idle/flash/moteur-flash/flash.html#"), "jeu servi par l'appareil");
   }
   /* autorisé : le catalogue et le moteur passent par le jeton */
   const g = faux();
