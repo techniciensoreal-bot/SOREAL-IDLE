@@ -90,6 +90,33 @@ ruffle-player{width:100%;height:100%;display:block}
     l.push(t);hote.localStorage.setItem(CLE_TROPHEES,JSON.stringify(l));
   }
 
+  /* MÉDAILLES : le jeu a son propre popup et son propre écran de médailles, nourris par les services de son ancien hébergeur (coupés, et jamais contactés d'ici). La liste est fournie par le dossier du jeu
+     (medailles.json + images) : les deux demandes du jeu reçoivent leur réponse SUR PLACE, donc sans internet. Le jeu reste seul à afficher ; les médailles déjà obtenues viennent de la liste du compte. */
+  var PASSERELLE=/^https?:\/\/(www\.)?ngads\.com\/gateway_v2\.php/;
+  var dossierJeu=new URL('../jeux/'+dossier+'/',location.href);
+  var reseau=window.fetch.bind(window);
+  function slug(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);}
+  function reponse(o){return new Response(JSON.stringify(o),{status:200,headers:{'content-type':'application/json'}});}
+  function medailles(){
+    return reseau(new URL('medailles.json',dossierJeu).href).then(function(r){return r.ok?r.json():[];}).catch(function(){return [];}).then(function(l){
+      var eues=[];try{eues=JSON.parse(hote.localStorage.getItem(CLE_TROPHEES)||'[]');}catch(_e){}
+      return (Array.isArray(l)?l:[]).map(function(m){
+        return {medal_id:m.medal_id,medal_name:m.medal_name,medal_description:m.medal_description,medal_value:m.value,medal_difficulty:m.medal_difficulty,secret:m.is_secret?1:0,
+          medal_unlocked:eues.indexOf(slug(m.medal_name))>=0,medal_icon:new URL('medailles/'+Number(m.medal_id)+'.gif',dossierJeu).href};
+      });
+    });
+  }
+  window.fetch=function(a,o){
+    var u=String(a&&a.url||a);
+    if(!PASSERELLE.test(u))return reseau(a,o);
+    var corps=a&&a.clone?a.clone().text():Promise.resolve(o&&o.body?new TextDecoder().decode(o.body):'');
+    return corps.then(function(c){
+      var commande=new URLSearchParams(c).get('command_id');
+      if(commande==='preloadSettings')return medailles().then(function(l){return reponse({command_id:commande,success:1,medals:l});});
+      return reponse({command_id:commande,success:1});
+    });
+  };
+
   window.Module={calledRun:false};
   window.RufflePlayer={config:{publicPath:'./',polyfills:false}};
   var script=document.createElement('script');script.src='ruffle.js';
