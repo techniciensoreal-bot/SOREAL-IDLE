@@ -31,6 +31,9 @@
         groupes:[
           {menu:'general', titre:'Général', points:[
             'Applications Windows et Android : une nouvelle version à installer prend moins de place.'
+          ]},
+          {menu:'scummvm', titre:'Énigmes', points:[
+            'Applications Windows et Android : certaines énigmes se jouent maintenant sans internet.'
           ]}
         ]
       },

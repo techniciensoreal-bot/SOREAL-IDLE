@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Applications Windows et Android : une nouvelle version à installer prend moins de place."
+    "Applications Windows et Android : certaines énigmes se jouent maintenant sans internet."
   ] };
 })();
