@@ -816,11 +816,14 @@ export function upgradeDiggerMaxV1(state,id){
 /*
  * Configuration des mineurs (build 1260, 2026-12-08) : AllGoldDiggerController::setDiggerLoadout enregistre la liste des mineurs au travail ; applyDiggerLoadout passe cette liste du dernier au premier dans
  * setLevelMaxAffordable (niveau au maximum que l'or supporte, mise au travail s'il reste une place). Les autres mineurs au travail ne sont pas arrêtés.
+ * Écart volontaire (Norman, 2026-12-14 : « quand on restaure une configuration, ça ne restaure pas les niveaux ») : la configuration retient aussi le niveau de chacun (`loadoutNiveaux`) et le remet ; si l'or
+ * ne le supporte pas, le plus haut niveau supporté sous ce niveau. Une configuration enregistrée avant n'a pas de niveaux : comportement du jeu (au maximum).
  */
 export function saveDiggerLoadoutV1(state){
   const s=state.systems.diggers;
   if(!s?.unlocked)throw new Error("SYSTEME_VERROUILLE");
   s.data.loadout=IDLE_NGU_DIGGERS.filter(x=>s.data.diggers[x.id]?.active).map(x=>x.id);
+  s.data.loadoutNiveaux=Object.fromEntries(s.data.loadout.map(id=>[id,s.data.diggers[id].runLevel]));
   return{configEnregistree:s.data.loadout.length};
 }
 
@@ -829,10 +832,17 @@ export function applyDiggerLoadoutV1(state){
   if(!s?.unlocked)throw new Error("SYSTEME_VERROUILLE");
   const liste=Array.isArray(s.data.loadout)?s.data.loadout:[];
   if(!liste.length)throw new Error("LABOS_CONFIG_VIDE");
+  const niveaux=s.data.loadoutNiveaux||{};
+  /* ceux dont le niveau est connu sont d'abord mis au repos : leur consommation actuelle ne doit pas empêcher de retrouver les niveaux enregistrés */
+  for(const id of liste)if(niveaux[id]>0&&s.data.diggers[id])s.data.diggers[id].active=false;
   for(let i=liste.length-1;i>=0;i--){
     const d=s.data.diggers[liste[i]];
     if(!d||!(d.maxLevel>0))continue;
-    const niveau=niveauMaxSupporteDiggerV1(state,liste[i],d.maxLevel);
+    const voulu=niveaux[liste[i]]>0?Math.min(niveaux[liste[i]],d.maxLevel):0;
+    /* niveau enregistré : gardé tel quel s'il est payé par l'or par seconde (niveauMaxSupporteDiggerV1 s'arrête un niveau sous le plus haut, comme le bouton « Au maximum » du jeu) */
+    let niveau=0;
+    if(voulu){d.runLevel=voulu;mettreAuTravailSiPlaceDiggerV1(state,liste[i]);if(d.active)continue;niveau=niveauMaxSupporteDiggerV1(state,liste[i],voulu);}
+    else niveau=niveauMaxSupporteDiggerV1(state,liste[i],d.maxLevel);
     if(niveau<=0)continue;
     d.runLevel=niveau;
     mettreAuTravailSiPlaceDiggerV1(state,liste[i]);

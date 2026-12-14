@@ -72,7 +72,21 @@ assert.equal(r2.active, true);
   s = normalizeIdleNguState(JSON.parse(JSON.stringify(s)), context, 1_000_000);
   const x = applyIdleNguAction(s, { action: "applyDiggerLoadout" }, context, 1_000_000).state.systems.diggers.data.diggers.drop;
   assert.equal(x.active, true);
-  assert.equal(x.runLevel, attendu);
+  assert.equal(x.runLevel, 1, "le niveau enregistré est restauré");
+  /* un autre niveau choisi depuis : la restauration remet celui de la configuration */
+  let t = applyIdleNguAction(state, { action: "setDiggerLevel", digger: "drop", level: 3 }, context, 1_000_000).state;
+  t = applyIdleNguAction(t, { action: "saveDiggerLoadout" }, context, 1_000_000).state;
+  t = applyIdleNguAction(t, { action: "setDiggerLevel", digger: "drop", level: 7 }, context, 1_000_000).state;
+  t = normalizeIdleNguState(JSON.parse(JSON.stringify(t)), context, 1_000_000);
+  const remis = applyIdleNguAction(t, { action: "applyDiggerLoadout" }, context, 1_000_000).state.systems.diggers.data.diggers.drop;
+  assert.deepEqual([remis.runLevel, remis.active], [3, true], "niveau restauré, labo au travail");
+  /* or insuffisant pour le niveau enregistré : le plus haut supporté, jamais plus */
+  t.systems.diggers.data.loadoutNiveaux.drop = 400;
+  const cap = applyIdleNguAction(t, { action: "applyDiggerLoadout" }, context, 1_000_000).state.systems.diggers.data.diggers.drop;
+  assert.deepEqual([cap.runLevel, cap.active], [attendu, true]);
+  /* configuration d'avant (sans niveaux) : au maximum, comme le jeu */
+  delete t.systems.diggers.data.loadoutNiveaux;
+  assert.equal(applyIdleNguAction(t, { action: "applyDiggerLoadout" }, context, 1_000_000).state.systems.diggers.data.diggers.drop.runLevel, attendu);
 }
 
 // une demande plus basse que le supporté n'est pas relevée

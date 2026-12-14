@@ -628,8 +628,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 426,
-  "sha": "7feb5fc9a441d2080707dab95112f24c5d8471bb"
+  "pin": 427,
+  "sha": "acbd3c4a31b578b0728db0703d56333259596a8d"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
