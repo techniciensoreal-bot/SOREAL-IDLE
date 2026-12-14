@@ -4,7 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Le temps avant le prochain niveau d’une barbe diminue maintenant en direct.",
-    "Sous chaque barbe, les chiffres sont rangés ligne par ligne, avec une couleur par information."
+    "Recharger la configuration des Labos remet maintenant aussi leurs niveaux. Enregistre de nouveau ta configuration pour en profiter."
   ] };
 })();

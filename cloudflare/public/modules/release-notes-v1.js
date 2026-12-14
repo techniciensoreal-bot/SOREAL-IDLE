@@ -20,10 +20,20 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'8.7',
+    courante:'8.8',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'8.8',
+        nom:'Comme on l’avait laissé',
+        date:'2026-12-14',
+        groupes:[
+          {menu:'diggers', titre:'Labos', points:[
+            'Recharger la configuration des Labos remet maintenant aussi leurs niveaux. Enregistre de nouveau ta configuration pour en profiter.'
+          ]}
+        ]
+      },
       {
         version:'8.7',
         nom:'Voyager léger',
