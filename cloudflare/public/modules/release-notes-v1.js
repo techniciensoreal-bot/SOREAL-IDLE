@@ -35,7 +35,7 @@
             'Sur ordinateur, les rayons se rangent en colonne à gauche et les achats s’affichent sur deux colonnes.'
           ]},
           {menu:'aventure', titre:'Aventure', points:[
-            'Un bouton « Disposer » permet de placer chaque case de l’équipement où tu veux ; ta disposition est gardée sur ton compte.'
+            'La Seconde arme se place de l’autre côté du corps, comme une arme dans la seconde main. Un bouton « Disposer » permet de placer chaque accessoire où tu veux ; ta disposition est gardée sur ton compte.'
           ]}
         ]
       },

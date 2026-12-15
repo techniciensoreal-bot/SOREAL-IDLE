@@ -4,9 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Les deux boutiques sont refaites : chaque rayon a ses couleurs, son pictogramme et sa grande bannière, on sait tout de suite où l’on est.",
-    "Les boutons d’achat sont plus gros, plus lisibles et réagissent au survol et au clic.",
-    "Sur ordinateur, les rayons se rangent en colonne à gauche et les achats s’affichent sur deux colonnes.",
-    "Un bouton « Disposer » permet de placer chaque case de l’équipement où tu veux ; ta disposition est gardée sur ton compte."
+    "La Seconde arme se place de l’autre côté du corps, comme une arme dans la seconde main. Un bouton « Disposer » permet de placer chaque accessoire où tu veux ; ta disposition est gardée sur ton compte."
   ] };
 })();

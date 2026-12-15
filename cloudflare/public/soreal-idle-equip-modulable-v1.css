@@ -10,5 +10,5 @@ body.soreal-idle-active-v47 .eq-bouton-v1.eq-fin-v1{background:linear-gradient(1
 body.soreal-idle-active-v47 .soreal-idle-v138-paperdoll:not([data-eq-edition])>.eq-cellule-v1{visibility:hidden}
 body.soreal-idle-active-v47 .eq-cellule-v1{border:2px dashed rgba(255,255,255,.28);border-radius:10px;background:rgba(255,255,255,.04);aspect-ratio:1/1;pointer-events:none}
 body.soreal-idle-active-v47 .eq-cellule-v1.eq-visee-v1{border-color:#ffd45e;background:rgba(255,212,94,.18)}
-body.soreal-idle-active-v47 .soreal-idle-v138-paperdoll[data-eq-edition] .soreal-idle-v138-slot[data-eq-cle]{cursor:grab;touch-action:none;position:relative;z-index:1;outline:2px solid rgba(255,212,94,.55)}
+body.soreal-idle-active-v47 .soreal-idle-v138-paperdoll[data-eq-edition] .soreal-idle-v138-slot[data-equip-slot-v180="accessory"]{cursor:grab;touch-action:none;position:relative;z-index:1;outline:2px solid rgba(255,212,94,.55)}
 body.soreal-idle-active-v47 .soreal-idle-v138-paperdoll[data-eq-edition] .soreal-idle-v138-slot.eq-glisse-v1{cursor:grabbing;z-index:5;opacity:.9;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}

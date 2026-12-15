@@ -20,9 +20,10 @@ assert.ok(!/setTimeout|setInterval/.test(mod), 'aucune minuterie');
 // Page : module et feuille chargés.
 assert.match(html, /modules\/equipement-modulable-v1\.js\?v=\d+/);
 assert.match(html, /soreal-idle-equip-modulable-v1\.css\?v=\d+/);
-// 36 places pour 5 pièces + seconde arme + Cube + 16 accessoires = 23 cases.
+// 18 places pour 16 accessoires au plus ; le corps (5 pièces + seconde arme) est imposé.
 const m = /var COLS=(\d+),RANGEES=(\d+)/.exec(mod);
-assert.ok(m && Number(m[1]) * Number(m[2]) >= 5 + 1 + 1 + 16);
+assert.ok(m && Number(m[1]) * Number(m[2]) >= 16);
+assert.match(mod, /var CORPS=\{weapon2:\[1,1\],head:\[3,1\],weapon:\[5,1\]/);
 // Traductions.
-for (const t of ['Disposer', 'Terminé', 'Remettre par défaut', 'Glisse chaque case où tu veux.']) assert.ok(dict[t], 'traduction manquante : ' + t);
+for (const t of ['Disposer', 'Terminé', 'Remettre par défaut', 'Glisse chaque accessoire où tu veux.']) assert.ok(dict[t], 'traduction manquante : ' + t);
 console.log('ok idle-equip-modulable-v1');
