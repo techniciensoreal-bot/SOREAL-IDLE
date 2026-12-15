@@ -1,0 +1,207 @@
+/* ====================== BOUTIQUES EXP ET AP : UN THÈME PAR RAYON ======================
+ * Norman (2026-12-15) : « Chaque rayon doit avoir son thème. Si on est dans la magie, on doit tout de suite le voir, pareil pour énergie, aventure etc. Pareil pour les rayons AP. Rends aussi les boutons plus beaux.
+ * Rends tout plus beau et clair » ; « crée une disposition spéciale pour PC car celle de téléphone ne donne pas bien sur PC ».
+ *
+ * Le cadre de la boutique porte data-rayon = le rayon ouvert ; chaque onglet et la bannière portent le leur. Une PALETTE par rayon (variables --rx*) colore TOUT : cadre, auvent, caisse, onglets, bannière, cartes,
+ * pastilles, boutons. Le HTML vient de boutique-exp-page-v1.js (EXP) et ui-boutique-v1.js (AP), les textes et pictogrammes de modules/boutique-rayons-v2.js.
+ * Les règles ci-dessous portent « body.soreal-idle-active-v47 » pour passer devant la feuille <style> posée dans la page (idleBoutiqueCssIdleV1_), qui reste la base de la mise en page.
+ *
+ * Variables : --rx couleur du rayon, --rx-l version claire (texte, liserés), --rx-d fond sombre, --rx-d2 fond très sombre, --rx-g halo, --rx-t texte posé SUR la couleur.
+ * Règle n°3 d'AGENTS.md : aucune animation en boucle ici (seulement des transitions au survol). Règle n°2 : une bannière ne cite que son propre rayon.
+ */
+body.soreal-idle-active-v47 :is(.soreal-idle-exp-shop-v213,.soreal-idle-exp-tab-v212,.rx-banniere){--rx:#0891b2;--rx-l:#bdeffa;--rx-d:#0b3340;--rx-d2:#051c24;--rx-g:rgba(8,145,178,.5);--rx-t:#04222b}
+body.soreal-idle-active-v47 :is(.soreal-idle-exp-shop-v213,.soreal-idle-exp-tab-v212,.rx-banniere)[data-rayon="debuts"]{--rx:#ff5fb0;--rx-l:#ffcfe8;--rx-d:#52123a;--rx-d2:#2a091d;--rx-g:rgba(255,95,176,.5);--rx-t:#3a0027}
+body.soreal-idle-active-v47 :is(.soreal-idle-exp-shop-v213,.soreal-idle-exp-tab-v212,.rx-banniere)[data-rayon="toc"]{--rx:#f59a2a;--rx-l:#ffdba6;--rx-d:#4e2c0a;--rx-d2:#2a1604;--rx-g:rgba(245,154,42,.5);--rx-t:#3a1d00}
+body.soreal-idle-active-v47 :is(.soreal-idle-exp-shop-v213,.soreal-idle-exp-tab-v212,.rx-banniere)[data-rayon="energy"]{--rx:#3ddc5a;--rx-l:#c9f9d3;--rx-d:#0f4a22;--rx-d2:#07260f;--rx-g:rgba(61,220,90,.5);--rx-t:#052a10}
+body.soreal-idle-active-v47 :is(.soreal-idle-exp-shop-v213,.soreal-idle-exp-tab-v212,.rx-banniere)[data-rayon="magic"]{--rx:#b45cff;--rx-l:#ecd0ff;--rx-d:#3b1168;--rx-d2:#1c0835;--rx-g:rgba(180,92,255,.55);--rx-t:#1f0436}
+body.soreal-idle-active-v47 :is(.soreal-idle-exp-shop-v213,.soreal-idle-exp-tab-v212,.rx-banniere)[data-rayon="r3"]{--rx:#ff4d6d;--rx-l:#ffc4d0;--rx-d:#4f1022;--rx-d2:#28060f;--rx-g:rgba(255,77,109,.5);--rx-t:#36000f}
+body.soreal-idle-active-v47 :is(.soreal-idle-exp-shop-v213,.soreal-idle-exp-tab-v212,.rx-banniere)[data-rayon="aventure"],
+body.soreal-idle-active-v47 :is(.soreal-idle-exp-shop-v213,.soreal-idle-exp-tab-v212,.rx-banniere)[data-rayon="special1"]{--rx:#4aa3ff;--rx-l:#c4e2ff;--rx-d:#10315a;--rx-d2:#081a33;--rx-g:rgba(74,163,255,.5);--rx-t:#02203a}
+body.soreal-idle-active-v47 :is(.soreal-idle-exp-shop-v213,.soreal-idle-exp-tab-v212,.rx-banniere)[data-rayon="slots"],
+body.soreal-idle-active-v47 :is(.soreal-idle-exp-shop-v213,.soreal-idle-exp-tab-v212,.rx-banniere)[data-rayon="expPp"]{--rx:#19d3c0;--rx-l:#b6f6ee;--rx-d:#08443e;--rx-d2:#04221f;--rx-g:rgba(25,211,192,.5);--rx-t:#02241f}
+body.soreal-idle-active-v47 :is(.soreal-idle-exp-shop-v213,.soreal-idle-exp-tab-v212,.rx-banniere)[data-rayon="boosts1"]{--rx:#ffb300;--rx-l:#ffe2a0;--rx-d:#4a2a04;--rx-d2:#261402;--rx-g:rgba(255,179,0,.5);--rx-t:#3a1d00}
+body.soreal-idle-active-v47 :is(.soreal-idle-exp-shop-v213,.soreal-idle-exp-tab-v212,.rx-banniere)[data-rayon="boosts2"]{--rx:#5fd35a;--rx-l:#c8f5c3;--rx-d:#12461a;--rx-d2:#08240d;--rx-g:rgba(95,211,90,.5);--rx-t:#062a0e}
+body.soreal-idle-active-v47 :is(.soreal-idle-exp-shop-v213,.soreal-idle-exp-tab-v212,.rx-banniere)[data-rayon="special2"]{--rx:#b45cff;--rx-l:#ecd0ff;--rx-d:#3b1168;--rx-d2:#1c0835;--rx-g:rgba(180,92,255,.55);--rx-t:#1f0436}
+body.soreal-idle-active-v47 :is(.soreal-idle-exp-shop-v213,.soreal-idle-exp-tab-v212,.rx-banniere)[data-rayon="special3"]{--rx:#ff5d5d;--rx-l:#ffc6c6;--rx-d:#511414;--rx-d2:#290909;--rx-g:rgba(255,93,93,.5);--rx-t:#36000f}
+body.soreal-idle-active-v47 :is(.soreal-idle-exp-shop-v213,.soreal-idle-exp-tab-v212,.rx-banniere)[data-rayon="special4"]{--rx:#ff9a3d;--rx-l:#ffd7b0;--rx-d:#502805;--rx-d2:#291403;--rx-g:rgba(255,154,61,.5);--rx-t:#3a1700}
+body.soreal-idle-active-v47 :is(.soreal-idle-exp-shop-v213,.soreal-idle-exp-tab-v212,.rx-banniere)[data-rayon="items"]{--rx:#ff6fc8;--rx-l:#ffc9ec;--rx-d:#53123c;--rx-d2:#2a0920;--rx-g:rgba(255,111,200,.5);--rx-t:#36002a}
+
+/* ---------- Le cadre de la boutique : toute la boutique prend la couleur du rayon ouvert ---------- */
+body.soreal-idle-active-v47 .soreal-idle-exp-shop-v213{
+  --nav-color:var(--rx);
+  background:radial-gradient(120% 55% at 0% 0%,var(--rx-g),transparent 62%),radial-gradient(90% 45% at 100% 100%,color-mix(in srgb,var(--rx) 18%,transparent),transparent 70%),linear-gradient(180deg,var(--rx-d),var(--rx-d2) 75%);
+  border:2px solid color-mix(in srgb,var(--rx) 72%,transparent);border-radius:20px;
+  box-shadow:0 0 0 1px rgba(0,0,0,.55),0 16px 38px -12px var(--rx-g);
+  transition:border-color .25s,box-shadow .25s;
+}
+/* La boutique AP garde son identité « VIP » : liseré doré par-dessus la couleur du rayon, auvent doré. */
+body.soreal-idle-active-v47 .soreal-idle-exp-shop-v213[data-boutique="ap"]{outline:2px solid rgba(255,211,110,.55);outline-offset:-7px}
+body.soreal-idle-active-v47 .soreal-idle-exp-shop-v213[data-boutique="ap"] .soreal-idle-exp-awning-v213{
+  background:repeating-linear-gradient(90deg,var(--rx) 0 26px,#ffe08a 26px 52px);
+}
+body.soreal-idle-active-v47 .soreal-idle-exp-shop-v213[data-boutique="ap"] .soreal-idle-exp-awning-v213::after{
+  background:radial-gradient(circle at 13px 0,var(--rx) 12.5px,transparent 13.5px) 0 0/52px 14px repeat-x,radial-gradient(circle at 13px 0,#ffe08a 12.5px,transparent 13.5px) 26px 0/52px 14px repeat-x;
+}
+body.soreal-idle-active-v47 .soreal-idle-exp-awning-v213{border-radius:18px 18px 0 0;box-shadow:0 6px 18px -6px var(--rx-g)}
+
+/* ---------- La caisse ---------- */
+body.soreal-idle-active-v47 .soreal-idle-exp-balance-v210{
+  background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,.55));border:2px solid color-mix(in srgb,var(--rx) 75%,transparent);border-radius:16px;
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.5),0 0 18px -4px var(--rx-g);
+}
+body.soreal-idle-active-v47 .soreal-idle-exp-balance-v210 span{color:var(--rx-l);font-size:14px;letter-spacing:.05em}
+body.soreal-idle-active-v47 .soreal-idle-exp-balance-v210 b{background:#050912;color:var(--rx-l);border:2px solid var(--rx);font-size:20px;box-shadow:0 0 14px -2px var(--rx-g),inset 0 0 8px rgba(0,0,0,.6)}
+body.soreal-idle-active-v47 .soreal-idle-exp-aisles-v213{color:var(--rx-l);opacity:.9}
+body.soreal-idle-active-v47 .soreal-idle-exp-open-v213{border-color:var(--rx);color:var(--rx-l);background:rgba(0,0,0,.35)}
+
+/* ---------- Les onglets de rayon : chacun a sa couleur, même quand il n'est pas ouvert ---------- */
+body.soreal-idle-active-v47 .soreal-idle-exp-tabs-v212{gap:9px;margin-bottom:18px}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-shop-v213 .soreal-idle-exp-tab-v212{
+  position:relative;min-height:46px;padding:7px 14px 7px 8px;gap:9px;font-size:14px;letter-spacing:.04em;
+  color:#fff!important;border-radius:15px!important;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--rx) 28%,#171c2e),color-mix(in srgb,var(--rx-d) 94%,#000))!important;
+  border:1px solid color-mix(in srgb,var(--rx) 62%,transparent)!important;border-bottom:3px solid color-mix(in srgb,var(--rx) 82%,#000)!important;
+  box-shadow:0 3px 0 rgba(0,0,0,.4)!important;transition:transform .12s,filter .12s;
+}
+body.soreal-idle-active-v47 .soreal-idle-exp-tab-v212::before{display:none}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-shop-v213 .soreal-idle-exp-tab-v212:hover{filter:brightness(1.18);transform:translateY(-1px);background:linear-gradient(180deg,color-mix(in srgb,var(--rx) 38%,#171c2e),color-mix(in srgb,var(--rx-d) 94%,#000))!important}
+body.soreal-idle-active-v47 .soreal-idle-exp-tab-v212 .rx-chip{
+  flex:0 0 auto;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:18px;line-height:1;
+  background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.55),transparent 55%),var(--rx);border:1px solid rgba(255,255,255,.6);box-shadow:0 0 10px -1px var(--rx-g);
+}
+body.soreal-idle-active-v47 .soreal-idle-exp-tab-v212 .rx-nom{min-width:0;text-align:left}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-shop-v213 .soreal-idle-exp-tab-v212.actif{
+  background:linear-gradient(180deg,var(--rx-l),var(--rx))!important;border-color:#fff!important;border-bottom-color:color-mix(in srgb,var(--rx) 70%,#000)!important;
+  box-shadow:0 0 22px var(--rx-g),0 3px 0 rgba(0,0,0,.4)!important;transform:none;filter:none;
+}
+body.soreal-idle-active-v47 .soreal-idle-exp-tab-v212.actif .rx-chip{background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.3),transparent 55%),var(--rx-d);border-color:var(--rx-l)}
+
+/* ---------- La bannière du rayon : on voit tout de suite OÙ l'on est ---------- */
+.rx-banniere{
+  position:relative;display:flex;align-items:center;gap:16px;margin:0 0 16px;padding:16px 20px;border-radius:18px;overflow:hidden;color:#fff;
+  background:linear-gradient(110deg,color-mix(in srgb,var(--rx) 64%,var(--rx-d)) 0%,color-mix(in srgb,var(--rx) 30%,var(--rx-d)) 55%,var(--rx-d) 100%);
+  border:2px solid var(--rx-l);box-shadow:0 0 26px -2px var(--rx-g),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -14px 28px -14px rgba(0,0,0,.5);
+}
+.rx-banniere .rx-ico{
+  position:relative;flex:0 0 auto;display:grid;place-items:center;width:64px;height:64px;border-radius:18px;font-size:36px;line-height:1;
+  background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.45),transparent 60%),var(--rx-d2);border:2px solid var(--rx-l);box-shadow:0 0 18px var(--rx-g),inset 0 0 12px rgba(0,0,0,.5);
+}
+.rx-banniere .rx-txt{position:relative;display:flex;flex-direction:column;gap:2px;min-width:0}
+.rx-banniere .rx-kicker{font-size:11px;font-weight:1000;letter-spacing:.28em;text-transform:uppercase;color:var(--rx-l)}
+.rx-banniere .rx-nom{font-size:28px;line-height:1.05;font-weight:1000;letter-spacing:.04em;text-transform:uppercase;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 18px var(--rx-g);overflow-wrap:anywhere}
+.rx-banniere .rx-acc{margin-top:3px;font-size:14px;font-weight:800;color:rgba(255,255,255,.92);text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.rx-banniere .rx-deco{position:absolute;right:10px;top:50%;transform:translateY(-50%) rotate(-7deg);pointer-events:none;white-space:nowrap;font-size:58px;letter-spacing:12px;opacity:.17;filter:saturate(1.2)}
+.rx-banniere .rx-deco::before{content:attr(data-motif)}
+
+/* ---------- Les cartes d'achat ---------- */
+body.soreal-idle-active-v47 .soreal-idle-exp-shelves-v213 .soreal-idle-exp-stat-v210,
+body.soreal-idle-active-v47 .soreal-idle-exp-shelves-v213>.soreal-idle-exp-stat-v210:nth-of-type(even){
+  background:linear-gradient(170deg,color-mix(in srgb,var(--rx) 22%,var(--rx-d)),var(--rx-d2) 85%);color:#f4f8fb;
+  border:1px solid color-mix(in srgb,var(--rx) 55%,transparent);border-left:6px solid var(--rx);border-bottom:1px solid color-mix(in srgb,var(--rx) 55%,transparent);border-radius:18px;
+  box-shadow:0 12px 26px -14px var(--rx-g),0 4px 0 rgba(0,0,0,.35);padding-bottom:14px;
+}
+body.soreal-idle-active-v47 .soreal-idle-exp-shelves-v213 .soreal-idle-exp-stat-head-v210{
+  border-radius:0 17px 0 0;padding:11px 14px;background:linear-gradient(90deg,color-mix(in srgb,var(--rx) 52%,var(--rx-d)),color-mix(in srgb,var(--rx) 8%,var(--rx-d2)) 92%);
+  border-bottom:1px solid color-mix(in srgb,var(--rx) 45%,transparent);font-size:15px;letter-spacing:.02em;text-shadow:0 1px 0 rgba(0,0,0,.5);
+}
+body.soreal-idle-active-v47 .soreal-idle-exp-img-v1{background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 62%),linear-gradient(145deg,var(--rx),var(--rx-d));border:2px solid var(--rx-l);box-shadow:0 0 12px -2px var(--rx-g),inset 0 1px 0 rgba(255,255,255,.4)}
+body.soreal-idle-active-v47 .soreal-idle-exp-current-v211{background:#050912;border:1px solid color-mix(in srgb,var(--rx) 70%,transparent)}
+body.soreal-idle-active-v47 .soreal-idle-exp-current-v211 small{color:var(--rx-l)}
+body.soreal-idle-active-v47 .soreal-idle-exp-current-v211 strong{color:#fff;text-shadow:0 0 10px var(--rx-g)}
+body.soreal-idle-active-v47 .soreal-idle-exp-help-v210{color:color-mix(in srgb,var(--rx-l) 72%,#fff);font-size:13.5px}
+body.soreal-idle-active-v47 .soreal-idle-exp-intro-v212{background:color-mix(in srgb,var(--rx) 14%,transparent);border:2px dashed color-mix(in srgb,var(--rx) 60%,transparent);color:var(--rx-l);border-radius:14px}
+body.soreal-idle-active-v47 .soreal-idle-exp-resource-v210{background:linear-gradient(90deg,color-mix(in srgb,var(--rx) 45%,var(--rx-d)),transparent);border-left-color:var(--rx);color:#fff}
+body.soreal-idle-active-v47 .soreal-idle-exp-prix-ligne-v1{background:rgba(0,0,0,.38);border-color:color-mix(in srgb,var(--rx) 45%,transparent)}
+body.soreal-idle-active-v47 .soreal-idle-exp-max-v210{border-radius:10px}
+
+/* Carrés d'achat : le fond prend la couleur du rayon ; le cadre bronze / argent / or du palier (rang) reste, c'est lui qui dit « petit / moyen / gros lot ». */
+body.soreal-idle-active-v47 .soreal-idle-exp-tuile-v1 .carre{background:radial-gradient(circle at 30% 12%,color-mix(in srgb,var(--r1) 28%,transparent),transparent 55%),linear-gradient(165deg,color-mix(in srgb,var(--rx) 26%,var(--rx-d)),var(--rx-d2) 85%)}
+body.soreal-idle-active-v47 .soreal-idle-exp-tuile-v1 .med{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--rx) 50%,var(--rx-d)),var(--rx-d2))}
+
+/* Quantité personnalisée */
+body.soreal-idle-active-v47 .soreal-idle-exp-custom-v210 .pm{background:linear-gradient(180deg,color-mix(in srgb,var(--rx) 45%,var(--rx-d)),var(--rx-d));border:1px solid color-mix(in srgb,var(--rx) 70%,transparent);box-shadow:0 3px 0 rgba(0,0,0,.4);transition:filter .12s,transform .12s}
+body.soreal-idle-active-v47 .soreal-idle-exp-custom-v210 .pm:hover{background:linear-gradient(180deg,color-mix(in srgb,var(--rx) 60%,var(--rx-d)),var(--rx-d));filter:brightness(1.15)}
+body.soreal-idle-active-v47 .soreal-idle-exp-custom-v210 .pm:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+body.soreal-idle-active-v47 .soreal-idle-exp-custom-v210 input{border-color:color-mix(in srgb,var(--rx) 60%,transparent);background:rgba(0,0,0,.45)}
+body.soreal-idle-active-v47 .soreal-idle-exp-custom-v210 .recap{background:rgba(0,0,0,.4);border-color:color-mix(in srgb,var(--rx) 45%,transparent)}
+body.soreal-idle-active-v47 .soreal-idle-exp-custom-v210 .recap .k{color:color-mix(in srgb,var(--rx-l) 80%,#fff)}
+
+/* ---------- Les boutons d'achat : gros, bombés, à la couleur du rayon ----------
+ * La règle de base impose (en !important, pour passer devant le style général des boutons du jeu : soreal-idle-itopod.css) des valeurs LUES dans des variables --bt-* ; les états (désactivé,
+ * gros bouton doré, bouton des offres débutant) ne changent que ces variables, sans nouveau !important. */
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-shop-v213 .soreal-idle-exp-buy-v210.soreal-idle-exp-buy-v210{
+  --bt-bg:linear-gradient(180deg,var(--rx-l) 0%,var(--rx) 52%,color-mix(in srgb,var(--rx) 74%,#000) 100%);--bt-c:var(--rx-t);--bt-bd:rgba(255,255,255,.6);--bt-ts:0 1px 0 rgba(255,255,255,.45);
+  --bt-h:40px;--bt-pad:8px 18px;--bt-fs:14px;--bt-r:13px;
+  --bt-ombre:0 4px 0 color-mix(in srgb,var(--rx) 45%,#000),0 9px 16px -6px var(--rx-g),inset 0 1px 0 rgba(255,255,255,.75);
+  min-height:var(--bt-h)!important;padding:var(--bt-pad)!important;border-radius:var(--bt-r)!important;border:1px solid var(--bt-bd)!important;
+  background:var(--bt-bg)!important;color:var(--bt-c)!important;
+  font-family:"Russo One",system-ui,sans-serif!important;font-size:var(--bt-fs)!important;font-weight:400!important;letter-spacing:.08em!important;text-transform:uppercase;
+  -webkit-text-stroke:0!important;text-shadow:var(--bt-ts)!important;
+  box-shadow:var(--bt-ombre);transition:transform .12s,filter .12s,box-shadow .12s;
+}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-shop-v213 .soreal-idle-exp-buy-v210.soreal-idle-exp-buy-v210::before{display:none}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-shop-v213 .soreal-idle-exp-buy-v210.soreal-idle-exp-buy-v210:not(:disabled):hover{filter:brightness(1.1) saturate(1.08);transform:translateY(-2px);box-shadow:0 6px 0 color-mix(in srgb,var(--rx) 45%,#000),0 14px 22px -6px var(--rx-g),inset 0 1px 0 rgba(255,255,255,.75)}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-shop-v213 .soreal-idle-exp-buy-v210.soreal-idle-exp-buy-v210:not(:disabled):active{transform:translateY(3px);filter:brightness(.96);box-shadow:0 1px 0 color-mix(in srgb,var(--rx) 45%,#000),inset 0 2px 6px rgba(0,0,0,.25)}
+/* Désactivé : gris, sans halo. */
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-shop-v213 .soreal-idle-exp-buy-v210.soreal-idle-exp-buy-v210:disabled{
+  --bt-bg:linear-gradient(180deg,#59606f,#3a404d);--bt-c:#aab1bf;--bt-bd:rgba(255,255,255,.25);--bt-ts:none;--bt-ombre:0 3px 0 #22262f,inset 0 1px 0 rgba(255,255,255,.2);filter:none;transform:none;opacity:1;
+}
+/* Achat personnalisé / « Tout acheter » : le gros bouton doré, un cran au-dessus. */
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-shop-v213 .soreal-idle-exp-buy-v210.soreal-idle-exp-buy-v210.primary{
+  --bt-bg:linear-gradient(180deg,#fff0b3,#f5c451 55%,#c98d12);--bt-c:#3a2a00;--bt-bd:#fff;--bt-ts:0 1px 0 rgba(255,255,255,.5);--bt-h:46px;--bt-pad:10px 22px;--bt-fs:15px;--bt-r:14px;
+  --bt-ombre:0 4px 0 #7a5208,0 10px 18px -6px rgba(245,196,81,.6),inset 0 1px 0 rgba(255,255,255,.8);
+}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-shop-v213 .soreal-idle-exp-buy-v210.soreal-idle-exp-buy-v210.primary:not(:disabled):hover{box-shadow:0 6px 0 #7a5208,0 14px 22px -6px rgba(245,196,81,.6),inset 0 1px 0 rgba(255,255,255,.8)}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-shop-v213 .soreal-idle-exp-buy-v210.soreal-idle-exp-buy-v210.primary:not(:disabled):active{box-shadow:0 1px 0 #7a5208}
+/* Offre débutant (ticket jaune) : bouton sombre et or, comme le ticket. */
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-shop-v213 .soreal-idle-exp-ticket-v1 .soreal-idle-exp-buy-v210.soreal-idle-exp-buy-v210:not(:disabled){
+  --bt-bg:linear-gradient(180deg,#5a4100,#2c1f00);--bt-c:#ffd45e;--bt-bd:#2c1f00;--bt-ts:none;--bt-ombre:0 3px 0 #1a1200,inset 0 1px 0 rgba(255,255,255,.2);
+}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-shop-v213 .soreal-idle-exp-tuile-v1 .soreal-idle-exp-buy-v210.soreal-idle-exp-buy-v210{width:100%}
+
+
+/* ---------- Téléphone : onglets en deux colonnes, bannière plus compacte ---------- */
+@media (max-width:560px){
+  body.soreal-idle-active-v47 .soreal-idle-exp-tab-v212{flex:1 1 calc(50% - 9px);justify-content:flex-start;font-size:13.5px;padding-right:10px}
+  .rx-banniere{padding:12px 14px;gap:12px}
+  .rx-banniere .rx-ico{width:52px;height:52px;font-size:29px;border-radius:15px}
+  .rx-banniere .rx-nom{font-size:22px}
+  .rx-banniere .rx-acc{font-size:13px}
+  .rx-banniere .rx-deco{font-size:40px;opacity:.13}
+}
+
+/* ====================== DISPOSITION PC ======================
+ * Norman (2026-12-15) : « crée une disposition spéciale pour PC car celle de téléphone ne donne pas bien sur PC ». Même condition que l'interface PC (soreal-idle-themes.css : grand écran avec souris, ou TV).
+ * Les rayons forment une colonne à gauche (grandes pastilles, le rayon ouvert « pointe » vers le contenu), le contenu occupe la droite en DEUX colonnes de cartes ; la bannière, les offres et les textes
+ * d'introduction restent sur toute la largeur. Téléphone et tablette tactile gardent la disposition en une colonne. */
+@media (min-width:1100px) and (hover:hover) and (pointer:fine), (min-width:1500px) and (min-height:800px){
+  body.soreal-idle-active-v47 .soreal-idle-exp-shop-v213{display:grid;grid-template-columns:268px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;align-items:start}
+  body.soreal-idle-active-v47 .soreal-idle-exp-shop-v213>.soreal-idle-exp-awning-v213{grid-column:1/-1;height:34px}
+  body.soreal-idle-active-v47 .soreal-idle-exp-shop-v213>.soreal-idle-exp-balance-v210{grid-column:1/-1;margin:0 22px 18px;padding:14px 22px}
+  body.soreal-idle-active-v47 .soreal-idle-exp-shop-v213>.soreal-idle-exp-balance-v210 span{font-size:16px}
+  body.soreal-idle-active-v47 .soreal-idle-exp-shop-v213>.soreal-idle-exp-balance-v210 b{min-width:140px;font-size:24px;padding:8px 18px}
+  body.soreal-idle-active-v47 .soreal-idle-exp-shop-v213>.soreal-idle-exp-aisles-v213{grid-column:1;grid-row:3;margin:0 16px 8px 22px}
+  body.soreal-idle-active-v47 .soreal-idle-exp-shop-v213>.soreal-idle-exp-tabs-v212{
+    grid-column:1;grid-row:4;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;margin:0 18px 22px 22px;padding:2px 0 0;
+  }
+  body.soreal-idle-active-v47 .soreal-idle-exp-shop-v213>.soreal-idle-exp-tabs-v212 .soreal-idle-exp-tab-v212{flex:0 0 auto;width:100%;justify-content:flex-start;min-height:54px;padding:8px 14px 8px 10px;font-size:15.5px;border-radius:16px}
+  body.soreal-idle-active-v47 .soreal-idle-exp-shop-v213>.soreal-idle-exp-tabs-v212 .rx-chip{width:38px;height:38px;font-size:22px}
+  /* Le rayon ouvert « pointe » vers son contenu. */
+  body.soreal-idle-active-v47 .soreal-idle-exp-shop-v213>.soreal-idle-exp-tabs-v212 .soreal-idle-exp-tab-v212.actif::after{
+    content:"";position:absolute;right:-17px;top:50%;margin-top:-10px;border:10px solid transparent;border-left:9px solid var(--rx);filter:drop-shadow(0 0 6px var(--rx-g));
+  }
+  body.soreal-idle-active-v47 .soreal-idle-exp-shop-v213>.soreal-idle-exp-shelves-v213{
+    grid-column:2;grid-row:3/5;padding:0 22px 22px 6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;align-content:start;align-items:start;
+  }
+  body.soreal-idle-active-v47 .soreal-idle-exp-shelves-v213>:is(.rx-banniere,.soreal-idle-exp-intro-v212,.soreal-idle-exp-ticket-v1,.soreal-idle-exp-tickets-titre-v1,.soreal-idle-exp-tickets-note-v1,.soreal-idle-exp-resource-v210,#idle-exp-tout-energy,#idle-exp-tout-magic,#idle-exp-tout-r3){grid-column:1/-1}
+  body.soreal-idle-active-v47 .soreal-idle-exp-shelves-v213>.soreal-idle-exp-stat-v210{margin-bottom:18px;height:auto}
+  body.soreal-idle-active-v47 .rx-banniere{padding:20px 28px;gap:22px;margin-bottom:20px}
+  body.soreal-idle-active-v47 .rx-banniere .rx-ico{width:84px;height:84px;font-size:48px;border-radius:22px}
+  body.soreal-idle-active-v47 .rx-banniere .rx-nom{font-size:38px}
+  body.soreal-idle-active-v47 .rx-banniere .rx-kicker{font-size:12px}
+  body.soreal-idle-active-v47 .rx-banniere .rx-acc{font-size:16px}
+  body.soreal-idle-active-v47 .rx-banniere .rx-deco{font-size:84px;right:22px}
+  /* Cartes : quatre carrés d'achat côte à côte dans une demi-largeur, boutons plus grands. */
+  body.soreal-idle-active-v47 .soreal-idle-exp-tuiles-v1{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+  body.soreal-idle-active-v47 .soreal-idle-exp-actions-v210{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+}

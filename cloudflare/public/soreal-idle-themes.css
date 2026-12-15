@@ -729,25 +729,6 @@ body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"]{
   --pg-card:linear-gradient(165deg,#2a1544,#150a26);
   --pg-btn:linear-gradient(180deg,#ff7af2,#a21fd0);--pg-btn-ink:#fff;
 }
-body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] :is(.soreal-idle-exp-shop-v213,.soreal-idle-exp-stat-v210,.soreal-idle-exp-balance-v210,.soreal-idle-exp-intro-v212){
-  background:var(--pg-card)!important;border:1px solid var(--th-line)!important;border-radius:14px!important;color:var(--th-ink)!important;
-  box-shadow:0 0 18px -8px var(--th-glow),inset 0 0 0 1px rgba(255,255,255,.03);
-}
-body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-awning-v213{
-  background:repeating-linear-gradient(90deg,#ff3df0 0 22px,#19e3d0 22px 44px)!important;border-radius:14px 14px 0 0!important;
-  box-shadow:0 8px 20px -6px rgba(255,61,240,.7);filter:saturate(1.15);
-}
-body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-tab-v212{
-  background:linear-gradient(180deg,#2d1850,#190d2c)!important;border:1px solid var(--th-line)!important;color:var(--th-ink)!important;border-radius:999px!important;
-}
-body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-tab-v212.actif{
-  background:linear-gradient(180deg,#ff7af2,#a21fd0)!important;color:#fff!important;box-shadow:0 0 16px var(--th-glow);
-}
-body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-buy-v210{
-  background:linear-gradient(180deg,var(--rayon-h,#19e3d0),var(--rayon-b,#0a8f9a))!important;color:var(--rayon-t,#02241f)!important;border:1px solid rgba(255,255,255,.35)!important;border-radius:10px!important;
-  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%);box-shadow:0 0 12px var(--rayon-o,rgba(25,227,208,.55))!important;
-}
-body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-help-v210{color:var(--th-dim)!important}
 
 /* ---- Classement : le podium ---- */
 body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="classement"]{
@@ -873,28 +854,6 @@ body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"]:has(.so
   --pg-card:linear-gradient(165deg,#2b1248,#12081f);
   --pg-btn:linear-gradient(180deg,#ffe08a,#d49a10);--pg-btn-ink:#3a2300;
 }
-body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-shop-ap-v1 .soreal-idle-exp-awning-v213{
-  background:
-    radial-gradient(circle at 11px 50%,#fff2b0 0 4px,#ffc933 5px,transparent 6px) 0 0/22px 100% repeat-x,
-    linear-gradient(180deg,#3a1666,#1c0a33)!important;
-  border-radius:12px 12px 0 0!important;box-shadow:0 8px 22px -6px rgba(255,211,110,.7);
-}
-body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-shop-ap-v1 :is(.soreal-idle-exp-shop-v213,.soreal-idle-exp-stat-v210,.soreal-idle-exp-balance-v210,.soreal-idle-exp-intro-v212){
-  background:linear-gradient(165deg,#2b1248,#12081f)!important;border:1px solid rgba(255,211,110,.5)!important;border-radius:10px!important;color:#fff1d0!important;
-  outline:1px solid rgba(255,211,110,.2);outline-offset:-5px;box-shadow:0 8px 22px -12px rgba(255,211,110,.5);
-}
-body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-shop-ap-v1 .soreal-idle-exp-stat-head-v210 span{color:#ffe08a!important;letter-spacing:.03em}
-body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-shop-ap-v1 .soreal-idle-exp-tab-v212{
-  background:linear-gradient(180deg,#34165a,#1b0b33)!important;border:1px solid rgba(255,211,110,.45)!important;color:#fff1d0!important;border-radius:6px!important;
-}
-body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-shop-ap-v1 .soreal-idle-exp-tab-v212.actif{
-  background:linear-gradient(180deg,#ffe08a,#d49a10)!important;color:#3a2300!important;box-shadow:0 0 16px rgba(255,211,110,.6);
-}
-body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-shop-ap-v1 .soreal-idle-exp-buy-v210{
-  background:linear-gradient(180deg,var(--rayon-h,#ffe08a),var(--rayon-b,#d49a10))!important;color:var(--rayon-t,#3a2300)!important;border:1px solid rgba(255,255,255,.4)!important;border-radius:6px!important;
-  clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);box-shadow:0 0 12px var(--rayon-o,rgba(255,200,60,.5))!important;
-}
-body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-shop-ap-v1 .soreal-idle-exp-help-v210{color:#c4a8e6!important}
 body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-shop-ap-v1 :is(.soreal-idle-section-v8,.soreal-idle-card-v4){
   background:linear-gradient(165deg,#2b1248,#12081f)!important;border:1px solid rgba(255,211,110,.5)!important;border-radius:10px!important;color:#fff1d0!important;
 }

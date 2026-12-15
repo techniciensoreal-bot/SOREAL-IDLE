@@ -942,6 +942,7 @@
 
       function cleSlotEquipementInventaireIdleV160_(node){
         if(!node||!node.classList)return '';
+        if(node.getAttribute&&node.getAttribute('data-eq-cle'))return 'eq:'+node.getAttribute('data-eq-cle');
         const classes=[
           'soreal-idle-v138-slot-acc1',
           'soreal-idle-v138-slot-acc2',
@@ -990,6 +991,9 @@
         const courantPaper=root.querySelector('.soreal-idle-v138-paperdoll');
         const vouluPaper=virtuel.querySelector('.soreal-idle-v138-paperdoll');
         if(!courantPaper||!vouluPaper)return false;
+        /* Équipement modulable : en édition on ne touche à rien (les places d'édition sont dans la grille) ; sinon la disposition choisie est posée sur le HTML neuf avant la comparaison. */
+        const EM=window.__SOREAL_IDLE_EQUIP_MODULABLE_V1__;
+        if(EM){if(EM.enEdition())return true;EM.appliquer(vouluPaper);}
 
         const existants=new Map();
         Array.from(courantPaper.children).forEach(function(node){

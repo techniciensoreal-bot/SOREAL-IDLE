@@ -20,10 +20,25 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'8.8',
+    courante:'8.9',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'8.9',
+        nom:'Chaque rayon a sa couleur',
+        date:'2026-12-15',
+        groupes:[
+          {menu:'shop', titre:'Boutique', points:[
+            'Les deux boutiques sont refaites : chaque rayon a ses couleurs, son pictogramme et sa grande bannière, on sait tout de suite où l’on est.',
+            'Les boutons d’achat sont plus gros, plus lisibles et réagissent au survol et au clic.',
+            'Sur ordinateur, les rayons se rangent en colonne à gauche et les achats s’affichent sur deux colonnes.'
+          ]},
+          {menu:'aventure', titre:'Aventure', points:[
+            'Un bouton « Disposer » permet de placer chaque case de l’équipement où tu veux ; ta disposition est gardée sur ton compte.'
+          ]}
+        ]
+      },
       {
         version:'8.8',
         nom:'Comme on l’avait laissé',

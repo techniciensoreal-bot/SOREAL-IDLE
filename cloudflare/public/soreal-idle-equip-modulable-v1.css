@@ -1,0 +1,14 @@
+/* Équipement modulable (Norman, 2026-12-15) : barre « Disposer », places d'édition pointillées, case en cours de glissement. Les positions des cases sont posées en style par modules/equipement-modulable-v1.js. */
+body.soreal-idle-active-v47 .eq-barre-v1{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px auto 8px;max-width:432px}
+body.soreal-idle-active-v47 .eq-barre-v1 .eq-aide-v1,body.soreal-idle-active-v47 .eq-barre-v1 [data-eq-act="defaut"],body.soreal-idle-active-v47 .eq-barre-v1 .eq-fin-v1{display:none}
+body.soreal-idle-active-v47 .eq-barre-v1[data-edition="1"] .eq-aide-v1{display:inline;flex:1 1 100%;font-size:12px;opacity:.85}
+body.soreal-idle-active-v47 .eq-barre-v1[data-edition="1"] [data-eq-act="defaut"],body.soreal-idle-active-v47 .eq-barre-v1[data-edition="1"] .eq-fin-v1{display:inline-flex}
+body.soreal-idle-active-v47 .eq-barre-v1[data-edition="1"] [data-eq-act="editer"]{display:none}
+body.soreal-idle-active-v47 .eq-bouton-v1{font-family:"Russo One",system-ui,sans-serif;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.45);color:#fff;background:linear-gradient(180deg,#5b6ee1,#3a45a8);cursor:pointer;box-shadow:0 3px 0 #1d2260}
+body.soreal-idle-active-v47 .eq-bouton-v1:active{transform:translateY(2px);box-shadow:0 1px 0 #1d2260}
+body.soreal-idle-active-v47 .eq-bouton-v1.eq-fin-v1{background:linear-gradient(180deg,#fff0b3,#f5c451);color:#3a2a00;box-shadow:0 3px 0 #7a5208}
+body.soreal-idle-active-v47 .soreal-idle-v138-paperdoll:not([data-eq-edition])>.eq-cellule-v1{visibility:hidden}
+body.soreal-idle-active-v47 .eq-cellule-v1{border:2px dashed rgba(255,255,255,.28);border-radius:10px;background:rgba(255,255,255,.04);aspect-ratio:1/1;pointer-events:none}
+body.soreal-idle-active-v47 .eq-cellule-v1.eq-visee-v1{border-color:#ffd45e;background:rgba(255,212,94,.18)}
+body.soreal-idle-active-v47 .soreal-idle-v138-paperdoll[data-eq-edition] .soreal-idle-v138-slot[data-eq-cle]{cursor:grab;touch-action:none;position:relative;z-index:1;outline:2px solid rgba(255,212,94,.55)}
+body.soreal-idle-active-v47 .soreal-idle-v138-paperdoll[data-eq-edition] .soreal-idle-v138-slot.eq-glisse-v1{cursor:grabbing;z-index:5;opacity:.9;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}

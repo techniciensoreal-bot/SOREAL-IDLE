@@ -750,6 +750,17 @@
         return ids.every(function(id){const it=liste.find(function(x){return x.id===id;});return Boolean(it)&&it.nextCost==null;});
       }
 
+      /* Thème de rayon (Norman, 2026-12-15) : pastille de couleur + nom dans l'onglet, bannière géante en tête du rayon ouvert (modules/boutique-rayons-v2.js, palettes : soreal-idle-boutiques-v2.css). */
+      function idleExpOngletContenuIdleV2_(o){
+        const R=window.__SOREAL_IDLE_BOUTIQUE_RAYONS_V2__;
+        return R?R.contenuOnglet(o.id,o.nom):o.icone+' '+o.nom;
+      }
+      function idleExpBanniereRayonIdleV2_(id){
+        const R=window.__SOREAL_IDLE_BOUTIQUE_RAYONS_V2__;
+        const o=IDLE_EXP_ONGLETS_V1.find(function(x){return x.id===id;});
+        return R&&o?R.banniere(id,o.nom):'';
+      }
+
       function pageSpendExpIdleV1_(j){
         const H=window.__SOREAL_IDLE_META_HOST_V130__;
         const m=j&&j.systemes?j.systemes:{};
@@ -765,19 +776,19 @@
         const onglets=onglets_visibles.map(function(o){
           const actif=o.id===onglet;
           const pastille=(o.id==='debuts'&&abordables>0?`<span class="soreal-idle-exp-pastille-v212" title="Achats abordables">${abordables}</span>`:'')+(B&&B.rayonNonVu('exp',parRayon,o.id)?B.point('Nouveaux achats dans ce rayon'):'');
-          return `<button type="button" class="soreal-idle-exp-tab-v212${actif?' actif':''}" aria-pressed="${actif}" onclick="window.__ongletExpShopIdleV1__('${o.id}')">${o.icone} ${o.nom}${pastille}${idleExpRayonCompletIdleV1_(j,o.id,parRayon[o.id])?'<span class="soreal-idle-rayon-complet-v1" title="Tout est acheté dans ce rayon">✔</span>':''}</button>`;
+          return `<button type="button" class="soreal-idle-exp-tab-v212${actif?' actif':''}" aria-pressed="${actif}" onclick="window.__ongletExpShopIdleV1__('${o.id}')" data-rayon="${o.id}">${idleExpOngletContenuIdleV2_(o)}${pastille}${idleExpRayonCompletIdleV1_(j,o.id,parRayon[o.id])?'<span class="soreal-idle-rayon-complet-v1" title="Tout est acheté dans ce rayon">✔</span>':''}</button>`;
         }).join('');
         return H.entetePageIdleV28_(
           '✨ Boutique EXP',
           'Utilise ton EXP pour améliorer durablement ta partie. Commence par l’onglet 🚀 Débuts.'
         )+
         '<style>'+css+'</style>'+
-        '<div class="soreal-idle-exp-shop-v213" data-rayon="'+onglet+'">'+
+        '<div class="soreal-idle-exp-shop-v213" data-rayon="'+onglet+'" data-boutique="exp">'+
           '<div class="soreal-idle-exp-awning-v213" aria-hidden="true"></div>'+
           '<div class="soreal-idle-exp-balance-v210"><span>🪙 Ta caisse · EXP disponible</span><b>'+H.formatGrandNombreIdleV70_(exp)+'</b></div>'+
           '<div class="soreal-idle-exp-aisles-v213"><span>🧭 Rayons</span><span class="soreal-idle-exp-open-v213">● OUVERT</span></div>'+
           '<div class="soreal-idle-exp-tabs-v212" role="tablist">'+onglets+'</div>'+
-          '<div class="soreal-idle-exp-shelves-v213">'+idleExpShopContenuOngletIdleV1_(j,m,onglet)+'</div>'+
+          '<div class="soreal-idle-exp-shelves-v213">'+idleExpBanniereRayonIdleV2_(onglet)+idleExpShopContenuOngletIdleV1_(j,m,onglet)+'</div>'+
         '</div>';
       }
 

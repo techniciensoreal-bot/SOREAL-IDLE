@@ -35,7 +35,8 @@ assert.equal(new Set(exp).size, exp.length, "chaque rayon EXP a sa propre couleu
 const ap = rayonsAp.slice(0, 7).map(couleur); // « EXP / PP » reprend volontairement le turquoise du rayon des slots
 assert.equal(new Set(ap).size, ap.length, "chaque rayon AP a sa propre couleur");
 couleur("expPp");
-assert.ok(css.includes("var(--rayon-h,#19e3d0)") && css.includes("var(--rayon-h,#ffe08a)"), "les deux thèmes lisent la couleur du rayon");
+const css2 = readFileSync("cloudflare/public/soreal-idle-boutiques-v2.css", "utf8"); // refonte 2026-12-15 : palette propre à chaque rayon (--rx)
+for (const id of [...rayonsExp, ...rayonsAp]) assert.ok(css2.includes(`[data-rayon="${id}"]`), "palette du rayon " + id);
 // Tous les rayons de l'interface sont couverts.
 for (const id of rayonsExp) assert.ok(meta.includes("id:'" + id + "'"), "rayon EXP " + id);
 for (const id of rayonsAp) assert.ok(ui.includes(id + ":'"), "rayon AP " + id);

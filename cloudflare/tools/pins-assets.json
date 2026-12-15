@@ -160,8 +160,8 @@
   "sha": "8e6e6d3b425266ad258c4058151888ebfc086843"
  },
  "/modules/boutique-exp-page-v1.js": {
-  "pin": 17,
-  "sha": "65d2184cfa452306ece63fdb3e643503a9feefe5"
+  "pin": 18,
+  "sha": "76ef47c4e1203db35f0d009bc93f55d537aad72f"
  },
  "/modules/boutique-info-i-v1.js": {
   "pin": 4,
@@ -170,6 +170,10 @@
  "/modules/boutique-nouveautes-v1.js": {
   "pin": 1,
   "sha": "27ffadc767a8f0c6e45777bd84524578a812484e"
+ },
+ "/modules/boutique-rayons-v2.js": {
+  "pin": 1,
+  "sha": "ba03a1feb99e5d4959b1f5929360b051edf6e523"
  },
  "/modules/bt-lumieres-v1.js": {
   "pin": 17,
@@ -334,6 +338,10 @@
  "/modules/entete-menu-v1.js": {
   "pin": 9,
   "sha": "97bff9eba441dba0947af72bfefe1e1fe9cf7a43"
+ },
+ "/modules/equipement-modulable-v1.js": {
+  "pin": 2,
+  "sha": "c22adcf690ee2bf876ae4d49b1d276e4b8be6220"
  },
  "/modules/etagere-expression-v1.js": {
   "pin": 1,
@@ -760,12 +768,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 550,
-  "sha": "01f7f54a2d52b1088f70e6c4ddeb4bcab3fcdd4c"
+  "pin": 551,
+  "sha": "921e5e277226fc807fcfb4a521c417a757032f7a"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1199,
-  "sha": "e5746cf87fdaa743157c28d06d76dc8ad24cbc3b"
+  "pin": 1200,
+  "sha": "fe3cb1825ff443c2013db252dbfd1c65153c7b79"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -880,12 +888,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1271,
-  "sha": "72f83b2cae88fc5b74568ce1ea992c488b824987"
+  "pin": 1274,
+  "sha": "5514a93e28ca7487c0340136690d90b43be44a22"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1092,
-  "sha": "9615ebcdfa192853823974a4aaedc231b49e0899"
+  "pin": 1095,
+  "sha": "fb97ccdcc039661300aaa93946197085c39baef2"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -948,8 +956,8 @@
   "sha": "e7192c6121d37d335c8232b7d4d16204eb9ba824"
  },
  "/modules/ui-boutique-v1.js": {
-  "pin": 8,
-  "sha": "166c13a5b6614b671728cf3714dd2d69bd7d019e"
+  "pin": 9,
+  "sha": "f2c5795a0e2477425da23fb06e13d5a36a71e182"
  },
  "/modules/ui-chroniques-v1.js": {
   "pin": 15,
@@ -972,8 +980,8 @@
   "sha": "44198cb5d05bd379c5120cf50924946d50e37a71"
  },
  "/modules/ui-inventaire-v1.js": {
-  "pin": 34,
-  "sha": "c204014edf7b288cd1b427aab2e9af92daabebf7"
+  "pin": 35,
+  "sha": "f0a1153962c02a393c14cc7dd90ddff2c05e5a9b"
  },
  "/modules/ui-machine-temporelle-v1.js": {
   "pin": 28,
@@ -1131,6 +1139,10 @@
   "pin": 4,
   "sha": "f8d34db3fef4d86d496805669233c3c91c1b3f7f"
  },
+ "/soreal-idle-boutiques-v2.css": {
+  "pin": 7,
+  "sha": "2f334d4eb4b0c010bb9de15f3a3b98ad1eebc9d2"
+ },
  "/soreal-idle-carte-boss.css": {
   "pin": 26,
   "sha": "00472e69a976fe03ea2bf600a42d0fdef1c31e68"
@@ -1170,6 +1182,10 @@
  "/soreal-idle-entrainement-puissance-v1.css": {
   "pin": 25,
   "sha": "9d048156fb59791eff3b410985504a578deefa14"
+ },
+ "/soreal-idle-equip-modulable-v1.css": {
+  "pin": 2,
+  "sha": "56e0f8749cda407d7716c4c52ea528b76bcae824"
  },
  "/soreal-idle-fiche-desc-v1.css": {
   "pin": 1,
@@ -1240,8 +1256,8 @@
   "sha": "9248c3cf238f1e1951cd94f777c404869605a490"
  },
  "/soreal-idle-themes.css": {
-  "pin": 177,
-  "sha": "105a0f23260b145b27c44060578b60b83d217fb5"
+  "pin": 178,
+  "sha": "7572df887b0eace75258a87b937bc3668e724bf5"
  },
  "/soreal-idle-ui.css": {
   "pin": 98,

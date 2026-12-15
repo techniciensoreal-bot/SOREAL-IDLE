@@ -736,6 +736,17 @@
         return sortie;
       }
 
+      /* Thème de rayon (Norman, 2026-12-15) : pastille de couleur + nom dans l'onglet, bannière géante en tête du rayon ouvert (modules/boutique-rayons-v2.js, palettes : soreal-idle-boutiques-v2.css). */
+      function contenuOngletRayonApIdleV2_(cle){
+        const R=window.__SOREAL_IDLE_BOUTIQUE_RAYONS_V2__;
+        const nom=REG.IDLE_SELLOUT_SHOP_CATEGORIES_V1[cle];
+        return R?R.contenuOnglet(cle,nom):idleHtml_(nom);
+      }
+      function banniereRayonApIdleV2_(cle){
+        const R=window.__SOREAL_IDLE_BOUTIQUE_RAYONS_V2__;
+        return R?R.banniere(cle,REG.IDLE_SELLOUT_SHOP_CATEGORIES_V1[cle]):'';
+      }
+
       function pageSelloutShopIdleV1_(j){
         prechargerImagesShopIdleV1_();
         const systemes=(j&&j.systemes)||{};
@@ -794,7 +805,7 @@
         };
         const onglets=visibles.map(function(cle){
           const actif=cle===onglet;
-          return '<button type="button" class="soreal-idle-exp-tab-v212'+(actif?' actif':'')+'" aria-pressed="'+actif+'" onclick="window.__ongletApShopIdleV1__(\''+cle+'\')">'+idleHtml_(REG.IDLE_SELLOUT_SHOP_CATEGORIES_V1[cle])+(B&&B.rayonNonVu('ap',parRayonAp,cle)?B.point('Nouveaux achats dans ce rayon'):'')+(rayonCompletAp(cle)?'<span class="soreal-idle-rayon-complet-v1" title="Tout est acheté dans ce rayon">✔</span>':'')+'</button>';
+          return '<button type="button" class="soreal-idle-exp-tab-v212'+(actif?' actif':'')+'" aria-pressed="'+actif+'" onclick="window.__ongletApShopIdleV1__(\''+cle+'\')" data-rayon="'+cle+'">'+contenuOngletRayonApIdleV2_(cle)+(B&&B.rayonNonVu('ap',parRayonAp,cle)?B.point('Nouveaux achats dans ce rayon'):'')+(rayonCompletAp(cle)?'<span class="soreal-idle-rayon-complet-v1" title="Tout est acheté dans ce rayon">✔</span>':'')+'</button>';
         }).join('');
 
         const api=window.__SOREAL_IDLE_META_V130__;
@@ -805,12 +816,12 @@
           "Dépense tes AP ici. Aucun achat ne coûte d’argent réel."
         )+
         '<style>'+css+'</style>'+
-        '<div class="soreal-idle-exp-shop-v213" data-rayon="'+onglet+'">'+
+        '<div class="soreal-idle-exp-shop-v213" data-rayon="'+onglet+'" data-boutique="ap">'+
           '<div class="soreal-idle-exp-awning-v213" aria-hidden="true"></div>'+
           '<div class="soreal-idle-exp-balance-v210"><span>💠 Ta caisse · AP disponible</span><b>'+formatGrandNombreIdleV70_(ap)+'</b></div>'+
           '<div class="soreal-idle-exp-aisles-v213"><span>🧭 Rayons</span><span class="soreal-idle-exp-open-v213">● OUVERT</span></div>'+
           '<div class="soreal-idle-exp-tabs-v212" role="tablist">'+onglets+'</div>'+
-          '<div class="soreal-idle-exp-shelves-v213">'+(onglet?(parCategorie[onglet]||[]).map(carte).join(''):'')+'</div>'+
+          '<div class="soreal-idle-exp-shelves-v213">'+(onglet?banniereRayonApIdleV2_(onglet)+(parCategorie[onglet]||[]).map(carte).join(''):'')+'</div>'+
         '</div>';
       }
 
