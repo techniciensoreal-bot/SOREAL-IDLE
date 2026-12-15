@@ -16,7 +16,7 @@
 if(window.__SOREAL_IDLE_EQUIP_MODULABLE_V1__)return;
 
 var CLE='soreal_idle_equip_dispo_v1';
-var COLS=6,RANGEES=3;
+var COLS=6,RANGEES=10;
 var edition=false;
 var glisse=null;
 
@@ -65,20 +65,32 @@ function cases(pd){
 }
 
 /*
- * Disposition : le corps est IMPOSÉ et garde de grandes cases (Norman, 2026-12-15) : la main droite (Arme) à droite du Casque, la Seconde arme de l'AUTRE côté du corps (main gauche), le Torse, le Pantalon et
- * les Bottes dessous, le Cube à droite du Torse. Seuls les ACCESSOIRES sont déplaçables : petites cases sur une zone de 6 colonnes × 3 rangées sous le corps (18 places pour 16 accessoires au plus).
- * Grille commune de 6 colonnes : une case du corps en occupe 2, un accessoire 1 ; la zone des accessoires commence à la rangée 5.
+ * Disposition (Norman, 2026-12-15) : le corps est IMPOSÉ et garde de grandes cases ; seuls les ACCESSOIRES se déplacent, sur les places libres tout AUTOUR du corps, y compris de part et d'autre de la tête.
+ * Grille commune de 6 colonnes × 10 rangées d'unités : une case du corps occupe 2 × 2 unités, un accessoire 1. Le corps (colonnes 3-4) : Casque, Torse, Pantalon, Bottes. L'Arme est à hauteur du Torse (main droite),
+ * la Seconde arme à hauteur du Torse de l'autre côté (main gauche) et le Cube en dessous de l'Arme.
+ * Règle n°2 : seules les cases PRÉSENTES prennent de la place. Sans Seconde arme ni Cube, leurs emplacements sont libres pour les accessoires (rien ne laisse deviner qu'ils existeront) ; quand ils apparaissent,
+ * les accessoires qui s'y trouvaient se décalent vers la première place libre. Aucune place n'indique un nombre maximal d'accessoires.
  */
-var CORPS={weapon2:[1,1],head:[3,1],weapon:[5,1],chest:[3,2],cube:[5,2],legs:[3,3],boots:[3,4]};
-var DECALAGE=4;
-function estAcc(k){return /^acc\d+$/.test(k);}
-function posDefaut(k){
-  var m=/^acc(\d+)$/.exec(k);
-  if(m){var i=parseInt(m[1],10)-1;return [1+(i%COLS),1+Math.floor(i/COLS)];}
-  return null;
+var CORPS={weapon2:[1,4],head:[3,2],weapon:[5,4],chest:[3,4],cube:[5,6],legs:[3,6],boots:[3,8]};
+var presentes={};
+function occupe(c,r){
+  for(var k in CORPS){if(!presentes[k])continue;var p=CORPS[k];if(c>=p[0]&&c<p[0]+2&&r>=p[1]&&r<p[1]+2)return true;}
+  return false;
 }
-
+/* Ordre de remplissage par défaut : côtés de la tête, haut, puis les côtés plus bas, puis le bas. (Les places prises par une case présente sont sautées.) */
+var ORDRE=(function(){
+  var l=[],c,r;
+  for(r=2;r<=3;r+=1){l.push([2,r]);l.push([1,r]);}
+  for(r=2;r<=3;r+=1){l.push([5,r]);l.push([6,r]);}
+  for(c=1;c<=COLS;c+=1)l.push([c,1]);
+  for(r=4;r<=9;r+=1)for(c=1;c<=2;c+=1)l.push([c,r]);
+  for(r=4;r<=9;r+=1)for(c=5;c<=6;c+=1)l.push([c,r]);
+  for(c=1;c<=COLS;c+=1)l.push([c,RANGEES]);
+  return l;
+})();
+function estAcc(k){return /^acc\d+$/.test(k);}
 function cle2(p){return p[0]+','+p[1];}
+function libre(p){return p&&p.length===2&&p[0]>=1&&p[0]<=COLS&&p[1]>=1&&p[1]<=RANGEES&&!occupe(p[0],p[1]);}
 
 /* Position de chaque accessoire : celle enregistrée si elle est valide et libre, sinon la première place libre. */
 function resoudre(liste,dispo){
@@ -87,22 +99,17 @@ function resoudre(liste,dispo){
   var accs=liste.filter(function(e){return estAcc(e.k);});
   accs.forEach(function(e){
     var p=saved[e.k];
-    if(Array.isArray(p)&&p.length===2&&p[0]>=1&&p[0]<=COLS&&p[1]>=1&&p[1]<=RANGEES&&!prises[cle2(p)]){res[e.k]=[p[0]|0,p[1]|0];prises[cle2(p)]=1;}
+    if(libre(p)&&!prises[cle2(p)]){res[e.k]=[p[0]|0,p[1]|0];prises[cle2(p)]=1;}
   });
   accs.forEach(function(e){
     if(res[e.k])return;
-    var p=posDefaut(e.k);
-    if(!p||prises[cle2(p)]){
-      p=null;
-      for(var r=1;r<=RANGEES&&!p;r+=1)for(var c=1;c<=COLS&&!p;c+=1)if(!prises[c+','+r])p=[c,r];
-    }
-    if(p){res[e.k]=p;prises[cle2(p)]=1;}
+    for(var i=0;i<ORDRE.length;i+=1)if(!occupe(ORDRE[i][0],ORDRE[i][1])&&!prises[cle2(ORDRE[i])]){res[e.k]=ORDRE[i].slice();prises[cle2(ORDRE[i])]=1;return;}
   });
   return res;
 }
 
-function styleBase(s,max){
-  s.width='100%';s.height='auto';s.minWidth='0';s.minHeight='0';s.maxWidth=max;s.margin='0';s.aspectRatio='1 / 1';s.justifySelf='center';s.alignSelf='start';s.boxSizing='border-box';
+function styleBase(s){
+  s.width='100%';s.height='100%';s.minWidth='0';s.minHeight='0';s.maxWidth='none';s.margin='0';s.aspectRatio='auto';s.justifySelf='stretch';s.alignSelf='stretch';s.boxSizing='border-box';
 }
 
 function appliquer(pd){
@@ -110,33 +117,31 @@ function appliquer(pd){
   var dispo=lire();
   aplatir(pd);
   var liste=cases(pd);
+  presentes={};liste.forEach(function(e){presentes[e.k]=true;});
   var pos=resoudre(liste,dispo);
-  var maxR=1;
   liste.forEach(function(e){
     e.n.setAttribute('data-eq-cle',e.k);
     var s=e.n.style;
     if(estAcc(e.k)){
       var p=pos[e.k];if(!p)return;
-      styleBase(s,'64px');
-      s.gridColumn=String(p[0]);s.gridRow=String(p[1]+DECALAGE);
-      if(p[1]>maxR)maxR=p[1];
+      styleBase(s);
+      s.gridColumn=String(p[0]);s.gridRow=String(p[1]);
     }else if(CORPS[e.k]){
-      styleBase(s,'96px');
-      s.gridColumn=CORPS[e.k][0]+' / span 2';s.gridRow=String(CORPS[e.k][1]);
+      styleBase(s);
+      s.gridColumn=CORPS[e.k][0]+' / span 2';s.gridRow=CORPS[e.k][1]+' / span 2';
     }
   });
   pd.setAttribute('data-eq-perso','1');
   var colonnes='repeat('+COLS+',minmax(0,1fr))';
   pd.style.display='grid';pd.style.gridTemplateColumns=colonnes;pd.style.gridTemplateRows='none';pd.style.gridTemplateAreas='none';pd.style.gridAutoRows='auto';
-  pd.style.gap='6px';pd.style.maxWidth='420px';pd.style.margin='0 auto';pd.style.width='100%';pd.style.alignItems='start';pd.style.justifyContent='stretch';
+  pd.style.gap='5px';pd.style.maxWidth='300px';pd.style.margin='0 auto';pd.style.width='100%';pd.style.alignItems='stretch';pd.style.justifyContent='stretch';
   pd.style.setProperty('--eq-modele',colonnes);
-  /* Places libres de la zone des accessoires : toujours présentes (invisibles hors édition) pour que chaque rangée garde la hauteur d'une case ; pointillées pendant l'édition. */
+  /* Une unité par place (invisible hors édition) : chaque rangée garde la hauteur d'une unité ; les places libres sont pointillées pendant l'édition. */
   Array.prototype.forEach.call(pd.querySelectorAll(':scope>.eq-cellule-v1'),function(c){pd.removeChild(c);});
-  var rangeesAffichees=edition?RANGEES:maxR;
-  for(var r=rangeesAffichees;r>=1;r-=1)for(var c=COLS;c>=1;c-=1){
+  for(var r=RANGEES;r>=1;r-=1)for(var c=COLS;c>=1;c-=1){
     var d=document.createElement('div');
-    d.className='eq-cellule-v1';d.setAttribute('aria-hidden','true');d.setAttribute('data-eq-cle','place-'+c+'-'+r);
-    d.style.gridColumn=String(c);d.style.gridRow=String(r+DECALAGE);d.style.maxWidth='64px';d.style.width='100%';d.style.justifySelf='center';
+    d.className='eq-cellule-v1'+(occupe(c,r)?' eq-corps-v1':'');d.setAttribute('aria-hidden','true');d.setAttribute('data-eq-cle','place-'+c+'-'+r);
+    d.style.gridColumn=String(c);d.style.gridRow=String(r);
     pd.insertBefore(d,pd.firstChild);
   }
   if(edition)pd.setAttribute('data-eq-edition','1');else pd.removeAttribute('data-eq-edition');
@@ -177,11 +182,11 @@ function remettreDefaut(){
 function dansEdition(t){return t&&t.closest?t.closest('.soreal-idle-v138-paperdoll[data-eq-edition]'):null;}
 
 function cellule(x,y,pd){
-  var cs=pd.querySelectorAll(':scope>.eq-cellule-v1');
+  var cs=pd.querySelectorAll(':scope>.eq-cellule-v1:not(.eq-corps-v1)');
   for(var i=0;i<cs.length;i+=1){
     var r=cs[i].getBoundingClientRect();
     if(x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom){
-      return [parseInt(cs[i].style.gridColumn,10),parseInt(cs[i].style.gridRow,10)-DECALAGE];
+      return [parseInt(cs[i].style.gridColumn,10),parseInt(cs[i].style.gridRow,10)];
     }
   }
   return null;
@@ -211,7 +216,7 @@ function surMouvement(ev){
   var p=cellule(ev.clientX,ev.clientY,pd);
   if(p){
     var cs=pd.querySelectorAll(':scope>.eq-cellule-v1');
-    for(var i=0;i<cs.length;i+=1)if(parseInt(cs[i].style.gridColumn,10)===p[0]&&parseInt(cs[i].style.gridRow,10)-DECALAGE===p[1])cs[i].classList.add('eq-visee-v1');
+    for(var i=0;i<cs.length;i+=1)if(parseInt(cs[i].style.gridColumn,10)===p[0]&&parseInt(cs[i].style.gridRow,10)===p[1])cs[i].classList.add('eq-visee-v1');
   }
 }
 function surFin(ev){
@@ -225,7 +230,8 @@ function surFin(ev){
   var p=cellule(ev.clientX,ev.clientY,g.pd);
   if(!p)return;
   var dispo=lire()||{v:1,pos:{}};
-  var liste=cases(g.pd),pos=resoudre(liste,dispo);
+  var liste=cases(g.pd);presentes={};liste.forEach(function(e){presentes[e.k]=true;});
+  var pos=resoudre(liste,dispo);
   var k=g.n.getAttribute('data-eq-cle'),ancienne=pos[k];
   if(!k||!ancienne)return;
   if(p[0]===ancienne[0]&&p[1]===ancienne[1])return;

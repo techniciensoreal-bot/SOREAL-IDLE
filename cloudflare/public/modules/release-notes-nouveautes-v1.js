@@ -4,6 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "La Seconde arme se place de l’autre côté du corps, comme une arme dans la seconde main. Un bouton « Disposer » permet de placer chaque accessoire où tu veux ; ta disposition est gardée sur ton compte."
+    "Dans la boutique, les titres des cartes (Puissance, Plafond…) sont plus grands et plus lisibles.",
+    "Un bouton « Disposer » permet de placer chaque accessoire où tu veux, tout autour de ton équipement, y compris de chaque côté de la tête ; ta disposition est gardée sur ton compte. L’arme est à hauteur du torse et le Cube juste en dessous."
   ] };
 })();

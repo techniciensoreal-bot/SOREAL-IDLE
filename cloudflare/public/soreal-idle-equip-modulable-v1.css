@@ -7,7 +7,7 @@ body.soreal-idle-active-v47 .eq-barre-v1[data-edition="1"] [data-eq-act="editer"
 body.soreal-idle-active-v47 .eq-bouton-v1{font-family:"Russo One",system-ui,sans-serif;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.45);color:#fff;background:linear-gradient(180deg,#5b6ee1,#3a45a8);cursor:pointer;box-shadow:0 3px 0 #1d2260}
 body.soreal-idle-active-v47 .eq-bouton-v1:active{transform:translateY(2px);box-shadow:0 1px 0 #1d2260}
 body.soreal-idle-active-v47 .eq-bouton-v1.eq-fin-v1{background:linear-gradient(180deg,#fff0b3,#f5c451);color:#3a2a00;box-shadow:0 3px 0 #7a5208}
-body.soreal-idle-active-v47 .soreal-idle-v138-paperdoll:not([data-eq-edition])>.eq-cellule-v1{visibility:hidden}
+body.soreal-idle-active-v47 .soreal-idle-v138-paperdoll:not([data-eq-edition])>.eq-cellule-v1,body.soreal-idle-active-v47 .soreal-idle-v138-paperdoll>.eq-cellule-v1.eq-corps-v1{visibility:hidden}
 body.soreal-idle-active-v47 .eq-cellule-v1{border:2px dashed rgba(255,255,255,.28);border-radius:10px;background:rgba(255,255,255,.04);aspect-ratio:1/1;pointer-events:none}
 body.soreal-idle-active-v47 .eq-cellule-v1.eq-visee-v1{border-color:#ffd45e;background:rgba(255,212,94,.18)}
 body.soreal-idle-active-v47 .soreal-idle-v138-paperdoll[data-eq-edition] .soreal-idle-v138-slot[data-equip-slot-v180="accessory"]{cursor:grab;touch-action:none;position:relative;z-index:1;outline:2px solid rgba(255,212,94,.55)}

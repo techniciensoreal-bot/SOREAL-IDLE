@@ -205,3 +205,13 @@ html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v
   body.soreal-idle-active-v47 .soreal-idle-exp-tuiles-v1{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
   body.soreal-idle-active-v47 .soreal-idle-exp-actions-v210{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 }
+
+/* Titres des cartes (Puissance, Plafond…) : plus grands, plus clairs, à la couleur du rayon, avec un fort liseré sombre pour rester lisibles sur le fond coloré (Norman, 2026-12-15). */
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-shelves-v213 .soreal-idle-exp-stat-head-v210 .soreal-idle-exp-titre-v1{
+  font-size:23px;line-height:1.1;letter-spacing:.05em;text-transform:uppercase;color:var(--rx-l);
+  text-shadow:0 2px 0 rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.7),2px 0 0 rgba(0,0,0,.6),-2px 0 0 rgba(0,0,0,.6);
+}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-shelves-v213 .soreal-idle-exp-stat-head-v210 .soreal-idle-exp-img-v1{width:46px;height:46px;font-size:24px}
+@media (max-width:560px){
+  html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="shop"] .soreal-idle-exp-shelves-v213 .soreal-idle-exp-stat-head-v210 .soreal-idle-exp-titre-v1{font-size:20px}
+}
