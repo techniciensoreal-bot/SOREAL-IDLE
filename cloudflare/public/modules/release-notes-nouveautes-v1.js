@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Sur les petites cases d’accessoires, le niveau et le « V » vert sont réduits pour laisser voir l’image."
+    "Les accessoires sont plus grands et s’empilent en colonnes de chaque côté de l’équipement, sur exactement la hauteur du set."
   ] };
 })();

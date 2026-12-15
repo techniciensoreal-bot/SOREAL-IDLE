@@ -34,7 +34,8 @@
             'Les boutons d’achat sont plus gros, plus lisibles et réagissent au survol et au clic.',
             'Sur ordinateur, les rayons se rangent en colonne à gauche et les achats s’affichent sur deux colonnes.',
             'Dans la boutique, les titres des cartes (Puissance, Plafond…) sont plus grands et plus lisibles.',
-            'Sur les petites cases d’accessoires, le niveau et le « V » vert sont réduits pour laisser voir l’image.'
+            'Sur les petites cases d’accessoires, le niveau et le « V » vert sont réduits pour laisser voir l’image.',
+            'Les accessoires sont plus grands et s’empilent en colonnes de chaque côté de l’équipement, sur exactement la hauteur du set.'
           ]},
           {menu:'aventure', titre:'Aventure', points:[
             'Un bouton « Disposer » permet de placer chaque accessoire où tu veux, tout autour de ton équipement, y compris de chaque côté de la tête ; ta disposition est gardée sur ton compte. L’arme est à hauteur du torse et le Cube juste en dessous.'
