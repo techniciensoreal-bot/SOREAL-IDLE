@@ -1,29 +1,22 @@
-/* Transformer les boosts du sac (récompense finale du défi des 100 niveaux) : trois plaques métalliques compactes orange / bleu / jaune, chacune avec un grand médaillon dessiné (épée, bouclier, étoile) à la place du texte (Norman, 2026-12-16 : « des dessins pour chacun des 3 », le nom reste lu par les lecteurs d'écran), et la case de transformation automatique À DROITE, dans la plaque, sans texte (Norman, 2026-12-16). */
-html body .soreal-idle-page-root-v28 .boost-tout-v1{display:flex;flex-direction:column;gap:7px;width:fit-content;max-width:100%;margin:8px 0 12px;padding:8px 10px 10px;border:3px solid #000;border-radius:10px;background:radial-gradient(120% 140% at 0% 0%,#26334a 0%,#151d2c 60%,#0f1522 100%);box-shadow:3px 3px 0 #000,inset 0 1px 0 rgba(255,255,255,.12);}
-html body .soreal-idle-page-root-v28 .boost-tout-titre-v1{font-family:'Bangers','Russo One',sans-serif;font-size:17px;letter-spacing:.08em;color:#f4f7ff;text-shadow:2px 2px 0 #000;line-height:1;}
-html body .soreal-idle-page-root-v28 .boost-tout-rang-v1{display:grid;grid-template-columns:repeat(3,auto);gap:8px;}
-html body .soreal-idle-page-root-v28 .boost-tout-carte-v1{--bt-c:#ffb04d;--bt-f:#c4600a;--bt-o:#6e3300;position:relative;display:flex;align-items:center;gap:8px;min-width:0;height:52px;padding:0 8px 0 5px;border:3px solid #000;border-radius:999px 12px 12px 999px;background:linear-gradient(180deg,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 48%),linear-gradient(180deg,var(--bt-c),var(--bt-f));box-shadow:0 3px 0 var(--bt-o),0 4px 0 #000,inset 0 1px 0 rgba(255,255,255,.6);transition:transform .08s,filter .12s,box-shadow .08s;}
-html body .soreal-idle-page-root-v28 .boost-tout-carte-v1.boost-tout-toughness-v1{--bt-c:#74c0ff;--bt-f:#1f62b8;--bt-o:#0d3270;}
-html body .soreal-idle-page-root-v28 .boost-tout-carte-v1.boost-tout-special-v1{--bt-c:#ffe970;--bt-f:#c19a0a;--bt-o:#5e4a00;}
-html body .soreal-idle-page-root-v28 .boost-tout-carte-v1:hover{filter:brightness(1.1);}
-html body .soreal-idle-page-root-v28 .boost-tout-carte-v1:has(.boost-tout-bouton-v1:active){transform:translateY(3px);box-shadow:0 0 0 var(--bt-o),0 1px 0 #000,inset 0 1px 0 rgba(255,255,255,.6);}
-html body .soreal-idle-page-root-v28 .boost-tout-bouton-v1{display:flex;align-items:center;justify-content:center;gap:0;flex:1 1 auto;min-width:0;height:100%;padding:0;border:0;background:none;color:#16110a;font-family:'Russo One',sans-serif;font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;text-shadow:0 1px 0 rgba(255,255,255,.55);cursor:pointer;}
-html body .soreal-idle-page-root-v28 .boost-tout-medaille-v1{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:2px solid #000;border-radius:50%;background:radial-gradient(circle at 35% 28%,#3a4660,#10151f 75%);box-shadow:inset 0 0 0 2px var(--bt-c),0 1px 0 rgba(255,255,255,.5);}
-html body .soreal-idle-page-root-v28 .boost-tout-ico-v1{width:26px;height:26px;fill:var(--bt-c);stroke:#000;stroke-width:.8;stroke-linejoin:round;filter:drop-shadow(0 0 2px var(--bt-c));}
-html body .soreal-idle-page-root-v28 .boost-tout-ico-v1 .bt-ico-creux-v1{fill:#fff;fill-opacity:.55;stroke:none;}
+/* Transformer les boosts du sac (récompense finale du défi des 100 niveaux) : trois alvéoles INCRUSTÉES dans l'interface, dont le bouton est EN RELIEF (coloré, il s'enfonce au clic : on voit qu'on peut appuyer), comme les cases du sac (creuses, sombres), sans cadre ni titre. Chacune montre un dessin lumineux (épée, bouclier, étoile) à la place du texte (Norman, 2026-12-16) et porte la case de transformation automatique, un petit voyant à droite. Le nom reste lu par les lecteurs d'écran. */
+html body .soreal-idle-page-root-v28 .boost-tout-v1{margin:6px 0 10px;}
+html body .soreal-idle-page-root-v28 .boost-tout-rang-v1{display:grid;grid-template-columns:repeat(3,minmax(0,92px));gap:8px;}
+html body .soreal-idle-page-root-v28 .boost-tout-carte-v1{--bt-c:#ffb04d;--bt-f:#c4600a;--bt-o:#6e3300;--bt-g:rgba(255,176,77,.55);position:relative;display:flex;align-items:center;gap:6px;min-width:0;height:46px;padding:0 7px 0 6px;border:2px solid #070d0a;border-radius:8px;background:linear-gradient(180deg,#141d19 0%,#1d2a24 100%);box-shadow:inset 0 3px 6px rgba(0,0,0,.75),inset 0 -1px 0 rgba(255,255,255,.07),0 1px 0 rgba(255,255,255,.1);transition:box-shadow .12s,filter .12s;}
+html body .soreal-idle-page-root-v28 .boost-tout-carte-v1.boost-tout-toughness-v1{--bt-c:#74c0ff;--bt-f:#1f62b8;--bt-o:#0d3270;--bt-g:rgba(109,187,255,.55);}
+html body .soreal-idle-page-root-v28 .boost-tout-carte-v1.boost-tout-special-v1{--bt-c:#ffe970;--bt-f:#c19a0a;--bt-o:#5e4a00;--bt-g:rgba(255,229,102,.5);}
+html body .soreal-idle-page-root-v28 .boost-tout-bouton-v1{display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-width:0;height:34px;padding:0;border:2px solid #000;border-radius:7px;background:linear-gradient(180deg,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 50%),linear-gradient(180deg,var(--bt-c),var(--bt-f));box-shadow:0 3px 0 var(--bt-o),0 4px 0 #000,inset 0 1px 0 rgba(255,255,255,.65);cursor:pointer;transition:transform .08s,filter .12s,box-shadow .08s;}
+html body .soreal-idle-page-root-v28 .boost-tout-bouton-v1:hover{filter:brightness(1.12);}
+html body .soreal-idle-page-root-v28 .boost-tout-bouton-v1:active{transform:translateY(3px);box-shadow:0 0 0 var(--bt-o),0 1px 0 #000,inset 0 1px 0 rgba(255,255,255,.65);}
+html body .soreal-idle-page-root-v28 .boost-tout-medaille-v1{display:flex;align-items:center;justify-content:center;width:30px;height:28px;}
+html body .soreal-idle-page-root-v28 .boost-tout-ico-v1{width:24px;height:24px;fill:#1b1208;stroke:rgba(255,255,255,.55);stroke-width:.5;stroke-linejoin:round;}
+html body .soreal-idle-page-root-v28 .boost-tout-ico-v1 .bt-ico-creux-v1{fill:#fff;fill-opacity:.45;stroke:none;}
 html body .soreal-idle-page-root-v28 .boost-tout-nom-v1{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
-/* La case est un petit carré à droite de la plaque (frère du bouton : un clic dessus ne transforme rien) ; elle ne couvre jamais l'écriture, elle a sa propre place. */
-html body .soreal-idle-page-root-v28 .boost-tout-case-v1{position:relative;flex:0 0 auto;display:block;width:22px;height:22px;cursor:pointer;}
-html body .soreal-idle-page-root-v28 .boost-tout-case-v1 input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;}
-html body .soreal-idle-page-root-v28 .boost-tout-coche-v1{position:absolute;inset:0;border:2px solid #000;border-radius:6px;background:rgba(0,0,0,.3);box-shadow:inset 0 2px 3px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.45);pointer-events:none;}
-html body .soreal-idle-page-root-v28 .boost-tout-case-v1 input:checked+.boost-tout-coche-v1{background:#18d65c;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 0 7px #18d65c;}
-html body .soreal-idle-page-root-v28 .boost-tout-case-v1 input:checked+.boost-tout-coche-v1::after{content:"";position:absolute;left:5px;top:0;width:5px;height:11px;border:solid #06240f;border-width:0 3px 3px 0;transform:rotate(42deg);}
+/* La case : un petit voyant rond creusé à droite ; allumé en vert quand elle est cochée. C'est un frère du bouton : un clic dessus ne transforme rien. */
+html body .soreal-idle-page-root-v28 .boost-tout-case-v1{position:relative;flex:0 0 auto;display:block;width:18px;height:18px;cursor:pointer;}
+html body .soreal-idle-page-root-v28 .boost-tout-case-v1 input{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);margin:0;opacity:0;cursor:pointer;}
+html body .soreal-idle-page-root-v28 .boost-tout-coche-v1{position:absolute;inset:0;border:2px solid #05090a;border-radius:50%;background:#0b1210;box-shadow:inset 0 2px 3px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12);pointer-events:none;}
+html body .soreal-idle-page-root-v28 .boost-tout-case-v1 input:checked+.boost-tout-coche-v1{background:radial-gradient(circle at 38% 32%,#b9ffd0 0,#18d65c 45%,#0b7a31 100%);box-shadow:0 0 8px #18d65c,0 0 2px #18d65c,inset 0 -1px 2px rgba(0,0,0,.4);}
 html body .soreal-idle-page-root-v28 .boost-tout-case-v1 input:focus-visible+.boost-tout-coche-v1{outline:2px solid #fff;outline-offset:2px;}
-/* Téléphone : trois plaques égales sur une ligne (dessin + case, aucun texte qui puisse dépasser). */
 @media (max-width:560px){
-  html body .soreal-idle-page-root-v28 .boost-tout-v1{width:auto;}
   html body .soreal-idle-page-root-v28 .boost-tout-rang-v1{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
-  html body .soreal-idle-page-root-v28 .boost-tout-carte-v1{height:48px;padding:0 6px 0 4px;gap:4px;}
-  html body .soreal-idle-page-root-v28 .boost-tout-medaille-v1{width:36px;height:36px;}
-  html body .soreal-idle-page-root-v28 .boost-tout-ico-v1{width:24px;height:24px;}
 }

@@ -1792,7 +1792,7 @@
           toughness:'<path d="M12 2.5l7.5 2.7v6.1c0 4.6-3.1 8.1-7.5 10.2-4.4-2.1-7.5-5.6-7.5-10.2V5.2z" /><path class="bt-ico-creux-v1" d="M12 6v12.2c-2.7-1.5-4.5-3.7-4.5-6.9V7.3z" />',
           special:'<path d="M12 2.2l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.1l6.6-.9z" />'
         };
-        return '<div class="boost-tout-v1"><div class="boost-tout-titre-v1">Transformer les boosts</div><div class="boost-tout-rang-v1">'+
+        return '<div class="boost-tout-v1"><div class="boost-tout-rang-v1">'+
           [['power','Puissance'],['toughness','Endurance'],['special','Spécial']].map(function(t){
             return '<div class="boost-tout-carte-v1 boost-tout-'+t[0]+'-v1">'+
               '<button type="button" class="boost-tout-bouton-v1" title="Tous les boosts du sac prennent cette couleur, sans perdre de palier ; leur niveau repart à 0. Les boosts protégés ne changent pas." onclick="window.__actionMetaV47__({action:\'inventoryAuto\',mode:\'transformAll\',type:\''+t[0]+'\'})">'+

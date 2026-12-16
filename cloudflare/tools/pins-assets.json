@@ -980,8 +980,8 @@
   "sha": "44198cb5d05bd379c5120cf50924946d50e37a71"
  },
  "/modules/ui-inventaire-v1.js": {
-  "pin": 39,
-  "sha": "34594e088ed95db9f466ae4ea7a0644c21cff0a5"
+  "pin": 40,
+  "sha": "c41d42d595dca3305f2d071ec859d8b2406c32fd"
  },
  "/modules/ui-machine-temporelle-v1.js": {
   "pin": 28,
@@ -1124,8 +1124,8 @@
   "sha": "94158a012e70ba0eb618c30f5e5cc38c810a703c"
  },
  "/soreal-idle-boost-tout-v1.css": {
-  "pin": 8,
-  "sha": "d952ce60d8cf371e8eee92364fc84ef5646f6bbc"
+  "pin": 10,
+  "sha": "43f8c2da6b6dfd16061503fbc018243ec796446b"
  },
  "/soreal-idle-borne-joueur-v1.css": {
   "pin": 3,
