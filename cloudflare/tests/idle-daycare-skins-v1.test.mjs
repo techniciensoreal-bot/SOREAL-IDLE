@@ -45,11 +45,11 @@ assert.deepEqual({ ...skins(frais()) }, { actif: "defaut", possedes: ["defaut"],
   assert.deepEqual(skinsPossedesV1(st, env({ wishLevel: (id) => (id === 44 ? 1 : 0) })), ["defaut", "arcenciel"]);
   assert.deepEqual(skinsPossedesV1(st, env({ perkLevel: (id) => (id === 94 ? 1596 : 0) })), ["defaut"]);
   assert.deepEqual(skinsPossedesV1(st, env({ perkLevel: (id) => (id === 94 ? 1597 : 0) })), ["defaut", "fibonacci"]);
-  assert.deepEqual(skinsPossedesV1(st, env({ achats: (id) => (id === "daycareKittyArt" ? 1 : 0) })), ["defaut", "matrix"]);
-  // skins sans condition publiée : jamais possédés, même avec tout
+  assert.deepEqual(skinsPossedesV1(st, env({ achats: (id) => (id === "daycareKittyArt" ? 1 : 0) })), ["defaut", "matrix", "chauvesouris", "tchernobyl", "pirate", "noel"]);
+  // dore et nega : jamais possédés par env seul (acquis par enregistrement) ; l achat donne aussi chauvesouris, tchernobyl, pirate, noel
   const tout = skinsPossedesV1(st, env({ specialPrizeChoice: 2, wishLevel: () => 99, perkLevel: () => 9999, achats: () => 9 }));
-  assert.deepEqual(tout, ["defaut", "noeud", "arcenciel", "fibonacci", "matrix"]);
-  for (const id of ["dore", "chauvesouris", "tchernobyl", "pirate", "noel", "nega"]) {
+  assert.deepEqual(tout, ["defaut", "noeud", "arcenciel", "fibonacci", "matrix", "chauvesouris", "tchernobyl", "pirate", "noel"]);
+  for (const id of ["dore", "nega"]) {
     assert.ok(!tout.includes(id));
     assert.throws(() => choisirSkinV1(st, id, env({})), /SKIN_GARDERIE_VERROUILLE/);
   }
@@ -84,16 +84,17 @@ assert.deepEqual({ ...skins(frais()) }, { actif: "defaut", possedes: ["defaut"],
   assert.ok(acquis(a(frais(), Date.parse("2031-10-31T10:00:00Z"))).includes("chauvesouris"), "chaque année");
   // heure de Bruxelles en heure d'été : 31 mars 2026 vs fin de la fenêtre de Noël
   assert.deepEqual(jourBruxellesV1(Date.parse("2026-07-01T22:30:00Z")), { annee: 2026, mois: 7, jour: 2 });
-  // Noël : 24 décembre 00:00 -> 2 janvier 23:59, à cheval sur deux années
-  const n0 = Date.parse("2026-12-23T23:00:00Z");
+  // Noël : 15 décembre 00:00 -> 7 janvier 23:59 (Norman, 2026-12-16), à cheval sur deux années
+  const n0 = Date.parse("2026-12-14T23:00:00Z");
   assert.ok(!acquis(a(frais(), n0 - 1)).includes("noel"));
   assert.ok(acquis(a(frais(), n0)).includes("noel"));
   assert.ok(acquis(a(frais(), Date.parse("2026-12-31T12:00:00Z"))).includes("noel"));
   assert.ok(acquis(a(frais(), Date.parse("2027-01-01T00:30:00Z"))).includes("noel"), "1er janvier (autre année)");
-  assert.ok(acquis(a(frais(), Date.parse("2027-01-02T22:59:59Z"))).includes("noel"), "2 janv. 23:59:59");
-  assert.ok(!acquis(a(frais(), Date.parse("2027-01-02T23:00:00Z"))).includes("noel"), "3 janv. 00:00 : fini");
+  assert.ok(acquis(a(frais(), Date.parse("2027-01-07T22:59:59Z"))).includes("noel"), "7 janv. 23:59:59");
+  assert.ok(!acquis(a(frais(), Date.parse("2027-01-07T23:00:00Z"))).includes("noel"), "8 janv. 00:00 : fini");
   assert.ok(!acquis(a(frais(), Date.parse("2026-12-10T12:00:00Z"))).includes("noel"));
-  assert.ok(dansFenetreAnnuelleV1(1, 1, [12, 24], [1, 2]) && !dansFenetreAnnuelleV1(6, 1, [12, 24], [1, 2]));
+  assert.ok(!acquis(a(frais(), Date.parse("2026-12-14T22:59:59Z"))).includes("noel"), "14 déc. 23:59:59 : pas encore");
+  assert.ok(dansFenetreAnnuelleV1(1, 1, [12, 15], [1, 7]) && !dansFenetreAnnuelleV1(6, 1, [12, 15], [1, 7]));
   // Premium : mois complet du calendrier de connexion, y compris rétroactif
   {
     const hors = Date.parse("2027-03-15T12:00:00Z");
@@ -120,14 +121,15 @@ assert.deepEqual({ ...skins(frais()) }, { actif: "defaut", possedes: ["defaut"],
     const r = applyIdleNguAction(j, { action: "loginCalendar" }, ctx, t30);
     assert.ok(idleNguSnapshot(r.state, ctx, t30).daycare.skins.possedes.includes("dore"), "case 30 réclamée");
   }
-  // Boss : pirate = boss 289 vaincu, tchernobyl = boss 296 vaincu
+  // Achat « Daycare Kitty Art! » : seule voie de tchernobyl et pirate (plus de boss) ; aussi une voie pour chauvesouris et noel
   {
     const avecBoss = (n) => { const s = frais(); s.records.highestBoss = n; return s; };
-    assert.ok(!skins(avecBoss(288)).possedes.includes("pirate"));
-    assert.ok(skins(avecBoss(289)).possedes.includes("pirate"));
-    assert.ok(!skins(avecBoss(289)).possedes.includes("tchernobyl"));
-    assert.ok(!skins(avecBoss(295)).possedes.includes("tchernobyl"));
-    assert.ok(skins(avecBoss(296)).possedes.includes("tchernobyl"));
+    assert.ok(!skins(avecBoss(301)).possedes.includes("pirate"), "boss 289 ne suffit plus");
+    assert.ok(!skins(avecBoss(301)).possedes.includes("tchernobyl"), "boss 296 ne suffit plus");
+    const achete = frais(); achete.selloutShop = { ...(achete.selloutShop || {}), purchases: { daycareKittyArt: 1 } };
+    const p = skins(achete).possedes;
+    for (const id of ["matrix", "pirate", "tchernobyl", "chauvesouris", "noel"]) assert.ok(p.includes(id), id + " par l'achat");
+    assert.ok(!p.includes("nega") && !p.includes("dore"));
   }
   // nega : commencer en Evil (difficile) ; Sadistic (extreme) rétroactif ; jamais en Normal ; définitif
   {
@@ -151,16 +153,17 @@ assert.deepEqual({ ...skins(frais()) }, { actif: "defaut", possedes: ["defaut"],
   // nouveaux + action daycareSkinVu (compte, jamais de skin non possédé)
   {
     const s = agir(frais(), { action: "specialPrize", choice: "kitty" }).state;
-    s.records.highestBoss = 289;
-    assert.deepEqual(skins(s).nouveaux, ["noeud", "pirate"]);
+    s.selloutShop = { ...(s.selloutShop || {}), purchases: { daycareKittyArt: 1 } };
+    assert.deepEqual(skins(s).nouveaux, ["noeud", "matrix", "chauvesouris", "tchernobyl", "pirate", "noel"]);
     assert.deepEqual(skins(frais()).nouveaux, [], "rien de possédé : aucune annonce");
-    assert.throws(() => agir(s, { action: "daycareSkinVu", id: "tchernobyl" }), /SKIN_GARDERIE_VERROUILLE/);
+    assert.throws(() => agir(s, { action: "daycareSkinVu", id: "nega" }), /SKIN_GARDERIE_VERROUILLE/);
     assert.throws(() => agir(s, { action: "daycareSkinVu", id: "inconnu" }), /SKIN_GARDERIE_INCONNU/);
     const v = agir(s, { action: "daycareSkinVu", id: "noeud" });
     assert.equal(v.result.skin, "noeud");
-    assert.deepEqual(skins(v.state).nouveaux, ["pirate"]);
-    assert.deepEqual(skins(normalizeIdleNguState(JSON.parse(JSON.stringify(v.state)), ctx, T0)).nouveaux, ["pirate"], "survit à la normalisation");
-    const v2 = agir(v.state, { action: "daycareSkinVu", id: "pirate" });
+    assert.deepEqual(skins(v.state).nouveaux, ["matrix", "chauvesouris", "tchernobyl", "pirate", "noel"]);
+    assert.deepEqual(skins(normalizeIdleNguState(JSON.parse(JSON.stringify(v.state)), ctx, T0)).nouveaux, ["matrix", "chauvesouris", "tchernobyl", "pirate", "noel"], "survit à la normalisation");
+    let v2 = v;
+    for (const id of ["matrix", "chauvesouris", "tchernobyl", "pirate", "noel"]) v2 = agir(v2.state, { action: "daycareSkinVu", id });
     assert.deepEqual(skins(v2.state).nouveaux, []);
     // une valeur corrompue est assainie (ids inconnus et doublons retirés)
     const c = frais();

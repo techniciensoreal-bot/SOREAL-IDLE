@@ -4,6 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Les accessoires sont plus grands et s’empilent en colonnes de chaque côté de l’équipement, sur exactement la hauteur du set."
+    "Garderie : les chats Chauve-souris, Tchernobyl, Pirate et Noël s’obtiennent maintenant avec l’achat « Daycare Kitty Art! », comme dans le jeu d’origine ; Chauve-souris et Noël restent aussi offerts pendant leur fête.",
+    "Le chat de Noël est offert du 15 décembre au 7 janvier (au lieu du 24 décembre au 2 janvier)."
   ] };
 })();

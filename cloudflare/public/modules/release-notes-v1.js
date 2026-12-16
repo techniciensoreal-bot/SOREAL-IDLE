@@ -20,10 +20,21 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'8.9',
+    courante:'9.0',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'9.0',
+        nom:'Les chats de la garderie',
+        date:'2026-12-16',
+        groupes:[
+          {menu:'daycare', titre:'Garderie', points:[
+            'Garderie : les chats Chauve-souris, Tchernobyl, Pirate et Noël s’obtiennent maintenant avec l’achat « Daycare Kitty Art! », comme dans le jeu d’origine ; Chauve-souris et Noël restent aussi offerts pendant leur fête.',
+            'Le chat de Noël est offert du 15 décembre au 7 janvier (au lieu du 24 décembre au 2 janvier).'
+          ]}
+        ]
+      },
       {
         version:'8.9',
         nom:'Chaque rayon a sa couleur',

@@ -14,9 +14,9 @@
  *  - dore, chauvesouris, tchernobyl, pirate, noel, nega : conditions NON publiées par le wiki (fonctionnalités SOREAL), décidées par Norman le
  *    2026-10-31 :
  *      chauvesouris : se connecter du 31 octobre 00:00 au 7 novembre 23:59 (heure de Bruxelles), chaque année (fin repoussée du 1er au 7 novembre par Norman, 2026-10-31) ;
- *      noel : se connecter du 24 décembre 00:00 au 2 janvier 23:59 (heure de Bruxelles, chevauche deux années), chaque année ;
+ *      noel : se connecter du 15 décembre 00:00 au 7 janvier 23:59 (heure de Bruxelles, chevauche deux années), chaque année (Norman, 2026-12-16) ; chauvesouris et noel s'obtiennent AUSSI par l'achat « Daycare Kitty Art! » ;
  *      dore (« Premium ») : remplir TOUTES les cases d'un mois du calendrier de connexion (idle-login-calendar-v1.js) ;
- *      tchernobyl : vaincre le boss 296 (« Tippi la Souris du Tutoriel ») ; pirate : vaincre le boss 289 (« PirateGirl ») ;
+ *      tchernobyl et pirate : achat « Daycare Kitty Art! » seul (avant le 2026-12-16 : boss 296 et 289) ;
  *      nega : commencer une partie en Evil : state.difficulty ("normal" | "difficile" = Evil | "extreme" = Sadistic) n'est plus "normal" ; Sadistic implique Evil avant, donc acquis aussi (rétroactif).
  *    Les skins « acquis » (fenêtre, calendrier) sont ENREGISTRÉS dans state.records.daycareSkinsAcquis (ids séparés par des virgules) : acquis
  *    pour toujours. Les skins de boss se dérivent de records.highestBoss (maximum, ne recule jamais ; boss N vaincu = highestBoss >= N, comme les
@@ -43,10 +43,12 @@ const TABLE_V1 = [
   ["fibonacci", { type: "perk", perk: IDLE_DAYCARE_FIBONACCI_PERK_ID_V1, level: IDLE_DAYCARE_FIBONACCI_NIVEAU_V1 }],
   ["dore", { type: "acquis", via: "calendrier" }],
   ["matrix", { type: "achat", achat: "daycareKittyArt" }],
-  ["chauvesouris", { type: "acquis", via: "fenetre", de: IDLE_FENETRE_HALLOWEEN_V1.de, a: IDLE_FENETRE_HALLOWEEN_V1.a }],
-  ["tchernobyl", { type: "boss", boss: 296 }],
-  ["pirate", { type: "boss", boss: 289 }],
-  ["noel", { type: "acquis", via: "fenetre", de: [12, 24], a: [1, 2] }],
+  ["chauvesouris", { type: "acquis", via: "fenetre", de: IDLE_FENETRE_HALLOWEEN_V1.de, a: IDLE_FENETRE_HALLOWEEN_V1.a, achat: "daycareKittyArt" }],
+  /* Achat « Daycare Kitty Art! » (jeu : indices 4, 5, 6, 7, 9 = cinq apparences d'un coup ; Norman, 2026-12-16 : « comme dans le jeu », achat seul, sauf Halloween et Noël qui gardent aussi leur fenêtre). */
+  ["tchernobyl", { type: "achat", achat: "daycareKittyArt" }],
+  ["pirate", { type: "achat", achat: "daycareKittyArt" }],
+  /* Noël : fenêtre du 15 décembre au 7 janvier (Norman, 2026-12-16, avant : 24 décembre - 2 janvier). */
+  ["noel", { type: "acquis", via: "fenetre", de: [12, 15], a: [1, 7], achat: "daycareKittyArt" }],
   /* nega : commencer le jeu en Evil (précisé par Norman, 2026-10-31). */
   ["nega", { type: "acquis", via: "difficulte" }]
 ];
@@ -72,6 +74,7 @@ export function skinPossedeV1(skin, env = {}) {
   if (c.type === "perk") return typeof env.perkLevel === "function" && nombreV1(env.perkLevel(c.perk)) >= c.level;
   if (c.type === "achat") return typeof env.achats === "function" && nombreV1(env.achats(c.achat)) >= 1;
   if (c.type === "boss") return nombreV1(env.highestBoss) >= c.boss;
+  if (c.type === "acquis" && c.achat && typeof env.achats === "function" && nombreV1(env.achats(c.achat)) >= 1) return true;
   if (c.type === "acquis") return Array.isArray(env.acquis) && env.acquis.includes(skin.id);
   return false;
 }
