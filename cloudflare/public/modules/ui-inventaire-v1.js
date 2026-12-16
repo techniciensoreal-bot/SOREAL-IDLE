@@ -1786,10 +1786,18 @@
         /* Cases à cocher (Norman, 2026-12-16) : une couleur cochée = tout boost reçu prend cette couleur (remplace le réglage « Boosts reçus » du panneau d'automatisation). Plusieurs cases : un boost d'une couleur non cochée prend la première couleur cochée. */
         const M=window.__SOREAL_IDLE_INVENTORY_AUTO_V1__;
         const cochees=M&&M.transfoCochees?M.transfoCochees(j):String((j.systemes.inventoryAuto.settings||{}).autoTransform||'').split(',');
+        /* Emblèmes dessinés (SVG originaux, pas d'émoji) : épée, bouclier, étoile. */
+        const ICONES={
+          power:'<path d="M12 1.6l3.4 4.6-1.3 9.2h-4.2L8.6 6.2z" /><path class="bt-ico-creux-v1" d="M12 4.2v10.2h-1.1L10.2 6.6z" /><path d="M5.8 15.4h12.4v2.5H5.8z" /><path d="M10.6 17.9h2.8v2.7h-2.8z" /><circle cx="12" cy="21.6" r="1.5" />',
+          toughness:'<path d="M12 2.5l7.5 2.7v6.1c0 4.6-3.1 8.1-7.5 10.2-4.4-2.1-7.5-5.6-7.5-10.2V5.2z" /><path class="bt-ico-creux-v1" d="M12 6v12.2c-2.7-1.5-4.5-3.7-4.5-6.9V7.3z" />',
+          special:'<path d="M12 2.2l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.1l6.6-.9z" />'
+        };
         return '<div class="boost-tout-v1"><div class="boost-tout-titre-v1">Transformer les boosts</div><div class="boost-tout-rang-v1">'+
           [['power','Puissance'],['toughness','Endurance'],['special','Spécial']].map(function(t){
             return '<div class="boost-tout-carte-v1 boost-tout-'+t[0]+'-v1">'+
-              '<button type="button" class="boost-tout-bouton-v1" title="Tous les boosts du sac prennent cette couleur, sans perdre de palier ; leur niveau repart à 0. Les boosts protégés ne changent pas." onclick="window.__actionMetaV47__({action:\'inventoryAuto\',mode:\'transformAll\',type:\''+t[0]+'\'})">'+t[1]+'</button>'+
+              '<button type="button" class="boost-tout-bouton-v1" title="Tous les boosts du sac prennent cette couleur, sans perdre de palier ; leur niveau repart à 0. Les boosts protégés ne changent pas." onclick="window.__actionMetaV47__({action:\'inventoryAuto\',mode:\'transformAll\',type:\''+t[0]+'\'})">'+
+                '<span class="boost-tout-medaille-v1" aria-hidden="true"><svg viewBox="0 0 24 24" class="boost-tout-ico-v1">'+ICONES[t[0]]+'</svg></span>'+
+                '<span class="boost-tout-nom-v1">'+t[1]+'</span></button>'+
               '<label class="boost-tout-case-v1" title="Coché : les boosts que tu reçois prennent automatiquement cette couleur."><input type="checkbox" aria-label="Transformer automatiquement les boosts reçus" '+(cochees.indexOf(t[0])!==-1?'checked ':'')+'onchange="window.__inventaireAutoTransfoV1__(\''+t[0]+'\',this.checked)"><i class="boost-tout-coche-v1" aria-hidden="true"></i></label>'+
             '</div>';
           }).join('')+'</div></div>';

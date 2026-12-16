@@ -768,8 +768,8 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 557,
-  "sha": "73af4e453c8cb412369062bc96413d2780a96a35"
+  "pin": 558,
+  "sha": "caf10c85dc2bdc5d6f93e7322770a7372e30fc2f"
  },
  "/modules/release-notes-v1.js": {
   "pin": 1206,
@@ -980,8 +980,8 @@
   "sha": "44198cb5d05bd379c5120cf50924946d50e37a71"
  },
  "/modules/ui-inventaire-v1.js": {
-  "pin": 37,
-  "sha": "0af3475281346a72dd4c021346a2ee2f67422b30"
+  "pin": 39,
+  "sha": "34594e088ed95db9f466ae4ea7a0644c21cff0a5"
  },
  "/modules/ui-machine-temporelle-v1.js": {
   "pin": 28,
@@ -1124,8 +1124,8 @@
   "sha": "94158a012e70ba0eb618c30f5e5cc38c810a703c"
  },
  "/soreal-idle-boost-tout-v1.css": {
-  "pin": 5,
-  "sha": "7c15ba543228c155010d076c51feb7e37589d5dc"
+  "pin": 8,
+  "sha": "d952ce60d8cf371e8eee92364fc84ef5646f6bbc"
  },
  "/soreal-idle-borne-joueur-v1.css": {
   "pin": 3,
