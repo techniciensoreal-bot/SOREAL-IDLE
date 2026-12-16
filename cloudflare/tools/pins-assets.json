@@ -460,8 +460,8 @@
   "sha": "82c1710ecb539ba9d9da0468070211749858867d"
  },
  "/modules/inventory-auto-v1.js": {
-  "pin": 38,
-  "sha": "f3bb94faa2535a58b12b73e9b87227e18a9033a0"
+  "pin": 39,
+  "sha": "9f71ba26907e9b463381e1f0039ef5c299ffae5c"
  },
  "/modules/inventory-configs-v1.js": {
   "pin": 8,
@@ -636,8 +636,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 428,
-  "sha": "b923fd49fedce6e443d769763aea976006897afc"
+  "pin": 429,
+  "sha": "496facb39c5c8d1ecbdbd521caf4e5f61068334b"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -768,12 +768,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 556,
-  "sha": "d5c4bf85a98ecec004164d081ef7865400eaac77"
+  "pin": 557,
+  "sha": "73af4e453c8cb412369062bc96413d2780a96a35"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1205,
-  "sha": "8b0b039f169e8267ece29106c69d9826f455ab8b"
+  "pin": 1206,
+  "sha": "85605f1c9969e8f3e86c0146b158f9a21a7385e0"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -888,12 +888,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1280,
-  "sha": "25f91ebab67e367f9e0fac62c70665e5d0fd7d41"
+  "pin": 1283,
+  "sha": "08f7100d7a37f5c04987dd04bcb735c3ed2bc6b1"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1101,
-  "sha": "b4e1f6b5883eec1fe693cba58cf4285f76106264"
+  "pin": 1104,
+  "sha": "194de60d2c471f5c9903547a19f6a1795fdfa93a"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -980,8 +980,8 @@
   "sha": "44198cb5d05bd379c5120cf50924946d50e37a71"
  },
  "/modules/ui-inventaire-v1.js": {
-  "pin": 35,
-  "sha": "f0a1153962c02a393c14cc7dd90ddff2c05e5a9b"
+  "pin": 37,
+  "sha": "0af3475281346a72dd4c021346a2ee2f67422b30"
  },
  "/modules/ui-machine-temporelle-v1.js": {
   "pin": 28,
@@ -1124,8 +1124,8 @@
   "sha": "94158a012e70ba0eb618c30f5e5cc38c810a703c"
  },
  "/soreal-idle-boost-tout-v1.css": {
-  "pin": 1,
-  "sha": "1b57cf9d3bcbe21331eb6380cb07941ab86371b6"
+  "pin": 5,
+  "sha": "7c15ba543228c155010d076c51feb7e37589d5dc"
  },
  "/soreal-idle-borne-joueur-v1.css": {
   "pin": 3,

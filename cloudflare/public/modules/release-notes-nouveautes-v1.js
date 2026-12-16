@@ -4,7 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Garderie : les chats Chauve-souris, Tchernobyl, Pirate et Noël s’obtiennent maintenant avec l’achat « Daycare Kitty Art! », comme dans le jeu d’origine ; Chauve-souris et Noël restent aussi offerts pendant leur fête.",
-    "Le chat de Noël est offert du 15 décembre au 7 janvier (au lieu du 24 décembre au 2 janvier)."
+    "Inventaire : les trois boutons de transformation des boosts (Puissance, Endurance, Spécial) sont plus beaux, et chacun a sa case à cocher : cochée, les boosts que tu reçois prennent automatiquement cette couleur.",
+    "Le réglage « Boosts reçus » du panneau d’automatisation de l’inventaire est remplacé par ces cases."
   ] };
 })();

@@ -1783,10 +1783,16 @@
       function rendreBoutonsTransfoBoostsIdleV1_(j){
         const u=j&&j.systemes&&j.systemes.inventoryAuto&&j.systemes.inventoryAuto.unlocked;
         if(!u||!u.boostTransformFree)return '';
-        return '<div class="boost-tout-v1"><span>Transformer tous les boosts :</span>'+
+        /* Cases à cocher (Norman, 2026-12-16) : une couleur cochée = tout boost reçu prend cette couleur (remplace le réglage « Boosts reçus » du panneau d'automatisation). Plusieurs cases : un boost d'une couleur non cochée prend la première couleur cochée. */
+        const M=window.__SOREAL_IDLE_INVENTORY_AUTO_V1__;
+        const cochees=M&&M.transfoCochees?M.transfoCochees(j):String((j.systemes.inventoryAuto.settings||{}).autoTransform||'').split(',');
+        return '<div class="boost-tout-v1"><div class="boost-tout-titre-v1">Transformer les boosts</div><div class="boost-tout-rang-v1">'+
           [['power','Puissance'],['toughness','Endurance'],['special','Spécial']].map(function(t){
-            return '<button type="button" class="boost-tout-'+t[0]+'-v1" title="Tous les boosts du sac prennent cette couleur, sans perdre de palier ; leur niveau repart à 0. Les boosts protégés ne changent pas." onclick="window.__actionMetaV47__({action:\'inventoryAuto\',mode:\'transformAll\',type:\''+t[0]+'\'})">'+t[1]+'</button>';
-          }).join('')+'</div>';
+            return '<div class="boost-tout-carte-v1 boost-tout-'+t[0]+'-v1">'+
+              '<button type="button" class="boost-tout-bouton-v1" title="Tous les boosts du sac prennent cette couleur, sans perdre de palier ; leur niveau repart à 0. Les boosts protégés ne changent pas." onclick="window.__actionMetaV47__({action:\'inventoryAuto\',mode:\'transformAll\',type:\''+t[0]+'\'})">'+t[1]+'</button>'+
+              '<label class="boost-tout-case-v1" title="Coché : les boosts que tu reçois prennent automatiquement cette couleur."><input type="checkbox" aria-label="Transformer automatiquement les boosts reçus" '+(cochees.indexOf(t[0])!==-1?'checked ':'')+'onchange="window.__inventaireAutoTransfoV1__(\''+t[0]+'\',this.checked)"><i class="boost-tout-coche-v1" aria-hidden="true"></i></label>'+
+            '</div>';
+          }).join('')+'</div></div>';
       }
 
       function changerPageCoffreV1_(page){

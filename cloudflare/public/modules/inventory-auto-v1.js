@@ -290,6 +290,17 @@
 
   /* ---------- actions exposées au panneau ---------- */
   window.__inventaireAutoReglageV1__=function(cle,valeur){var p={};p[cle]=valeur;envoyerFiable_('r:'+cle,'settings',p);};
+  /* Cases à cocher des trois boutons de transformation (Norman, 2026-12-16) : couleurs cochées, séparées par des virgules ; la valeur voulue s'affiche tout de suite. */
+  function transfoCochees_(j){
+    var sn=snap(j||dernierEtat);var v=voulu_('r:autoTransform',sn&&sn.settings?sn.settings.autoTransform:'');
+    return String(v||'').split(',').filter(Boolean);
+  }
+  window.__inventaireAutoTransfoV1__=function(type,coche){
+    var l=transfoCochees_().filter(function(t){return t!==type;});
+    if(coche)l.push(type);
+    var ordre=['power','toughness','special'];
+    window.__inventaireAutoReglageV1__('autoTransform',ordre.filter(function(t){return l.indexOf(t)!==-1;}).join(','));
+  };
   window.__inventaireAutoModeClicV1__=function(v){modeClic=TOUCHES[v]?v:'';rendre();};
   function zoneFiltre_(){var s=snap(dernierEtat);return s&&s.lootFilterZone?String(s.lootFilterZone):'';}
   window.__inventaireAutoFiltreTypeV1__=function(slot,v){var z=zoneFiltre_();var extra={slot:String(slot),filtered:Boolean(v)};if(z)extra.zone=z;envoyerFiable_('t:'+z+':'+slot,'lootFilterType',extra);};
@@ -413,12 +424,9 @@
       ''
     ));
 
-    var optionsTransfo=[['','Désactivée'],['power','Puissance'],['toughness','Endurance'],['special','Spécial']].map(function(o){
-      return '<option value="'+o[0]+'"'+(r.autoTransform===o[0]?' selected':'')+'>'+o[1]+'</option>';
-    }).join('');
+    /* Le réglage « Boosts reçus » est remplacé par une case à cocher sous chacun des trois boutons de transformation de la page Inventaire (Norman, 2026-12-16). */
     lignes.push(section('🔀 Transformation des boosts',
-      (u.boostTransform?'<div class="soreal-idle-note-v4">'+lettre('KeyQ')+'/'+lettre('KeyW')+'/'+lettre('KeyE')+' + clic sur un boost : Puissance / Endurance / Spécial'+(u.boostTransformFree?' (sans perte de palier).':', au prix d’un palier (le niveau repart à 0).')+'</div>':'')+
-      (u.autoTransform?'<label style="display:flex;gap:8px;align-items:center;margin-top:8px">Boosts reçus : <select onchange="window.__inventaireAutoReglageV1__(\'autoTransform\',this.value)">'+optionsTransfo+'</select></label>':'')
+      (u.boostTransform?'<div class="soreal-idle-note-v4">'+lettre('KeyQ')+'/'+lettre('KeyW')+'/'+lettre('KeyE')+' + clic sur un boost : Puissance / Endurance / Spécial'+(u.boostTransformFree?' (sans perte de palier).':', au prix d’un palier (le niveau repart à 0).')+'</div>':'')
     ));
 
     /* Action au clic pour les écrans tactiles (Norman, 2026-11-04 : « pour le tel il faut le mettre dans le menu ») : sans clavier, impossible de tenir une touche. Les trois transformations ne sont proposées que si la transformation est débloquée. */
@@ -627,5 +635,5 @@
   }
   brancher();
 
-  window.__SOREAL_IDLE_INVENTORY_AUTO_V1__={barre:barreAuto,reconcilierFiltre:reconcilierFiltre_,etat:function(j){dernierEtat=j;},filtreCompte:lireFiltre_,panneau:panneau,rendre:rendre,prevoirBoosts:prevoirBoosts_,expliquerAucunBoost:expliquerAucunBoost_};
+  window.__SOREAL_IDLE_INVENTORY_AUTO_V1__={transfoCochees:transfoCochees_,barre:barreAuto,reconcilierFiltre:reconcilierFiltre_,etat:function(j){dernierEtat=j;},filtreCompte:lireFiltre_,panneau:panneau,rendre:rendre,prevoirBoosts:prevoirBoosts_,expliquerAucunBoost:expliquerAucunBoost_};
 })();

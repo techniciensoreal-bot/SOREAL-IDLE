@@ -21,4 +21,19 @@ assert.equal(s.inventory[2].boostType, "special", "verrouillé intact");
 const ui = fs.readFileSync(new URL("../public/modules/ui-inventaire-v1.js", import.meta.url), "utf8");
 assert.ok(ui.includes("!u.boostTransformFree)return ''"), "aucun bouton avant la récompense (anti-spoil)");
 assert.ok(ui.includes("transformAll"));
+
+// Cases à cocher « Auto » (Norman, 2026-12-16) : liste de couleurs ; un boost reçu d'une couleur non cochée prend la première couleur cochée
+{
+  const { autoTransformListeV1, idleInventoryReceiveDropV1, normalizeIdleInventoryAutoV1 } = await import("../src/idle-inventory-auto-v1.js");
+  const env = { boostTransformFree: true };
+  const recu = (liste, type) => { const a = createIdleAdventureStateV47(); a.inventoryAuto = normalizeIdleInventoryAutoV1(null); a.inventoryAuto.autoTransform = liste; return idleInventoryReceiveDropV1(a, idleAdventureBoostV1(type, 5), env); };
+  assert.equal(recu("power", "special").boostType, "power", "une case : tout devient de cette couleur");
+  assert.equal(recu("toughness,special", "special").boostType, "special", "déjà d une couleur cochée : inchangé");
+  assert.equal(recu("toughness,special", "power").boostType, "toughness", "couleur non cochée : première couleur cochée");
+  assert.equal(recu("", "power").boostType, "power", "aucune case : rien ne change");
+  assert.equal(autoTransformListeV1("special,power,rose,power"), "power,special");
+  assert.equal(autoTransformListeV1(""), "");
+  assert.equal(autoTransformListeV1(undefined), "");
+  assert.ok(ui.includes("__inventaireAutoTransfoV1__") && ui.includes("boost-tout-case-v1"), "une case par bouton");
+}
 console.log("idle-boost-tout-transformer-v1: OK");

@@ -203,7 +203,8 @@ export function normalizeIdleInventoryAutoV1(raw) {
     mergeSlotsBoost: src.mergeSlotsBoost === undefined ? true : Boolean(src.mergeSlotsBoost),
     /* Build .367 : A + clic / Auto Boost consomment (ré-appliquent) les boosts recyclés, ou les laissent. */
     consumeRecycled: src.consumeRecycled === undefined ? true : Boolean(src.consumeRecycled),
-    autoTransform: IDLE_BOOST_TYPES_V1.includes(src.autoTransform) ? src.autoTransform : "",
+    /* Cases à cocher des trois boutons de transformation (Norman, 2026-12-16) : liste de types, séparés par des virgules (ex. "power,special"), dans l'ordre fixe power, toughness, special. Avant : un seul type. */
+    autoTransform: autoTransformListeV1(src.autoTransform),
     mergeElapsed: Math.max(0, N(src.mergeElapsed, 0)),
     boostElapsed: Math.max(0, N(src.boostElapsed, 0)),
     lootFilter: { types, items },
@@ -671,10 +672,19 @@ function filteredV1(cfg, env, o, zone) {
   return false;
 }
 
+/* Chaîne "power,special" (ou tableau) assainie : types connus, sans doublon, dans l'ordre de IDLE_BOOST_TYPES_V1. */
+export function autoTransformListeV1(v) {
+  const l = Array.isArray(v) ? v.map(String) : String(v == null ? "" : v).split(",");
+  return IDLE_BOOST_TYPES_V1.filter((t) => l.includes(t)).join(",");
+}
+
 function autoTransformV1(s, cfg, env, o) {
-  if (!o || o.kind !== "boost" || !env?.boostTransformFree || !cfg.autoTransform || o.boostType === cfg.autoTransform) return o;
+  if (!o || o.kind !== "boost" || !env?.boostTransformFree || !cfg.autoTransform) return o;
+  const types = cfg.autoTransform.split(",");
+  /* Un boost déjà d'une couleur cochée ne change pas ; sinon il prend la première couleur cochée : on ne reçoit plus que les couleurs cochées. */
+  if (types.includes(o.boostType)) return o;
   /* « Auto Transform does not reset the boost level » ; plus de perte de palier après la dernière complétion. */
-  return replaceBoostV1(s, o, cfg.autoTransform, N(o.strength, 1), I(o.level, 0));
+  return replaceBoostV1(s, o, types[0], N(o.strength, 1), I(o.level, 0));
 }
 
 /*
@@ -985,8 +995,9 @@ export function applyIdleInventoryAutoActionV1(state, payload, env, rng = Math.r
       cfg.filterTitan = out.filterTitan = Boolean(payload.filterTitan);
     }
     if (payload.autoTransform !== undefined) {
-      const t = String(payload.autoTransform || "");
-      if (t && !IDLE_BOOST_TYPES_V1.includes(t)) throw new Error("TYPE_BOOST_INVALIDE");
+      const brut = Array.isArray(payload.autoTransform) ? payload.autoTransform.map(String) : String(payload.autoTransform || "").split(",").filter(Boolean);
+      if (brut.some((x) => !IDLE_BOOST_TYPES_V1.includes(x))) throw new Error("TYPE_BOOST_INVALIDE");
+      const t = autoTransformListeV1(brut);
       if (t && !env?.boostTransformFree) throw new Error("TRANSFORMATION_AUTO_VERROUILLEE");
       cfg.autoTransform = out.autoTransform = t;
     }
