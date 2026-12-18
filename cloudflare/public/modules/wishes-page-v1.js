@@ -38,10 +38,10 @@
       }
       function barreFiltresV1(f){
         const coche=function(cle,libelle){
-          return '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox"'+(f[cle]?' checked':'')+' onchange="window.__filtrerSouhaitsIdleV1__(\''+cle+'\',this.checked)"> '+libelle+'</label>';
+          return '<label><input type="checkbox"'+(f[cle]?' checked':'')+' onchange="window.__filtrerSouhaitsIdleV1__(\''+cle+'\',this.checked)"> '+libelle+'</label>';
         };
         const choix=function(v,libelle){return '<option value="'+v+'"'+(f.tri===v?' selected':'')+'>'+libelle+'</option>';};
-        return '<div class="soreal-idle-note-v4" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:8px 0">'+
+        return '<div class="ws-filtres">'+
           coche('abordables','Abordables')+coche('nonMax','Non terminés')+coche('difficulte','Difficulté actuelle')+
           '<select onchange="window.__filtrerSouhaitsIdleV1__(\'tri\',this.value)">'+choix('','Ordre normal')+choix('base','Tri par coût de base')+choix('total','Tri par coût total')+'</select>'+
         '</div>';
@@ -93,13 +93,19 @@
         slots.forEach(function(sl){if(sl.unlocked&&sl.wish)occupes[sl.wish]=sl.index;});
         const src=ws.sources||{};
         const resume=
-          '<div class="soreal-idle-summary-grid-v28">'+
-            '<div class="soreal-idle-summary-v28">🎰 Slots débloqués<b>'+H.idleEntier_(ws.slotCount)+'</b></div>'+
-            '<div class="soreal-idle-summary-v28">⏳ Temps minimum par niveau<b>'+dureeLongueNguIdleV1_(ws.minSecondsPerLevel)+'</b></div>'+
-            '<div class="soreal-idle-summary-v28">💨 Vitesse des souhaits<b>x'+H.formatGrandNombreIdleV70_(Math.max(0,H.idleNombre_(ws.speedMultiplier)),2)+'</b></div>'+
+          '<div class="ws-hero"><div class="ws-hero-texte"><div class="ws-hero-titre">Fais un vœu</div><div class="ws-hero-sous">Chaque lampe abrite un génie qui réalise un vœu. Nourris-le avec tes ressources : plus tu en donnes, plus vite il l’exauce.</div></div>'+
+            '<div class="ws-chiffres">'+
+              '<div class="ws-chiffre">🎰 Slots débloqués<b>'+H.idleEntier_(ws.slotCount)+'</b></div>'+
+              '<div class="ws-chiffre">⏳ Temps minimum par niveau<b>'+dureeLongueNguIdleV1_(ws.minSecondsPerLevel)+'</b></div>'+
+              '<div class="ws-chiffre">💨 Vitesse des souhaits<b>x'+H.formatGrandNombreIdleV70_(Math.max(0,H.idleNombre_(ws.speedMultiplier)),2)+'</b></div>'+
+            '</div></div>'+
+          '<div class="ws-etapes">'+
+            '<div class="ws-etape"><i>1</i><span><b>Choisis un vœu</b> pour chaque lampe, dans la liste.</span></div>'+
+            '<div class="ws-etape"><i>2</i><span><b>Nourris la lampe</b> avec de l’énergie, de la magie ou de la ressource 3 (+, − ou Max).</span></div>'+
+            '<div class="ws-etape"><i>3</i><span><b>Le vœu s’exauce</b> niveau après niveau, tout seul. Plusieurs lampes à la fois, c’est bien plus efficace.</span></div>'+
           '</div>'+
           /* ANTI-SPOIL : seules les sources de slot déjà obtenues sont citées (jamais celles qui restent à débloquer). */
-          '<div class="soreal-idle-note-v4" style="margin:8px 0 12px">Sources des slots obtenues : base'+(src.trollEvil?' · Troll Challenge Evil':'')+(src.pinkHeart?' · My Pink Heart':'')+(src.quirk?' · Quirk « A Wish Slot! »':'')+'</div>';
+          '<div class="ws-note">Sources des slots obtenues : base'+(src.trollEvil?' · Troll Challenge Evil':'')+(src.pinkHeart?' · My Pink Heart':'')+(src.quirk?' · Quirk « A Wish Slot! »':'')+'</div>';
         function carte(sl){
           const numero=sl.index+1;
           if(!sl.unlocked)return '';/* ANTI-SPOIL : un slot encore verrouillé n'apparaît pas (ni cadenas, ni sources). */
@@ -114,7 +120,7 @@
             const st=p.state||{};
             return '<option value="'+H.idleHtml_(p.id)+'"'+(p.id===sl.wish?' selected':'')+'>#'+H.idleHtml_(p.id)+' · '+H.idleHtml_(p.name)+' ('+H.idleEntier_(st.level)+'/'+H.idleEntier_(p.levels)+')</option>';
           })).join('');
-          const choix='<select style="width:100%;margin-top:6px" onchange="window.__actionMetaIdleV130__({action:\'setWishSlot\',slot:'+sl.index+',wish:this.value})">'+options+'</select>';
+          const choix='<select class="ws-choix" onchange="window.__actionMetaIdleV130__({action:\'setWishSlot\',slot:'+sl.index+',wish:this.value})">'+options+'</select>';
           const pct=Math.max(0,Math.min(100,H.idleNombre_(sl.progress)*100));
           const etat=!sl.wish
             ?'Aucun souhait dans ce slot.'
@@ -136,30 +142,36 @@
               '<button type="button" class="soreal-idle-expand-button-v25" title="Placer la valeur de Input" onclick="window.__SOREAL_IDLE_ALLOC_V1__.ajusterVoeu('+argsVoeu+'\'plus\''+finVoeu+'">+</button>'+
               '<button type="button" class="soreal-idle-expand-button-v25" title="Placer toute la ressource libre" onclick="window.__SOREAL_IDLE_ALLOC_V1__.ajusterVoeu('+argsVoeu+'\'max\''+finVoeu+'">Max</button>'+
               '<button type="button" class="soreal-idle-expand-button-v25" title="Retirer toute l’énergie de cette barre" onclick="window.__SOREAL_IDLE_ALLOC_V1__.ajusterVoeu('+argsVoeu+'\'zero\''+finVoeu+'">0</button>';
-            return '<div style="margin-top:6px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>'+libelleRessourceMetaIdleV130_(r)+'</span><b>'+H.formatGrandNombreIdleV70_(H.idleNombre_(sl.allocation&&sl.allocation[r]))+'</b></div>'+
-              '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">'+boutons+'</div></div>';
+            return '<div class="ws-alloc ws-alloc-'+r+'"><div class="ws-alloc-tete"><span>'+libelleRessourceMetaIdleV130_(r)+'</span><b>'+H.formatGrandNombreIdleV70_(H.idleNombre_(sl.allocation&&sl.allocation[r]))+'</b></div>'+
+              '<div class="ws-alloc-boutons">'+boutons+'</div></div>';
           }).join('');
-          return '<div class="soreal-idle-section-v8" style="margin:0">'+
-            '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>🌠 Slot '+numero+(sl.wish?' · '+H.idleHtml_(sl.name):'')+'</b>'+(sl.wish?'<span>Niv. '+H.idleEntier_(sl.level)+' / '+H.idleEntier_(sl.maxLevel)+'</span>':'')+'</div>'+
-            (sl.wish?'<div style="font-size:14px;color:#aeb5c8;margin-top:4px">'+H.idleHtml_(sl.effect)+'</div>':'')+
-            choix+
-            '<div class="soreal-idle-bt-track-v120" style="margin-top:8px"><div class="soreal-idle-bt-fill-v120" style="width:100%;transform:scaleX('+(pct/100)+');transform-origin:left center;background:#c084fc;transition:none"></div></div>'+
-            '<div style="font-size:14px;color:#aeb5c8;margin-top:4px">'+etat+'</div>'+
-            allocations+
+          const nomVoeu=sl.wish?H.idleHtml_(sl.name):'';
+          const lampe='<img class="ws-lampe" src="/img/souhaits/lampe-'+(sl.wish&&!sl.done?'on':'off')+'.webp" width="84" height="84" alt="" aria-hidden="true">';
+          const bulle=sl.wish
+            ?'<div class="ws-bulle"><small>'+(sl.done?'Vœu exaucé !':'Mon vœu…')+'</small><b>'+nomVoeu+'</b><span>'+H.idleHtml_(sl.effect)+'</span></div>'
+            :'<div class="ws-bulle ws-bulle-vide"><small>Cette lampe dort.</small><b>Choisis un vœu pour la réveiller.</b></div>';
+          return '<div class="ws-slot'+(sl.wish&&!sl.done?' ws-slot-actif':'')+'">'+
+            '<div class="ws-slot-tete"><span class="ws-slot-num">Lampe '+numero+'</span>'+(sl.wish?'<span class="ws-niveau">Niveau '+H.idleEntier_(sl.level)+' / '+H.idleEntier_(sl.maxLevel)+'</span>':'')+'</div>'+
+            '<div class="ws-slot-corps">'+lampe+bulle+'</div>'+
+            '<label class="ws-etiq">'+(sl.wish?'Changer de vœu':'Choisir un vœu')+choix+'</label>'+
+            (sl.wish?'<div class="ws-etiq">Vers le niveau suivant<div class="ws-barre"><i style="transform:scaleX('+(pct/100)+')"></i></div></div>':'')+
+            '<div class="ws-etat">'+etat+'</div>'+
+            '<div class="ws-nourrir"><div class="ws-etiq">Nourris la lampe</div>'+allocations+'</div>'+
           '</div>';
         }
         const liste=visibles.map(function(p){
           const st=p.state||{};
-          return '<div style="font-size:14px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.08)"><b>#'+H.idleHtml_(p.id)+' · '+H.idleHtml_(p.name)+'</b> · Niv. '+H.idleEntier_(st.level)+' / '+H.idleEntier_(p.levels)+(p.active?' · ▶️ en cours':'')+'<br><span style="color:#aeb5c8">'+H.idleHtml_(p.effect||'')+'</span></div>';
+          return '<div class="ws-liste-ligne"><b>#'+H.idleHtml_(p.id)+' · '+H.idleHtml_(p.name)+'</b> · Niv. '+H.idleEntier_(st.level)+' / '+H.idleEntier_(p.levels)+(p.active?' · ▶️ en cours':'')+'<br><span>'+H.idleHtml_(p.effect||'')+'</span></div>';
         }).join('');
         const cadresVoeux=window.__SOREAL_IDLE_ALLOC_V1__
           ?'<div class="soreal-idle-bt-toolbar-v120">'+window.__SOREAL_IDLE_ALLOC_V1__.entree('sorealIdleGenInputV1')+
             ressources.filter(function(r){return !((r==='magic'&&!ws.magicUnlocked)||(r==='r3'&&!ws.r3Unlocked));}).map(function(r){return window.__SOREAL_IDLE_ALLOC_V1__.cadres(r,'wishes');}).join('')+'</div>'
           :'';
-        return titre+resume+cadresVoeux+
-          '<div style="display:grid;gap:10px">'+slots.map(carte).join('')+'</div>'+
+        return titre+'<div class="ws-page">'+resume+
+          '<div class="ws-slots">'+slots.map(carte).join('')+'</div>'+
+          (cadresVoeux?'<div class="ws-reserve"><div class="ws-reserve-titre">Ta réserve : ce que tu peux donner aux lampes</div>'+cadresVoeux+'</div>':'')+
           barreFiltresV1(filtres)+
-          '<details class="soreal-idle-section-v8" style="margin-top:12px"><summary><b>Tous les souhaits</b></summary>'+liste+'</details>';
+          '<details class="ws-tous"><summary><b>Tous les souhaits</b></summary>'+liste+'</details></div>';
       }
 
   window.__SOREAL_IDLE_WISHES_PAGE_V1__={

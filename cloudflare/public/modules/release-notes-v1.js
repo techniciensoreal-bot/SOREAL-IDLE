@@ -51,6 +51,9 @@
           {menu:'cooking', titre:'Cuisine', points:[
             'Ce menu est refait : une illustration pour chacun des 20 ingrédients, un mode d’emploi en trois gestes, une grande jauge d’efficacité du repas, les gains d’EXP bien visibles et un plan de travail avec un curseur de dosage par ingrédient.'
           ]},
+          {menu:'wishes', titre:'Souhaits', points:[
+            'Ce menu est refait sur le thème du génie : une lampe par emplacement avec la bulle du génie qui dit le vœu en cours, un mode d’emploi en trois gestes, une barre de progression et les boutons regroupés sous « Nourris la lampe ».'
+          ]},
           {menu:'macguffins', titre:'MacGuffins', points:[
             'Ce menu est refait en salle des trésors : une icône pour chaque type de fragment, un mode d’emploi en trois gestes, des vitrines pour les fragments équipés, l’inventaire groupé par type et des barres de progression pour les compteurs de drop.'
           ]}

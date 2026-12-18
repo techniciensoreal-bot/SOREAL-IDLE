@@ -1,0 +1,70 @@
+/*
+ * Page Souhaits — le puits à souhaits sous les étoiles (Norman, 2026-12-18). Rendu : modules/wishes-page-v1.js.
+ * Bandeau illustré + trois chiffres, mode d'emploi en 3 gestes, un slot par carte (étoile, niveau, liste, barre, allocations colorées par ressource).
+ * Aucune animation, aucune déclaration importante.
+ */
+.ws-page{--ws-fond:#1a0f3a;--ws-fond2:#2a1860;--ws-bord:#6a4bd0;--ws-turq:#3fe0d0;--ws-or:#ffd84a;--ws-creme:#fff4cf;--ws-txt:#e3e0ff;--ws-dim:#aaa6d8;
+  display:flex;flex-direction:column;gap:12px;color:var(--ws-txt);--i-a:#7b5cf0;--i-b:#3a2a9c;--i-bg1:#1d1850;--i-bg2:#120f33}
+.ws-page *{box-sizing:border-box}
+.ws-hero{position:relative;overflow:hidden;border:3px solid #000;border-radius:12px;min-height:230px;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+  background:linear-gradient(180deg,rgba(26,15,58,.75) 0%,rgba(26,15,58,.25) 55%,rgba(26,15,58,.85) 100%),url(/img/souhaits-banniere-v2.webp) right 40%/cover no-repeat var(--ws-fond);box-shadow:4px 4px 0 #000}
+.ws-hero-texte{max-width:520px}
+.ws-hero-sous{font-size:14px;line-height:1.35;color:var(--ws-creme);text-shadow:0 2px 0 #000,0 0 10px #000;margin-top:4px}
+.ws-hero-titre{font-family:Bangers,Impact,sans-serif;font-size:34px;letter-spacing:.06em;color:var(--ws-creme);text-shadow:0 3px 0 #000,0 0 14px rgba(0,0,0,.7)}
+.ws-chiffres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ws-chiffre{display:flex;flex-direction:column;gap:2px;background:rgba(18,15,51,.86);border:2px solid #000;border-radius:8px;padding:6px 9px;font-size:12px;color:var(--ws-dim)}
+.ws-chiffre b{font:400 16px "Russo One",Arial,sans-serif;color:var(--ws-or)}
+.ws-etapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ws-etape{display:flex;gap:9px;align-items:flex-start;background:var(--ws-fond2);border:2px solid #000;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.3;box-shadow:2px 2px 0 #000}
+.ws-etape i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ws-or);border:2px solid #000;color:#2b1a05;font:700 15px "Russo One",Arial,sans-serif;display:flex;align-items:center;justify-content:center;font-style:normal}
+.ws-note{font-size:12.5px;color:var(--ws-dim)}
+.ws-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ws-slot{display:flex;flex-direction:column;gap:7px;min-width:0;border:3px solid #000;border-radius:12px;padding:11px 12px;background:linear-gradient(180deg,var(--ws-fond2),var(--ws-fond));box-shadow:3px 3px 0 #000,inset 0 0 22px rgba(255,216,74,.1)}
+.ws-slot-vide{border-style:dashed;border-color:var(--ws-bord);box-shadow:none}
+.ws-slot-tete{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ws-slot-num{font-family:Bangers,Impact,sans-serif;font-size:21px;letter-spacing:.06em;color:var(--ws-or);text-shadow:0 2px 0 #000}
+.ws-slot-actif{border-color:#000;box-shadow:3px 3px 0 #000,inset 0 0 26px rgba(63,224,208,.22)}
+.ws-slot-corps{display:flex;gap:10px;align-items:center}
+.ws-lampe{flex:none;width:84px;height:84px;border-radius:14px;border:2px solid #000;background:#1a0f3a;object-fit:cover}
+.ws-bulle{position:relative;flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;background:#fff4cf;color:#2b1a05;border:2px solid #000;border-radius:12px;padding:7px 10px}
+.ws-bulle::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:#000;border-left:0}
+.ws-bulle small{font-size:11.5px;color:#7a5a1a}
+.ws-bulle b{font:400 15px "Russo One",Arial,sans-serif;color:#2b1a05;line-height:1.15}
+.ws-bulle span{font-size:12.5px;line-height:1.25}
+.ws-bulle-vide{background:#3a2a70;color:var(--ws-dim)}
+.ws-bulle-vide small{color:var(--ws-dim)}
+.ws-bulle-vide b{color:var(--ws-creme)}
+.ws-etiq{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ws-dim);text-transform:uppercase;letter-spacing:.06em}
+.ws-nourrir{display:flex;flex-direction:column;gap:7px;border-top:2px dashed var(--ws-bord);padding-top:8px}
+.ws-reserve{border:3px solid #000;border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px}
+.ws-reserve-titre{font-family:Bangers,Impact,sans-serif;font-size:19px;letter-spacing:.05em;color:var(--ws-turq);text-shadow:0 2px 0 #000}
+.ws-niveau{flex:none;font:400 12.5px "Russo One",Arial,sans-serif;color:#2b1a05;background:var(--ws-or);border:2px solid #000;border-radius:999px;padding:1px 10px}
+.ws-effet{font-size:13px;color:var(--ws-dim);line-height:1.3}
+.ws-choix{width:100%}
+.ws-barre{display:block;height:12px;border:2px solid #000;border-radius:7px;background:#0a0824;overflow:hidden}
+.ws-barre i{display:block;width:100%;height:100%;transform-origin:left center;background:linear-gradient(90deg,var(--ws-turq),var(--ws-or))}
+.ws-etat{font-size:12.5px;color:var(--ws-dim);line-height:1.3}
+.ws-alloc{display:flex;flex-direction:column;gap:4px;border-left:4px solid var(--ws-bord);padding-left:8px}
+.ws-alloc-energy{border-left-color:#4cd964}
+.ws-alloc-magic{border-left-color:#4aa8ff}
+.ws-alloc-r3{border-left-color:#ff5a5a}
+.ws-alloc-tete{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}
+.ws-alloc-tete b{color:var(--ws-creme)}
+.ws-alloc-boutons{display:flex;gap:5px;flex-wrap:wrap}
+.ws-filtres{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--ws-dim)}
+.ws-filtres label{display:flex;gap:6px;align-items:center}
+.ws-tous{border:3px solid #000;border-radius:12px;padding:10px 12px;background:var(--ws-fond2)}
+.ws-tous summary{cursor:pointer;color:var(--ws-or);font-size:15px}
+.ws-liste-ligne{font-size:13.5px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.ws-liste-ligne span{color:var(--ws-dim)}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .ws-page .ws-chiffre b{color:var(--ws-or)}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .ws-page .ws-bulle b{color:#2b1a05}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .ws-page .ws-bulle-vide b,html body.soreal-idle-active-v47.soreal-idle-active-v47 .ws-page .ws-alloc-tete b{color:var(--ws-creme)}
+@media (max-width:760px){
+  .ws-chiffres{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .ws-chiffre{font-size:10.5px;padding:5px 6px}.ws-chiffre b{font-size:13px}
+  .ws-etapes{grid-template-columns:1fr}
+  .ws-hero{min-height:210px}.ws-hero-titre{font-size:28px}
+  .ws-slots{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.mg-barre i,.ws-barre i{transition:none}}

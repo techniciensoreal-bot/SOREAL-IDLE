@@ -68,13 +68,13 @@ for (const k of ["energy", "magic", "r3"]) s = act(s, { action: "allocateWishSlo
   const html = page({ systemes: idleNguSnapshot(s, ctx, 1_000_000) }, "wishes", "Wishes");
   assert.ok(html.includes("Slots débloqués<b>2</b>"));
   assert.ok(!html.includes("2 / 4"), "anti-spoil : pas de total de slots");
-  assert.ok(!/🔒|Slot 3|Slot 4|verrouill/.test(html), "slots 3 et 4 encore verrouillés : absents (anti-spoil)");
+  assert.ok(!/🔒|Lampe 3|Lampe 4|verrouill/.test(html), "slots 3 et 4 encore verrouillés : absents (anti-spoil)");
   assert.equal((html.match(/action:'setWishSlot'/g) || []).length, 2, "un sélecteur par slot débloqué");
   /* 2026-10-09 : − + MAX par ressource et par slot (Input partagé), plus les anciens 0/25/50/100 % */
   assert.equal((html.match(/ALLOC_V1__\.ajusterVoeu\(/g) || []).length, 2 * 3 * 4, "4 boutons (− + Max 0) par ressource et par slot");
   assert.equal((html.match(/action:'allocateWishSlot'/g) || []).length, 0, "plus de boutons en pourcentage");
-  assert.ok(html.includes("Slot 1 · I Wish that wishes weren't so slow :c"));
-  assert.ok(html.includes("Slot 2 · I wish I had more Energy Power I"));
+  assert.ok(html.includes("Lampe 1</span>") && html.includes("<b>I Wish that wishes weren't so slow :c</b>"));
+  assert.ok(html.includes("Lampe 2</span>") && html.includes("<b>I wish I had more Energy Power I</b>"));
   assert.ok(html.includes("Niveau suivant dans"), "le slot 1 a les trois ressources : durée affichée");
   assert.ok(html.includes("Alloue de l'Énergie, de la Magie ET de la Ressource 3"), "le slot 2 n'a rien d'alloué");
   // Le slot 2 ne propose pas le souhait déjà placé dans le slot 1.
