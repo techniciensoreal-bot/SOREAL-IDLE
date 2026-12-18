@@ -21,3 +21,11 @@ assert.ok(corps.includes("img.closest('.ygg-carte.magie')"), "la teinte dépend 
 assert.ok(corps.includes("e.className='ygg-zoom-v1'+(magie?' magie':'')") && corps.includes("isolation:isolate") && corps.includes("--ygg-zoom-src:url("), "conteneur isolé, classe magie, image du masque");
 assert.ok(corps.includes("data-morph-garder") && corps.includes("position:fixed"), "toujours posée sur la page entière et gardée par le redessin");
 console.log("idle-ygg-zoom-teinte-magie-v1: OK");
+
+// 5. Les copies des AUTRES fruits (couche d'animation, z-index 3) gardent aussi la teinte : le calque de la vitre magie est AU-DESSUS (z-index 4, Norman 2026-12-18).
+{
+  const z = (r) => Number((src.match(r) || [])[1]);
+  const anim = z(/\.ygg-anim-v1\{[^}]*z-index:(\d+)/);
+  const teinte = z(/\.ygg-carte\.magie \.ygg-vitre::after\{[^}]*z-index:(\d+)/);
+  assert.ok(Number.isFinite(anim) && Number.isFinite(teinte) && teinte > anim, "la teinte magie doit passer au-dessus de la couche d'animation des fruits mangés");
+}

@@ -63,7 +63,9 @@
     if(unite===null)return n.toExponential(2);
     const scaled=n/Math.pow(1000,rang);
     const d=decimales===undefined?(Math.abs(scaled)>=100?0:Math.abs(scaled)>=10?1:2):Math.max(0,entier(decimales));
-    return scaled.toFixed(d).replace(/\.0+$/,'').replace(/(\.\d*?)0+$/,'$1')+unite;
+    /* TRONQUÉ, jamais arrondi à la hausse (Norman, 2026-12-18 : « mon compteur d'EXP affiche 50K, je veux acheter à 50K et il dit que je n'ai pas assez ») : 49 960 s'écrivait « 50K » alors qu'il en manquait 40. Un compteur ne doit jamais afficher plus que ce qu'on possède. */
+    const pas=Math.pow(10,d),coupe=Math.floor(Math.abs(scaled)*pas+1e-7)/pas*(scaled<0?-1:1);
+    return coupe.toFixed(d).replace(/\.0+$/,'').replace(/(\.\d*?)0+$/,'$1')+unite;
   }
   function combat(valeur){
     const n=Math.max(0,nombre(valeur));

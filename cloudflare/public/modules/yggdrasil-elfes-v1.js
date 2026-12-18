@@ -279,7 +279,8 @@
       '.ygg-carte{--lueur:150,255,140}',
       '.ygg-carte.magie{--lueur:50,228,208;background:linear-gradient(180deg,rgba(36,112,108,.95),rgba(12,54,60,.97));box-shadow:inset 0 0 0 2px rgba(110,240,225,.4),inset 0 2px 0 rgba(255,255,255,.16),inset 0 -3px 0 rgba(0,0,0,.4),4px 4px 0 #000}',
       '.ygg-carte.magie .ygg-vitre{background:radial-gradient(ellipse at 50% 35%,#3fb3a4,#082a32)}',
-      '.ygg-carte.magie .ygg-vitre::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(160deg,#22e8c4,#1b9ad8);mix-blend-mode:hue;opacity:.9}',
+      /* Teinte AU-DESSUS de la couche d'animation (z-index 3) : quand on mange, tous les fruits sont remplacés par des copies posées dans cette couche ; avec la teinte en dessous (z-index 2), seul le fruit zoomé gardait son filtre bleuté, les copies perdaient la couleur (Norman, 2026-12-18). */
+      '.ygg-carte.magie .ygg-vitre::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(160deg,#22e8c4,#1b9ad8);mix-blend-mode:hue;opacity:.9}',
       /* Fruit ZOOMÉ à l'écran (Norman, 2026-11-21 : « quand on mange les fruits Grenades, le fruit zoomé perd son filtre bleuté ») : la copie vit sur la page entière, hors de la vitre : elle reçoit le même calque de teinte (hue), découpé sur la silhouette du fruit. */
       '.ygg-zoom-v1{pointer-events:none}.ygg-zoom-v1 img{display:block;width:100%;height:100%;object-fit:contain}',
       '.ygg-zoom-v1.magie::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(160deg,#22e8c4,#1b9ad8);mix-blend-mode:hue;opacity:.9;-webkit-mask:var(--ygg-zoom-src) center/contain no-repeat;mask:var(--ygg-zoom-src) center/contain no-repeat}',

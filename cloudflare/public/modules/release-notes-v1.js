@@ -20,10 +20,23 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'9.0',
+    courante:'9.1',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'9.1',
+        nom:'Des compteurs honnêtes',
+        date:'2026-12-18',
+        groupes:[
+          {menu:'general', titre:'Général', points:[
+            'Les compteurs n’affichent plus jamais plus que ce que tu possèdes : 49 960 s’écrit « 49.9K » (et non « 50K »), ce qui évite un achat refusé alors que le compteur semblait suffisant.'
+          ]},
+          {menu:'yggdrasil', titre:'Yggdrasil', points:[
+            'Quand tu manges les fruits d’un arbre de Magie, tous les fruits gardent leur filtre bleuté pendant l’animation, pas seulement celui qui est zoomé.'
+          ]}
+        ]
+      },
       {
         version:'9.0',
         nom:'Les chats de la garderie',
