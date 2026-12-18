@@ -2,18 +2,18 @@
  "version": 1,
  "resume": {
   "menus": 30,
-  "pages": 35,
-  "keyframes": 440,
+  "pages": 36,
+  "keyframes": 445,
   "fichiersAvecWebAnimations": 22,
   "fichiersCanvas": 14,
-  "pointsEntreeRejouables": 310,
+  "pointsEntreeRejouables": 311,
   "mortsDeBase": 3,
   "retoursJoueur": 8,
   "retoursBoss": 7,
   "mortsNouvelles": 5,
   "effetsReglables": 5,
   "sonsEffets": 82,
-  "dossiersDeRessources": 26
+  "dossiersDeRessources": 29
  },
  "menus": [
   {
@@ -144,6 +144,7 @@
   "modules/cards-page-v1.js",
   "modules/daycare-page-v1.js",
   "modules/defis-page-v1.js",
+  "modules/hacks-page-v1.js",
   "modules/itopod-perks-page-v1.js",
   "modules/labos-page-v1.js",
   "modules/money-pit-page-v1.js",
@@ -1195,6 +1196,24 @@
    ]
   },
   {
+   "nom": "ck-lueur",
+   "definiePar": [
+    "soreal-idle-cuisine-v1.css"
+   ],
+   "utilisePar": [
+    "soreal-idle-cuisine-v1.css"
+   ]
+  },
+  {
+   "nom": "ck-vapeur",
+   "definiePar": [
+    "soreal-idle-cuisine-v1.css"
+   ],
+   "utilisePar": [
+    "soreal-idle-cuisine-v1.css"
+   ]
+  },
+  {
    "nom": "cpLueur-v1",
    "definiePar": [
     "modules/cube-palier-v1.js"
@@ -1742,6 +1761,36 @@
    ],
    "utilisePar": [
     "modules/daycare-skin-popup-v1.js"
+   ]
+  },
+  {
+   "nom": "hk-curseur",
+   "definiePar": [
+    "soreal-idle-hacks-v1.css"
+   ],
+   "utilisePar": [
+    "modules/hacks-page-v1.js",
+    "soreal-idle-hacks-v1.css"
+   ]
+  },
+  {
+   "nom": "hk-etat",
+   "definiePar": [
+    "soreal-idle-hacks-v1.css"
+   ],
+   "utilisePar": [
+    "modules/hacks-page-v1.js",
+    "soreal-idle-hacks-v1.css"
+   ]
+  },
+  {
+   "nom": "hk-pluie",
+   "definiePar": [
+    "soreal-idle-hacks-v1.css"
+   ],
+   "utilisePar": [
+    "modules/hacks-page-v1.js",
+    "soreal-idle-hacks-v1.css"
    ]
   },
   {
@@ -2619,6 +2668,7 @@
     "modules/journal-fr-v1.js",
     "modules/journal-jeu-v1.js",
     "modules/labos-page-v1.js",
+    "modules/macguffins-v1.js",
     "modules/machine-page-vdom-v1.js",
     "modules/meta-progression-v130.js",
     "modules/money-pit-vdom-v1.js",
@@ -4591,6 +4641,7 @@
   "__SOREAL_IDLE_GARDERIE_ZOOM_V1__": "modules/garderie-zoom-v1.js",
   "__SOREAL_IDLE_GARDE_RETOUR_V1__": "standalone-bridge.js",
   "__SOREAL_IDLE_GENEREE_PCT_V2__": "modules/ui-amorcage-v1.js",
+  "__SOREAL_IDLE_HACKS_PAGE_V1__": "modules/hacks-page-v1.js",
   "__SOREAL_IDLE_HEURE_V1__": "modules/augmentations-page-v1.js",
   "__SOREAL_IDLE_HORS_LIGNE_V1__": "modules/moteur-local-v1.js",
   "__SOREAL_IDLE_HUD_HAUT_V2__": "modules/hud-haut-v2.js",
@@ -4875,6 +4926,9 @@
   "garderie/queues": 21,
   "garderie/yeux": 33,
   "icons": 3,
+  "img": 3,
+  "img/cuisine": 20,
+  "img/macguffins": 22,
   "img/mineurs/fonds": 1,
   "img/mineurs/labos": 17,
   "intro": 16,

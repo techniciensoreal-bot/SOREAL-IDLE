@@ -979,6 +979,12 @@
         /* Barbes : page à part (modules/barbes-page-v1.js, Norman 2026-12-05). */
         if(s.id==='beards'&&detail)return window.__SOREAL_IDLE_BARBES_PAGE_V1__.corps(s);
 
+        /* Hacks : console de pirate (modules/hacks-page-v1.js, Norman 2026-12-18). */
+        if(s.id==='hacks'&&detail&&window.__SOREAL_IDLE_HACKS_PAGE_V1__){
+          const pistesHacks=Array.isArray(s.tracks)?s.tracks.filter(function(p){return p&&p.unlocked!==false;}):[];
+          return window.__SOREAL_IDLE_HACKS_PAGE_V1__.corps(s,{pistes:pistesHacks,alloc:rendreAllocationsSystemeMetaIdleV130_(s),reglages:pistesHacks.length?reglagesHacksIdleV1_(s,pistesHacks):''});
+        }
+
         return '<div class="soreal-idle-section-v8">'+
           '<div class="soreal-idle-window-title-v31">'+
             window.__SOREAL_IDLE_META_HOST_V130__.idleHtml_(s.icon||'⚙️')+' '+

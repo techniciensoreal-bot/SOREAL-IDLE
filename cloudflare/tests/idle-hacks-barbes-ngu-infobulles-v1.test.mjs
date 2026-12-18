@@ -171,7 +171,8 @@ const page = window.__SOREAL_IDLE_META_V130__.pageSystemeMetaIdleV130_;
   s.systems.beards.data.tracks.attack.tempLevel = 400;
   const snap = idleNguSnapshot(s, ctx, 6 * 3600 * 1000);
   const hh = page({ systemes: snap }, "hacks", "Hacks");
-  for (const t of ["Effet actuel : ", "Niveau suivant : ", "Jalons atteints : 2", "Prochain jalon dans 5 niveau(x)", "Bonus de jalon : 102"]) assert.ok(hh.includes(t), "Hacks : " + t);
+  /* Page Piratages refaite (2026-12-18) : la console du piratage actif donne ces valeurs en cases (étiquette puis valeur). */
+  for (const t of ["<small>Effet actuel</small>", "<small>Niveau suivant</small>", "<small>Jalons atteints</small><b>2</b>", "<small>Prochain jalon</small><b>5 niv.</b>", "<small>Bonus de jalon</small><b>×1.02"]) assert.ok(hh.includes(t), "Hacks : " + t);
   const hb = page({ systemes: snap }, "beards", "Beards");
   for (const t of ["ACTIVE", "<span>Bonus temporaire</span><b>2K %</b>", "<span>Bonus permanent</span><b>", "Si elle est active au Rebirth", "Niveaux permanents gagnés", "data-barbe-reste data-t=", "Actives : 1 / 1"]) assert.ok(hb.includes(t), "Barbes : " + t);
   assert.ok(!/Fu Manchu[^]*INACTIVE[^]*ACTIVE/.test("") && hb.includes("INACTIVE"), "les barbes inactives le disent");

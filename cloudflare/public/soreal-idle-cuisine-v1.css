@@ -1,0 +1,74 @@
+/*
+ * Page Cuisine — une vraie cuisine (Norman, 2026-12-18). Rendu : modules/cooking-v1.js.
+ * Bandeau avec mode d'emploi en 3 gestes, « plat » (jauge d'efficacité, résultats, bouton Manger) et « plan de travail » en bois (une carte par ingrédient).
+ * Animations : vapeur de la marmite (fondu d'entrée et de sortie, toujours vers le haut, opacité 0 à 0 % et 100 %), lueur du bouton prêt (symétrique). Aucune déclaration importante.
+ */
+.ck-page{--ck-bois:#8a5a2b;--ck-bois2:#6b4220;--ck-creme:#fff3dc;--ck-brun:#2a1a10;--ck-brun2:#3a2616;--ck-tom:#e4572e;--ck-or:#f2c230;--ck-txt:#ffe9c7;--ck-dim:#d9b88a;
+  display:flex;flex-direction:column;gap:12px;color:var(--ck-txt)}
+.ck-page *{box-sizing:border-box}
+/* Les boutons génériques du menu lisent ces variables : on les passe au chaud (orange / brun). */
+.ck-page{--i-a:#d9732b;--i-b:#8f3d12;--i-bg1:#3a2616;--i-bg2:#241509}
+/* Bandeau */
+.ck-hero{position:relative;overflow:hidden;border:3px solid #000;border-radius:12px;min-height:230px;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+  background:linear-gradient(180deg,rgba(36,21,9,0) 0%,rgba(36,21,9,.15) 45%,rgba(36,21,9,.7) 100%),url(/img/cuisine-banniere-v1.webp) center 35%/cover no-repeat var(--ck-brun);box-shadow:4px 4px 0 #000}
+.ck-hero-titre{font-family:Bangers,Impact,sans-serif;font-size:34px;letter-spacing:.06em;color:var(--ck-creme);text-shadow:0 3px 0 #000,0 0 14px rgba(0,0,0,.7)}
+.ck-etapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ck-etape{display:flex;gap:9px;align-items:flex-start;background:rgba(36,21,9,.82);border:2px solid #000;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.3;color:var(--ck-txt)}
+.ck-etape i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ck-tom);border:2px solid #000;color:#fff;font:700 15px "Russo One",Arial,sans-serif;display:flex;align-items:center;justify-content:center;font-style:normal}
+.ck-etape b{color:var(--ck-or)}
+/* Corps : plat à gauche, plan de travail à droite */
+.ck-main{display:grid;grid-template-columns:minmax(270px,330px) minmax(0,1fr);gap:12px;align-items:start}
+.ck-plat{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 12px;border:3px solid #000;border-radius:12px;background:linear-gradient(180deg,var(--ck-brun2),var(--ck-brun));box-shadow:4px 4px 0 #000}
+.ck-marmite{position:relative;height:34px;width:60px;display:flex;justify-content:center;align-items:flex-end}
+.ck-marmite span{font-size:30px;line-height:1;position:relative}
+.ck-marmite i{position:absolute;bottom:26px;width:7px;height:16px;border-radius:50%;background:rgba(255,255,255,.55);opacity:0;animation:ck-vapeur 3s ease-in-out infinite}
+.ck-marmite i:nth-child(1){left:14px}.ck-marmite i:nth-child(2){left:27px;animation-delay:1s}.ck-marmite i:nth-child(3){left:40px;animation-delay:2s}
+@keyframes ck-vapeur{0%{opacity:0;transform:translateY(8px) scale(.7)}25%{opacity:.7}75%{opacity:.6}100%{opacity:0;transform:translateY(-22px) scale(1.2)}}
+.ck-jauge{width:168px;height:168px;border-radius:50%;border:3px solid #000;background:conic-gradient(var(--ck-c) calc(var(--ck-p)*1%),#4a3322 0);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px var(--ck-bois2),3px 3px 0 4px #000}
+.ck-jauge-coeur{width:128px;height:128px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#4b3220,#24150a);border:3px solid #000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ck-jauge-coeur b{font:700 30px "Russo One",Arial,sans-serif;color:var(--ck-creme);text-shadow:0 2px 0 #000}
+.ck-jauge-coeur small{font-size:12px;color:var(--ck-dim)}
+.ck-stats{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ck-stat{display:flex;flex-direction:column;gap:2px;background:rgba(0,0,0,.28);border:2px solid #000;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--ck-dim)}
+.ck-stat b{font:700 17px "Russo One",Arial,sans-serif;color:var(--ck-creme)}
+.ck-stat-gain{grid-column:1/3;background:rgba(228,87,46,.25)}
+.ck-stat-gain b{font-size:22px;color:var(--ck-or)}
+.ck-manger-zone{width:100%}
+.ck-manger{width:100%;font-size:17px;padding:10px 12px}
+.ck-pret{animation:ck-lueur 1.8s ease-in-out infinite}
+@keyframes ck-lueur{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+.ck-info{font-size:12px;color:var(--ck-dim);text-align:center;line-height:1.35}
+/* Plan de travail en bois */
+.ck-plan{border:3px solid #000;border-radius:12px;padding:12px;background:repeating-linear-gradient(90deg,var(--ck-bois) 0 90px,var(--ck-bois2) 90px 92px);box-shadow:4px 4px 0 #000}
+.ck-plan-titre{font-family:Bangers,Impact,sans-serif;font-size:22px;letter-spacing:.06em;color:var(--ck-creme);text-shadow:0 2px 0 #000;margin-bottom:6px}
+.ck-note{font-size:12px;color:var(--ck-creme);background:rgba(36,21,9,.7);border:2px solid #000;border-radius:8px;padding:6px 9px;margin-bottom:10px;line-height:1.35}
+.ck-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ck-ing{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:9px 8px 10px;border:3px solid #000;border-radius:10px;background:linear-gradient(180deg,#fff3dc,#f0d9a8);color:#3a2616;box-shadow:3px 3px 0 #000;min-width:0}
+.ck-ing-utilise{background:linear-gradient(180deg,#ffe9b0,#ffcf66)}
+.ck-ico{width:84px;height:84px;border-radius:12px;border:2px solid #000;background:#2b5560;object-fit:cover;box-shadow:2px 2px 0 #000}
+.ck-ico-vide{display:flex;align-items:center;justify-content:center;font-size:40px}
+.ck-ing-nom{font:400 15px "Russo One",Arial,sans-serif;color:#3a2616;line-height:1.1}
+.ck-ing-qte{font-size:12px;color:#5a3a1c}
+.ck-ing-qte b{color:#a8340e}
+.ck-curseur{width:100%;margin:2px 0;-webkit-appearance:none;appearance:none;height:10px;border-radius:6px;border:2px solid #000;background:linear-gradient(90deg,var(--ck-tom) var(--ck-part),#c9b48c var(--ck-part));cursor:pointer}
+.ck-curseur::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #000}
+.ck-curseur::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #000}
+.ck-boutons{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+/* Bonus */
+.ck-bonus{border:3px solid #000;border-radius:12px;padding:10px 12px;background:linear-gradient(180deg,var(--ck-brun2),var(--ck-brun));box-shadow:4px 4px 0 #000;display:flex;flex-direction:column;gap:6px}
+.ck-chip{font-size:12.5px;color:var(--ck-txt);background:rgba(0,0,0,.28);border:2px solid #000;border-radius:8px;padding:6px 9px;line-height:1.35}
+@media (max-width:760px){
+  .ck-etapes{grid-template-columns:1fr}
+  .ck-hero{min-height:0}
+  .ck-hero-titre{font-size:28px}
+  .ck-main{grid-template-columns:1fr}
+  .ck-grille{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){.ck-marmite i,.ck-pret{animation:none}}
+/* Une règle générale met les textes en gras en clair : on rend leurs couleurs à la cuisine (même spécificité que les règles de la page, sans déclaration importante). */
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .ck-page .ck-ing .ck-ing-nom{color:#3a2616}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .ck-page .ck-ing .ck-ing-qte b{color:#a8340e}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .ck-page .ck-stat b{color:var(--ck-creme)}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .ck-page .ck-stat.ck-stat-gain b{color:var(--ck-or)}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .ck-page .ck-etape b{color:var(--ck-or)}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .ck-page .ck-jauge-coeur b{color:var(--ck-creme)}

@@ -264,8 +264,8 @@
   "sha": "53c7381514f67deb2dcdf6896d22078cb1195b0c"
  },
  "/modules/cooking-v1.js": {
-  "pin": 4,
-  "sha": "3755c7d68dc6079ebfc785e40203ce90492981d9"
+  "pin": 9,
+  "sha": "4ddb794cefeb7a5bf31e89e288eef973917249e2"
  },
  "/modules/credit-exp-admin-v1.js": {
   "pin": 2,
@@ -431,6 +431,10 @@
   "pin": 6,
   "sha": "cb288c1ccb3cabbd1e0a0f41147579cdc278844c"
  },
+ "/modules/hacks-page-v1.js": {
+  "pin": 3,
+  "sha": "2ef945d1c2d125bb06c2459d256f507596446e82"
+ },
  "/modules/hud-haut-v2.js": {
   "pin": 42,
   "sha": "3e6b5a35cca0986c4bcdaac116bb7da64e43b72f"
@@ -572,8 +576,8 @@
   "sha": "6341abe50f71357f636b1acb59e898679ffa38f4"
  },
  "/modules/macguffins-v1.js": {
-  "pin": 6,
-  "sha": "040cc79747e6b30022f867fbc73a2c4811b13e8a"
+  "pin": 7,
+  "sha": "1fd6bb94774707ef7ca64cd517ef5cd2e5d1d9cc"
  },
  "/modules/machine-dessin-v1.js": {
   "pin": 32,
@@ -600,8 +604,8 @@
   "sha": "a5688fb34e5b915f8804f5ecf9859ca24923f0d9"
  },
  "/modules/meta-progression-v130.js": {
-  "pin": 202610209,
-  "sha": "a5614d63abc5009cb2be0eac7f93c1524141d470"
+  "pin": 202610210,
+  "sha": "c9570cb2e5030a2669f5ddeda121800eb1a1c0a5"
  },
  "/modules/mobs-types-v1.js": {
   "pin": 9,
@@ -768,12 +772,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 565,
-  "sha": "1d06522d297564654ad8ac29bda99375285e379e"
+  "pin": 567,
+  "sha": "5d2af5da1b75057d1b0bda93d33dae337705d262"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1213,
-  "sha": "46df1f4b43a401a4359dfecf5cc6451d042b33ad"
+  "pin": 1216,
+  "sha": "5ec62d81c1a23bf681a102a48af9dcf8f26b7e43"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -888,12 +892,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1290,
-  "sha": "e5ff2d9b7509e02e1a482436ef1838e6eb526f25"
+  "pin": 1293,
+  "sha": "8d0866ada6f45db8aad734b9529e57e7abed4097"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1111,
-  "sha": "0666659144e1e6f462c5cbfafe643f312055ea68"
+  "pin": 1114,
+  "sha": "6cf1a2497f4b99ffd1f490d84bb5807c915eb9c3"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1155,6 +1159,10 @@
   "pin": 12,
   "sha": "3c944e712d479ec9f4a4c05a85c24b055acad97b"
  },
+ "/soreal-idle-cuisine-v1.css": {
+  "pin": 3,
+  "sha": "901e903954740155e739ee5026a7f7e0f35d765d"
+ },
  "/soreal-idle-defis-v1.css": {
   "pin": 2,
   "sha": "678184d7ee82b1d634925d838be1ef02afd817ea"
@@ -1195,6 +1203,10 @@
   "pin": 1,
   "sha": "5ef57c6ff8e7d704299802d3c3e4ffb50cf7491e"
  },
+ "/soreal-idle-hacks-v1.css": {
+  "pin": 6,
+  "sha": "c54a1d46ffc7a0ecc09f5402c2a48d0f9afd4c34"
+ },
  "/soreal-idle-inv-configs-v1.css": {
   "pin": 21,
   "sha": "841fb82e9d15da05e9fe26711c4b46a40c418cc1"
@@ -1214,6 +1226,10 @@
  "/soreal-idle-lisibilite-v1.css": {
   "pin": 6,
   "sha": "093507640a6ddd259c5b5d82e14978837c3d0729"
+ },
+ "/soreal-idle-macguffins-v1.css": {
+  "pin": 2,
+  "sha": "28301aacfaf38945475d350bbd18602383675c79"
  },
  "/soreal-idle-machine.css": {
   "pin": 33,

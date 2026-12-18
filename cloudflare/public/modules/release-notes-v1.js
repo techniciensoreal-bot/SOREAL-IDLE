@@ -44,6 +44,15 @@
           ]},
           {menu:'yggdrasil', titre:'Yggdrasil', points:[
             'Quand tu manges les fruits d’un arbre de Magie, tous les fruits gardent leur filtre bleuté pendant l’animation, pas seulement celui qui est zoomé.'
+          ]},
+          {menu:'hacks', titre:'Piratages', points:[
+            'Ce menu est refait comme une console de pirate : illustration, mode d’emploi en trois gestes (choisir, placer la ressource, profiter), console du piratage actif avec son niveau, sa progression et ses réglages, puis une petite fenêtre par piratage.'
+          ]},
+          {menu:'cooking', titre:'Cuisine', points:[
+            'Ce menu est refait : une illustration pour chacun des 20 ingrédients, un mode d’emploi en trois gestes, une grande jauge d’efficacité du repas, les gains d’EXP bien visibles et un plan de travail avec un curseur de dosage par ingrédient.'
+          ]},
+          {menu:'macguffins', titre:'MacGuffins', points:[
+            'Ce menu est refait en salle des trésors : une icône pour chaque type de fragment, un mode d’emploi en trois gestes, des vitrines pour les fragments équipés, l’inventaire groupé par type et des barres de progression pour les compteurs de drop.'
           ]}
         ]
       },
