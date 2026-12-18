@@ -31,7 +31,8 @@
         groupes:[
           {menu:'general', titre:'Général', points:[
             'Les compteurs n’affichent plus jamais plus que ce que tu possèdes : 49 960 s’écrit « 49.9K » (et non « 50K »), ce qui évite un achat refusé alors que le compteur semblait suffisant.',
-            'La barre du haut (Input, plafonds, Idle) est identique dans tous les menus, comme dans Basic Training ; quand il y a de l’énergie et de la magie, chacune a sa ligne et ses couleurs.'
+            'La barre du haut (Input, plafonds, Idle) est identique dans tous les menus, comme dans Basic Training ; quand il y a de l’énergie et de la magie, chacune a sa ligne et ses couleurs.',
+            'Sur téléphone, cette barre tient dans l’écran avec les mêmes boutons que dans Basic Training.'
           ]},
           {menu:'aventure', titre:'Aventure', points:[
             'Les anneaux gardent leur case : en retirer un ne déplace plus les autres, et tu peux échanger deux anneaux en glissant l’un sur l’autre.',

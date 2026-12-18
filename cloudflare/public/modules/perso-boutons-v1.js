@@ -126,7 +126,8 @@
     boite.removeAttribute('data-perso-input-cle');
     if(aucun)return;
     /* Norman (2026-10-12) : « le bouton est très moche, il doit avoir l'apparence du menu dans lequel il se trouve » : une rangée .soreal-idle-bt-presets-v120 comme « Idle » (le thème de chaque menu s'y applique tout seul) */
-    var html='<span>⭐ Mes nombres</span>';
+    /* Norman (2026-12-18) : plus de texte « Mes nombres », seulement les boutons. */
+    var html='';
     [1,2,3,4].forEach(function(n){
       if(!possedeExp_(INPUTS[n].achat))return;
       /* Norman (2026-11-01) : le crayon est à GAUCHE du nombre (colonne de 32 px d'abord) pour gagner de la place ; .perso-duo-g-v1 = grille « 32px + nombre » */

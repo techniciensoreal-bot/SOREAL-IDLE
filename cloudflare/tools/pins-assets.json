@@ -680,8 +680,8 @@
   "sha": "25872a549af6da0a037b02ed5bcbcd6d60905c27"
  },
  "/modules/perso-boutons-v1.js": {
-  "pin": 26,
-  "sha": "2bf03cef8a0a20c32780c9fa2cdd17198965fe3f"
+  "pin": 27,
+  "sha": "3046e90b697c76fa8eb25217e81d94ef91e2d8fc"
  },
  "/modules/phrases-coffre-valise-v1.js": {
   "pin": 8,
@@ -768,12 +768,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 564,
-  "sha": "34e0afd6a72d38669674bec031eae712540aab6a"
+  "pin": 565,
+  "sha": "1d06522d297564654ad8ac29bda99375285e379e"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1212,
-  "sha": "6f0e4cc9b1dda6a77a6d1d597ba4ea9ef06a9bc1"
+  "pin": 1213,
+  "sha": "46df1f4b43a401a4359dfecf5cc6451d042b33ad"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -888,12 +888,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1289,
-  "sha": "d287e4d040e0fb1610437dcd21fc855f75b6183b"
+  "pin": 1290,
+  "sha": "e5ff2d9b7509e02e1a482436ef1838e6eb526f25"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1110,
-  "sha": "04ac9474691ab6c01beda914db657e121c2947ed"
+  "pin": 1111,
+  "sha": "0666659144e1e6f462c5cbfafe643f312055ea68"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1120,8 +1120,8 @@
   "sha": "f252f0500bf00f8163b3147170ad260ba30fab46"
  },
  "/soreal-idle-barre-uniforme-v1.css": {
-  "pin": 3,
-  "sha": "2a9730989979df4e466c6626dde6e0a7285ed29c"
+  "pin": 15,
+  "sha": "951aa4e3bc623012b379a76b33aeec1a638b7a5b"
  },
  "/soreal-idle-blood-entete-tel-v1.css": {
   "pin": 2,

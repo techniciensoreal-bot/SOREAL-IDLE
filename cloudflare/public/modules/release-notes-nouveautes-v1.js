@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Recharger la configuration des Labos arrête d’abord les Labos au travail : plus de Labo qui reste éteint faute d’or."
+    "Sur téléphone, cette barre tient dans l’écran avec les mêmes boutons que dans Basic Training."
   ] };
 })();
