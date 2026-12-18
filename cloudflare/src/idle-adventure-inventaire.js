@@ -292,11 +292,39 @@ export function retirerDoublonsEquipesV1(s){
   return retires;
 }
 
-export function equip(s,id,slot){const o=s.inventory.find(x=>x.id===id);if(!o||o.kind==="boost"||o.kind==="quest"||o.consumable||idleAdventureObjetNonPortableV1(o)||(o.kind==="cube"&&s.cube.unlocked))throw Error("EQUIPEMENT_INVALIDE");if(memeObjetDejaPorteV1(s,o))throw Error("OBJET_DEJA_EQUIPE");if(slot==="accessory"){if(PIECES_PORTEES_V1.includes(idleAdventureEmplacementV1(o.slot)))throw Error("SLOT_INVALIDE");if(!s.equipment.accessories.includes(id)){
+/*
+ * Cases des accessoires (Norman, 2026-12-18 : « je veux pouvoir réorganiser mes anneaux, switcher 2 anneaux pour changer leurs places ; quand je retire un anneau, les autres ne doivent pas bouger de case »).
+ * equipment.accessories reste la liste compacte lue par tout le moteur ; equipment.accessoireCases en est la DISPOSITION : une case par emplacement, l'id de l'anneau ou "" (case vide). Elle se recale toute seule : un anneau
+ * qui n'est plus porté laisse sa case vide (les autres ne bougent pas), un anneau nouvellement porté prend la première case vide. Aucun autre code n'a besoin de la connaître.
+ */
+export function accessoireCasesV1(s){
+  const e=s.equipment,acc=(Array.isArray(e.accessories)?e.accessories:[]).filter(Boolean);
+  const prec=Array.isArray(e.accessoireCases)?e.accessoireCases:[];
+  const cap=Math.max(accessorySlotsCapacityAdventureV1(s),acc.length);
+  const cases=[];
+  for(let i=0;i<cap;i++){const id=prec[i];cases.push(typeof id==="string"&&id&&acc.includes(id)&&!cases.includes(id)?id:"")}
+  for(const id of acc)if(!cases.includes(id)){const j=cases.indexOf("");cases[j>=0?j:cases.length]=id}
+  canoniserCasesAccessoiresV1(e,cases,acc);
+  return cases;
+}
+/* La disposition n'est gardée dans l'état QUE si elle diffère de l'ordre naturel (un trou, un échange) : un équipement sans trou ni échange reste octet pour octet celui d'avant (parties de référence, mémos). */
+function canoniserCasesAccessoiresV1(e,cases,acc){
+  let fin=cases.length;while(fin>0&&!cases[fin-1])fin--;
+  const naturel=cases.slice(0,fin).every((id,i)=>id&&id===acc[i])&&fin===acc.length;
+  if(naturel)delete e.accessoireCases;else e.accessoireCases=cases;
+}
+/* Place l'anneau porté dans la case demandée : échange avec ce qui s'y trouve (un anneau, ou une case vide = simple déplacement). */
+function placerAccessoireCaseV1(s,id,caseIndex){
+  const cases=accessoireCasesV1(s),vers=Number(caseIndex),de=cases.indexOf(id);
+  if(!Number.isInteger(vers)||vers<0||vers>=cases.length||de<0||de===vers)return;
+  const autre=cases[vers];cases[vers]=id;cases[de]=autre;
+  canoniserCasesAccessoiresV1(s.equipment,cases,(s.equipment.accessories||[]).filter(Boolean));
+}
+export function equip(s,id,slot,caseIndex){const o=s.inventory.find(x=>x.id===id);if(!o||o.kind==="boost"||o.kind==="quest"||o.consumable||idleAdventureObjetNonPortableV1(o)||(o.kind==="cube"&&s.cube.unlocked))throw Error("EQUIPEMENT_INVALIDE");if(memeObjetDejaPorteV1(s,o))throw Error("OBJET_DEJA_EQUIPE");if(slot==="accessory"){if(PIECES_PORTEES_V1.includes(idleAdventureEmplacementV1(o.slot)))throw Error("SLOT_INVALIDE");if(!s.equipment.accessories.includes(id)){
   /* Tout accessoire prend un emplacement, les anneaux d'UUG compris : dans le jeu (build 1260) ce sont des accessoires ordinaires (ItemNameDesc.type = 5) et InventoryController::accessorySpaces n'a aucune exception (2026-12-05). */
   if(s.equipment.accessories.length>=accessorySlotsCapacityAdventureV1(s))throw Error("EMPLACEMENT_ACCESSOIRE_PLEIN");
   s.equipment.accessories.push(id)
-}return}
+}placerAccessoireCaseV1(s,id,caseIndex);return}
 if(slot==="weapon2"){if(!secondeArmeDebloqueeAdventureV1(s))throw Error("SECONDE_ARME_VERROUILLEE");if(!estArmeAdventureV1(o))throw Error("SLOT_INVALIDE");if(s.equipment.weapon===id)s.equipment.weapon="";s.equipment.weapon2=id;return}
 if(!PIECES_PORTEES_V1.includes(slot)||idleAdventureEmplacementV1(o.slot)!==slot)throw Error("SLOT_INVALIDE");if(s.equipment.weapon2===id)s.equipment.weapon2="";s.equipment[slot]=id;rafraichirAutoPortraitSetV1(s)}
 
@@ -328,7 +356,9 @@ export function unequip(s,id,targetIndex){
   }
 
   if(s.equipment.accessories.includes(id)){
+    s.equipment.accessoireCases=accessoireCasesV1(s).slice();   /* disposition AVANT le retrait (gardée explicitement) : la case de cet anneau devient vide, les autres restent à leur place */
     s.equipment.accessories=s.equipment.accessories.filter(x=>x!==id);
+    accessoireCasesV1(s);
     trouve=true;
   }
 

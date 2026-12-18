@@ -4,7 +4,9 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Les compteurs n’affichent plus jamais plus que ce que tu possèdes : 49 960 s’écrit « 49.9K » (et non « 50K »), ce qui évite un achat refusé alors que le compteur semblait suffisant.",
-    "Quand tu manges les fruits d’un arbre de Magie, tous les fruits gardent leur filtre bleuté pendant l’animation, pas seulement celui qui est zoomé."
+    "La barre du haut (Input, plafonds, Idle) est identique dans tous les menus, comme dans Basic Training ; quand il y a de l’énergie et de la magie, chacune a sa ligne et ses couleurs.",
+    "Les anneaux gardent leur case : en retirer un ne déplace plus les autres, et tu peux échanger deux anneaux en glissant l’un sur l’autre.",
+    "Les trois boutons de transformation des boosts sont sur la même ligne que « Page x / y » : l’inventaire est plus compact.",
+    "La fenêtre « Enregistrer » d’un set d’équipement s’ouvre devant la fenêtre des sets."
   ] };
 })();

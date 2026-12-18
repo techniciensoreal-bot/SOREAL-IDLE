@@ -89,7 +89,7 @@ assert.equal(chaine, '<div id="vdom-ngu" data-vdom="ngu" data-morph-vivant></div
 const conteneur = racine.querySelector('[data-vdom="ngu"]');
 assert.ok(conteneur && conteneur.parentNode === racine, "conteneur posé dans la page");
 assert.equal(racine.querySelectorAll(".nl-barre").length, 16, "un tuyau par NGU");
-assert.ok(racine.querySelector(".nl-v1 .nl-haut") && racine.querySelector(".nl-barre-outils") && racine.querySelector(".nl-resume") && racine.querySelector("style"), "page complète (cadre, barre d'outils, effets, feuille de style)");
+assert.ok(racine.querySelector(".nl-v1 .nl-haut") && racine.querySelector(".soreal-idle-bt-toolbar-v120") && racine.querySelector(".nl-resume") && racine.querySelector("style"), "page complète (cadre, barre d'outils, effets, feuille de style)");
 assert.equal(racine.querySelectorAll(".nl-section").length, 2, "énergie et magie");
 assert.equal(chaine, redessiner(joueur(7000)), "un redessin identique donne la même chaîne");
 

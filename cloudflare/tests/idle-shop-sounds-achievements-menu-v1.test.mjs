@@ -67,7 +67,7 @@ assert.ok(/function gemmeConstruire_[\s\S]*?2\.32[\s\S]*?4\.25/.test(audio) && !
 // --- Équiper un objet : son « equip » (Adventure, ancien inventaire, MacGuffins) ---
 {
   assert.ok(audio.includes('equip:{group:"inventory-equip"') && audio.includes("equip:equipJouer_") && audio.includes('equip:function(){return demander_("equip");}') && audio.includes("equip:{duree:520,construire:equipConstruire_}"), "son equip déclaré, jouable, exposé");
-  const eq1 = ui.slice(ui.indexOf("function equiperObjetAdventureIdleV47_(id,slot){"), ui.indexOf("function desequiperObjetAdventureIdleV47_("));
+  const eq1 = ui.slice(ui.indexOf("function equiperObjetAdventureIdleV47_(id,slot,caseIndex){"), ui.indexOf("function desequiperObjetAdventureIdleV47_("));
   assert.ok(eq1.includes("jouerEffetAudioIdleV199_('equip');"), "équiper depuis Adventure (bouton, glisser-déposer, équiper par identifiant) joue le son");
   const eq2 = ui.slice(ui.indexOf("function equiperObjetIdleV10_("), ui.indexOf("const inventaire=", ui.indexOf("function equiperObjetIdleV10_(")));
   assert.ok(eq2.includes("jouerEffetAudioIdleV199_('equip');"), "équiper depuis l'ancien inventaire joue le son");

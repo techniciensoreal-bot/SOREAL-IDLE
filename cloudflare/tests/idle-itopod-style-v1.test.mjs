@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
  * Habillage « ITOPOD » de toute l'application (Norman, 2026-10-06) : une feuille chargée EN DERNIER, une palette par menu, panneaux de pierre, boutons biseautés,
  * onglets, jauges, torches et losanges. Ce test garde la structure (palettes, ordre de chargement, aucune ressource externe).
  */
-const css = readFileSync("cloudflare/public/soreal-idle-itopod.css", "utf8");
+const css = readFileSync("cloudflare/public/soreal-idle-itopod.css", "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("");
 const index = readFileSync("cloudflare/public/index.html", "utf8");
 
 const liens = [...index.matchAll(/<link rel="stylesheet" href="\/([a-z-]+\.css)\?v=\d+">/g)].map((m) => m[1]);

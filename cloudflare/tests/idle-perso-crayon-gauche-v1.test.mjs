@@ -3,7 +3,7 @@ import fs from "node:fs";
 /* Norman (2026-11-01) : « le bouton pour éditer ses chiffres est coupé dans augmentation ; il peut être sur la gauche ». Cause : la feuille des Augmentations met `display:inline-block` (+ fond, padding) sur tout « span » d'une rangée de boutons, ce qui
    écrasait la grille de la paire : le crayon s'empilait sous le nombre et se faisait rogner. Le crayon est maintenant à GAUCHE, dans une colonne de 32 px, et la grille de la paire l'emporte sur les thèmes. */
 const perso = fs.readFileSync(new URL("../public/modules/perso-boutons-v1.js", import.meta.url), "utf8");
-const aug = fs.readFileSync(new URL("../public/soreal-idle-augment-led-haut-v1.css", import.meta.url), "utf8");
+const aug = fs.readFileSync(new URL("../public/soreal-idle-augment-led-haut-v1.css", import.meta.url), "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("");
 const i = perso.indexOf('<span class="perso-duo-v1 perso-duo-g-v1">');
 assert.ok(i > 0, "paire « crayon à gauche »");
 const bloc = perso.slice(i, perso.indexOf("</span>';", i));

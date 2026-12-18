@@ -325,7 +325,7 @@
           '</div>';
       }
 
-      function rendreEmplacementAccessoireAdventureIdleV138_(item,classeSupplementaire){
+      function rendreEmplacementAccessoireAdventureIdleV138_(item,classeSupplementaire,indexCase){
         const nomComplet=item
           ?idleHtml_(item.name||item.nom||'')+(idleEntier_(item.level)>0?' · Niv. '+idleEntier_(item.level)+'/100':'')
           :'Accessoire';
@@ -337,7 +337,7 @@
         const rareteClasse=idleRareteClasseObjetAdventureIdleV1_(item);
 
         return '<div class="soreal-idle-v138-slot'+(classeSupplementaire?' '+classeSupplementaire:'')+(rareteClasse?' '+rareteClasse:'')+(item&&item.locked?' idle-item-locked-v165':'')+'" '+
-          'data-equip-slot-v180="accessory" '+
+          'data-equip-slot-v180="accessory" '+(indexCase!=null?'data-acc-case="'+indexCase+'" ':'')+
           (occupantId?'data-occupant-id="'+occupantId+'" data-soreal-longpress="idle-item" ':'')+
           'draggable="false" '+
           '>'+
@@ -351,7 +351,9 @@
         const ids=Array.isArray(equipment&&equipment.accessories)?equipment.accessories:[];
         const objetsPortes=ids.map(function(id){return itemById.get(String(id));}).filter(Boolean);
         const vides=Math.max(0,idleEntier_(capacite,2)-objetsPortes.length);
-        const tousLesSlots=objetsPortes.concat(Array(vides).fill(null));
+        /* Cases fixes (Norman, 2026-12-18) : chaque anneau garde sa case ; en retirer un laisse un trou, les autres ne bougent pas. Le moteur envoie la disposition (equipment.accessoireCases). */
+        const disposition=Array.isArray(equipment&&equipment.accessoireCases)?equipment.accessoireCases:null;
+        const tousLesSlots=disposition&&disposition.length?disposition.map(function(id){return id?(itemById.get(String(id))||null):null;}):objetsPortes.concat(Array(vides).fill(null));
 
         /*
          * Norman (2026-12-10) : dès 5 emplacements, les accessoires forment un bloc large de deux colonnes et haut comme le set : 2 × 4 à taille normale jusqu'à 8, 3 colonnes × 5 lignes au-delà ; le 16e, seul, se place sous la seconde arme à la taille des pièces.
@@ -360,8 +362,8 @@
           const seul=tousLesSlots.length===16;
           return {
             enGrille:'<div class="soreal-idle-v138-acc-bloc soreal-idle-v138-acc-bloc'+(tousLesSlots.length>8?3:2)+'">'+
-              tousLesSlots.slice(0,seul?15:tousLesSlots.length).map(function(item){return rendreEmplacementAccessoireAdventureIdleV138_(item,'');}).join('')+
-            '</div>'+(seul?rendreEmplacementAccessoireAdventureIdleV138_(tousLesSlots[15],'soreal-idle-v138-slot-acc-seul'):''),
+              tousLesSlots.slice(0,seul?15:tousLesSlots.length).map(function(item,i0){return rendreEmplacementAccessoireAdventureIdleV138_(item,'',i0);}).join('')+
+            '</div>'+(seul?rendreEmplacementAccessoireAdventureIdleV138_(tousLesSlots[15],'soreal-idle-v138-slot-acc-seul',15):''),
             debordement:''
           };
         }
@@ -371,7 +373,7 @@
          */
         const classesGrille=['soreal-idle-v138-slot-acc1','soreal-idle-v138-slot-acc2','soreal-idle-v138-slot-acc3','soreal-idle-v138-slot-acc4'];
         const enGrille=tousLesSlots.map(function(item,index){
-          return rendreEmplacementAccessoireAdventureIdleV138_(item,classesGrille[index]);
+          return rendreEmplacementAccessoireAdventureIdleV138_(item,classesGrille[index],index);
         }).join('');
 
         return {enGrille:enGrille,debordement:''};
@@ -396,7 +398,7 @@
         '</div>';
       }
 
-      function rendreGrilleSacAdventureIdleV1_(items,capacite){
+      function rendreGrilleSacAdventureIdleV1_(items,capacite,boutonsHtml){
         const total=Math.max(idleEntier_(capacite),items.length);
         const pages=Math.max(1,Math.ceil(total/REG.IDLE_SAC_CASES_PAR_PAGE_V1));
         if(REG.idlePageSacV1>pages)REG.idlePageSacV1=pages;
@@ -414,7 +416,9 @@
         }
         /* Dernière page incomplète : des cases invisibles complètent la page (Norman, 2026-10-21 : « quand on change de page, je veux que seule la partie dans le cadre Sac change, pas de mouvement de page ») ; le cadre garde la même hauteur d'une page à l'autre, rien en dessous ne bouge. */
         if(pages>1)for(let i=cases.length;i<REG.IDLE_SAC_CASES_PAR_PAGE_V1;i+=1)cases.push('<div class="soreal-idle-v138-bag-card soreal-idle-v138-bag-filler" aria-hidden="true"></div>');
-        return pagerSacIdleV1_(page,pages)+'<div class="soreal-idle-v138-bag">'+cases.join('')+'</div>'+(pages>1?pagerSacIdleV1_(page,pages):'');
+        /* Norman (2026-12-18) : les 3 boutons de transformation des boosts sont sur la MÊME ligne que « Page x / y » (plus d'espace perdu). */
+        const entete=boutonsHtml?'<div class="soreal-idle-bag-ligne-v1">'+boutonsHtml+pagerSacIdleV1_(page,pages)+'</div>':pagerSacIdleV1_(page,pages);
+        return entete+'<div class="soreal-idle-v138-bag">'+cases.join('')+'</div>'+(pages>1?pagerSacIdleV1_(page,pages):'');
       }
 
       function reordonnerInventaireAdventureIdleV162_(sourceId,targetId,targetIndex){
@@ -574,6 +578,17 @@
         if(cible.getAttribute('data-equip-slot-v180')==='weapon2'&&decisionActionSlotAdventureIdleV138_(source,String(cible.getAttribute('data-occupant-id')||''))==='equiper'){
           equiperObjetAdventureIdleV47_(source,'weapon2');
           return;
+        }
+
+        /* Anneau déjà porté glissé sur une case d'accessoire : il change de place (échange avec l'occupant), sans fusion (Norman, 2026-12-18). */
+        if(cible.getAttribute('data-equip-slot-v180')==='accessory'&&cible.hasAttribute('data-acc-case')){
+          const aAcc=REG.idleEtat&&aventureMetaIdleV47_(REG.idleEtat);
+          const portesAcc=aAcc&&aAcc.equipment&&Array.isArray(aAcc.equipment.accessories)?aAcc.equipment.accessories.map(String):[];
+          const occupantAcc=String(cible.getAttribute('data-occupant-id')||'');
+          if(portesAcc.indexOf(source)!==-1&&occupantAcc!==source&&(!occupantAcc||decisionActionSlotAdventureIdleV138_(source,occupantAcc)!=='fusionner')){
+            equiperObjetAdventureIdleV47_(source,'accessory',idleEntier_(cible.getAttribute('data-acc-case')));
+            return;
+          }
         }
 
         if(cible.hasAttribute('data-equip-slot-v180')){

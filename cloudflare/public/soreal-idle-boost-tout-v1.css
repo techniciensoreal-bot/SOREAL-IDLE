@@ -20,3 +20,11 @@ html body .soreal-idle-page-root-v28 .boost-tout-case-v1 input:focus-visible+.bo
 @media (max-width:560px){
   html body .soreal-idle-page-root-v28 .boost-tout-rang-v1{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
 }
+/* Boutons + « Page x / y » sur la MÊME ligne, inventaire plus compact (Norman, 2026-12-18). */
+html body .soreal-idle-page-root-v28 .soreal-idle-bag-ligne-v1{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin:2px 0 4px;}
+html body .soreal-idle-page-root-v28 .soreal-idle-bag-ligne-v1 .boost-tout-v1{margin:0;flex:0 1 auto;}
+html body .soreal-idle-page-root-v28 .soreal-idle-bag-ligne-v1 .soreal-idle-bag-pager-v1{margin:0;flex:1 1 auto;gap:8px;}
+html body .soreal-idle-page-root-v28 .soreal-idle-bag-ligne-v1 .boost-tout-rang-v1{grid-template-columns:repeat(3,minmax(0,84px));gap:5px;}
+html body .soreal-idle-page-root-v28 .soreal-idle-bag-ligne-v1 .boost-tout-carte-v1{height:40px;padding:0 6px 0 5px;}
+html body .soreal-idle-page-root-v28 .soreal-idle-bag-ligne-v1 .boost-tout-bouton-v1{height:28px;}
+html body .soreal-idle-page-root-v28 .soreal-idle-bag-ligne-v1 .soreal-idle-bag-pager-v1 button{min-height:30px;}

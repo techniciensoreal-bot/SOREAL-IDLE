@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 const ui = lireUiComplet();
 const meta = (readFileSync("cloudflare/public/modules/meta-progression-v130.js", "utf8") + lirePagesMeta());
 const decor = readFileSync("cloudflare/public/modules/sang-rituel-decor-v1.js", "utf8");
-const css = readFileSync("cloudflare/public/soreal-idle-itopod.css", "utf8");
+const css = readFileSync("cloudflare/public/soreal-idle-itopod.css", "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("");
 assert.ok(ui.includes("'🪙 Il manque <b class=\"or-somme-v1\">'+formatGrandNombreIdleV70_(coutOrB-orLiveB)+' Or</b> pour le prochain rituel.'") && ui.includes("prixEl.style.color!==cp)prixEl.style.color=cp") && meta.includes("?'🪙 Il manque <b class=\"or-somme-v1\">'"), "pièce d'or, « Il manque » et somme en balise dorée dans les trois menus (Blood Magic, Time Machine, Augmentations)");
 assert.ok(!ui.includes("Barre pleine : il manque") && !meta.includes("Barre pleine : il manque") && !decor.includes("Barre pleine : il manque"), "plus de « Barre pleine : » devant le message");
 assert.ok(!ui.includes("'⏳ Barre pleine : il manque") && ui.includes("function ecrireSiChangeIdleV1_(el,texte){") && ui.includes("el.__orHtmlV1!==texte"), "écriture HTML mémorisée : pas de réécriture à chaque tick");

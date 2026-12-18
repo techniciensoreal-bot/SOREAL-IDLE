@@ -6,13 +6,14 @@ import fs from "node:fs";
  * plus d'émoji devant les noms (les dessins restent) ; noms sur une seule ligne ; niveau sur une ligne (le « K » ne passe pas à la ligne) ; barres jamais coupées aux extrémités ; quatre points aux quatre coins de CHAQUE plaque ;
  * barre d'outils compacte ; aucun reflet qui traverse les barres.
  */
-const css = fs.readFileSync("cloudflare/public/soreal-idle-entrainement-puissance-v1.css", "utf8");
+const css = fs.readFileSync("cloudflare/public/soreal-idle-entrainement-puissance-v1.css", "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("");
 const index = fs.readFileSync("cloudflare/public/index.html", "utf8");
 assert.ok(/<link rel="stylesheet" href="\/soreal-idle-entrainement-puissance-v1\.css\?v=\d+">/.test(index), "feuille liée dans index.html");
 
 // limité au menu « entrainement » (les classes soreal-idle-bt-* servent aussi ailleurs)
 const regles = css.replace(/\/\*[\s\S]*?\*\//g, "").split("}").map((r) => r.split("{")[0]).filter((x) => /soreal/.test(x));
-for (const sel of regles) if (!/^\s*@/.test(sel)) assert.ok(/data-menu="entrainement"/.test(sel), "règle limitée à l'Entraînement de base : " + sel.slice(-90));
+/* 2026-12-18 (Norman : barre du haut identique dans tous les menus) : les règles de la barre d'outils valent pour tous les menus (data-menu sans valeur) ; le reste reste limité à l'entraînement. */
+for (const sel of regles) if (!/^\s*@/.test(sel)) assert.ok(/data-menu="entrainement"/.test(sel) || (/\[data-menu\]/.test(sel) && /bt-(toolbar|presets|entree|groupe|input-box|info|total)|sorealIdleTrainingInputV120/.test(sel)), "règle limitée à l'Entraînement de base : " + sel.slice(-90));
 
 // six paliers par côté
 for (let t = 0; t <= 5; t++) for (const cote of ["attack", "defense"]) {

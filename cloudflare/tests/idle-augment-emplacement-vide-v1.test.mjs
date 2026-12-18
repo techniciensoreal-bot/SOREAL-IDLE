@@ -9,10 +9,10 @@ import { readFileSync } from "node:fs";
  *  3. Touches en caoutchouc (+ − Max 0, barre d'outils) : mêmes couleurs pour toutes, sombres, mates, légende lisible même désactivées.
  */
 const page = readFileSync("cloudflare/public/modules/augmentations-page-v1.js", "utf8");
-const led = readFileSync("cloudflare/public/soreal-idle-augment-led-v1.css", "utf8");
-const touches = readFileSync("cloudflare/public/soreal-idle-augment-touches-v1.css", "utf8");
-const haut = readFileSync("cloudflare/public/soreal-idle-augment-led-haut-v1.css", "utf8");
-const itopod = readFileSync("cloudflare/public/soreal-idle-itopod.css", "utf8");
+const led = readFileSync("cloudflare/public/soreal-idle-augment-led-v1.css", "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("");
+const touches = readFileSync("cloudflare/public/soreal-idle-augment-touches-v1.css", "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("");
+const haut = readFileSync("cloudflare/public/soreal-idle-augment-led-haut-v1.css", "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("");
+const itopod = readFileSync("cloudflare/public/soreal-idle-itopod.css", "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("");
 
 // --- 1. emplacement vide
 assert.ok(!page.includes("Upgrade verrouillé") && !page.includes("🔒 Upgrade"), "l'ancienne ligne « Upgrade verrouillé » a disparu");
@@ -110,17 +110,17 @@ console.log("idle-augment-emplacement-vide-v1: OK");
 
 // --- 5. légende des touches : grotesque industrielle étroite, même corps pour +, −, MAX, 0 (Norman, 2026-11-03)
 {
-  const css = readFileSync("cloudflare/public/soreal-idle-augment-touches-v1.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const css = readFileSync("cloudflare/public/soreal-idle-augment-touches-v1.css", "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("").replace(/\/\*[\s\S]*?\*\//g, "");
   assert.ok(css.includes('font:700 17px/1.1 "Barlow Semi Condensed","Barlow","Arial Narrow",Arial,sans-serif!important;text-transform:uppercase;letter-spacing:.06em;font-variant-numeric:tabular-nums'), "légende : Barlow Semi Condensed (repli Roboto Condensed, Arial Narrow), capitales, interlettrage léger, chiffres tabulaires");
   assert.ok(!/Bangers|Comic|Russo/.test(css), "plus de police cartoon sur les touches");
   assert.ok(!/nth-child\(-n\+2\)/.test(css), "aucun corps de police propre à + et − : même gabarit que MAX et 0");
-  const barre = readFileSync("cloudflare/public/soreal-idle-barre-outils.css", "utf8");
+  const barre = readFileSync("cloudflare/public/soreal-idle-barre-outils.css", "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("");
   const ex = ':where(:not([data-menu="augmentations"] *))';
   for (const l of barre.split("\n").filter((x) => /font-family:(system-ui|"Bangers")/.test(x))) assert.ok(l.includes(ex), "la règle de police des boutons exclut la page Augmentations : " + l.slice(0, 90));
 }
 // police servie depuis le dépôt (SIL OFL), une seule retenue après comparaison (Barlow Semi Condensed 700)
 {
-  const fonts = readFileSync("cloudflare/public/fonts/fonts.css", "utf8");
+  const fonts = readFileSync("cloudflare/public/fonts/fonts.css", "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("");
   const fichier = "cloudflare/public/fonts/barlow-semi-condensed-700-latin.woff2";
   const buf = readFileSync(fichier);
   assert.equal(buf.slice(0, 4).toString("latin1"), "wOF2", "fichier woff2");

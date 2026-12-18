@@ -965,7 +965,7 @@ body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="avance"] .sore
   background:linear-gradient(160deg,rgba(182,255,59,.10),rgba(25,211,255,.06))!important;border:1.5px solid var(--th-line)!important;border-left:6px solid #ffd400!important;border-radius:4px!important;color:var(--th-ink)!important;
 }
 /* Barre d'outils : console de commande. */
-body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="avance"] .soreal-idle-bt-toolbar-v120{
+body.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="avance"] .soreal-idle-bt-toolbar-v120:where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120)){
   background:linear-gradient(165deg,#0f1a12,#0a110c)!important;border:1.5px solid var(--th-line)!important;border-radius:4px!important;
   box-shadow:inset 0 0 22px rgba(182,255,59,.08);
 }

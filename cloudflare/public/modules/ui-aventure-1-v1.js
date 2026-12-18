@@ -2335,9 +2335,11 @@
         actionAdventureIdleV47_({action:'transformAdventureItem',id:String(id||'')});
       }
 
-      function equiperObjetAdventureIdleV47_(id,slot){
+      function equiperObjetAdventureIdleV47_(id,slot,caseIndex){
         jouerEffetAudioIdleV199_('equip');
-        actionAdventureIdleV47_({action:'equip',id:String(id||''),slot:String(slot||'')});
+        const charge={action:'equip',id:String(id||''),slot:String(slot||'')};
+        if(caseIndex!=null)charge.caseIndex=idleEntier_(caseIndex);   /* anneau déplacé vers une case précise (2026-12-18) */
+        actionAdventureIdleV47_(charge);
       }
 
       function desequiperObjetAdventureIdleV47_(id,targetIndex){

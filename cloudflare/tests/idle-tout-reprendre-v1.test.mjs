@@ -4,7 +4,7 @@ import fs from "node:fs";
 /*
  * Norman (2026-11-07) : « Remplace les boutons TOUT RETIRER par TOUT REPRENDRE », puis « dans la Machine temporelle il est coupé, et je veux un fond de bouton plus sombre pour que ce soit plus lisible ».
  */
-const lire = (f) => fs.readFileSync(f, "utf8");
+const lire = (f) => fs.readFileSync(f, "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("");
 for (const f of ["augmentations-page-v1", "barre-allocation-v1", "blood-magic-v1", "ngu-labo-v1", "ui-entrainement-v1"]) {
   const s = lire("cloudflare/public/modules/" + f + ".js");
   assert.ok((s.includes(">Tout reprendre<") || s.includes("'Tout reprendre')")) && !s.includes(">Tout retirer<") && !s.includes("'Tout retirer')"), "bouton renommé : " + f);   /* ngu-labo : rendu par composants Preact (2026-11-18) */

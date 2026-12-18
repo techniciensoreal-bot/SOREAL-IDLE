@@ -30,7 +30,13 @@
         date:'2026-12-18',
         groupes:[
           {menu:'general', titre:'Général', points:[
-            'Les compteurs n’affichent plus jamais plus que ce que tu possèdes : 49 960 s’écrit « 49.9K » (et non « 50K »), ce qui évite un achat refusé alors que le compteur semblait suffisant.'
+            'Les compteurs n’affichent plus jamais plus que ce que tu possèdes : 49 960 s’écrit « 49.9K » (et non « 50K »), ce qui évite un achat refusé alors que le compteur semblait suffisant.',
+            'La barre du haut (Input, plafonds, Idle) est identique dans tous les menus, comme dans Basic Training ; quand il y a de l’énergie et de la magie, chacune a sa ligne et ses couleurs.'
+          ]},
+          {menu:'aventure', titre:'Aventure', points:[
+            'Les anneaux gardent leur case : en retirer un ne déplace plus les autres, et tu peux échanger deux anneaux en glissant l’un sur l’autre.',
+            'Les trois boutons de transformation des boosts sont sur la même ligne que « Page x / y » : l’inventaire est plus compact.',
+            'La fenêtre « Enregistrer » d’un set d’équipement s’ouvre devant la fenêtre des sets.'
           ]},
           {menu:'yggdrasil', titre:'Yggdrasil', points:[
             'Quand tu manges les fruits d’un arbre de Magie, tous les fruits gardent leur filtre bleuté pendant l’animation, pas seulement celui qui est zoomé.'

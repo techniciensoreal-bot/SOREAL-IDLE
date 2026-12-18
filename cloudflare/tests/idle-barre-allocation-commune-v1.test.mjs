@@ -33,7 +33,7 @@ assert.ok(sang.includes("<span>🔮 Plafond de magie</span>"), "Blood Magic");
 assert.ok(ngu.includes("'🔮 Plafond de magie':'⚡ Plafond d’énergie'"), "NGU");   /* rendu par composants Preact (2026-11-18) : le libellé vient du modèle de vue outilsVm_ */
 assert.ok(!/<span>⚡ Energy Cap<\/span>|<span>Magic Cap<\/span>|✨ Magic Cap|⚡ Energy Cap'/.test(ui + sang + ngu + meta), "plus d'ancien intitulé de cadre");
 // NGU : deux cadres distincts
-assert.match(ngu, /h\('div',\{class:'nl-ligne','data-nl-plafond':'1'\},h\('span',null,o\.plafond\)[\s\S]*?h\('div',\{class:'nl-ligne'\},h\('span',null,'💤 Idle'\)/, "NGU : deux cadres");
+assert.match(ngu, /h\('div',\{class:'soreal-idle-bt-presets-v120','data-nl-plafond':'1'\},h\('span',null,o\.plafond\)[\s\S]*?h\('div',\{class:'soreal-idle-bt-presets-v120'\},h\('span',null,'Idle'\)/, "NGU : deux cadres");
 // 3. Time Machine, Wandoos, Wishes et systèmes génériques (Barbes, Hacks…) reçoivent les cadres.
 assert.ok(meta.includes("cadres('energy','timeMachine')") && meta.includes("cadres('magic','timeMachine')"), "Time Machine");
 assert.ok(meta.includes("cadres(r,s.id)"), "systèmes génériques (Barbes, Hacks)");

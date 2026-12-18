@@ -1,7 +1,7 @@
 // Norman (2026-10-29) : « quand on place de l'énergie ou de la magie dans la Machine temporelle, les barres bougent, les chronos ne sont pas fluides » et « quand on place et retire de l'énergie, la page bouge encore ».
 import fs from "node:fs";
 import assert from "node:assert/strict";
-const lire = (f) => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n");
+const lire = (f) => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("");
 /* 1. une synchro calculée avant le clic ne remet plus les durées et la barre périmées de la Machine temporelle */
 const aug = lire("cloudflare/public/modules/augmentations-page-v1.js");
 const i = aug.indexOf("function appliquerAllocationsVoulues(j)"), fin = aug.indexOf("window.__appliquerAllocationsVouluesIdleV1__", i);

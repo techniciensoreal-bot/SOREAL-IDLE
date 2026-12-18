@@ -1153,6 +1153,7 @@
               }
               a.equipment.accessories.push(id);
             }
+            casesAccessoiresClientIdleV1_(a,id,payload.caseIndex);
           }else if(slot==='weapon2'){
             if(!a.secondWeaponUnlocked)return false;
             if(emplacement!=='weapon')return false;
@@ -1176,9 +1177,11 @@
             }
           });
           if(a.equipment.accessories.map(String).indexOf(id)!==-1){
+            casesAccessoiresClientIdleV1_(a);
             a.equipment.accessories=a.equipment.accessories.filter(
               function(x){return String(x)!==id;}
             );
+            casesAccessoiresClientIdleV1_(a);
             trouve=true;
           }
           if(!trouve)return false;
@@ -1670,6 +1673,16 @@
         if(root&&REG.idleEtat)rafraichirMenuRacineIdleV28_();
       }
 
+      /* Disposition des anneaux (cases fixes), même règle que le moteur (accessoireCasesV1, idle-adventure-inventaire.js) : recalée sur la liste portée, un nouvel anneau prend la première case vide, 'versCase' échange. */
+      function casesAccessoiresClientIdleV1_(a,id,versCase){
+        const e=a.equipment,acc=(e.accessories||[]).map(String).filter(Boolean),prec=Array.isArray(e.accessoireCases)?e.accessoireCases:[];
+        const cap=Math.max(idleEntier_(a.accessorySlotsCapacity||2),acc.length),cases=[];
+        for(let i=0;i<cap;i++){const x=String(prec[i]||'');cases.push(x&&acc.indexOf(x)!==-1&&cases.indexOf(x)===-1?x:'');}
+        acc.forEach(function(x){if(cases.indexOf(x)===-1){const j=cases.indexOf('');cases[j>=0?j:cases.length]=x;}});
+        if(id!=null&&versCase!=null){const vers=idleEntier_(versCase),de=cases.indexOf(String(id));if(vers>=0&&vers<cases.length&&de>=0&&de!==vers){const autre=cases[vers];cases[vers]=String(id);cases[de]=autre;}}
+        e.accessoireCases=cases;
+      }
+
       function pagerSacIdleV1_(page,pages){
         if(pages<2)return '';
         return '<div class="soreal-idle-bag-pager-v1">'+
@@ -1768,8 +1781,7 @@
                   :'')+
                 rendreTrashAdventureIdleV165_(a.trash)+
               '</div>'+
-              rendreBoutonsTransfoBoostsIdleV1_(j)+
-              rendreGrilleSacAdventureIdleV1_(sacItems,capacite)+
+              rendreGrilleSacAdventureIdleV1_(sacItems,capacite,rendreBoutonsTransfoBoostsIdleV1_(j))+
             '</div>')+
           '</div>'+
           '<div class="soreal-idle-item-popup-v1" id="soreal-idle-v138-details" style="display:none">'+

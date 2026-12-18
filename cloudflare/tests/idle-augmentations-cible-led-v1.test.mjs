@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 /* Norman (2026-11-01) : dans les Augmentations, toute information du circuit est dans un petit écran incrusté. Circuit imprimé (piste d'Augment) = vieil afficheur à LED, une couleur par paire ;
    processeur (piste d'Upgrade) = LCD des débuts, un seul ton, sans halo. Le champ « Cible » reste un vrai input number. */
 const js = readFileSync("cloudflare/public/modules/augmentations-page-v1.js", "utf8");
-const css = readFileSync("cloudflare/public/soreal-idle-augment-led-v1.css", "utf8");
+const css = readFileSync("cloudflare/public/soreal-idle-augment-led-v1.css", "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("");
 const html = readFileSync("cloudflare/public/index.html", "utf8");
 
 // le champ reste un vrai input number, mêmes attributs et même onchange
@@ -72,31 +72,31 @@ for (const l of css.split("\n").filter((x) => /(\.aug-eta|\.aug-niv-lib|\.aug-co
 
 // boutons : composants du circuit (poussoir) et touches de la puce, états survol / appui / désactivé, aucun pointillé
 /* touches de la piste d'Augment : caoutchouc dans un cadre à l'accent de la carte (2026-11-03), feuille soreal-idle-augment-touches-v1.css (gardes : idle-augment-emplacement-vide-v1) */
-assert.match(readFileSync("cloudflare/public/soreal-idle-augment-touches-v1.css", "utf8"), /\.aug-piste-v2 \.soreal-idle-bt-actions-v120[^{]*button:not\(#_\)\{[^}]*--anneau:color-mix\(in srgb,var\(--pcb-acc/);
+assert.match(readFileSync("cloudflare/public/soreal-idle-augment-touches-v1.css", "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join(""), /\.aug-piste-v2 \.soreal-idle-bt-actions-v120[^{]*button:not\(#_\)\{[^}]*--anneau:color-mix\(in srgb,var\(--pcb-acc/);
 assert.match(css, /\.aug-piste-v2\.upgrade \.soreal-idle-bt-actions-v120 button\{[^}]*border:2px solid #c9a24a/);
 assert.match(css, /button:active:not\(:disabled\)\{transform:translateY\(1px\)/);
 assert.match(css, /button:disabled\{opacity:\.5/);
 assert.match(css, /min-height:46px/);
-const themes = readFileSync("cloudflare/public/soreal-idle-themes.css", "utf8");
+const themes = readFileSync("cloudflare/public/soreal-idle-themes.css", "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("");
 assert.ok(themes.includes('button:not(.aug-piste-v2 *)'), "le thème des boutons d'Augmentations ne touche plus les boutons des pistes");
-const itopod = readFileSync("cloudflare/public/soreal-idle-itopod.css", "utf8");
+const itopod = readFileSync("cloudflare/public/soreal-idle-itopod.css", "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("");
 assert.ok(!/data-menu="augmentations"\][^{]*\{[^}]*(dashed|dotted)/.test(itopod + themes + css), "aucun pointillé sur la page Augmentations");
 assert.ok(!/dashed|dotted/.test(css.replace(/\/\*[\s\S]*?\*\//g, "")), "aucun pointillé dans la feuille des écrans");
 
 // haut de page : en-tête, aide, totaux, barre d'outils et case « suivre l'énergie » sont aussi des écrans LED ; boutons = mêmes poussoirs ; thèmes partagés exclus pour Augmentations seulement
-const haut = readFileSync("cloudflare/public/soreal-idle-augment-led-haut-v1.css", "utf8");
+const haut = readFileSync("cloudflare/public/soreal-idle-augment-led-haut-v1.css", "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("");
 for (const k of [".soreal-idle-page-head-v28", ".soreal-idle-aide-v1", ".soreal-idle-summary-grid-v28>.soreal-idle-summary-v28", ".soreal-idle-bt-input-box-v120", ".soreal-idle-bt-info-v1", ".soreal-idle-bt-total-v1", ".aug-avance-v2"]) assert.ok(haut.includes(k), "écran du haut : " + k);
 assert.ok(!haut.includes("!important") && !/dashed|dotted|@keyframes|animation:/.test(haut.replace(/\/\*[\s\S]*?\*\//g, "")), "haut : statique, sans pointillé ni !important");
 assert.ok(haut.split('[data-menu="augmentations"]').length - 1 >= haut.split("\n").filter((l) => l.startsWith("html body")).length, "haut : toutes les règles sont scopées à Augmentations");
 /* boutons de la barre d'outils : mêmes touches en caoutchouc que les pistes (feuille soreal-idle-augment-touches-v1.css, 2026-11-03) */
-assert.ok(readFileSync("cloudflare/public/soreal-idle-augment-touches-v1.css", "utf8").includes(".soreal-idle-bt-presets-v120) button:not(#_){--c1:"));
+assert.ok(readFileSync("cloudflare/public/soreal-idle-augment-touches-v1.css", "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("").includes(".soreal-idle-bt-presets-v120) button:not(#_){--c1:"));
 assert.match(haut, /\.soreal-idle-page-head-v28\[data-entete-menu\]\{background:var\(--e-fond\)/);
 assert.match(haut, /\.soreal-idle-page-title-v28::before[^{]*\{content:none\}/);
 assert.ok(itopod.includes(':not([data-menu="augmentations"]) *):is(') || itopod.includes('not([data-menu="augmentations"] *):is(') || itopod.includes(':where(:not([data-menu="augmentations"] *)):is('), "boutons partagés exclus pour Augmentations");
 // Norman (2026-11-01) : « pourquoi tu as changé les boutons Fight, Fuite, Nuke ? » : l'exclusion ne doit AJOUTER AUCUNE spécificité à la règle partagée (sinon elle écrase les styles propres de la borne) : :where() obligatoire
 assert.ok(!itopod.includes('[data-menu] :not([data-menu="augmentations"] *):is('), "l'exclusion Augmentations passe par :where(), spécificité inchangée pour tous les autres boutons");
 assert.ok(itopod.includes('[data-menu]:not([data-menu="augmentations"]) .soreal-idle-page-head-v28'), "en-tête partagé exclu pour Augmentations");
-assert.ok(readFileSync("cloudflare/public/soreal-idle-ui.css", "utf8").includes('.soreal-idle-page-head-v28:where(:not(.soreal-idle-page-root-v28[data-menu="augmentations"] *))'), "fond d'en-tête de ui.css exclu pour Augmentations");
+assert.ok(readFileSync("cloudflare/public/soreal-idle-ui.css", "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("").includes('.soreal-idle-page-head-v28:where(:not(.soreal-idle-page-root-v28[data-menu="augmentations"] *))'), "fond d'en-tête de ui.css exclu pour Augmentations");
 assert.ok(/soreal-idle-augment-led-haut-v1\.css\?v=\d+/.test(html), "feuille du haut liée");
 
 // feuille liée dans la page

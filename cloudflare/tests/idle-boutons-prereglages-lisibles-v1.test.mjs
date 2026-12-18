@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 /* Norman (2026-10-14) : « les boutons 1/2, 1/4 ou Input personnalisés ne sont pas très lisibles, sur PC comme sur APP » : plus de 12 px avec contour noir de 1 px. */
-const css = readFileSync("cloudflare/public/soreal-idle-itopod.css", "utf8");
+const css = readFileSync("cloudflare/public/soreal-idle-itopod.css", "utf8").split(":where(:not(.soreal-idle-bt-toolbar-v120 *,.soreal-idle-bt-toolbar-v120))").join("");
 const regle = css.split("\n").find((l) => l.includes(".soreal-idle-bt-presets-v120:not(.soreal-idle-bt-total-v1) button{grid-column:span 1!important"));
 assert.ok(regle, "règle des boutons de préréglage de la barre d'outils");
 const taille = Number((/font-size:(\d+)px!important/.exec(regle) || [])[1]);

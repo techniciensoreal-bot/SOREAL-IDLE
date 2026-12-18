@@ -772,20 +772,21 @@ function outilsVm_(j){
 }
 function presetCmd_(source,fraction){var A=window.__SOREAL_IDLE_NGU_LABO_V1__;if(A)A.preset(source,fraction);}
 function Outils_(o){
-  var pre=function(source,f,txt){return h('button',{type:'button',onClick:function(){presetCmd_(source,f);}},txt);};
-  return h('div',{class:'nl-barre-outils'},
-    h('div',{class:'soreal-idle-bt-entree-v1 nl-ligne'},h('div',{class:'nl-ligne-input'},
-      h('label',{for:'sorealIdleAugInputV1'},'🎚️ Input'),
+  var pre=function(source,f,txt){var at={type:'button',onClick:function(){presetCmd_(source,f);}};if(source==='cap'&&f===1)at['data-bu-max']='1';return h('button',at,txt);};
+  /* Gabarit commun à tous les menus (Norman, 2026-12-18 : identique à Basic Training, tout sur une ligne) : cadre Input, puis le groupe de la ressource de l'onglet (Plafond, Idle, totaux placés). "Cap all" garde sa place dans le cadre Plafond. */
+  return h('div',{class:'soreal-idle-bt-toolbar-v120'},
+    h('div',{class:'soreal-idle-bt-entree-v1'},h('div',{class:'soreal-idle-bt-input-box-v120'},
+      h('label',{for:'sorealIdleAugInputV1'},'Input'),
       h('input',{id:'sorealIdleAugInputV1',type:'text',inputmode:'decimal',value:o.valeur,title:'Un nombre, ou une fraction comme 1/8 (résolue en 1/8 de l’énergie idle libre à la validation)',
         onInput:function(e){window.__saisirMontantAugmentIdleV1__(e.currentTarget.value);},
-        onBlur:function(e){var el=e.currentTarget;if(window.__resoudreFractionInputIdleV1__)window.__resoudreFractionInputIdleV1__(el);window.__saisirMontantAugmentIdleV1__(el.value);}}),
-      h('span',{'data-nl-libre-label':''},o.libre+' : ',h('b',{id:'sorealIdleNguLibreV1',dangerouslySetInnerHTML:{__html:esc_(o.libreTxt)}}),' '+o.emoji))),
+        onBlur:function(e){var el=e.currentTarget;if(window.__resoudreFractionInputIdleV1__)window.__resoudreFractionInputIdleV1__(el);window.__saisirMontantAugmentIdleV1__(el.value);}}))),
+    h('div',{class:'soreal-idle-bt-info-v1','data-nl-libre-label':''},o.libre+' : ',h('b',{id:'sorealIdleNguLibreV1',dangerouslySetInnerHTML:{__html:esc_(o.libreTxt)}}),' '+o.emoji),
     h('div',{class:'soreal-idle-bt-groupe-v1','data-bt-groupe-v1':o.res},
-      h('div',{class:'nl-ligne','data-nl-plafond':'1'},h('span',null,o.plafond),pre('cap',1,'Max'),pre('cap',0.5,'1/2'),pre('cap',0.25,'1/4'),
-        o.capTout?h('button',{type:'button',class:'nl-large','data-sans-traduction':'texte',title:'Retirer toute l’énergie ou la magie des NGU, puis placer à chacun son plafond (ceux dont la cible est atteinte sont ignorés)',onClick:function(){var A=window.__SOREAL_IDLE_NGU_LABO_V1__;if(A)A.capTout();}},'Cap all'):null),
-      h('div',{class:'nl-ligne'},h('span',null,'💤 Idle'),pre('idle',0.5,'1/2'),pre('idle',0.25,'1/4'),
-        h('button',{type:'button',class:'nl-large',onClick:function(){var A=window.__SOREAL_IDLE_NGU_LABO_V1__;if(A)A.vider(A.ongletCourant());}},'Tout reprendre'))),
-    o.totaux?h('div',{class:'nl-ligne nl-totaux',dangerouslySetInnerHTML:{__html:o.totaux}}):null);
+      h('div',{class:'soreal-idle-bt-presets-v120','data-nl-plafond':'1'},h('span',null,o.plafond),pre('cap',1,'Max'),pre('cap',0.5,'1/2'),pre('cap',0.25,'1/4'),
+        o.capTout?h('button',{type:'button','data-sans-traduction':'texte',title:'Retirer toute l’énergie ou la magie des NGU, puis placer à chacun son plafond (ceux dont la cible est atteinte sont ignorés)',onClick:function(){var A=window.__SOREAL_IDLE_NGU_LABO_V1__;if(A)A.capTout();}},'Cap all'):null),
+      h('div',{class:'soreal-idle-bt-presets-v120'},h('span',null,'Idle'),pre('idle',0.5,'1/2'),pre('idle',0.25,'1/4'),
+        h('button',{type:'button',class:'clear',onClick:function(){var A=window.__SOREAL_IDLE_NGU_LABO_V1__;if(A)A.vider(A.ongletCourant());}},'Tout reprendre')),
+      o.totaux?h('div',{class:'nl-totaux',dangerouslySetInnerHTML:{__html:o.totaux}}):null));
 }
 
 /* ---------- page ---------- */

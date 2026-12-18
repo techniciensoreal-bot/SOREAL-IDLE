@@ -17,7 +17,7 @@
     if(typeof document==='undefined'||!document.head||document.getElementById('dlg-style-v1'))return;
     var s=document.createElement('style');s.id='dlg-style-v1';
     s.textContent=[
-      '.dlg-fond{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(4,6,12,.74)}',
+      '.dlg-fond{position:fixed;inset:0;z-index:100100;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(4,6,12,.74)}',
       '.dlg-carte{width:min(92vw,420px);box-sizing:border-box;padding:16px 18px 14px;border-radius:14px;border:2px solid rgba(217,169,74,.75);background:linear-gradient(180deg,#1b1530,#0e0a1d);box-shadow:0 14px 40px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.08);color:#f3ecd6;font:400 15px/1.4 "Russo One",system-ui,sans-serif}',
       '.dlg-titre{margin:0 0 8px;font:400 24px/1.1 "Bangers","Russo One",system-ui,sans-serif;letter-spacing:.04em;color:#f2d98d}',
       '.dlg-texte{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}',

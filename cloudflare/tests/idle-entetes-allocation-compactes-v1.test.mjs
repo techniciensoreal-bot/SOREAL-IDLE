@@ -24,7 +24,7 @@ for (const [nom, src] of [["augmentations", aug], ["magie du sang", blood], ["en
   assert.ok(src.includes('soreal-idle-bt-entree-v1') && src.includes('soreal-idle-bt-groupe-v1'), nom + " : cadre Input + cadre de ressource");
 }
 assert.equal((aug.match(/class="soreal-idle-bt-groupe-v1" data-bt-groupe-v1="energy"/g) || []).length, 2, "Augmentations et Entraînement avancé : un groupe énergie chacun");
-assert.ok(ngu.includes("soreal-idle-bt-groupe-v1") && ngu.includes("soreal-idle-bt-entree-v1 nl-ligne"), "NGU : Input + groupe");
+assert.ok(ngu.includes("soreal-idle-bt-groupe-v1") && ngu.includes("soreal-idle-bt-entree-v1"), "NGU : Input + groupe");
 assert.ok(meta.includes("A.entree(") && meta.includes("A.cadres("), "pages génériques : entree() puis cadres() par ressource");
 
 /* 2. « Mes nombres » se pose juste après la boîte Input, donc DANS le cadre Input (perso-boutons-v1 insère après boite.nextSibling). */
