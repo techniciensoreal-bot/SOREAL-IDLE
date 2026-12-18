@@ -13,7 +13,7 @@
   "mortsNouvelles": 5,
   "effetsReglables": 5,
   "sonsEffets": 82,
-  "dossiersDeRessources": 30
+  "dossiersDeRessources": 31
  },
  "menus": [
   {
@@ -4927,6 +4927,7 @@
   "garderie/yeux": 33,
   "icons": 3,
   "img": 4,
+  "img/aventure": 14,
   "img/cuisine": 20,
   "img/macguffins": 22,
   "img/mineurs/fonds": 1,

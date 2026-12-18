@@ -4,6 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Ce menu est refait sur le thème du génie : une lampe par emplacement avec la bulle du génie qui dit le vœu en cours, un mode d’emploi en trois gestes, une barre de progression et les boutons regroupés sous « Nourris la lampe »."
+    "Le panneau des attaques est refait : un médaillon peint pour chaque compétence dans un cadre de métal et de cuir, la touche du clavier en petit sur PC, le temps de recharge au centre du médaillon, et un emplacement vide qui attend la prochaine attaque.",
+    "Quand un ennemi te demande de frapper avec une attaque précise, elle s’allume en vert sur le panneau : à toi de voir si tu dois l’utiliser ou non."
   ] };
 })();

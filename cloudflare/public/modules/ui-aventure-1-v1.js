@@ -67,10 +67,7 @@
        * bougent. Décimales fixes ici, suffixe toujours présent tant que la
        * regen est > 0, et chiffres tabulaires (soreal-idle-ui.css).
        */
-      /*
-       * Chiffres de vie du duel : TOUJOURS deux décimales, quelle que soit la valeur (Norman, 2026-10-02 : « de 35,04 à 35 les chiffres bougent ; 35,5 au lieu de 35,50
-       * aussi »). « 35,00 » reste « 35,00 », « 1,50K » reste « 1,50K » : le nombre de caractères ne dépend que de l'ordre de grandeur, jamais du dernier chiffre.
-       */
+      /* Chiffres de vie du duel : TOUJOURS deux décimales, quelle que soit la valeur (Norman, 2026-10-02 : « de 35,04 à 35 les chiffres bougent ; 35,5 au lieu de 35,50 aussi »). « 35,00 » reste « 35,00 », « 1,50K » reste « 1,50K » : le nombre de caractères ne dépend que de l'ordre de grandeur, jamais du dernier chiffre. */
       function formaterPvFixeIdleV1_(valeur){
         const n=Math.max(0,idleNombre_(valeur));
         if(n<1000)return n.toFixed(2).replace('.',',');
@@ -83,10 +80,7 @@
         return (n/Math.pow(1000,rang)).toFixed(2)+unite;
       }
 
-      /*
-       * Vie du JOUEUR (barre de vie du bandeau et du duel) et texte de la BORNE d'arcade (Norman, 2026-11-07 : « avant le million, dans notre barre de vie et sur la borne d'arcade, je veux le format 1000 999.999 100.000 1M ») : nombres ENTIERS,
-       * écrits tels quels jusqu'à 9999 (« 1000 »), puis avec un point tous les trois chiffres (« 10.000 », « 100.000 », « 999.999 »), et en abrégé à partir du million (« 1M », « 1,5M », « 12,34B ») sans zéros inutiles.
-       */
+      /* Vie du JOUEUR (barre de vie du bandeau et du duel) et texte de la BORNE d'arcade (Norman, 2026-11-07 : « avant le million, dans notre barre de vie et sur la borne d'arcade, je veux le format 1000 999.999 100.000 1M ») : nombres ENTIERS, écrits tels quels jusqu'à 9999 (« 1000 »), puis avec un point tous les trois chiffres (« 10.000 », « 100.000 », « 999.999 »), et en abrégé à partir du million (« 1M », « 1,5M », « 12,34B ») sans zéros inutiles. */
       function formaterPvEntierIdleV1_(valeur,pointDecimal){   /* pointDecimal : la petite police de la borne n'a pas de virgule, la décimale s'y écrit avec un point (« 1.5M ») */
         const n=Math.max(0,idleNombre_(valeur));
         if(n<10000)return String(Math.floor(n));
@@ -107,10 +101,7 @@
         return n.toFixed(Math.max(0,decimales)).replace('.',',');
       }
 
-      /*
-       * Note de combat de l'Aventure (« Prochain combat dans 3 s… ») : le texte change chaque seconde ; la note est maintenant ÉCRITE EN PLACE (textContent) au lieu d'être remplacée en entier (outerHTML) à chaque
-       * changement : un nœud de moins retiré et recréé par seconde (audit de la page Aventure, Norman 2026-10-10). Seul le bouton « Combattre » du départ est encore remplacé, une fois.
-       */
+      /* Note de combat de l'Aventure (« Prochain combat dans 3 s… ») : le texte change chaque seconde ; la note est maintenant ÉCRITE EN PLACE (textContent) au lieu d'être remplacée en entier (outerHTML) à chaque changement : un nœud de moins retiré et recréé par seconde (audit de la page Aventure, Norman 2026-10-10). Seul le bouton « Combattre » du départ est encore remplacé, une fois. */
       function poserNoteCombatAdventureIdleV1_(el,texte){
         if(!el)return;
         if(el.classList&&el.classList.contains('soreal-idle-adventure-fight-note-v1')){
@@ -132,11 +123,7 @@
         }
       }
 
-      /*
-       * Annonces en fondu (2026-09-26, Norman) : set complété (« est-ce qu'on a bien les récompenses ? ») et Tutorial Cube devenu Infinity Cube
-       * (« les gens ne vont pas comprendre ce qu'il s'est passé »). On compare l'état de l'Aventure à chaque seconde ; le premier état observé sert
-       * de référence (rien n'est annoncé au chargement pour ce qui était déjà acquis).
-       */
+      /* Annonces en fondu (2026-09-26, Norman) : set complété (« est-ce qu'on a bien les récompenses ? ») et Tutorial Cube devenu Infinity Cube (« les gens ne vont pas comprendre ce qu'il s'est passé »). On compare l'état de l'Aventure à chaque seconde ; le premier état observé sert de référence (rien n'est annoncé au chargement pour ce qui était déjà acquis). */
       let idleEvenementsVusV1=null;
 
       function surveillerEvenementsAventureIdleV1_(){
@@ -1611,10 +1598,7 @@
         return true;
       }
 
-      /*
-       * Audit d'Aventure (Norman, 2026-10-05) : les raccourcis sont actualisés ~15 fois par seconde et réassignaient « disabled », « hidden », « aria-pressed » et les textes à CHAQUE passage, même identiques : ~187
-       * modifications de page par seconde au repos, qui relançaient aussi les observateurs de la page. Chaque valeur n'est écrite que si elle change.
-       */
+      /* Audit d'Aventure (Norman, 2026-10-05) : les raccourcis (~15 fois par seconde) réassignaient disabled, hidden, aria-pressed et les textes à chaque passage (~187 modifications de page par seconde au repos) : chaque valeur n'est écrite que si elle change. */
       function posteIdleSiChangeV1_(el,propriete,valeur){
         if(el&&el[propriete]!==valeur)el[propriete]=valeur;
       }
@@ -1644,10 +1628,13 @@
           if(value)posteIdleSiChangeV1_(value,'textContent',REG.idleAdventureIdleModeV3?'ON':'OFF');
           toggle.classList.toggle('paralyse-v1',paralyse);
         }
+        /* Walderp (Norman, 2026-12-18) : l'attaque annoncée (consigne 3 à 6 = Attaque, Forte, Perçante, Ultime) s'allume en VERT, qu'il dise « Walderp dit » ou non ; au joueur de décider. */
+        const eTitan=REG.idleTitanEtatV1,ordreWalderp=(eTitan&&String(eTitan.id)==='t5'&&eTitan.boucle&&{3:'regular',4:'strong',5:'piercing',6:'ultimate'}[eTitan.consigne])||'';
         root.querySelectorAll('[data-adventure-skill]').forEach(function(btn){
           const id=String(btn.getAttribute('data-adventure-skill')||'');
           const def=definitionCompetenceAdventureIdleV3_(id);
           if(!def)return;
+          btn.classList.toggle('walderp-ordre',Boolean(ordreWalderp)&&id===ordreWalderp);
           const group=groupeCompetenceAdventureIdleV4_(def);
           const unlocked=competenceAdventureDisponibleIdleV4_(def,group,a);
           const restant=cooldownRestantAdventureIdleV3_(id,now);
@@ -1935,12 +1922,14 @@
           :def.label;
         /* ANTI-SPOIL (règle n°2) : aucune condition de déblocage dans l'infobulle d'une compétence verrouillée. */
         const titreVerrouillage='';
+        const touche={regular:'W',strong:'E',parry:'R',piercing:'T',ultimate:'Y',block:'A',defensiveBuff:'S',heal:'D',offensiveBuff:'F',charge:'G',ultimateBuff:'H',paralyze:'Z',hyperRegen:'X'}[def.id]||'';
         return '<button type="button" class="soreal-idle-adventure-skill-v3'+
           (unlocked?'':' locked')+'" data-adventure-skill="'+idleHtml_(def.id)+'" '+
+          (touche?'data-touche="'+touche+'" ':'')+
           (titreVerrouillage?'title="'+idleHtml_(titreVerrouillage)+'" ':'')+
           'onclick="window.__utiliserCompetenceAdventureIdleV3__(\''+idleHtml_(def.id)+'\')" '+
           (unlocked?'':'disabled')+'>'+
-          '<span class="soreal-idle-adventure-skill-icon-v3">'+idleHtml_(def.icon)+'</span>'+
+          '<span class="soreal-idle-adventure-skill-icon-v3">'+(/^(regular|strong|parry|piercing|ultimate|block|defensiveBuff|heal|offensiveBuff|charge|ultimateBuff|paralyze|hyperRegen)$/.test(def.id)?'<img src="/img/aventure/'+def.id+'.webp" alt="" draggable="false" width="56" height="56">':idleHtml_(def.icon))+'</span>'+
           '<span class="soreal-idle-adventure-skill-label-v3">'+idleHtml_(label)+'</span>'+
           '<span class="soreal-idle-adventure-skill-cd-v3"></span>'+
         '</button>';
@@ -1970,6 +1959,9 @@
               REG.IDLE_ADVENTURE_MANUAL_ATTACKS_V3.filter(function(def){return competenceAdventureDisponibleIdleV4_(def,'attack',a);}).map(function(def){
                 return rendreBoutonCompetenceAdventureIdleV3_(def,'attack');
               }).join('')+
+              /* Case vide de la prochaine attaque (Norman, 2026-12-18) : sans texte ni icône ni cadenas, comme l'emplacement vide des Augmentations. */
+              (REG.IDLE_ADVENTURE_MANUAL_ATTACKS_V3.some(function(def){return !competenceAdventureDisponibleIdleV4_(def,'attack',a);})
+                ?'<div class="aventure-emplacement-v2" aria-hidden="true"></div>':'')+
             '</div>'+
             '<div class="soreal-idle-adventure-skill-row-v3 defense">'+
               REG.IDLE_ADVENTURE_MANUAL_DEFENSE_V3.filter(function(def){return competenceAdventureDisponibleIdleV4_(def,'defense',a);}).map(function(def){
