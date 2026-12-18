@@ -84,6 +84,15 @@ assert.equal(r2.active, true);
   t.systems.diggers.data.loadoutNiveaux.drop = 400;
   const cap = applyIdleNguAction(t, { action: "applyDiggerLoadout" }, context, 1_000_000).state.systems.diggers.data.diggers.drop;
   assert.deepEqual([cap.runLevel, cap.active], [attendu, true]);
+  /* un labo au travail qui n'est pas dans la configuration est mis au repos avant le rechargement (Norman, 2026-12-18) */
+  {
+    let u = applyIdleNguAction(t, { action: "saveDiggerLoadout" }, context, 1_000_000).state;
+    const autre = Object.keys(u.systems.diggers.data.diggers).find((k) => k !== "drop");
+    u.systems.diggers.data.diggers[autre].active = true;
+    u.systems.diggers.data.diggers[autre].runLevel = 1;
+    const r = applyIdleNguAction(u, { action: "applyDiggerLoadout" }, context, 1_000_000).state.systems.diggers.data.diggers;
+    assert.equal(r[autre].active, false, "les labos actifs sont désactivés avant de recharger la configuration");
+  }
   /* configuration d'avant (sans niveaux) : au maximum, comme le jeu */
   delete t.systems.diggers.data.loadoutNiveaux;
   assert.equal(applyIdleNguAction(t, { action: "applyDiggerLoadout" }, context, 1_000_000).state.systems.diggers.data.diggers.drop.runLevel, attendu);

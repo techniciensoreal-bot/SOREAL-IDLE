@@ -833,8 +833,8 @@ export function applyDiggerLoadoutV1(state){
   const liste=Array.isArray(s.data.loadout)?s.data.loadout:[];
   if(!liste.length)throw new Error("LABOS_CONFIG_VIDE");
   const niveaux=s.data.loadoutNiveaux||{};
-  /* ceux dont le niveau est connu sont d'abord mis au repos : leur consommation actuelle ne doit pas empêcher de retrouver les niveaux enregistrés */
-  for(const id of liste)if(niveaux[id]>0&&s.data.diggers[id])s.data.diggers[id].active=false;
+  /* Écart volontaire (Norman, 2026-12-18 : « il faut que ça désactive les labos actifs avant d'appliquer le rechargement, sinon il ne peut pas tout réactiver par manque d'or ») : TOUS les mineurs au travail sont d'abord mis au repos, la configuration remet ensuite les siens ; leur consommation actuelle ne doit pas empêcher de retrouver les niveaux enregistrés. */
+  for(const x of IDLE_NGU_DIGGERS)if(s.data.diggers[x.id])s.data.diggers[x.id].active=false;
   for(let i=liste.length-1;i>=0;i--){
     const d=s.data.diggers[liste[i]];
     if(!d||!(d.maxLevel>0))continue;

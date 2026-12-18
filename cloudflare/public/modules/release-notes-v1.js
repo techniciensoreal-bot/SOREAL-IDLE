@@ -38,6 +38,9 @@
             'Les trois boutons de transformation des boosts sont sur la même ligne que « Page x / y » : l’inventaire est plus compact.',
             'La fenêtre « Enregistrer » d’un set d’équipement s’ouvre devant la fenêtre des sets.'
           ]},
+          {menu:'diggers', titre:'Labos', points:[
+            'Recharger la configuration des Labos arrête d’abord les Labos au travail : plus de Labo qui reste éteint faute d’or.'
+          ]},
           {menu:'yggdrasil', titre:'Yggdrasil', points:[
             'Quand tu manges les fruits d’un arbre de Magie, tous les fruits gardent leur filtre bleuté pendant l’animation, pas seulement celui qui est zoomé.'
           ]}
