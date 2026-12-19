@@ -46,3 +46,31 @@ html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .
 html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu]:where(:not([data-menu="entrainement"])) .soreal-idle-bt-toolbar-v120 .soreal-idle-bt-entree-v1 .soreal-idle-bt-input-box-v120{width:100%}
 html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu]:where(:not([data-menu="entrainement"])) .soreal-idle-bt-toolbar-v120 :is(#sorealIdleTrainingInputV120,#sorealIdleAugInputV1,#sorealIdleBloodInputV1,#sorealIdleTmInputV1,#sorealIdleGenInputV1){flex:1 1 auto;width:auto;min-width:0}
 }
+
+/* Téléphone, menus à UN SEUL groupe dont les totaux sont dans un conteneur .nl-totaux (NGU, Augmentations, Magie du sang ; Norman, 2026-12-19 : « sur téléphone, la barre d'input est minuscule et les textes se superposent ») :
+ * la règle d'Entraînement de base ne voyait pas ces totaux (enfants directs seulement) ; ils s'insèraient dans la colonne de droite, écrasaient le champ Input à 0 px et passaient sous les boutons.
+ * Le 1er total (énergie) prend la case « tot » à côté d'Input, les suivants (magie…) une ligne pleine en dessous. */
+@media (max-width:700px){
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu] .soreal-idle-bt-toolbar-v120 .soreal-idle-bt-groupe-v1>:not(.soreal-idle-bt-presets-v120)>.soreal-idle-bt-total-v1:nth-child(1){grid-area:tot;display:flex;flex-direction:column;grid-template-columns:none;gap:0;margin:0;align-self:stretch;align-items:center;justify-content:center;padding:4px 12px 5px;min-width:0;width:auto;max-width:150px}
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu] .soreal-idle-bt-toolbar-v120 .soreal-idle-bt-groupe-v1>:not(.soreal-idle-bt-presets-v120)>.soreal-idle-bt-total-v1:nth-child(n+2){grid-column:1/-1;display:flex;grid-template-columns:none;margin:0;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;padding:3px 12px;min-width:0}
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu] .soreal-idle-bt-toolbar-v120 .soreal-idle-bt-groupe-v1>:not(.soreal-idle-bt-presets-v120)>.soreal-idle-bt-total-v1>*{grid-column:auto;grid-row:auto;width:auto;min-width:0;text-align:center}
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu] .soreal-idle-bt-toolbar-v120>.soreal-idle-bt-entree-v1{min-width:0;max-width:100%}
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu] .soreal-idle-bt-toolbar-v120>.soreal-idle-bt-entree-v1 .soreal-idle-bt-presets-v120{width:100%;min-width:0;grid-template-columns:repeat(4,minmax(0,1fr))}
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu] .soreal-idle-bt-toolbar-v120>.soreal-idle-bt-entree-v1 .soreal-idle-bt-presets-v120 button{min-width:0;width:100%}
+}
+/* Téléphone : le libellé « Input » passe au-dessus du champ, qui prend toute la largeur de sa colonne (il ne restait que 40 à 65 px à côté du libellé). */
+@media (max-width:700px){
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu] .soreal-idle-bt-toolbar-v120>.soreal-idle-bt-entree-v1 .soreal-idle-bt-input-box-v120{flex-direction:column;align-items:stretch;gap:3px;width:100%}
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu] .soreal-idle-bt-toolbar-v120>.soreal-idle-bt-entree-v1 .soreal-idle-bt-input-box-v120 :is(input,#sorealIdleTrainingInputV120,#sorealIdleAugInputV1,#sorealIdleBloodInputV1,#sorealIdleTmInputV1,#sorealIdleGenInputV1){width:100%;min-width:0;box-sizing:border-box}
+}
+
+/* Machine temporelle (Norman, 2026-12-19) : l'énergie y est VERTE, comme les éléments de la machine ; la magie reste violette. */
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="machine"] .soreal-idle-bt-toolbar-v120:has([data-bt-groupe-v1]~[data-bt-groupe-v1]) .soreal-idle-bt-groupe-v1[data-bt-groupe-v1="energy"]{--bu-a:#8cf0a8;--bu-b:#1fa650;--bu-t:#03240f;border-color:rgba(120,235,150,.55);background:linear-gradient(90deg,rgba(40,200,90,.26),rgba(20,140,70,.08))}
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="machine"] .soreal-idle-bt-toolbar-v120:has([data-bt-groupe-v1]~[data-bt-groupe-v1]) .soreal-idle-bt-groupe-v1[data-bt-groupe-v1="energy"] .soreal-idle-bt-presets-v120>span{color:#c2f5d2}
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="machine"] .soreal-idle-bt-toolbar-v120:has([data-bt-groupe-v1]~[data-bt-groupe-v1]) .soreal-idle-bt-groupe-v1[data-bt-groupe-v1="energy"] .soreal-idle-bt-presets-v120 button[onclick*="'cap',1)"],html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="machine"] .soreal-idle-bt-toolbar-v120:has([data-bt-groupe-v1]~[data-bt-groupe-v1]) .soreal-idle-bt-groupe-v1[data-bt-groupe-v1="energy"] .soreal-idle-bt-presets-v120 button[data-bu-max]{background:linear-gradient(180deg,#8cf0a8,#1fa650);color:#03240f;border-color:#d4ffe0}
+
+/* Deux ressources sur écran moyen : la colonne des ressources garde sa largeur utile (plafonds, Idle, « Tout reprendre » en entier) ; l'Input se replie dans la colonne de gauche. */
+@media (min-width:641px){
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu]:where(:not([data-menu="entrainement"])) .soreal-idle-bt-toolbar-v120:has([data-bt-groupe-v1]~[data-bt-groupe-v1]){grid-template-columns:minmax(0,1fr) 350px}
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu]:where(:not([data-menu="entrainement"])) .soreal-idle-bt-toolbar-v120:has([data-bt-groupe-v1]~[data-bt-groupe-v1])>.soreal-idle-bt-entree-v1{flex-wrap:wrap;min-width:0}
+}

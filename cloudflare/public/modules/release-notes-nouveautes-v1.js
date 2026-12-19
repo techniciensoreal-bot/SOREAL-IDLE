@@ -4,7 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Le panneau des attaques est refait : un médaillon peint pour chaque compétence dans un cadre de métal et de cuir, la touche du clavier en petit sur PC, le temps de recharge au centre du médaillon, et un emplacement vide qui attend la prochaine attaque.",
-    "Quand un ennemi te demande de frapper avec une attaque précise, elle s’allume en vert sur le panneau : à toi de voir si tu dois l’utiliser ou non."
+    "Sur téléphone, la barre du haut (Input, plafonds, Idle) est corrigée dans tous les menus qui l’ont : le champ Input n’est plus minuscule, son libellé passe au-dessus, et les cadres « Énergie placée » et « Magie placée » ne se superposent plus aux boutons.",
+    "La partie énergie de la barre du haut est verte, comme l’énergie de la machine ; la magie reste violette. Les boutons ne sont plus coupés à droite sur PC."
   ] };
 })();

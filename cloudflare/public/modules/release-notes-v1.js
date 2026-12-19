@@ -20,10 +20,23 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'9.1',
+    courante:'9.2',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'9.2',
+        nom:'Une barre d’Input propre partout',
+        date:'2026-12-19',
+        groupes:[
+          {menu:'general', titre:'Général', points:[
+            'Sur téléphone, la barre du haut (Input, plafonds, Idle) est corrigée dans tous les menus qui l’ont : le champ Input n’est plus minuscule, son libellé passe au-dessus, et les cadres « Énergie placée » et « Magie placée » ne se superposent plus aux boutons.'
+          ]},
+          {menu:'machine', titre:'Machine temporelle', points:[
+            'La partie énergie de la barre du haut est verte, comme l’énergie de la machine ; la magie reste violette. Les boutons ne sont plus coupés à droite sur PC.'
+          ]}
+        ]
+      },
       {
         version:'9.1',
         nom:'Des compteurs honnêtes',
