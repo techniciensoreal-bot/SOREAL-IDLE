@@ -8,7 +8,7 @@ FICHIER GÉNÉRÉ par `node cloudflare/tools/inventaire-visuels.mjs --ecrire` (n
 - keyframes : **451**
 - fichiersAvecWebAnimations : **22**
 - fichiersCanvas : **14**
-- pointsEntreeRejouables : **311**
+- pointsEntreeRejouables : **312**
 - mortsDeBase : **3**
 - retoursJoueur : **8**
 - retoursBoss : **7**
@@ -33,7 +33,7 @@ achievement, albumDix, albumFerme, albumPage, augTic, baille, bloodCap, bloodMin
 soreal_idle_effet_decor_v1, soreal_idle_effet_feu_v1, soreal_idle_effet_meteo_v1, soreal_idle_effet_nav_v1, soreal_idle_effet_orage_v1
 
 ## Points d'entrée rejouables (window.__SOREAL_IDLE_*__)
-Chaque module expose son API ici : une animation se REJOUE en direct dans le navigateur (jamais de planche de captures). 311 points d'entrée, listés dans `design/catalogue-visuels.json` (champ `pointsEntree`).
+Chaque module expose son API ici : une animation se REJOUE en direct dans le navigateur (jamais de planche de captures). 312 points d'entrée, listés dans `design/catalogue-visuels.json` (champ `pointsEntree`).
 
 ## Animations CSS orphelines (définies mais nommées nulle part ailleurs)
 `bnPulse` (soreal-idle-itopod.css) · `rgFeuV1` (soreal-idle-itopod.css) · `sorealIdleBtTickV1` (soreal-idle-ui.css)
@@ -54,7 +54,7 @@ Chaque module expose son API ici : une animation se REJOUE en direct dans le nav
 - `garderie/queues` : 21
 - `garderie/yeux` : 33
 - `icons` : 3
-- `img` : 76
+- `img` : 100
 - `img/aventure` : 27
 - `img/cuisine` : 20
 - `img/macguffins` : 22

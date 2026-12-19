@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "De nombreux titres de page ont maintenant leur illustration dessinée : un seul cadre en haut, avec un dessin de chaque côté du titre (la Machine temporelle n’a plus qu’un cadre)."
+    "Inventaire : sur grand écran, les cases du sac s’agrandissent pour remplir tout le cadre, et « Sac (x / y) » n’est plus souligné."
   ] };
 })();

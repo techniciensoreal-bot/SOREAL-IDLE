@@ -23,6 +23,38 @@
   /* une seule barre de pages : celle du bas disparaît */
   #soreal-idle-v138-bag-section>.soreal-idle-v138-bag~.soreal-idle-bag-pager-v1{display:none}
   #soreal-idle-v138-bag-section>.soreal-idle-v138-bag{grid-row:4}
+  /* « Sac (x / y) » : plus de trait de soulignement, le texte est à la même hauteur que les boutons (Norman, 2026-12-19) */
+  html body #soreal-idle-v138-bag-section .soreal-idle-v138-bag-heading-v165>.soreal-idle-window-title-v31{border:0!important;padding:0!important;margin:0!important;align-self:center;line-height:1.1;box-shadow:none!important;background-image:none}
+  /* les cases remplissent TOUT le cadre : la rangée du sac prend la place restante (sur grand écran seulement, voir plus bas) */
+  #soreal-idle-v138-bag-section{grid-template-rows:auto auto auto minmax(0,1fr)}
+}
+/* grand écran : la grille se partage la largeur ET la hauteur ; le nombre de colonnes (data-sac-n) est choisi par modules/inventaire-remplir-v1.js pour des cases presque carrées ; l'image reste carrée au centre de la case */
+@media (min-width:1700px){
+  @container sac (min-width:1300px){
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n]{align-self:stretch;grid-template-rows:none;grid-auto-rows:minmax(0,1fr);gap:6px;justify-content:stretch;align-content:stretch;min-height:0}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n]>*{justify-self:stretch;align-self:stretch;width:auto;height:auto;min-width:0;min-height:0;max-width:none;max-height:none}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="6"]{grid-template-columns:repeat(6,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="7"]{grid-template-columns:repeat(7,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="8"]{grid-template-columns:repeat(8,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="9"]{grid-template-columns:repeat(9,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="10"]{grid-template-columns:repeat(10,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="11"]{grid-template-columns:repeat(11,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="12"]{grid-template-columns:repeat(12,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="13"]{grid-template-columns:repeat(13,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="14"]{grid-template-columns:repeat(14,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="15"]{grid-template-columns:repeat(15,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="16"]{grid-template-columns:repeat(16,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="17"]{grid-template-columns:repeat(17,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="18"]{grid-template-columns:repeat(18,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="19"]{grid-template-columns:repeat(19,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="20"]{grid-template-columns:repeat(20,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="21"]{grid-template-columns:repeat(21,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="22"]{grid-template-columns:repeat(22,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="23"]{grid-template-columns:repeat(23,minmax(0,1fr))}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="24"]{grid-template-columns:repeat(24,minmax(0,1fr))}
+  }
 }
 /* (une requête de conteneur ne vise pas le conteneur lui-même : la grille des colonnes passe par la largeur de l'écran, ≈ 1 300 px de colonnes) */
 @media (min-width:1700px){
