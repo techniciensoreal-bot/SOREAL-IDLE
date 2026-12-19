@@ -4,8 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Chaque titre de page a maintenant son illustration dessinée : un seul cadre en haut, avec un dessin de chaque côté du titre (la Machine temporelle n’a plus qu’un cadre).",
-    "Inventaire : « Sac (x / y) », les trois boutons de boost, les pages, « Trier » et la corbeille tiennent sur une seule ligne sur grand écran, et le cadre du sac descend jusqu’au bas du cadre d’équipement.",
-    "Sur PC, les icônes d’attaque ne prennent plus toute la largeur de leur case."
+    "De nombreux titres de page ont maintenant leur illustration dessinée : un seul cadre en haut, avec un dessin de chaque côté du titre (la Machine temporelle n’a plus qu’un cadre)."
   ] };
 })();

@@ -772,12 +772,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 575,
-  "sha": "f517e0f4b93c15f02f145741c172c7b357640d48"
+  "pin": 576,
+  "sha": "e44d2318228a3ca38cec1b9e60130f58e3fce935"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1224,
-  "sha": "6afdc639b6ec6f26de189d51a6fecfe75c380b25"
+  "pin": 1225,
+  "sha": "669d2280d92197af925f98aee24c7fab64e010d5"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -892,12 +892,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1301,
-  "sha": "3a65c7ee71e8afac1c88590e8bfbdbce6803de44"
+  "pin": 1302,
+  "sha": "482086f5cd728a288271998ba8689f887336c9bb"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1122,
-  "sha": "5a2b41b0dce9024debd6c71dbfa8998c8fe4c71b"
+  "pin": 1123,
+  "sha": "587af35813137880839a8bf6e579041856f94098"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1204,8 +1204,8 @@
   "sha": "42035916967fd43a17e56312131185fa8eb23d9b"
  },
  "/soreal-idle-entetes-illustrees-v1.css": {
-  "pin": 8,
-  "sha": "04182d8ac371e28f664d196b3478b7cdb32b4bd7"
+  "pin": 10,
+  "sha": "34ac666e8b1fbcfa3a5f5c7722c3e1103baa6455"
  },
  "/soreal-idle-entetes-miniature-v1.css": {
   "pin": 8,
