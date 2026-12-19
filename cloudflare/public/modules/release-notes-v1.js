@@ -36,6 +36,7 @@
             'Les écritures sont nettes : plus de contour ni d’ombre noire qui brouillait les lettres sombres des boutons (Max, +, −, Manger, Page, Trier…) et le très petit texte.'
           ]},
           {menu:'aventure', titre:'Aventure', points:[
+            'Inventaire : sur grand écran, les images des objets remplissent maintenant leurs cases au lieu de rester petites au milieu.',
         'Inventaire : sur grand écran, les cases du sac s’agrandissent pour remplir tout le cadre, et « Sac (x / y) » n’est plus souligné.',
             'De nombreux titres de page ont maintenant leur illustration dessinée : un seul cadre en haut, avec un dessin de chaque côté du titre (la Machine temporelle n’a plus qu’un cadre).',
             'Inventaire : « Sac (x / y) », les trois boutons de boost, les pages, « Trier » et la corbeille tiennent sur une seule ligne sur grand écran, et le cadre du sac descend jusqu’au bas du cadre d’équipement.',

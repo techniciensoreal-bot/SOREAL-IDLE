@@ -54,6 +54,10 @@
     html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="22"]{grid-template-columns:repeat(22,minmax(0,1fr))}
     html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="23"]{grid-template-columns:repeat(23,minmax(0,1fr))}
     html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n="24"]{grid-template-columns:repeat(24,minmax(0,1fr))}
+    /* Norman (2026-12-19) : « les images sont trop petites pour leurs cadres » : sur grand écran l'image remplit la case (carrée, centrée), au lieu de rester à 64 px */
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n]>.soreal-idle-v138-bag-card{display:flex;align-items:center;justify-content:center;overflow:hidden}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n]>.soreal-idle-v138-bag-card>img{width:auto;height:90%;max-width:90%;min-width:0;min-height:0;aspect-ratio:1/1;object-fit:cover}
+    html body #soreal-idle-v138-bag-section>.soreal-idle-v138-bag[data-sac-n]>.soreal-idle-v138-bag-card>span{font-size:clamp(32px,4vw,84px)}
   }
 }
 /* (une requête de conteneur ne vise pas le conteneur lui-même : la grille des colonnes passe par la largeur de l'écran, ≈ 1 300 px de colonnes) */
