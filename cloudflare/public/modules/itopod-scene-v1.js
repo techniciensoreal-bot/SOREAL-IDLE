@@ -363,6 +363,9 @@ function effetCoup(el){
   cible.classList.add('itp-coup');poing.classList.add('itp-poing-actif');
 }
 
+/* Un ennemi qui apparaît (après une synchro du serveur qui redessine l'arène) reste visible au moins un intervalle de coup avant d'être frappé : avec prochain=0 le coup suivant (≤150 ms) tombait aussitôt et, à 1 coup par ennemi, il mourait presque à son apparition (Norman, 2026-12-19). */
+function delaiNouvelEnnemi(){return Date.now()+Math.max(0.2,combat.intervalle)*1000;}
+
 function pas(){
   if(document.hidden)return;   /* audit 2026-10-13 : pas de travail onglet caché */
   var els=document.querySelectorAll('.'+CLASSE);
@@ -457,7 +460,7 @@ function maj(d){
   if(!els.length||signature(d)===combat.sigServeur)return false;
   var r=lireDonnees(d);
   var el=els[0];
-  combat.decalage=0;combat.coups=0;combat.mort=false;combat.prochain=0;combat.tEnnemi=0;
+  combat.decalage=0;combat.coups=0;combat.mort=false;combat.prochain=delaiNouvelEnnemi();combat.tEnnemi=0;
   el.setAttribute('data-etage',String(r.etage));el.setAttribute('data-kills',String(r.kills));el.setAttribute('data-sur',String(r.sur));
   remplir(el);
   return true;
@@ -481,7 +484,7 @@ function lireDonnees(d){
   combat.debut=Math.max(0,Math.floor(Number(d&&d.startFloor)||0));
   combat.fin=Math.max(combat.debut,Math.floor(Number(d&&d.endFloor)||0));
   combat.optimal=Math.max(0,Math.floor(Number(d&&d.optimalFloor)||0));
-  if(combat.killsServeur!==kills){combat.killsServeur=kills;combat.decalage=0;combat.coups=0;combat.mort=false;combat.prochain=0;combat.tEnnemi=0;}
+  if(combat.killsServeur!==kills){var premierRendu=combat.killsServeur===-1;combat.killsServeur=kills;combat.decalage=0;combat.coups=0;combat.mort=false;combat.prochain=premierRendu?0:delaiNouvelEnnemi();combat.tEnnemi=0;}
   /* Un rendu de la page redonne la main au serveur : plus d'étage forcé par une mort visuelle. */
   combat.reperage=null;combat.sansEnnemi=false;combat.ia=null;combat.finParalysie=0;combat.lectureFigee=false;
   /* Barre de vie du joueur et journal : valeurs du serveur à chaque rendu de la page (pv absent = pas de barre). */

@@ -93,6 +93,10 @@ console.log("idle-itopod-ennemis-frappent-mort-v1 (flèches): OK");
   assert.equal(S4.combat.hits, 5, "les ennemis du NOUVEL étage (plusieurs coups) sont ceux de l'écran");
   assert.ok(el4.innerHTML.includes("<b>40</b>"), "le bon étage est affiché");
   assert.equal(el4._a["data-etage"], "40");
+  /* Norman (2026-12-19) : « des personnages apparaissent 20 ms et meurent » : un ennemi redessiné par une synchro n'est jamais frappé avant un intervalle de coup entier (hits=1 : il mourait au tick suivant, ≤ 150 ms). */
+  assert.ok(S4.combat.prochain >= t4 + 1000 - 5, "ennemi refait par la synchro : premier coup après un intervalle (obtenu " + (S4.combat.prochain - t4) + " ms)");
+  S4.pas();
+  assert.equal(S4.combat.coups, 0, "aucun coup tout de suite après le redessin");
   const perks = readFileSync(new URL("../public/modules/itopod-perks-page-v1.js", import.meta.url), "utf8");
   assert.ok(perks.includes("sc.maj(Object.assign({},t.d") && perks.includes("majArenaItopodIdleV1_(j);"), "chaque synchro de la page ITOPOD met l'arène à jour");
 }

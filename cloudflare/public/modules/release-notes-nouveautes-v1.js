@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Inventaire : sur grand écran, les images des objets remplissent maintenant leurs cases au lieu de rester petites au milieu."
+    "Combat de la tour : un personnage qui apparaissait une fraction de seconde puis mourait (combat enchaîné trop vite après une mise à jour) reste maintenant visible aussi longtemps que les autres."
   ] };
 })();
