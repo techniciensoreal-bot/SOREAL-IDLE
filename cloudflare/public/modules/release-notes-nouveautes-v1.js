@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Inventaire : sur grand écran, les cases du sac sont maintenant carrées et collent à leurs images, au lieu de s’étirer en hauteur."
+    "Inventaire : sur grand écran, une case du sac ne dépasse plus 100 pixels, quel que soit le nombre d’objets."
   ] };
 })();

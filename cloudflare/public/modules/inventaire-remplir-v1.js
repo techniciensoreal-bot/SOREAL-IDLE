@@ -8,7 +8,7 @@
  */
 (function(){
 'use strict';
-var ESPACE=6,MIN=4,MAX=24,suivi=null,obsTaille=null,obsCases=null,attente=0;
+var ESPACE=6,MIN=4,MAX=24,CASE_MAX=100,suivi=null,obsTaille=null,obsCases=null,attente=0;
 function actif(g){
   if(!window.matchMedia||!window.matchMedia('(min-width:1700px)').matches)return false;
   var c=g.closest('.soreal-idle-v151-inventory-columns');
@@ -30,7 +30,8 @@ function ajuster(){
     var W=g.clientWidth,H=g.clientHeight,n=g.children.length;
     if(!W||!H||!n)return;
     var meilleur=MIN,note=1e9,N,R,cw,ch,s;
-    for(N=MIN;N<=MAX;N++){
+    /* Norman (2026-12-19) : « les cases d’inventaire sont trop grandes » : une case ne dépasse jamais CASE_MAX px (100) : on ne descend pas sous le nombre de colonnes qui l’assure */
+    for(N=Math.min(MAX,Math.max(MIN,Math.ceil((W+ESPACE)/(CASE_MAX+ESPACE))));N<=MAX;N++){
       R=Math.ceil(n/N);
       cw=(W-(N-1)*ESPACE)/N;ch=(H-(R-1)*ESPACE)/R;
       if(cw<30||ch<30)continue;
