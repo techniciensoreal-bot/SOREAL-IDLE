@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Combat de la tour : un personnage qui apparaissait une fraction de seconde puis mourait (combat enchaîné trop vite après une mise à jour) reste maintenant visible aussi longtemps que les autres."
+    "Inventaire : sur grand écran, les cases du sac sont maintenant carrées et collent à leurs images, au lieu de s’étirer en hauteur."
   ] };
 })();

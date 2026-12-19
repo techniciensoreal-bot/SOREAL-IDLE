@@ -776,12 +776,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 581,
-  "sha": "1c3d09100d89825eeefe6791d503cbb03cf1e8a7"
+  "pin": 582,
+  "sha": "5021984be8f031fdedd09679b3087738328349ed"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1230,
-  "sha": "afa923dfee364505c88beea0f85543c4d03df507"
+  "pin": 1231,
+  "sha": "c0311c330fe2bb281d181d8d8dd1d3069a352ef8"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -896,12 +896,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1308,
-  "sha": "edb3b3e0d8d401a9efa5cb41f08596b3e9dca06e"
+  "pin": 1309,
+  "sha": "5ec48d526384d26e867e1ced7ca1dc771f58b840"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1129,
-  "sha": "c808f5dac2a5049ae7fc92f64e8f39314af38c84"
+  "pin": 1130,
+  "sha": "ec58634ed62b80a4b87dee55e4acd55173793c22"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1236,8 +1236,8 @@
   "sha": "841fb82e9d15da05e9fe26711c4b46a40c418cc1"
  },
  "/soreal-idle-inventaire-barre-v1.css": {
-  "pin": 13,
-  "sha": "00cfbc7d1b79b5e9b6e19e2530df47903af1084f"
+  "pin": 14,
+  "sha": "4aa0d0f9aa28fc4ae5ea3db5a979482eb061d3aa"
  },
  "/soreal-idle-itopod.css": {
   "pin": 378,
