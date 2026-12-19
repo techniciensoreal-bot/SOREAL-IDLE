@@ -34,6 +34,11 @@
             'La barre des menus sur PC ne bouge plus d’un pixel quand on passe d’un menu à l’autre, même sur une page courte ou en bas de page.',
             'Les écritures sont nettes : plus de contour ni d’ombre noire qui brouillait les lettres sombres des boutons (Max, +, −, Manger, Page, Trier…) et le très petit texte.'
           ]},
+          {menu:'aventure', titre:'Aventure', points:[
+            'La page Aventure prend partout la matière du panneau des attaques : cuir, bronze et parchemin à la place du vert, du bleu nuit et de l’indigo (en-tête, onglets, zones, fiches, journal, équipement, sac).',
+            'Sur téléphone, l’image de l’ennemi (avec le fond de la zone) et toutes les attaques tiennent maintenant sur le même écran.',
+            'Les flèches du journal restent collées au journal quand le Mode Idle apparaît ou disparaît, au lieu de rester par-dessus les attaques.'
+          ]},
           {menu:'machine', titre:'Machine temporelle', points:[
             'La partie énergie de la barre du haut est verte, comme l’énergie de la machine ; la magie reste violette. Les boutons ne sont plus coupés à droite sur PC.',
             'Sur grand écran, la barre du haut est compacte : l’Input et ses boutons sur une ligne, puis l’énergie et la magie côte à côte (tout sur une ligne au-dessus de 1450 px).'

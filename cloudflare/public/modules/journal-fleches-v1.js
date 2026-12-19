@@ -23,7 +23,9 @@ function installer(host,surAppui){
     c.style.height=Math.max(0,host.offsetHeight-8)+'px';
   };
   placer();
-  if(typeof ResizeObserver==='function'){try{new ResizeObserver(placer).observe(host);}catch(_e){}}
+  /* Les flèches suivent aussi le DÉPLACEMENT du journal (Norman, 2026-12-19 : en basculant le Mode Idle, le panneau des attaques apparaît au-dessus et pousse le journal ; les flèches restaient à l'ancienne hauteur, par-dessus les attaques) : le parent et la page changent de hauteur dans ce cas. */
+  if(typeof ResizeObserver==='function'){try{const ro=new ResizeObserver(placer);ro.observe(host);ro.observe(parent);ro.observe(document.body);}catch(_e){}}
+  window.addEventListener('resize',placer);
   c.addEventListener('click',function(e){
     const b=e.target&&e.target.closest?e.target.closest('button[data-sens]'):null;
     if(!b)return;
