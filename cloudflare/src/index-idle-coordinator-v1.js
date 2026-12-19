@@ -6,6 +6,7 @@ import { idleItopodNomRosterV1, idleItopodNomRosterParEmailV1, idleItopodCosmeti
 import { allegerCataloguesV1 } from "./idle-catalogues-v1.js";
 import { traduireReponseV1, OPERATIONS_SANS_TRADUCTION_V1 } from "./idle-traductions-v1.js";
 import { poserRelaisV1, lireRelaisV1 } from "./idle-relais-apk-v1.js";
+import { creerInviteIdleV1, adresseInvitePourCleIdleV1, utilisateurInviteIdleV1, utilisateurGoogleLieIdleV1, lierInviteGoogleIdleV1 } from "./idle-invite-v1.js";
 import { idleScummvmSauvegardesTraiterV1 } from "./idle-scummvm-sauvegardes-v1.js";
 import { idleScummvmCompteAutoriseV1 } from "./idle-scummvm-acces-v1.js";
 import { exporterPourMoteurLocalV1, recevoirDuMoteurLocalV1, lireAlertesLocalesV1, listerSauvegardesLocalesV1, restaurerSauvegardeLocaleV1, localActifV1, definirLocalActifV1, noterActionServeurV1, textesPourMoteurLocalV1 } from "./idle-local-sync-v1.js";
@@ -244,7 +245,9 @@ export class SorealIdleCoordinatorV1 {
   createGoogleSessionV1(payload) {
     const email = sv(payload?.email).toLowerCase();
     if (!email || !email.includes("@")) return { ok: false, error: "IDLE_GOOGLE_USER_REQUIRED" };
-    const user = {
+    /* Compte Google lié à une partie d'invité (idle-invite-v1.js) : mêmes adresses que la partie ; sinon (tous les joueurs Google d'avant) EXACTEMENT l'utilisateur d'avant. */
+    const lie = utilisateurGoogleLieIdleV1(this, email, payload?.nom);
+    const user = lie || {
       email,
       emailConnexion: email,
       emails: [email],
@@ -254,6 +257,12 @@ export class SorealIdleCoordinatorV1 {
       externe: true,
       idleTrophee: false
     };
+    return this.ouvrirSessionExterneV1(user, email);
+  }
+
+  /* Session de 14 jours d'un joueur externe (Google ou invité). `adressePlafond` : adresse qui compte pour le plafond de 10 sessions actives. */
+  ouvrirSessionExterneV1(user, adressePlafond) {
+    const email = sv(user && user.emailConnexion || adressePlafond).toLowerCase();
     const now = Date.now();
     this.pruneStandaloneAuthV1(now);
     const sessionToken = idleOpaqueTokenV1("ils");
@@ -270,13 +279,37 @@ export class SorealIdleCoordinatorV1 {
      * à volonté et un jeton volé restait valable aussi longtemps que d'autres. Les plus anciennes sont révoquées.
      */
     const actives = this.sqlAll(
-      "SELECT session_token FROM idle_sessions WHERE revoked_at IS NULL AND json_extract(user_json,'$.email')=? ORDER BY created_at DESC, rowid DESC",
+      "SELECT session_token FROM idle_sessions WHERE revoked_at IS NULL AND json_extract(user_json,'$.emailConnexion')=? ORDER BY created_at DESC, rowid DESC",
       email
     );
     for (const ancienne of actives.slice(10)) {
       this.sql.exec("UPDATE idle_sessions SET revoked_at=? WHERE session_token=?", now, ancienne.session_token);
     }
     return { ok: true, sessionToken, expiresAt };
+  }
+
+  /* Jouer sans compte (idle-invite-v1.js) : crée l'invité (pseudo unique) et ouvre sa première session. */
+  async creerInviteSessionV1(payload) {
+    const r = await creerInviteIdleV1(this, { cle: payload?.cle, pseudo: payload?.pseudo }, Date.now());
+    if (!r.ok) return { ok: false, error: r.code, code: r.code, message: r.message };
+    const session = this.ouvrirSessionExterneV1(utilisateurInviteIdleV1(this, r.email), r.email);
+    return Object.assign({}, session, { pseudo: r.pseudo });
+  }
+
+  /* L'appareil rouvre sa session avec sa clé (sans compte, sans se reconnecter). */
+  async connecterInviteSessionV1(payload) {
+    const email = await adresseInvitePourCleIdleV1(this, payload?.cle);
+    if (!email) return { ok: false, error: "INVITE_INCONNU", code: "INVITE_INCONNU" };
+    return this.ouvrirSessionExterneV1(utilisateurInviteIdleV1(this, email), email);
+  }
+
+  /* Lie le compte Google (déjà vérifié par le Worker) à la partie de l'invité de cette session. */
+  lierInviteGoogleSessionV1(payload) {
+    const s = this.standaloneSessionV1(payload?.sessionToken);
+    if (!s.ok) return { ok: false, error: s.error, code: s.error };
+    const inv = (s.user?.emails || []).map((e) => sv(e).toLowerCase()).find((e) => e.endsWith("@invite.soreal.idle")) || "";
+    const choix = payload?.choix === "invite" || payload?.choix === "google" ? payload.choix : "";
+    return lierInviteGoogleIdleV1(this, { emailInvite: inv, emailGoogle: payload?.email, choix }, Date.now());
   }
 
   revokeSessionV1(sessionTokenValue) {
@@ -539,6 +572,21 @@ export class SorealIdleCoordinatorV1 {
     if (path === "/__soreal-idle-v1/google-session-create") {
       const p = await request.json().catch(() => ({}));
       const result = this.createGoogleSessionV1(p);
+      return Response.json(result, { status: result.ok ? 200 : 400, headers: { "cache-control": "no-store" } });
+    }
+    if (path === "/__soreal-idle-v1/invite-creer") {
+      const p = await request.json().catch(() => ({}));
+      const result = await this.creerInviteSessionV1(p);
+      return Response.json(result, { status: result.ok ? 200 : 400, headers: { "cache-control": "no-store" } });
+    }
+    if (path === "/__soreal-idle-v1/invite-connecter") {
+      const p = await request.json().catch(() => ({}));
+      const result = await this.connecterInviteSessionV1(p);
+      return Response.json(result, { status: result.ok ? 200 : 401, headers: { "cache-control": "no-store" } });
+    }
+    if (path === "/__soreal-idle-v1/invite-lier") {
+      const p = await request.json().catch(() => ({}));
+      const result = this.lierInviteGoogleSessionV1(p);
       return Response.json(result, { status: result.ok ? 200 : 400, headers: { "cache-control": "no-store" } });
     }
     if (path === "/__soreal-idle-v1/session-revoke") {

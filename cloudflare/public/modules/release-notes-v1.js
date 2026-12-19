@@ -30,6 +30,7 @@
         date:'2026-12-19',
         groupes:[
           {menu:'general', titre:'Général', points:[
+            'Tu peux maintenant jouer sans compte Google : il suffit de choisir un pseudo. Pour retrouver ta partie sur un autre appareil, lie ton compte Google dans les Réglages (si ce compte a déjà une partie, tu choisis laquelle garder ; l’autre est conservée 30 jours). Ceux qui jouent déjà avec Google ne changent rien.',
             'Sur téléphone, la barre du haut (Input, plafonds, Idle) est corrigée dans tous les menus qui l’ont : le champ Input n’est plus minuscule, son libellé passe au-dessus, et les cadres « Énergie placée » et « Magie placée » ne se superposent plus aux boutons.',
             'La barre des menus sur PC ne bouge plus d’un pixel quand on passe d’un menu à l’autre, même sur une page courte ou en bas de page.',
             'Les écritures sont nettes : plus de contour ni d’ombre noire qui brouillait les lettres sombres des boutons (Max, +, −, Manger, Page, Trier…) et le très petit texte.'

@@ -4,6 +4,8 @@
   const SESSION_KEY="soreal_idle_session_v1";
   /* Session d'un joueur connecté par Google (hors APP / TV) : conservée sur l'appareil pour ne pas se reconnecter à chaque visite. */
   const GOOGLE_SESSION_KEY="soreal_idle_google_session_v1";
+  /* Jouer sans compte Google (2026-12-19) : clé secrète de l'invité, gardée sur CET appareil seulement (clé SANS le préfixe « soreal_idle_ » : jamais recopiée sur le serveur avec les préférences). Le serveur n'en garde que l'empreinte. */
+  const INVITE_CLE_KEY="horsligne_soreal_invite_cle_v1";
   const TIMEOUT_MS=45000;
   /*
    * Jeu hors ligne (Norman, 2026-10-28). Deux repères gardés sur l'appareil (clés SANS le préfixe « soreal_idle_ » : ils ne sont jamais recopiés sur le serveur avec les préférences du compte, règle n°6) :
@@ -529,11 +531,137 @@
     location.reload();
   }
 
+  /* ---- Jouer sans compte (idle-invite-v1.js côté serveur) ---- */
+  function cleInviteV1(){try{return String(localStorage.getItem(INVITE_CLE_KEY)||"").trim();}catch(_){return "";}}
+  function nouvelleCleInviteV1(){
+    const o=new Uint8Array(16);
+    (window.crypto||{getRandomValues:function(a){for(let i=0;i<a.length;i+=1)a[i]=Math.floor(Math.random()*256);}}).getRandomValues(o);
+    return Array.prototype.map.call(o,function(x){return ("0"+x.toString(16)).slice(-2);}).join("");
+  }
+  /* Rouvre la session de l'invité avec la clé de l'appareil, sans rien demander au joueur. Retourne true si une session est ouverte. */
+  async function reconnecterInviteV1(){
+    const cle=cleInviteV1();
+    if(!cle||horsLigneV1())return false;
+    try{
+      const data=await jsonFetchV1("/api/v1/invite-connexion",{method:"POST",headers:{accept:"application/json","content-type":"application/json"},body:JSON.stringify({cle:cle})});
+      if(!data.sessionToken)return false;
+      saveGoogleSessionV1(data.sessionToken,data.expiresAt);
+      return true;
+    }catch(erreur){
+      /* Clé inconnue du serveur (compte supprimé) : on l'oublie, l'écran d'accueil revient. Une panne réseau garde la clé. */
+      if(erreur&&(erreur.status===401||erreur.message==="INVITE_INCONNU")){try{localStorage.removeItem(INVITE_CLE_KEY);}catch(_){}}
+      return false;
+    }
+  }
+  const MESSAGES_INVITE_V1={PSEUDO_VIDE:"Choisis un pseudo.",PSEUDO_PRIS:"Ce pseudo est déjà pris.",PSEUDO_TROP_COURT:"Ton pseudo doit faire au moins 3 caractères.",PSEUDO_TROP_LONG:"Ton pseudo doit faire au plus 20 caractères.",PSEUDO_CARACTERES:"Lettres, chiffres, espace, _ . ' - seulement ; commence par une lettre ou un chiffre et finis de même.",PSEUDO_LETTRES:"Ton pseudo doit contenir au moins deux lettres.",PSEUDO_LIEN:"Un pseudo ne peut pas être une adresse de site.",PSEUDO_RESERVE:"Ce pseudo est réservé."};
+  async function creerInviteV1(pseudo){
+    const cle=nouvelleCleInviteV1();
+    const data=await jsonFetchV1("/api/v1/invite-creer",{method:"POST",headers:{accept:"application/json","content-type":"application/json"},body:JSON.stringify({cle:cle,pseudo:String(pseudo||"")})});
+    if(!data.sessionToken)throw new Error("Session SOREAL NGU IDLE invalide.");
+    try{localStorage.setItem(INVITE_CLE_KEY,cle);}catch(_){}
+    saveGoogleSessionV1(data.sessionToken,data.expiresAt);
+    return data;
+  }
+  function avertirV1(texte){
+    const e=document.getElementById("standaloneInviteMessage");
+    if(e){e.textContent=texte||"";}
+  }
+
+  /*
+   * Réglages : lier un compte Google à la partie d'un invité (récupérer sa partie sur un autre appareil). Le bouton Google est dessiné dans le conteneur donné. Si le compte Google a déjà SA partie, le joueur choisit laquelle garder ;
+   * l'autre est mise de côté 30 jours côté serveur. La fenêtre de choix est posée sur la page (hors de la zone redessinée, règle n°4).
+   */
+  function fenetreChoixLiaisonV1(conflit){
+    return new Promise(function(resolve){
+      const fond=document.createElement("div");
+      fond.setAttribute("data-morph-garder","1");
+      fond.style.cssText="position:fixed;inset:0;z-index:2147483000;background:rgba(5,10,20,.78);display:flex;align-items:center;justify-content:center;padding:16px";
+      const resume=function(r){return Number(r.renaissances)+" renaissance"+(Number(r.renaissances)>1?"s":"")+", "+Number(r.bossVaincus)+" boss vaincus";};
+      const boite=document.createElement("div");
+      boite.setAttribute("role","dialog");
+      boite.style.cssText="max-width:420px;width:100%;background:#12213f;color:#eaf2ff;border:1px solid rgba(129,176,255,.5);border-radius:16px;padding:18px;font-size:14px;text-align:center";
+      boite.innerHTML='<div style="font-weight:900;font-size:16px;margin-bottom:8px">Deux parties trouvées</div>'
+        +'<div style="margin-bottom:12px;opacity:.9">Ce compte Google a déjà une partie. Laquelle veux-tu garder ? L’autre est conservée 30 jours, puis disparaît.</div>'
+        +'<button type="button" data-c="invite" style="display:block;width:100%;margin-bottom:8px;padding:10px;border-radius:12px;border:1px solid rgba(129,176,255,.5);background:#1b3366;color:#fff;font-weight:800;cursor:pointer">Garder la partie de cet appareil<br><span style="font-weight:500;font-size:12px">'+resume(conflit.invite)+'</span></button>'
+        +'<button type="button" data-c="google" style="display:block;width:100%;margin-bottom:8px;padding:10px;border-radius:12px;border:1px solid rgba(129,176,255,.5);background:#1b3366;color:#fff;font-weight:800;cursor:pointer">Garder la partie du compte Google<br><span style="font-weight:500;font-size:12px">'+resume(conflit.google)+'</span></button>'
+        +'<button type="button" data-c="" style="padding:8px 14px;border-radius:999px;border:0;background:transparent;color:#9db8e8;cursor:pointer">Annuler</button>';
+      boite.addEventListener("click",function(ev){const b=ev.target.closest&&ev.target.closest("button[data-c]");if(!b)return;document.body.removeChild(fond);resolve(b.getAttribute("data-c"));});
+      fond.appendChild(boite);
+      document.body.appendChild(fond);
+    });
+  }
+  async function appelerLierV1(credential,choix){
+    return jsonFetchV1("/api/v1/invite-lier",{method:"POST",headers:{accept:"application/json","content-type":"application/json",authorization:"Bearer "+sessionV1()},body:JSON.stringify({credential:String(credential||""),choix:choix||undefined})});
+  }
+  async function lierGoogleV1(credential,afficher){
+    try{
+      /* La partie jouée sur cet appareil part sur le serveur AVANT la liaison. */
+      const ML=window.__SOREAL_IDLE_MOTEUR_LOCAL_V1__;
+      try{if(ML&&ML.envoyerMaintenant)await ML.envoyerMaintenant();}catch(_){}
+      let r=await appelerLierV1(credential,"");
+      if(r&&r.conflit){
+        const choix=await fenetreChoixLiaisonV1(r.conflit);
+        if(!choix){afficher("");return;}
+        r=await appelerLierV1(credential,choix);
+      }
+      if(!r||!r.lie)throw new Error("LIAISON_IMPOSSIBLE");
+      /* Nouvelle session (mêmes adresses que la partie liée) puis rechargement : la page repart sur la partie retenue. */
+      await reconnecterInviteV1();
+      location.reload();
+    }catch(erreur){
+      const code=String(erreur&&erreur.message||"");
+      afficher(code==="GOOGLE_DEJA_LIE"?"Ce compte Google est déjà lié à une autre partie.":(code==="INVITE_DEJA_LIE"?"Cette partie est déjà liée à un autre compte Google.":"Impossible de lier ce compte Google pour le moment."));
+    }
+  }
+  async function boutonLierGoogleV1(idConteneur,idMessage){
+    const zone=document.getElementById(idConteneur);
+    const afficher=function(t){const m=document.getElementById(idMessage);if(m)m.textContent=t||"";};
+    if(!zone)return;
+    const clientId=await clientIdGoogleV1();
+    if(!clientId){afficher("La connexion Google n’est pas disponible pour le moment.");return;}
+    const pontScript=window.google&&window.google.script?Object.getOwnPropertyDescriptor(window.google.script,"run"):null;
+    const espace=window.google;
+    try{await chargerGoogleV1();}catch(_){afficher("Impossible de charger la connexion Google.");return;}
+    if(window.google!==espace){try{window.google.script=espace.script;}catch(_){}}
+    if(pontScript&&window.google.script&&!Object.getOwnPropertyDescriptor(window.google.script,"run"))Object.defineProperty(window.google.script,"run",pontScript);
+    window.google.accounts.id.initialize({client_id:clientId,callback:function(rep){lierGoogleV1(rep&&rep.credential,afficher);},auto_select:false,cancel_on_tap_outside:true});
+    window.google.accounts.id.renderButton(zone,{theme:"filled_blue",size:"large",text:"continue_with",shape:"pill",locale:"fr"});
+  }
+
+  /* Le bouton « lier Google » des Réglages est dessiné UNE fois par le module (zone data-morph-vivant : le redessin de la page n'y touche pas). */
+  (window.__SOREAL_IDLE_APRES_REDESSIN_V1__=window.__SOREAL_IDLE_APRES_REDESSIN_V1__||[]).push(function(){
+    try{
+      const z=document.getElementById("sorealIdleLierGoogleV1");
+      if(z&&!z.getAttribute("data-lier-init")){z.setAttribute("data-lier-init","1");boutonLierGoogleV1("sorealIdleLierGoogleV1","sorealIdleLierMessageV1");}
+    }catch(_e){}
+  });
+
   async function afficherConnexionGoogleV1(clientId,message){
     masquerProgressionV1();
     statusV1(message||"",Boolean(message&&/pas encore|impossible|refus/i.test(message)));
     const zone=zoneConnexionV1();
-    zone.innerHTML='<div style="margin-bottom:10px">Connecte-toi avec ton compte Google pour jouer.</div><div id="standaloneGoogleBouton" style="display:flex;justify-content:center;min-height:44px"></div><div style="margin-top:12px;font-size:11px"><a href="/confidentialite" target="_blank" rel="noopener" style="color:#7fb2ff">Politique de confidentialité</a></div>';
+    const champStyle="padding:10px 14px;border-radius:999px;border:1px solid rgba(129,176,255,.5);background:#0d1830;color:#eaf2ff;font-size:15px;text-align:center;width:min(260px,80%)";
+    zone.innerHTML='<div style="margin-bottom:8px;font-weight:800;font-size:15px">Choisis ton pseudo pour jouer</div>'
+      +'<form id="standaloneInviteForm" style="display:flex;flex-direction:column;align-items:center;gap:8px"><input id="standaloneInvitePseudo" type="text" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pseudo" aria-label="Pseudo" style="'+champStyle+'">'
+      +'<button type="submit" id="standaloneInviteJouer" style="padding:10px 26px;border-radius:999px;border:0;background:linear-gradient(#3fae5a,#2a8a43);color:#fff;font-weight:900;font-size:15px;cursor:pointer">Jouer</button></form>'
+      +'<div id="standaloneInviteMessage" role="alert" style="min-height:18px;margin-top:6px;color:#ffb4b4;font-size:12px"></div>'
+      +(clientId?'<div style="margin:12px 0 8px;font-size:12px;opacity:.85">J’ai déjà un compte : me connecter avec Google</div><div id="standaloneGoogleBouton" style="display:flex;justify-content:center;min-height:44px"></div>':'')
+      +'<div style="margin-top:12px;font-size:11px"><a href="/confidentialite" target="_blank" rel="noopener" style="color:#7fb2ff">Politique de confidentialité</a></div>';
+    const formulaire=document.getElementById("standaloneInviteForm");
+    if(formulaire)formulaire.addEventListener("submit",function(ev){
+      ev.preventDefault();
+      const champ=document.getElementById("standaloneInvitePseudo"),bouton=document.getElementById("standaloneInviteJouer");
+      const pseudo=String(champ&&champ.value||"").trim();
+      if(pseudo.length<3){avertirV1(MESSAGES_INVITE_V1.PSEUDO_TROP_COURT);return;}
+      if(bouton)bouton.disabled=true;
+      avertirV1("");
+      creerInviteV1(pseudo).then(function(){startV1();}).catch(function(erreur){
+        if(bouton)bouton.disabled=false;
+        const code=String(erreur&&erreur.message||"");
+        avertirV1(MESSAGES_INVITE_V1[code]||(erreur&&erreur.status===429?"Trop d’essais, réessaie dans quelques minutes.":"Impossible de créer ce pseudo. Essaie un autre.")); 
+      });
+    });
+    if(!clientId)return;
     /* Google Identity Services complète window.google ; le pont Apps Script (google.script.run) doit y rester. */
     const pontScript=Object.getOwnPropertyDescriptor(window.google.script,"run");
     const espace=window.google;
@@ -578,7 +706,8 @@
     if(acces&&acces.autorise!==false){try{localStorage.setItem(ACCES_OK_KEY,"1");}catch(_){}return true;}
     /* Pas de réponse du serveur (aucune réponse HTTP : internet coupé) : l'accès déjà accorde sur cet appareil suffit pour jouer en local. */
     if(reseauAbsent){let accorde=false;try{accorde=localStorage.getItem(ACCES_OK_KEY)==="1";}catch(_){}if(accorde)return true;}
-    /* Session expirée ou révoquée : retour à l'écran de connexion. */
+    /* Session expirée ou révoquée : un invité la rouvre tout seul, sinon retour à l'écran d'accueil. */
+    if(cleInviteV1()&&!reseauAbsent&&await reconnecterInviteV1()){startV1();return false;}
     if(!sessionV1()){startV1();return false;}
     masquerProgressionV1();
     statusV1("SOREAL NGU IDLE n'est pas encore ouvert au public. Reviens bientôt !",true);
@@ -692,15 +821,12 @@
       }
       try{if(window.__SOREAL_IDLE_CHARGEMENT_ETAPE_V1__)window.__SOREAL_IDLE_CHARGEMENT_ETAPE_V1__(42);}catch(_e){}
 
+      /* Invité déjà connu de cet appareil : la session se rouvre toute seule (jamais de nouvelle connexion). */
+      if(!sessionV1()&&cleInviteV1())await reconnecterInviteV1();
       if(!sessionV1()){
+        /* Écran d'accueil : un pseudo suffit pour jouer ; le compte Google (s'il est configuré) sert à retrouver une partie. */
         const clientId=await clientIdGoogleV1();
-        if(clientId){
-          await afficherConnexionGoogleV1(clientId,"");
-        }else{
-          /* Pas de connexion Google configurée : plus de fausse barre de chargement bloquée à 94 %, un message clair. */
-          masquerProgressionV1();
-          statusV1("La connexion directe n’est pas encore ouverte. Ouvre SOREAL NGU IDLE depuis SOREAL APP ou SOREAL TV.",true);
-        }
+        await afficherConnexionGoogleV1(clientId,"");
         return;
       }
 
@@ -743,6 +869,7 @@
     call:callIdleV1,
     session:sessionV1,
     logout:deconnexionV1,
+    boutonLierGoogle:boutonLierGoogleV1,
     estSessionGoogle:function(){return Boolean(googleSessionStockeeV1())&&sessionV1()===googleSessionStockeeV1();}
   };
 })();

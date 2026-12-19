@@ -747,10 +747,17 @@
               'style="flex:1 1 180px;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid rgba(129,176,255,.35);background:#0d1830;color:#eef5ff;font-size:14px">'+
             '<button type="button" class="soreal-idle-expand-button-v25" onclick="window.__enregistrerPseudoIdleV1__()">Enregistrer</button>'+
           '</div>'+
-          (google
-            ?'<div style="font-size:13px;color:#7f8aa4;margin-top:10px">Connecté avec Google : '+idleHtml_(id.email||'')+'</div>'+
-              '<button type="button" class="soreal-idle-expand-button-v25" style="margin-top:8px" onclick="window.__deconnexionGoogleIdleV1__()">Se déconnecter</button>'
-            :'')+
+          (id.invite
+            /* Jouer sans compte : la partie est sur ce serveur, un compte Google lié permet de la retrouver sur un autre appareil. */
+            ?(id.lie
+              ?'<div style="font-size:13px;color:#7f8aa4;margin-top:10px">Compte Google lié : '+idleHtml_(id.email||'')+'</div>'
+              :'<div style="font-size:13px;color:#9db8e8;margin-top:12px">Ta partie n’est liée à aucun compte. Lie ton compte Google pour la retrouver sur un autre appareil.</div>'+
+                '<div id="sorealIdleLierGoogleV1" data-morph-vivant="1" style="margin-top:8px;min-height:44px"></div>'+
+                '<div id="sorealIdleLierMessageV1" role="alert" style="min-height:16px;margin-top:4px;font-size:12px;color:#ffb4b4"></div>')
+            :(google
+              ?'<div style="font-size:13px;color:#7f8aa4;margin-top:10px">Connecté avec Google : '+idleHtml_(id.email||'')+'</div>'+
+                '<button type="button" class="soreal-idle-expand-button-v25" style="margin-top:8px" onclick="window.__deconnexionGoogleIdleV1__()">Se déconnecter</button>'
+              :''))+
         '</div>';
       }
 

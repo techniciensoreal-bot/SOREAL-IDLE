@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Inventaire : sur grand écran, les cases du sac s’agrandissent pour remplir tout le cadre, et « Sac (x / y) » n’est plus souligné."
+    "Tu peux maintenant jouer sans compte Google : il suffit de choisir un pseudo. Pour retrouver ta partie sur un autre appareil, lie ton compte Google dans les Réglages (si ce compte a déjà une partie, tu choisis laquelle garder ; l’autre est conservée 30 jours). Ceux qui jouent déjà avec Google ne changent rien."
   ] };
 })();

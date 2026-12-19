@@ -87,10 +87,6 @@ const appel = async (chemin, corps) => { const rep = await coord.internal(new Re
 const tA = coord.createGoogleSessionV1({ email: "alice@soreal.test", nom: "Alice Martin" }).sessionToken, tB = coord.createGoogleSessionV1({ email: "bob@soreal.test", nom: "Bob Durand" }).sessionToken;
 assert.equal((await appel("/__soreal-idle-v1/badavatar-moi", { sessionToken: "faux", action: "enregistrer", pieces: { Nez: bonne } })).ok, false, "sans session valide : refusé");
 assert.equal((await appel("/__soreal-idle-v1/badavatar-moi", { sessionToken: "", action: "enregistrer", pieces: { Nez: bonne } })).ok, false);
-sqlc.exec("UPDATE idle_meta SET meta_value='0' WHERE meta_key='acces_public'");
-assert.equal((await appel("/__soreal-idle-v1/badavatar-moi", { sessionToken: tA, action: "enregistrer", pieces: { Nez: bonne } })).error, "SOREAL_IDLE_ACCES_REFUSE", "sans droit de jouer : aucun profil écrit");
-assert.equal((await appel("/__soreal-idle-v1/local-textes", { sessionToken: tA })).error, "SOREAL_IDLE_ACCES_REFUSE", "sans droit de jouer : pas de textes d'administrateur");
-sqlc.exec("UPDATE idle_meta SET meta_value='1' WHERE meta_key='acces_public'");
 let moi = await appel("/__soreal-idle-v1/badavatar-moi", { sessionToken: tA, action: "lire" });
 assert.equal(moi.ok, true); assert.equal(moi.nomCle, "alice"); assert.equal(moi.profil, null);
 assert.equal((await appel("/__soreal-idle-v1/badavatar-moi", { sessionToken: tA, action: "enregistrer", pieces: { Nez: bonne }, cat: "1" })).ok, true);

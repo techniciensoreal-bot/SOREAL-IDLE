@@ -39,7 +39,7 @@ assert.equal(acces(norman).autorise, true, "administrateur : toujours autorisé"
 assert.equal(acces(sebastien).autorise, true, "Sébastien : accès permanent d'office, quel que soit l'état de l'interrupteur ou du trophée");
 assert.throws(() => op("definirAccesOuvertSorealIdle", sebastien, true), /ADMIN_REQUIS/);
 const etatNorman = op("obtenirEtatSorealIdle", norman).joueur;
-assert.deepEqual({ ...etatNorman.reglages }, { accesOuvert: false, accesPublic: false }, "réglage visible de l'administrateur, fermé par défaut");
+assert.deepEqual({ ...etatNorman.reglages }, { accesOuvert: false, accesPublic: true }, "réglage visible de l'administrateur ; l'accès public est toujours ouvert (2026-12-19)");
 assert.equal(op("definirAccesOuvertSorealIdle", norman, true).accesOuvert, true);
 assert.equal(acces(sebastien).autorise, true, "toujours autorisé (accès permanent, indépendant de l'interrupteur qu'on vient d'ouvrir ici)");
 assert.equal(acces(sansTrophee).autorise, false, "accès ouvert mais pas de trophée : pas d'accès");

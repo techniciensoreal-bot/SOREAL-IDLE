@@ -128,13 +128,11 @@ const erreur = (fn) => { try { fn(); } catch (e) { return String(e.code || e.mes
 const admin = sessionApp(ADMIN, "Norman");
 const zoe = sessionGoogle("zoe.joueuse@gmail.com", "Zoé Dupont");
 
-// accès public fermé par défaut : la connexion Google ouvre une session, mais pas le jeu
-assert.equal(appeler(zoe, "obtenirAccesSorealIdle").autorise, false, "accès public fermé : refusé");
-assert.equal(erreur(() => appeler(zoe, "definirAutoBossSuivantSorealIdle", [true])), "SOREAL_IDLE_ACCES_REFUSE");
-
-// seul l'administrateur ouvre l'accès public
-assert.equal(erreur(() => appeler(zoe, "definirAccesPublicSorealIdle", [true])), "SOREAL_IDLE_ACCES_REFUSE", "un externe ne peut pas ouvrir l'accès");
-assert.deepEqual({ ...appeler(admin, "definirAccesPublicSorealIdle", [true]) }, { ok: true, accesPublic: true });
+// l'accès public est TOUJOURS ouvert (Norman, 2026-12-19 : « le jeu ne sera plus jamais fermé ») : la connexion Google ouvre le jeu
+assert.equal(appeler(zoe, "obtenirAccesSorealIdle").autorise, true, "accès public toujours ouvert");
+// l'ancienne opération (anciens clients) ne change plus rien et reste réservée à l'administrateur
+assert.equal(erreur(() => appeler(zoe, "definirAccesPublicSorealIdle", [true])), "SOREAL_IDLE_ADMIN_REQUIS", "un externe ne peut pas appeler l'ancien interrupteur");
+assert.deepEqual({ ...appeler(admin, "definirAccesPublicSorealIdle", [false]) }, { ok: true, accesPublic: true }, "fermer est sans effet");
 
 // externe autorisé, sous sa propre adresse, avec sa propre partie
 const acces = appeler(zoe, "obtenirAccesSorealIdle");
@@ -209,10 +207,9 @@ assert.equal(appeler(alice, "definirPseudoSorealIdle", ["Zozo la Reine"]).code, 
   assert.equal(coordinator.standaloneSessionV1(faux).user.externe, undefined);
 }
 
-// fermer l'accès public : les externes sont refusés à l'appel suivant, sans effacer leur partie
+// l'accès public ne se ferme plus : l'externe joue toujours
 appeler(admin, "definirAccesPublicSorealIdle", [false]);
-assert.equal(appeler(zoe, "obtenirAccesSorealIdle").autorise, false);
-appeler(admin, "definirAccesPublicSorealIdle", [true]);
+assert.equal(appeler(zoe, "obtenirAccesSorealIdle").autorise, true);
 assert.equal(appeler(zoe, "obtenirIdentiteSorealIdle").pseudo, "Zozo la Reine", "pseudo conservé");
 
 // les deux interrupteurs sont indépendants (Norman, 2026-09-26 : « si j'ouvre l'accès au public, ça n'ouvre pas forcément l'accès aux détenteurs du trophée, et vice versa »)
@@ -223,15 +220,14 @@ assert.equal(appeler(zoe, "obtenirIdentiteSorealIdle").pseudo, "Zozo la Reine", 
   assert.equal(appeler(zoe, "obtenirAccesSorealIdle").autorise, true, "public ouvert : l'externe joue");
   assert.equal(coordinator.createLaunchTicketV1({ source: "tv", user: { email: "alice@example.com", prenom: "Alice", idleTrophee: true } }).ok, false, "trophée fermé : le détenteur reste dehors");
   assert.equal(appeler(alice, "obtenirAccesSorealIdle").autorise, false, "une session ouvrier déjà ouverte est refusée à l'appel suivant");
-  // trophée ouvert, public fermé : le détenteur joue, l'externe reste dehors
+  // trophée ouvert : le détenteur joue ; l'externe joue toujours (accès public jamais fermé)
   appeler(admin, "definirAccesOuvertSorealIdle", [true]);
-  appeler(admin, "definirAccesPublicSorealIdle", [false]);
   assert.equal(appeler(alice, "obtenirAccesSorealIdle").autorise, true, "trophée ouvert : le détenteur joue");
-  assert.equal(appeler(zoe, "obtenirAccesSorealIdle").autorise, false, "public fermé : l'externe reste dehors");
-  // les deux fermés : seul l'administrateur
+  assert.equal(appeler(zoe, "obtenirAccesSorealIdle").autorise, true, "l'externe joue toujours");
+  // trophée fermé : l'ouvrier reste dehors, l'externe et l'administrateur jouent
   appeler(admin, "definirAccesOuvertSorealIdle", [false]);
   assert.equal(appeler(alice, "obtenirAccesSorealIdle").autorise, false);
-  assert.equal(appeler(zoe, "obtenirAccesSorealIdle").autorise, false);
+  assert.equal(appeler(zoe, "obtenirAccesSorealIdle").autorise, true);
   assert.equal(appeler(admin, "obtenirAccesSorealIdle").autorise, true, "l'administrateur passe toujours");
   // remise dans l'état attendu par la suite du test
   appeler(admin, "definirAccesOuvertSorealIdle", [true]);

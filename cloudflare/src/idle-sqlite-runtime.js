@@ -139,7 +139,8 @@ function __idleLireAccesPublic(sql){
     return false;
   }
 }
-export function accesPublicSorealIdle_(){return __idleCtx.__idleAccesPublic===true;}
+/* Norman (2026-12-19) : « le jeu ne sera plus jamais fermé ». L'accès public (joueurs Google ET invités sans compte) est TOUJOURS ouvert ; l'ancien interrupteur de l'administrateur a disparu (l'opération existe encore pour les anciens clients, sans effet). */
+export function accesPublicSorealIdle_(){return true;}
 const __idleCacheStore=new Map();
 
 export function __idleKey(v){

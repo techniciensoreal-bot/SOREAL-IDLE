@@ -142,14 +142,22 @@ export function identiteJoueurSorealIdle_(acces) {
   const pseudo = profil ? profil.pseudo : '';
   const prenom = externe ? '' : String((acces && acces.user && acces.user.prenom) || '').trim();
   const profilAffiche = { pseudo: pseudo, externe: externe, googleName: profil ? profil.googleName : '', prenom: profil ? profil.prenom : '' };
+  /* Jouer sans compte (idle-invite-v1.js) : `invite` = session d'invité ; `lie` = un compte Google est lié à cette partie ; l'adresse fictive d'invité n'est jamais montrée. */
+  const estFictive = function(e) { return /@invite\.soreal\.idle$/i.test(String(e || '')); };
+  const adresses = (acces && acces.user && Array.isArray(acces.user.emails) ? acces.user.emails : []).map(function(e) { return String(e || '').toLowerCase(); });
+  const invite = Boolean(acces && acces.user && acces.user.invite === true);
+  const adresseGoogle = adresses.find(function(e) { return e && !estFictive(e); }) || '';
+  const emailMontre = !externe ? '' : (!estFictive(emailProfilSorealIdle_(acces)) ? emailProfilSorealIdle_(acces) : adresseGoogle);
   return {
+    invite: invite,
+    lie: invite && Boolean(adresseGoogle),
     externe: externe,
     pseudo: pseudo,
     prenom: prenom,
     /* Nom vu des autres : « Pseudo (Prénom) » pour un ouvrier, « Pseudo » pour un externe. */
     nomAffiche: libelleJoueurIdleV1(profilAffiche, prenom) || 'Joueur',
     /* L'adresse n'est montrée qu'au joueur externe lui-même (compte Google utilisé). */
-    email: externe ? emailProfilSorealIdle_(acces) : ''
+    email: emailMontre
   };
 }
 
@@ -188,17 +196,13 @@ function exigerAdministrateurSorealIdle_(sessionToken) {
   return acces;
 }
 
-/* Interrupteur d'accès public (joueurs connectés par Google) : administrateur seulement, fermé par défaut. */
-export function definirAccesPublicSorealIdle(sessionToken, actif) {
+/*
+ * Ancien interrupteur d'accès public (administrateur) : supprimé le 2026-12-19, le jeu n'est plus jamais fermé (voir accesPublicSorealIdle_). L'opération reste pour les anciens clients (exe, APK, page en cache) :
+ * elle exige toujours l'administrateur, ne change plus rien et répond que l'accès est ouvert.
+ */
+export function definirAccesPublicSorealIdle(sessionToken, _actif) {
   exigerAdministrateurSorealIdle_(sessionToken);
-  const ouvert = actif === true || actif === 'true' || actif === 1 || actif === '1';
-  __idleCtx.__idleSql.exec(
-    "INSERT INTO idle_meta(meta_key,meta_value) VALUES('acces_public',?) "+
-    "ON CONFLICT(meta_key) DO UPDATE SET meta_value=excluded.meta_value",
-    ouvert ? '1' : '0'
-  );
-  __idleCtx.__idleAccesPublic = ouvert;
-  return { ok: true, accesPublic: ouvert };
+  return { ok: true, accesPublic: true };
 }
 
 /* Joueurs connectés par Google : l'administrateur voit leur adresse et leur nom Google (les autres joueurs ne voient que le pseudo). */

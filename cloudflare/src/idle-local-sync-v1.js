@@ -114,9 +114,10 @@ const SAUVEGARDE_QUOTIDIENNES_MS = 30 * 24 * 3600 * 1000;
  *  - « avant-choix-appareil » : la partie du serveur, copiée juste avant d'être remplacée par celle de l'appareil choisie ;
  *  - « appareil-ecrase » : la partie de l'appareil, envoyée au serveur comme SAUVEGARDE SEULE (jamais appliquée) quand le joueur prend celle du serveur.
  * Ni la limite des 48 copies récentes ni la purge des quotidiennes ne les touchent ; elles ne partent qu'après 30 jours (purge à chaque nouvelle copie).
+ * « liaison-ecrasee » (Norman, 2026-12-19) : la partie que le joueur n'a PAS gardée quand il lie son compte Google à une partie d'invité (idle-invite-v1.js), même durée de 30 jours.
  */
 export const SAUVEGARDE_CHOIX_APPAREIL_MS = 30 * 24 * 3600 * 1000;
-const MOTIFS_A_PART_SQL = "'quotidienne','initiale','avant-choix-appareil','appareil-ecrase'";
+const MOTIFS_A_PART_SQL = "'quotidienne','initiale','avant-choix-appareil','appareil-ecrase','liaison-ecrasee'";
 
 function assurerSauvegardes(coord) {
   coord.sql.exec("CREATE TABLE IF NOT EXISTS idle_sauvegardes_locales(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, at INTEGER NOT NULL, motif TEXT NOT NULL, row_json TEXT NOT NULL)");
@@ -131,7 +132,7 @@ function copier(coord, email, rowJson, motif, now, appareil = "") {
   coord.sql.exec("INSERT INTO idle_sauvegardes_locales(email,at,motif,row_json,appareil) VALUES(?,?,?,?,?)", email, now, motif, rowJson, sv(appareil).slice(0, 64));
   coord.sql.exec("DELETE FROM idle_sauvegardes_locales WHERE email=? AND motif NOT IN (" + MOTIFS_A_PART_SQL + ") AND id NOT IN (SELECT id FROM idle_sauvegardes_locales WHERE email=? AND motif NOT IN (" + MOTIFS_A_PART_SQL + ") ORDER BY id DESC LIMIT ?)", email, email, SAUVEGARDE_RECENTES_MAX);
   coord.sql.exec("DELETE FROM idle_sauvegardes_locales WHERE email=? AND motif='quotidienne' AND at < ?", email, now - SAUVEGARDE_QUOTIDIENNES_MS);
-  coord.sql.exec("DELETE FROM idle_sauvegardes_locales WHERE motif IN ('avant-choix-appareil','appareil-ecrase') AND at < ?", now - SAUVEGARDE_CHOIX_APPAREIL_MS);
+  coord.sql.exec("DELETE FROM idle_sauvegardes_locales WHERE motif IN ('avant-choix-appareil','appareil-ecrase','liaison-ecrasee') AND at < ?", now - SAUVEGARDE_CHOIX_APPAREIL_MS);
 }
 
 /* Copie la ligne actuelle du serveur si le calendrier ci-dessus le demande (ou toujours, avec « motifForce »). */

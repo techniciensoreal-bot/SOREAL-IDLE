@@ -202,6 +202,41 @@ async function idleGoogleLoginV1(request, env) {
   });
 }
 
+/*
+ * Jouer sans compte Google (Norman, 2026-12-19, idle-invite-v1.js) : création de l'invité (pseudo), réouverture de sa session par la clé de l'appareil, liaison d'un compte Google.
+ * La création est limitée par adresse IP (5 puis 1 toutes les 12 minutes) : un invité coûte une ligne de profil.
+ */
+async function idleInviteCreerV1(request, env) {
+  if (idleLimiteDepasseeV1("invite-creer:" + String(request.headers.get("cf-connecting-ip") || "inconnue"), 5, 1 / 720)) return idleTropDeRequetesV1();
+  const lecture = await idleLireJsonBorneV1(request, 2048);
+  if (lecture.tropGros) return idleCorpsTropGrosV1();
+  const c = lecture.corps && typeof lecture.corps === "object" ? lecture.corps : {};
+  return idleCoordinatorFetchV1(env, "/__soreal-idle-v1/invite-creer", { method: "POST", body: JSON.stringify({ cle: c.cle, pseudo: c.pseudo }) });
+}
+
+async function idleInviteConnexionV1(request, env) {
+  if (idleLimiteDepasseeV1("invite-connexion:" + String(request.headers.get("cf-connecting-ip") || "inconnue"), 30, 30 / 60)) return idleTropDeRequetesV1();
+  const lecture = await idleLireJsonBorneV1(request, 2048);
+  if (lecture.tropGros) return idleCorpsTropGrosV1();
+  const c = lecture.corps && typeof lecture.corps === "object" ? lecture.corps : {};
+  return idleCoordinatorFetchV1(env, "/__soreal-idle-v1/invite-connecter", { method: "POST", body: JSON.stringify({ cle: c.cle }) });
+}
+
+async function idleInviteLierV1(request, env) {
+  const sessionToken = idleBearerV1(request);
+  if (!sessionToken) return idleJsonV1({ ok: false, error: "SESSION_EXPIREE" }, 401);
+  if (idleLimiteDepasseeV1("invite-lier:" + String(request.headers.get("cf-connecting-ip") || "inconnue"), 10, 10 / 60)) return idleTropDeRequetesV1();
+  const lecture = await idleLireJsonBorneV1(request);
+  if (lecture.tropGros) return idleCorpsTropGrosV1();
+  const c = lecture.corps && typeof lecture.corps === "object" ? lecture.corps : {};
+  const verification = await verifierJetonGoogleIdleV1(c.credential, { clientId: env?.GOOGLE_CLIENT_ID });
+  if (!verification.ok) {
+    const status = verification.code === "GOOGLE_NON_CONFIGURE" ? 503 : verification.code === "GOOGLE_CLES_INDISPONIBLES" ? 502 : 401;
+    return idleJsonV1({ ok: false, error: verification.code }, status);
+  }
+  return idleCoordinatorFetchV1(env, "/__soreal-idle-v1/invite-lier", { method: "POST", body: JSON.stringify({ sessionToken, email: verification.email, choix: c.choix }) });
+}
+
 async function idleLogoutV1(request, env) {
   const sessionToken = idleBearerV1(request);
   if (!sessionToken) return idleJsonV1({ ok: true });
@@ -602,6 +637,10 @@ export default {
     if (request.method === "POST" && url.pathname === "/api/v1/google-login") {
       return idleGoogleLoginV1(request, env);
     }
+
+    if (request.method === "POST" && url.pathname === "/api/v1/invite-creer") return idleInviteCreerV1(request, env);
+    if (request.method === "POST" && url.pathname === "/api/v1/invite-connexion") return idleInviteConnexionV1(request, env);
+    if (request.method === "POST" && url.pathname === "/api/v1/invite-lier") return idleInviteLierV1(request, env);
 
     if (request.method === "POST" && url.pathname === "/api/v1/logout") {
       return idleLogoutV1(request, env);

@@ -87,8 +87,9 @@ assert.ok(/function gemmeConstruire_[\s\S]*?2\.32[\s\S]*?4\.25/.test(audio) && !
 // --- Sans identifiant client Google : pas de barre de chargement figée à 94 %, un message clair (APK) ---
 {
   const pont = readFileSync("cloudflare/public/standalone-bridge.js", "utf8");
-  const i = pont.indexOf("La connexion directe n");
-  assert.ok(i > 0 && pont.slice(i - 260, i).includes("masquerProgressionV1();"), "la progression est masquée avec le message");
+  /* Depuis le 2026-12-19 l'écran d'accueil (pseudo) remplace ce message : la progression y est masquée aussi. */
+  const i = pont.indexOf("async function afficherConnexionGoogleV1");
+  assert.ok(i > 0 && pont.slice(i, i + 200).includes("masquerProgressionV1();"), "la progression est masquée sur l'écran d'accueil");
 }
 
 // --- Aventure : nom du monstre / du joueur sur une seule ligne ; plaque du joueur = pseudo ---
