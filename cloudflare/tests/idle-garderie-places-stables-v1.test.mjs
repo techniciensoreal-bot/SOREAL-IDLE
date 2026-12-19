@@ -8,5 +8,5 @@ assert.ok(!js.includes("cases.push(bocalVide(poses[k]"), "plus de bocaux vides c
 assert.ok(/\.gd-objet\{[^}]*z-index:3\}/.test(js), "l'objet est au-dessus du liquide (z-index 2)");
 assert.ok(/\.gd-liq\{[^}]*z-index:2/.test(js), "liquide sous l'objet");
 const p = fs.readFileSync("cloudflare/public/soreal-idle-aventure-panneau-v1.css", "utf8");
-assert.ok(/skill-icon-v3\{width:100%;[^}]*aspect-ratio/.test(p) && !/skill-icon-v3 img\{[^}]*mask-image/.test(p), "icônes d'attaque rectangulaires, pleine largeur de case, sans masque rond");
+assert.ok(/skill-icon-v3\{width:min\(100%,92px\);[^}]*aspect-ratio/.test(p) && !/skill-icon-v3 img\{[^}]*mask-image/.test(p), "icônes d'attaque rectangulaires, pleine largeur de case, sans masque rond");
 console.log("idle-garderie-places-stables-v1: OK");

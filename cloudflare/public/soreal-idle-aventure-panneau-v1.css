@@ -29,7 +29,7 @@
   color:#f3dcb4;align-content:start;transition:transform .08s,background .12s,border-color .12s;
 }
 /* l'icône : un RECTANGLE qui prend toute la largeur de la case (Norman, 2026-12-19) ; le médaillon est agrandi pour remplir, le fond bleu nuit de l'image dessine les coins */
-.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-icon-v3{width:100%;height:auto;aspect-ratio:1.25/1;display:block;position:relative;overflow:hidden;border-radius:8px;border:1px solid rgba(199,154,82,.5);background:#0d1220;font-size:24px;line-height:1;box-shadow:inset 0 0 6px rgba(0,0,0,.6)}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-icon-v3{width:min(100%,92px);margin:0 auto;height:auto;aspect-ratio:1.25/1;display:block;position:relative;overflow:hidden;border-radius:8px;border:1px solid rgba(199,154,82,.5);background:#0d1220;font-size:24px;line-height:1;box-shadow:inset 0 0 6px rgba(0,0,0,.6)}
 .soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-icon-v3 img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
 .soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-label-v3{font-size:11px;letter-spacing:.02em;text-shadow:0 1px 2px #000;white-space:normal;text-align:center;line-height:1.08}
 .soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3:not(:disabled):hover{border-color:rgba(var(--k-lueur),.6);background:radial-gradient(circle at 50% 36%,rgba(var(--k-lueur),.34),transparent 66%),rgba(0,0,0,.18)}
@@ -102,7 +102,7 @@
 /* L'HORLOGE DE RECHARGE : tant que l'attaque recharge, l'icône est grisée en balayage (sens horaire à partir du haut) et se dégrise à mesure que le temps passe (--recharge de 1 à 0, posé par le tick) ; en couleur = prête. L'effet actif garde ses couleurs et ses symboles par-dessus. */
 @property --recharge{syntax:"<number>";inherits:true;initial-value:0}
 .soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3{transition:transform .08s,background .12s,border-color .12s}
-.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3::before{content:"";position:absolute;left:3px;right:3px;top:4px;aspect-ratio:1.25/1;border-radius:8px;z-index:4;pointer-events:none;backdrop-filter:grayscale(1) brightness(.55);-webkit-backdrop-filter:grayscale(1) brightness(.55);-webkit-mask-image:conic-gradient(from 0deg,transparent calc((1 - var(--recharge)) * 1turn),#000 0);mask-image:conic-gradient(from 0deg,transparent calc((1 - var(--recharge)) * 1turn),#000 0)}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3::before{content:"";position:absolute;left:50%;width:min(calc(100% - 6px),92px);transform:translateX(-50%);top:4px;aspect-ratio:1.25/1;border-radius:8px;z-index:4;pointer-events:none;backdrop-filter:grayscale(1) brightness(.55);-webkit-backdrop-filter:grayscale(1) brightness(.55);-webkit-mask-image:conic-gradient(from 0deg,transparent calc((1 - var(--recharge)) * 1turn),#000 0);mask-image:conic-gradient(from 0deg,transparent calc((1 - var(--recharge)) * 1turn),#000 0)}
 /* PENDANT l'effet, seul l'effet se voit (couleurs, lumière, symbole) : l'horloge de recharge n'apparaît qu'à la fin de l'effet (Norman, 2026-12-19 : « il ne faut pas le premier ») */
 .soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.effect-active::before{display:none}
 /* en recharge, l'icône reste en couleur : c'est le balayage gris qui dit le temps restant */

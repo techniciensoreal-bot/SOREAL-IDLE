@@ -54,7 +54,7 @@ Chaque module expose son API ici : une animation se REJOUE en direct dans le nav
 - `garderie/queues` : 21
 - `garderie/yeux` : 33
 - `icons` : 3
-- `img` : 4
+- `img` : 88
 - `img/aventure` : 27
 - `img/cuisine` : 20
 - `img/macguffins` : 22

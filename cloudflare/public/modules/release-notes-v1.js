@@ -35,6 +35,9 @@
             'Les écritures sont nettes : plus de contour ni d’ombre noire qui brouillait les lettres sombres des boutons (Max, +, −, Manger, Page, Trier…) et le très petit texte.'
           ]},
           {menu:'aventure', titre:'Aventure', points:[
+            'Chaque titre de page a maintenant son illustration dessinée : un seul cadre en haut, avec un dessin de chaque côté du titre (la Machine temporelle n’a plus qu’un cadre).',
+            'Inventaire : « Sac (x / y) », les trois boutons de boost, les pages, « Trier » et la corbeille tiennent sur une seule ligne sur grand écran, et le cadre du sac descend jusqu’au bas du cadre d’équipement.',
+            'Sur PC, les icônes d’attaque ne prennent plus toute la largeur de leur case.',
             'Les icônes d’attaque sont redessinées en rectangles simples, façon dessin animé, qui remplissent toute leur case.',
             'Tant qu’un effet est actif (régénération, blocage, défense, puissance, bonus ultime, paralysie), le bouton le montre : anneau de couleur qui pulse, lumière qui monte et symbole qui flotte. La parade déclenche un éclat au moment où elle agit.',
             'Une horloge grise se dégrise sur l’icône pendant la recharge d’une attaque, et fait le tour exactement en autant de temps que la recharge.',
