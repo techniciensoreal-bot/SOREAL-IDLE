@@ -74,3 +74,23 @@ html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .
 html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu]:where(:not([data-menu="entrainement"])) .soreal-idle-bt-toolbar-v120:has([data-bt-groupe-v1]~[data-bt-groupe-v1]){grid-template-columns:minmax(0,1fr) 350px}
 html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu]:where(:not([data-menu="entrainement"])) .soreal-idle-bt-toolbar-v120:has([data-bt-groupe-v1]~[data-bt-groupe-v1])>.soreal-idle-bt-entree-v1{flex-wrap:wrap;min-width:0}
 }
+
+/* Deux ressources sur grand écran (Norman, 2026-12-19 : « c'est très mal organisé, il faut jouer avec la place pour que tout soit compacté ») : au lieu d'un Input perdu à gauche et de deux blocs empilés à droite, l'Input et ses boutons tiennent sur UNE ligne, puis l'énergie et la magie côte à côte. */
+@media (min-width:1000px){
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu]:where(:not([data-menu="entrainement"])) .soreal-idle-bt-toolbar-v120:has([data-bt-groupe-v1]~[data-bt-groupe-v1]){grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;row-gap:8px}
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu]:where(:not([data-menu="entrainement"])) .soreal-idle-bt-toolbar-v120:has([data-bt-groupe-v1]~[data-bt-groupe-v1])>.soreal-idle-bt-entree-v1{grid-column:1/-1;grid-row:1;align-self:center}
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu]:where(:not([data-menu="entrainement"])) .soreal-idle-bt-toolbar-v120:has([data-bt-groupe-v1]~[data-bt-groupe-v1])>.soreal-idle-bt-info-v1{grid-column:1/-1;grid-row:3}
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu]:where(:not([data-menu="entrainement"])) .soreal-idle-bt-toolbar-v120:has([data-bt-groupe-v1]~[data-bt-groupe-v1])>.soreal-idle-bt-groupe-v1[data-bt-groupe-v1="energy"]{grid-column:1;grid-row:2}
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu]:where(:not([data-menu="entrainement"])) .soreal-idle-bt-toolbar-v120:has([data-bt-groupe-v1]~[data-bt-groupe-v1])>.soreal-idle-bt-groupe-v1:not([data-bt-groupe-v1="energy"]){grid-column:2;grid-row:2}
+}
+/* Très grand écran : tout sur une seule ligne (Input, énergie, magie). */
+@media (min-width:1450px){
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu]:where(:not([data-menu="entrainement"])) .soreal-idle-bt-toolbar-v120:has([data-bt-groupe-v1]~[data-bt-groupe-v1]){grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu]:where(:not([data-menu="entrainement"])) .soreal-idle-bt-toolbar-v120:has([data-bt-groupe-v1]~[data-bt-groupe-v1])>.soreal-idle-bt-entree-v1{grid-column:1;grid-row:1}
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu]:where(:not([data-menu="entrainement"])) .soreal-idle-bt-toolbar-v120:has([data-bt-groupe-v1]~[data-bt-groupe-v1])>.soreal-idle-bt-groupe-v1[data-bt-groupe-v1="energy"]{grid-column:2;grid-row:1}
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu]:where(:not([data-menu="entrainement"])) .soreal-idle-bt-toolbar-v120:has([data-bt-groupe-v1]~[data-bt-groupe-v1])>.soreal-idle-bt-groupe-v1:not([data-bt-groupe-v1="energy"]){grid-column:3;grid-row:1}
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu]:where(:not([data-menu="entrainement"])) .soreal-idle-bt-toolbar-v120:has([data-bt-groupe-v1]~[data-bt-groupe-v1])>.soreal-idle-bt-info-v1{grid-row:2}
+}
+
+/* Bouton « Max » net (Norman, 2026-12-19 : « l'écriture est étrange, comme un souci d'ombrage ») : le texte sombre portait un contour noir de 1 px, une ombre noire et une lueur cyan qui le brouillaient sur le fond clair ; plus de contour ni de lueur, seulement un léger reflet clair sous les lettres. */
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu] .soreal-idle-bt-toolbar-v120 .soreal-idle-bt-presets-v120 button:is([onclick*="'cap',1)"],[data-bu-max]){-webkit-text-stroke:0;text-shadow:0 1px 0 rgba(255,255,255,.35);letter-spacing:.06em;font-style:normal}

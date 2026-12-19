@@ -106,7 +106,7 @@ html body.soreal-idle-active-v47.soreal-idle-active-v47 :is(
   .pk-acheter,.pk-nom,.soreal-idle-exp-buy-v210,.soreal-idle-rebirth-button-v14,.soreal-idle-boss-control-v39,.soreal-idle-collection-tab-v1,.soreal-idle-exp-tab-v212,.soreal-idle-shop-onglet-v1,
   .itp-titre,.itp-nom-texte,.itp-etage,.itp-etage b,.itp-etage small,.ygg-titre b,.ygg-nom,.ygg-btn,.ygg-onglet,.ygg-aide-bouton,.ygg-monnaie,.soreal-idle-tm-titre-v1,.dfi-nom,.ttn-nom,
   .soreal-idle-duel-name-text-v65,.soreal-idle-duel-role-v65,.idle-succes-tuile-v1 b,.sic-titre,.soreal-idle-blood-titre-v1,.soreal-idle-rebirth-title-v14,h1,h2,h3
-):not(.wd-touche){
+):not(.wd-touche):not([data-bu-max]):not([onclick*="'cap',1)"]){
   font-family:var(--f-titre)!important;letter-spacing:.05em!important;font-weight:400!important;-webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:0 2px 0 #000,0 0 10px var(--i-glow,rgba(0,0,0,.4))!important;
 }
 /* Les titres en capitales de BD : un peu plus grands (Bangers est plus étroit et plus bas que les polices de texte). */

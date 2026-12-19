@@ -7,3 +7,7 @@ assert.ok(css.includes(".soreal-idle-native-v4{padding-bottom:0!important}"), "p
 assert.ok(css.includes(".soreal-idle-native-v4>.soreal-idle-page-root-v28{margin-bottom:110px;min-height:calc(100vh - 200px)}"), "marge du bas et hauteur minimale sur la page");
 assert.ok(css.includes("position:sticky;top:0"), "barre collée");
 console.log("idle-menu-pc-barre-immobile-v1: OK");
+/* 2026-12-19 : la zone de la barre est toujours assez haute (hauteur réelle de la barre + 14 px) et la barre n'a plus de marge basse comptée dans cette zone (sinon 14 px de saut sur une page courte, 4 px en bas de page). */
+assert.ok(css.includes("min-height:calc(min(100vh - 14px,var(--nav-dispo,100vh)) + 14px)"), "hauteur minimale de la zone de la barre des menus");
+assert.ok(css.includes("position:sticky;top:14px;margin:0!important;contain:paint;"), "barre collée sans marge basse");
+console.log("idle-menu-pc-barre-immobile-v1 (zone assez haute): OK");

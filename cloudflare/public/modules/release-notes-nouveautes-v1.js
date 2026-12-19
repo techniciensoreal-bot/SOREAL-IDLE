@@ -4,7 +4,8 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Sur téléphone, la barre du haut (Input, plafonds, Idle) est corrigée dans tous les menus qui l’ont : le champ Input n’est plus minuscule, son libellé passe au-dessus, et les cadres « Énergie placée » et « Magie placée » ne se superposent plus aux boutons.",
-    "La partie énergie de la barre du haut est verte, comme l’énergie de la machine ; la magie reste violette. Les boutons ne sont plus coupés à droite sur PC."
+    "La barre des menus sur PC ne bouge plus d’un pixel quand on passe d’un menu à l’autre, même sur une page courte ou en bas de page.",
+    "Les écritures sont nettes : plus de contour ni d’ombre noire qui brouillait les lettres sombres des boutons (Max, +, −, Manger, Page, Trier…) et le très petit texte.",
+    "Sur grand écran, la barre du haut est compacte : l’Input et ses boutons sur une ligne, puis l’énergie et la magie côte à côte (tout sur une ligne au-dessus de 1450 px)."
   ] };
 })();

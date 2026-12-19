@@ -1392,7 +1392,7 @@ body.soreal-idle-active-v47 .soreal-idle-nav-v28 .alimente-v1[data-effet-v1="wis
     grid-column:1;grid-row:1 / span 60;align-self:start;
     /* Jusqu'en HAUT (Norman, 2026-10-25 : « sur PC, la barre latérale des menus doit aller jusqu'en haut, même quand on remonte le menu ouvert jusqu'en haut ; elle s'arrête sous la barre de vie ») : colonne de gauche dès la 1ʳᵉ rangée, collée au bord haut. */
     /* Norman (2026-10-29) : « le cadre des menus n'est pas centré en hauteur, fort collé au haut et moins au bas » : collé à environ 12 px du haut comme il l'est du bas (sa hauteur laisse 12 px en bas, voir __ajusterMenuHauteurIdleV1__) ; "contain:paint" découpe ses icônes dans le cadre quand on fait défiler le menu (même avec le dessin accéléré en processus unique de Steam). */
-    position:sticky;top:14px;margin:0 0 14px!important;contain:paint;
+    position:sticky;top:14px;margin:0!important;contain:paint;
     display:flex!important;flex-direction:column;
     gap:8px!important;padding:10px!important;
     /* Défilement PROPRE au menu (Norman, 2026-10-11) : la molette sur les menus ne fait défiler que les menus, sur la zone de jeu que le jeu ; aucune barre visible, et l'élan ne passe pas à la page. */
@@ -1405,6 +1405,8 @@ body.soreal-idle-active-v47 .soreal-idle-nav-v28 .alimente-v1[data-effet-v1="wis
   body.soreal-idle-active-v47 .soreal-idle-native-v4>.soreal-idle-nav-v28::-webkit-scrollbar{display:none;width:0;height:0}
   /* La barre des menus ne bouge JAMAIS quand on clique un menu (Norman, 2026-10-11) : elle est collée dans sa zone de grille, qui s'arrête au bas du contenu ; si la nouvelle page est plus courte, la zone n'avait plus la place de la garder collée et la barre remontait d'un coup (74 px). Les 110 px de marge du bas passent donc du conteneur à la dernière ligne de la page : la zone de la barre descend jusqu'au bas du document. */
   body.soreal-idle-active-v47 .soreal-idle-native-v4{padding-bottom:0!important}
+  /* Zone de la barre assez haute pour toute page (Norman, 2026-12-19 : « cliquer sur un bouton du menu ne doit jamais décaler les boutons ») : la barre collée à 14 px du haut a besoin de sa hauteur + 14 px (haut), SANS marge basse (la marge de 14 px, comptée dans la zone, la repoussait de 4 px en bas de page) ; une page courte (Chroniques, Chat : 939 px pour une barre de 923) la faisait remonter de 14 px au clic, et à chaque variation de hauteur du document en bas de page (4 px). La hauteur minimale suit donc la hauteur réelle de la barre (--nav-dispo posée par __ajusterMenuHauteurIdleV1__). */
+  body.soreal-idle-active-v47 .soreal-idle-native-v4{min-height:calc(min(100vh - 14px,var(--nav-dispo,100vh)) + 14px)}
   /* et une page courte garde une hauteur minimale (fenêtre - 200 px) : le document reste assez haut pour que le défilement en cours ne soit jamais ramené en arrière, donc que la barre reste exactement où elle était */
   body.soreal-idle-active-v47 .soreal-idle-native-v4>.soreal-idle-page-root-v28{margin-bottom:110px;min-height:calc(100vh - 200px)}
   /*

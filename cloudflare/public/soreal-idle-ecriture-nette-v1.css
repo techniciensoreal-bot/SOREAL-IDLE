@@ -1,0 +1,10 @@
+/*
+ * Écritures nettes (Norman, 2026-12-19 : « l'écriture sur les boutons Max est étrange, comme un souci d'ombrage… corrige l'intégralité des problèmes d'ombrage sur les écritures »).
+ * Le style « BD » de soreal-idle-itopod.css pose sur presque tous les boutons et titres un contour noir (-webkit-text-stroke) et une ombre noire : parfait pour des lettres CLAIRES sur fond sombre,
+ * mais sur un texte SOMBRE (boutons dorés, étiquettes claires) le contour noir épaissit les lettres et les brouille. Ici : aucun contour ni ombre noire sous un texte sombre (seulement un léger
+ * reflet clair), et aucun contour sur le très petit texte (moins de 13 px), où il bouchait les lettres.
+ */
+/* 2. Très petit texte : pas de contour (il comblait les lettres) */
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47:not(#_):not(#_) :is(.soreal-idle-page-root-v28 small,.soreal-idle-adventure-skill-label-v3,.soreal-idle-adventure-skill-label-v47,.soreal-idle-rayon-complet-v1){-webkit-text-stroke:0;text-shadow:0 1px 1px rgba(0,0,0,.55)!important}
+/* 1. Texte sombre sur fond clair (boutons dorés et étiquettes) */
+html body.soreal-idle-active-v47.soreal-idle-active-v47.soreal-idle-active-v47:not(#_):not(#_) :is(.nk-txt,.bj-txt,.team-sort-arrow,.eq-bouton-v1,.gd-onglet,.soreal-idle-expand-button-v25,.bouton-icone-sombre-v1,.soreal-idle-at-aide-bouton-v1,.soreal-idle-at-max-v1,.lp-btn,.ygg-aide-bouton,.ygg-btn,.ygg-btn small,.ygg-onglet,.pk-prix,.itp-pas-bouton,.rb-bouton,.dfi-jouer,.soreal-idle-collection-tab-v1,.soreal-idle-exp-buy-v210,.chr-puce,.soreal-idle-at-boutons-v1 button,.ygg-mode button,.col-bouton,.col-bouton span,.soreal-idle-bag-pager-v1 button,.mp-pager-v1 button,.soreal-idle-page-root-v28[data-menu="wandoos"] small,.mp3-titre-nom,.mp3-titre-phrase){-webkit-text-stroke:0;text-shadow:0 1px 0 rgba(255,255,255,.35)!important}
