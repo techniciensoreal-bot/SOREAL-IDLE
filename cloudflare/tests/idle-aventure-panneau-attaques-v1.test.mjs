@@ -22,7 +22,8 @@ assert.match(css, /walderp-ordre:disabled \.soreal-idle-adventure-skill-label-v3
 assert.match(css, /#7dffa0|#25883f/, "vert");
 
 assert.ok(!/!important/.test(css), "aucun !important");
-assert.ok(!/@keyframes|animation\s*:/.test(css), "aucune animation");
+assert.ok((css.match(/@keyframes\s+([\w-]+)/g) || []).every((k) => /av-fx-/.test(k)), "seules animations : les effets d'attaque av-fx-* (Norman, 2026-12-19)");
+assert.ok((css.match(/animation\s*:\s*([\w-]+)/g) || []).every((k) => /av-fx-|none/.test(k)), "aucune autre animation");
 assert.match(css, /prefers-reduced-motion:reduce/, "reduced-motion");
 assert.ok(html.includes("/soreal-idle-aventure-panneau-v1.css?v="), "feuille chargée");
 console.log("idle-aventure-panneau-attaques-v1 : ok");

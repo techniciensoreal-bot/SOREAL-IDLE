@@ -4,8 +4,9 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "La page Aventure prend partout la matière du panneau des attaques : cuir, bronze et parchemin à la place du vert, du bleu nuit et de l’indigo (en-tête, onglets, zones, fiches, journal, équipement, sac).",
-    "Sur téléphone, l’image de l’ennemi (avec le fond de la zone) et toutes les attaques tiennent maintenant sur le même écran.",
-    "Les flèches du journal restent collées au journal quand le Mode Idle apparaît ou disparaît, au lieu de rester par-dessus les attaques."
+    "Les icônes d’attaque sont redessinées en rectangles simples, façon dessin animé, qui remplissent toute leur case.",
+    "Tant qu’un effet est actif (régénération, blocage, défense, puissance, bonus ultime, paralysie), le bouton le montre : anneau de couleur qui pulse, lumière qui monte et symbole qui flotte. La parade déclenche un éclat au moment où elle agit.",
+    "Une horloge grise se dégrise sur l’icône pendant la recharge d’une attaque, et fait le tour exactement en autant de temps que la recharge.",
+    "La Garderie dessine toujours toutes les places achetées, même vides ; retirer un objet ne déplace plus les autres, et chaque objet reste visible à travers le liquide."
   ] };
 })();

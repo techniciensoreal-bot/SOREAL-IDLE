@@ -24,12 +24,13 @@
 
 /* la touche : un médaillon posé sur le cuir, son nom dessous */
 .soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3{
-  min-height:92px;padding:5px 2px 4px;gap:1px;border:1px solid transparent;border-radius:11px;
+  min-height:92px;padding:4px 3px 4px;gap:2px;border:1px solid transparent;border-radius:11px;
   background:radial-gradient(circle at 50% 36%,rgba(var(--k-lueur),.16),transparent 62%),rgba(0,0,0,.18);
   color:#f3dcb4;align-content:start;transition:transform .08s,background .12s,border-color .12s;
 }
-.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-icon-v3{width:56px;height:56px;display:grid;place-items:center;font-size:24px;line-height:1}
-.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-icon-v3 img{width:56px;height:56px;display:block;object-fit:contain;-webkit-mask-image:radial-gradient(circle,#000 58%,transparent 71%);mask-image:radial-gradient(circle,#000 58%,transparent 71%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+/* l'icône : un RECTANGLE qui prend toute la largeur de la case (Norman, 2026-12-19) ; le médaillon est agrandi pour remplir, le fond bleu nuit de l'image dessine les coins */
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-icon-v3{width:100%;height:auto;aspect-ratio:1.25/1;display:block;position:relative;overflow:hidden;border-radius:8px;border:1px solid rgba(199,154,82,.5);background:#0d1220;font-size:24px;line-height:1;box-shadow:inset 0 0 6px rgba(0,0,0,.6)}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-icon-v3 img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
 .soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-label-v3{font-size:11px;letter-spacing:.02em;text-shadow:0 1px 2px #000;white-space:normal;text-align:center;line-height:1.08}
 .soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3:not(:disabled):hover{border-color:rgba(var(--k-lueur),.6);background:radial-gradient(circle at 50% 36%,rgba(var(--k-lueur),.34),transparent 66%),rgba(0,0,0,.18)}
 .soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3:not(:disabled):active{transform:translateY(2px)}
@@ -37,7 +38,7 @@
 .soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3:disabled{opacity:1;cursor:default}
 .soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3:disabled .soreal-idle-adventure-skill-icon-v3,
 .soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3:disabled .soreal-idle-adventure-skill-label-v3{opacity:.42;filter:grayscale(.7)}
-.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-cd-v3{right:0;left:0;top:20px;padding:0;background:none;font-size:16px;line-height:18px;color:#fff;text-shadow:0 0 4px #000,0 1px 2px #000}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-cd-v3{right:0;left:0;top:24px;padding:0;background:none;font-size:16px;line-height:18px;color:#fff;text-shadow:0 0 4px #000,0 1px 2px #000}
 .soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-cd-v3:empty{display:none}
 /* la touche du clavier : sur PC seulement */
 @media(hover:hover) and (pointer:fine){
@@ -77,3 +78,56 @@
 @media(prefers-reduced-motion:reduce){
   .soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3{transition:none}
 }
+
+/*
+ * Effets des attaques (Norman, 2026-12-19 : « des effets sur les attaques qui montrent ce qu'elles font ; tant que la régénération est active, on doit le voir sur le bouton »).
+ * La classe `effect-active` est posée par le tick de l'Aventure (ui-aventure-1-v1.js) tant que l'effet dure (bouclier, buffs, régénération, paralysie de l'ennemi, charge, parade armée) :
+ * chaque attaque a sa couleur (--fx) et son animation, visibles même pendant le temps de recharge. Règle n°3 : chaque boucle part et finit à opacité 0 (ou au même état), sens unique ;
+ * `prefers-reduced-motion` coupe les animations (la couleur et le halo fixe restent).
+ */
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.effect-active{--fx:242,211,95;border-color:rgb(var(--fx));animation:av-fx-halo 1.8s ease-in-out infinite}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="hyperRegen"].effect-active{--fx:90,255,140}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="block"].effect-active{--fx:120,190,255}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="defensiveBuff"].effect-active{--fx:110,160,255}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="offensiveBuff"].effect-active{--fx:255,150,60}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="ultimateBuff"].effect-active,.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="megaBuff"].effect-active{--fx:255,225,90}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="paralyze"].effect-active{--fx:190,120,255}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="charge"].effect-active{--fx:255,240,90}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="parry"].effect-active{--fx:225,235,245}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="beastMode"].effect-active{--fx:255,80,60}
+@keyframes av-fx-halo{0%,100%{box-shadow:0 0 0 2px rgba(var(--fx),.6),0 0 8px rgba(var(--fx),.35)}50%{box-shadow:0 0 0 3px rgba(var(--fx),1),0 0 20px rgba(var(--fx),.9)}}
+/* l'icône reste éclatante pendant l'effet, même quand l'attaque est en recharge */
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.effect-active:disabled .soreal-idle-adventure-skill-icon-v3{opacity:1;filter:none}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.effect-active .soreal-idle-adventure-skill-icon-v3{border-color:rgb(var(--fx))}
+/* L'HORLOGE DE RECHARGE : tant que l'attaque recharge, l'icône est grisée en balayage (sens horaire à partir du haut) et se dégrise à mesure que le temps passe (--recharge de 1 à 0, posé par le tick) ; en couleur = prête. L'effet actif garde ses couleurs et ses symboles par-dessus. */
+@property --recharge{syntax:"<number>";inherits:true;initial-value:0}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3{transition:transform .08s,background .12s,border-color .12s}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3::before{content:"";position:absolute;left:3px;right:3px;top:4px;aspect-ratio:1.25/1;border-radius:8px;z-index:4;pointer-events:none;backdrop-filter:grayscale(1) brightness(.55);-webkit-backdrop-filter:grayscale(1) brightness(.55);-webkit-mask-image:conic-gradient(from 0deg,transparent calc((1 - var(--recharge)) * 1turn),#000 0);mask-image:conic-gradient(from 0deg,transparent calc((1 - var(--recharge)) * 1turn),#000 0)}
+/* PENDANT l'effet, seul l'effet se voit (couleurs, lumière, symbole) : l'horloge de recharge n'apparaît qu'à la fin de l'effet (Norman, 2026-12-19 : « il ne faut pas le premier ») */
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.effect-active::before{display:none}
+/* en recharge, l'icône reste en couleur : c'est le balayage gris qui dit le temps restant */
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.en-recharge:disabled .soreal-idle-adventure-skill-icon-v3{opacity:1;filter:none}
+/* une bande de lumière de la couleur de l'effet monte dans l'icône, en boucle (fondu d'entrée et de sortie, toujours vers le haut) */
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.effect-active .soreal-idle-adventure-skill-icon-v3::before{content:"";position:absolute;left:0;right:0;bottom:0;height:70%;z-index:2;pointer-events:none;opacity:0;background:linear-gradient(0deg,rgba(var(--fx),.9),rgba(var(--fx),0));animation:av-fx-montee 1.8s linear infinite}
+@keyframes av-fx-montee{0%{opacity:0;transform:translateY(60%)}25%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translateY(-20%)}}
+/* le symbole de l'effet flotte vers le haut : « + » pour la régénération, « ✦ » pour les bonus, « ⚡ » pour la charge et la paralysie, etc. */
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.effect-active .soreal-idle-adventure-skill-icon-v3::after{content:"";position:absolute;left:50%;bottom:4%;z-index:3;pointer-events:none;white-space:nowrap;opacity:0;transform:translateX(-50%);font:900 30px/1 system-ui,sans-serif;color:#fff;-webkit-text-stroke:1.5px rgb(var(--fx));text-shadow:0 0 3px #000,0 0 9px rgba(var(--fx),1),0 0 14px rgba(var(--fx),.9);animation:av-fx-symbole 1.8s linear infinite}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="hyperRegen"].effect-active .soreal-idle-adventure-skill-icon-v3::after{content:"+ +"}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="block"].effect-active .soreal-idle-adventure-skill-icon-v3::after,.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="defensiveBuff"].effect-active .soreal-idle-adventure-skill-icon-v3::after,.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="parry"].effect-active .soreal-idle-adventure-skill-icon-v3::after{content:"▲"}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="offensiveBuff"].effect-active .soreal-idle-adventure-skill-icon-v3::after,.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="beastMode"].effect-active .soreal-idle-adventure-skill-icon-v3::after{content:"▲▲"}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="ultimateBuff"].effect-active .soreal-idle-adventure-skill-icon-v3::after,.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="megaBuff"].effect-active .soreal-idle-adventure-skill-icon-v3::after{content:"✦ ✦"}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="charge"].effect-active .soreal-idle-adventure-skill-icon-v3::after,.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3[data-adventure-skill="paralyze"].effect-active .soreal-idle-adventure-skill-icon-v3::after{content:"⚡"}
+@keyframes av-fx-symbole{0%{opacity:0;transform:translate(-50%,0)}20%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-150%)}}
+@media(prefers-reduced-motion:reduce){
+  .soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.effect-active,.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.effect-active .soreal-idle-adventure-skill-icon-v3::before,.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.effect-active .soreal-idle-adventure-skill-icon-v3::after{animation:none}
+  .soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.effect-active{box-shadow:0 0 0 2px rgba(var(--fx),.9),0 0 12px rgba(var(--fx),.6)}
+  .soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.effect-active .soreal-idle-adventure-skill-icon-v3::after{opacity:1;transform:translate(-50%,-60%)}
+}
+/* PARADE : au moment où elle agit (le coup est réduit et la riposte part), un éclat blanc et un anneau d'onde partent de l'icône, une seule fois ; le bouton « tressaille ». */
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.parade-ok{animation:av-fx-parade-bouton .5s ease-out 1}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.parade-ok .soreal-idle-adventure-skill-icon-v3::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.85) 30%,rgba(255,255,255,0) 70%);opacity:0;animation:av-fx-parade-eclat .6s ease-out 1}
+.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.parade-ok .soreal-idle-adventure-skill-icon-v3::after{content:"⚔";position:absolute;left:50%;top:50%;z-index:6;pointer-events:none;font:900 34px/1 system-ui,sans-serif;color:#fff;-webkit-text-stroke:1.5px #e1ebf5;text-shadow:0 0 4px #000,0 0 14px #bcd8ff;opacity:0;transform:translate(-50%,-50%) scale(.4);animation:av-fx-parade-croix .7s ease-out 1}
+@keyframes av-fx-parade-eclat{0%{opacity:0;transform:scale(.3)}25%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
+@keyframes av-fx-parade-croix{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+@keyframes av-fx-parade-bouton{0%{box-shadow:0 0 0 0 rgba(225,235,245,.95)}100%{box-shadow:0 0 0 14px rgba(225,235,245,0)}}
+@media(prefers-reduced-motion:reduce){.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.parade-ok,.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.parade-ok .soreal-idle-adventure-skill-icon-v3::before,.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.parade-ok .soreal-idle-adventure-skill-icon-v3::after{animation:none}.soreal-idle-adventure-manual-v3 .soreal-idle-adventure-skill-v3.parade-ok .soreal-idle-adventure-skill-icon-v3::after{opacity:1;transform:translate(-50%,-50%)}}

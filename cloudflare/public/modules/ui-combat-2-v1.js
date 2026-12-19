@@ -1245,6 +1245,8 @@
         const charge=e.charge?multiplicateurChargeAdventureIdleV3_(a):1;
         e.parryArmed=false;
         e.charge=false;
+        /* Effet au moment où la parade agit (Norman, 2026-12-19) : éclat sur l'icône (css du panneau, une seule fois) ; retiré après 0,9 s. */
+        try{const b=document.querySelector('[data-adventure-skill="parry"]');if(b){b.classList.remove('parade-ok');void b.offsetWidth;b.classList.add('parade-ok');setTimeout(function(){b.classList.remove('parade-ok');},900);}}catch(_e){}
         return {degats:degats/(2*charge),riposte:charge};
       }
 

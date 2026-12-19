@@ -49,7 +49,7 @@
   /* Les 6 places du chat (en % de l'image) : 2 bocaux par compartiment, posés sur la planche (sol du compartiment). Ordre d'arrivée : du haut vers le bas. Valeurs de REPLI (les données mesurées de chaque apparence, etagere-skins-v1.js, les remplacent). */
   const PLACES=[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]];
   const SOLS=[46.8,65.2,82.0],HAUT_POT=13.8,LARG_POT=13.2,CENTRES=[36,63],AXE=47.6;
-  const CLE_ONGLET='soreal_idle_sac_onglet_v1',CLE_PLACES='soreal_idle_garderie_places_v1';
+  const CLE_ONGLET='soreal_idle_sac_onglet_v1',CLE_PLACES='soreal_idle_garderie_places_v1',CLE_RANGS='soreal_idle_garderie_rangs_v1';
   const poses={};                                     /* indice du bocal -> instant de sa pose animée (le temps que l'animation joue, même si la page est redessinée) */
   /* Repère de progression de chaque objet : (progression, niveau, vitesse) reçus du moteur + instant de réception. Même contenu = même repère. */
   const reperes={};
@@ -220,6 +220,29 @@
   }
 
   /* Combien de places ont déjà été montrées : un bocal NOUVEAU (achat, perk, défi) se pose avec une petite animation, une seule fois (mémorisé), jamais au rechargement. */
+  /* Place (0 à 5) de chaque objet de la liste, dans le même ordre : mémoire { id d'objet : place } dans CLE_RANGS, nettoyée des objets partis. */
+  function rangsStables(objets,total){
+    let memo={};
+    try{const m=JSON.parse(stockage(CLE_RANGS)||'{}');if(m&&typeof m==='object'&&!Array.isArray(m))memo=m;}catch(_e){memo={};}
+    const pris={},out=[],ids={};
+    objets.forEach(function(x){const id=x&&x.item?String(x.item.id):'';ids[id]=true;});
+    objets.forEach(function(x,i){
+      const id=x&&x.item?String(x.item.id):'',r=memo[id];
+      out[i]=-1;
+      if(Number.isInteger(r)&&r>=0&&r<total&&!pris[r]){out[i]=r;pris[r]=true;}
+    });
+    objets.forEach(function(x,i){
+      if(out[i]>=0)return;
+      let r=0;while(pris[r]&&r<total)r+=1;
+      out[i]=r;pris[r]=true;
+    });
+    const nouveau={};
+    objets.forEach(function(x,i){const id=x&&x.item?String(x.item.id):'';if(id)nouveau[id]=out[i];});
+    const txt=JSON.stringify(nouveau);
+    if(txt!==JSON.stringify(memo))stockage(CLE_RANGS,txt);
+    return out;
+  }
+
   function nouvellesPlaces(total,maintenant){
     const brut=stockage(CLE_PLACES),connu=brut===null||brut===''?null:Math.max(0,parseInt(brut,10)||0);
     if(connu===null||total<connu){stockage(CLE_PLACES,total);return;}
@@ -244,8 +267,13 @@
     const total=Math.min(PLACES.length,Math.max(H.idleEntier_(d.slots),objets.length));
     const libres=Math.max(0,total-objets.length);
     nouvellesPlaces(total,maintenant);
-    const cases=objets.slice(0,PLACES.length).map(function(x,i){return bocalHtml(x,maintenant,poses[i]&&maintenant-poses[i]<1100,i);});
-    for(let i=0;i<libres;i+=1){const k=objets.length+i;cases.push(bocalVide(poses[k]&&maintenant-poses[k]<1100,k));}
+    /* Chaque objet garde SON bocal (Norman, 2026-12-19 : « quand je retire un item, les autres ne doivent pas être déplacés de contenants ») : le moteur renvoie une liste sans trou, la place de chaque objet est donc retenue ici (clé liée au compte, règle n°6) ; un objet nouveau prend la première place libre. Toutes les places achetées sont dessinées, pleines ou vides. */
+    const rangs=rangsStables(objets,total);
+    const cases=[];
+    for(let k=0;k<total;k+=1){
+      const idx=rangs.indexOf(k),pose=Boolean(poses[k]&&maintenant-poses[k]<1100);
+      cases.push(idx>=0?bocalHtml(objets[idx],maintenant,pose,k):bocalVide(pose,k));
+    }
     const E2=window.__SOREAL_IDLE_ETAGERE_V1__;
     const resume=
       '<div class="soreal-idle-summary-grid-v28">'+
@@ -566,9 +594,9 @@
       '.gd-col{position:absolute;left:50%;top:13cqw;width:60cqw;height:10cqw;margin-left:-30cqw;border-radius:3px;border:max(1px,2cqw) solid rgba(200,230,255,.8);background:linear-gradient(90deg,rgba(255,255,255,.32),rgba(255,255,255,.06) 45%,rgba(255,255,255,.2));z-index:3}',
       '.gd-verre{position:absolute;left:0;right:0;top:21cqw;bottom:0;border-radius:15cqw 15cqw 27cqw 27cqw;border:max(1.5px,3.2cqw) solid rgba(190,225,255,.8);background:linear-gradient(90deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 38%,rgba(255,255,255,.1) 70%,rgba(255,255,255,.24));box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),inset 0 0 10px rgba(160,210,255,.4),inset -4px -4px 8px rgba(20,60,110,.28),0 3px 6px rgba(0,0,0,.5);overflow:hidden;isolation:isolate}',
       '.gd-verre::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.26) 0,rgba(255,255,255,0) 26%,rgba(255,255,255,0) 74%,rgba(255,255,255,.18) 92%,rgba(255,255,255,.45) 94%,rgba(255,255,255,0) 96%)}',
-      '.gd-objet{position:absolute;inset:12cqw 10cqw 12cqw;display:flex;align-items:center;justify-content:center;z-index:1}',
+      '.gd-objet{position:absolute;inset:12cqw 10cqw 12cqw;display:flex;align-items:center;justify-content:center;z-index:3}',
       '.gd-objet>*,.gd-objet img{max-width:100%;max-height:100%}',
-      '.gd-objet .idle-boost-icon-v1,.gd-objet img{width:56cqw;height:56cqw;object-fit:contain;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.5))}',
+      '.gd-objet .idle-boost-icon-v1,.gd-objet img{width:56cqw;height:56cqw;object-fit:contain;filter:drop-shadow(0 0 2px rgba(255,255,255,.95)) drop-shadow(0 0 1px rgba(0,0,0,.85)) drop-shadow(1px 2px 1px rgba(0,0,0,.5))}',
       '.gd-objet .idle-lvl-badge-v1{display:none}',
       '.gd-vide .gd-objet{color:rgba(190,225,255,.75)}',
       '.gd-plus{width:60%;height:auto}',

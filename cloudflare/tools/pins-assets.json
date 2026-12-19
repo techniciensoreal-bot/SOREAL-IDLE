@@ -292,8 +292,8 @@
   "sha": "399a2a0e6645d7732d0811df4a7b5a8a10c37877"
  },
  "/modules/daycare-page-v1.js": {
-  "pin": 61,
-  "sha": "5a097f46862ae7e711e367e6d2495b6f2911b21d"
+  "pin": 62,
+  "sha": "6b80401bdef6b92d347b87192f239b5099de7629"
  },
  "/modules/daycare-skin-popup-v1.js": {
   "pin": 4,
@@ -772,12 +772,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 572,
-  "sha": "c10a9a1af1f5d3c0ee723e29b7fdef10fd9e40a5"
+  "pin": 573,
+  "sha": "0dd12ace763627034932d70bd687eac3ee1d96eb"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1221,
-  "sha": "9df9dcb4bea42eb05b406c196ba328e7f0785357"
+  "pin": 1222,
+  "sha": "ae8e1c840a6356149ed704c4fd7af2ed09f724a9"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -892,12 +892,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1298,
-  "sha": "c6b2d6260cdd427a2634ebd9d3309f8e6379fcde"
+  "pin": 1299,
+  "sha": "e28bcab88c179e94a6ab37d16cb98fa8f74fc567"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1119,
-  "sha": "f1efdbe01d3d91aaee966ad57849729c1869a37b"
+  "pin": 1120,
+  "sha": "efc4e4dcb39ff62c036ac62195ffd706cddfc2f4"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -948,8 +948,8 @@
   "sha": "b17cb99116199d91a1950c201df2451be6ebb5fa"
  },
  "/modules/ui-aventure-1-v1.js": {
-  "pin": 74,
-  "sha": "7460ab80d39d92378800e7bacc1cb3a8da0a8970"
+  "pin": 78,
+  "sha": "cdc4058bb192b19495cdd5db592665b9aebd5963"
  },
  "/modules/ui-aventure-2-v1.js": {
   "pin": 80,
@@ -972,8 +972,8 @@
   "sha": "bfcfb7dc8bf6ca57ea3fb37ef81334d6481b1bf3"
  },
  "/modules/ui-combat-2-v1.js": {
-  "pin": 70,
-  "sha": "17cbf4844176191994578bc61186a32536acbe14"
+  "pin": 71,
+  "sha": "6bdd5d73968669a83ae97ff62fb2a32b5c598e10"
  },
  "/modules/ui-divers-v1.js": {
   "pin": 1,
@@ -1120,12 +1120,12 @@
   "sha": "4029bcbd0d017888a3ba5ccb6bf244ed86c6fab1"
  },
  "/soreal-idle-aventure-panneau-v1.css": {
-  "pin": 4,
-  "sha": "b25c2d3ec700642fcd09764d9cfa31de1dee99dd"
+  "pin": 14,
+  "sha": "636641f785871690e384738e42fd460a7b413e73"
  },
  "/soreal-idle-aventure-tel-v1.css": {
-  "pin": 5,
-  "sha": "5ceffe0f936385f4ce50a8b0790d3297cecfb1af"
+  "pin": 8,
+  "sha": "8b69638674e7d74efdd7d95de222e0febabdb5eb"
  },
  "/soreal-idle-barbes-v1.css": {
   "pin": 15,

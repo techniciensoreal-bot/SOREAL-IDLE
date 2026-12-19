@@ -5,7 +5,7 @@ FICHIER GÉNÉRÉ par `node cloudflare/tools/inventaire-visuels.mjs --ecrire` (n
 ## Résumé
 - menus : **30**
 - pages : **36**
-- keyframes : **445**
+- keyframes : **451**
 - fichiersAvecWebAnimations : **22**
 - fichiersCanvas : **14**
 - pointsEntreeRejouables : **311**
@@ -55,7 +55,7 @@ Chaque module expose son API ici : une animation se REJOUE en direct dans le nav
 - `garderie/yeux` : 33
 - `icons` : 3
 - `img` : 4
-- `img/aventure` : 14
+- `img/aventure` : 27
 - `img/cuisine` : 20
 - `img/macguffins` : 22
 - `img/mineurs/fonds` : 1

@@ -15,3 +15,17 @@ assert.ok(/soreal-idle-aventure-tel-v1\.css\?v=\d+/.test(html), "feuille télép
 assert.ok(tel.includes("@media(max-width:700px)") && tel.includes("display:contents"), "téléphone : scène dissoute, ennemi + attaques + journal sur un écran");
 assert.ok(!/animation|@keyframes|content:/.test(tel), "aucune animation ni texte ajouté");
 console.log("idle-aventure-integration-v1 (téléphone): OK");
+const pn = fs.readFileSync("cloudflare/public/soreal-idle-aventure-panneau-v1.css", "utf8");
+for (const id of ["hyperRegen", "block", "defensiveBuff", "offensiveBuff", "ultimateBuff", "paralyze", "charge", "parry"]) assert.ok(pn.includes(`[data-adventure-skill="${id}"].effect-active`), "effet propre à l'attaque " + id);
+assert.ok(/@keyframes av-fx-montee\{0%\{opacity:0;[^}]*\}[^@]*100%\{opacity:0;/.test(pn), "boucle de la lumière : fondu d'entrée et de sortie (règle n°3)");
+assert.ok(/@keyframes av-fx-symbole\{0%\{opacity:0;[^}]*\}[^@]*100%\{opacity:0;/.test(pn), "boucle du symbole : fondu d'entrée et de sortie, sens unique");
+assert.ok(/prefers-reduced-motion:reduce\)\{[^@]*effect-active[^@]*animation:none/.test(pn), "prefers-reduced-motion coupe les animations d'effets");
+console.log("idle-aventure-integration-v1 (effets d'attaque): OK");
+assert.ok(/@property --recharge\{syntax:"<number>";inherits:true/.test(pn) && /conic-gradient\(from 0deg,transparent calc\(\(1 - var\(--recharge\)\)/.test(pn), "horloge de recharge : balayage gris piloté par --recharge");
+const jsAv = fs.readFileSync("cloudflare/public/modules/ui-aventure-1-v1.js", "utf8");
+assert.ok(jsAv.includes("setProperty('--recharge',rechargePart)") && jsAv.includes("toggle('en-recharge',restant>0)"), "le tick pose la part de recharge restante de chaque attaque");
+assert.ok(!jsAv.includes("DUREE_FX"), "plus d'horloge de durée d'effet");
+const cb = fs.readFileSync("cloudflare/public/modules/ui-combat-2-v1.js", "utf8");
+assert.ok(cb.includes("classList.add('parade-ok')") && pn.includes("av-fx-parade-eclat") && pn.includes(".parade-ok"), "effet ponctuel quand la parade agit");
+assert.ok(pn.includes(".soreal-idle-adventure-skill-v3.effect-active::before{display:none}"), "pendant l'effet, pas d'horloge de recharge");
+console.log("idle-aventure-integration-v1 (horloge de recharge, parade): OK");

@@ -3,7 +3,7 @@
  "resume": {
   "menus": 30,
   "pages": 36,
-  "keyframes": 445,
+  "keyframes": 451,
   "fichiersAvecWebAnimations": 22,
   "fichiersCanvas": 14,
   "pointsEntreeRejouables": 311,
@@ -201,6 +201,60 @@
    ],
    "utilisePar": [
     "soreal-idle-itopod.css"
+   ]
+  },
+  {
+   "nom": "av-fx-halo",
+   "definiePar": [
+    "soreal-idle-aventure-panneau-v1.css"
+   ],
+   "utilisePar": [
+    "soreal-idle-aventure-panneau-v1.css"
+   ]
+  },
+  {
+   "nom": "av-fx-montee",
+   "definiePar": [
+    "soreal-idle-aventure-panneau-v1.css"
+   ],
+   "utilisePar": [
+    "soreal-idle-aventure-panneau-v1.css"
+   ]
+  },
+  {
+   "nom": "av-fx-parade-bouton",
+   "definiePar": [
+    "soreal-idle-aventure-panneau-v1.css"
+   ],
+   "utilisePar": [
+    "soreal-idle-aventure-panneau-v1.css"
+   ]
+  },
+  {
+   "nom": "av-fx-parade-croix",
+   "definiePar": [
+    "soreal-idle-aventure-panneau-v1.css"
+   ],
+   "utilisePar": [
+    "soreal-idle-aventure-panneau-v1.css"
+   ]
+  },
+  {
+   "nom": "av-fx-parade-eclat",
+   "definiePar": [
+    "soreal-idle-aventure-panneau-v1.css"
+   ],
+   "utilisePar": [
+    "soreal-idle-aventure-panneau-v1.css"
+   ]
+  },
+  {
+   "nom": "av-fx-symbole",
+   "definiePar": [
+    "soreal-idle-aventure-panneau-v1.css"
+   ],
+   "utilisePar": [
+    "soreal-idle-aventure-panneau-v1.css"
    ]
   },
   {
@@ -2682,7 +2736,6 @@
     "modules/rebirth-live-v1.js",
     "modules/release-notes-anciennes-1-v1.js",
     "modules/release-notes-anciennes-2-v1.js",
-    "modules/release-notes-nouveautes-v1.js",
     "modules/release-notes-v1.js",
     "modules/renaissance-fenetre-v1.js",
     "modules/sang-rituel-decor-v1.js",
@@ -2713,6 +2766,7 @@
     "modules/wishes-page-v1.js",
     "modules/yggdrasil-elfes-v1.js",
     "soreal-idle-aventure-integration-v1.css",
+    "soreal-idle-aventure-panneau-v1.css",
     "soreal-idle-barre-outils.css",
     "soreal-idle-boutiques-v2.css",
     "soreal-idle-carte-boss.css",
@@ -4929,7 +4983,7 @@
   "garderie/yeux": 33,
   "icons": 3,
   "img": 4,
-  "img/aventure": 14,
+  "img/aventure": 27,
   "img/cuisine": 20,
   "img/macguffins": 22,
   "img/mineurs/fonds": 1,

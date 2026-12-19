@@ -74,7 +74,7 @@ const daycare = pub("modules/daycare-page-v1.js"), zoom = pub("modules/garderie-
 assert.equal((daycare.match(/data-rang="'\+\(i\+1\)\+'"/g) || []).length, 2, "bocal occupé et bocal libre portent leur rang");
 assert.ok(zoom.includes("data-rang"), "la vue zoom montre le même récipient en grand");
 assert.ok(daycare.includes("const total=Math.min(PLACES.length,Math.max(H.idleEntier_(d.slots),objets.length))"), "seules les places possédées sont rendues");
-assert.ok(daycare.includes("for(let i=0;i<libres;i+=1)"), "les places libres possédées seulement");
+assert.ok(daycare.includes("for(let k=0;k<total;k+=1)"), "une case par place possédée seulement (total borné aux places achetées)");
 assert.ok(!/possedes|skins\.actif/.test(SRC.slice(0, 5).map((f) => pub("modules/" + f).replace(/\/\*[\s\S]*?\*\//g, "")).join("")), "aucune lecture des apparences ou places non possédées dans les dessins");
 
 /* 6. Chargement : registre, a, b, c AVANT le module de formes, lui-même avant la page. */

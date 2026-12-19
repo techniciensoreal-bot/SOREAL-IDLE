@@ -1663,6 +1663,14 @@
           else if(id==='parry')active=REG.idleAdventureManualStateV3.parryArmed;
           else if(id==='beastMode')active=beastModeActifAdventureIdleV4_(a);
           btn.classList.toggle('effect-active',active);
+          /* Horloge de RECHARGE (Norman, 2026-12-19) : part du temps de recharge qui reste (--recharge de 1 à 0), l'icône se dégrise en balayage (css du panneau) ; l'effet actif, lui, se voit par ses couleurs. */
+          /* durée RÉELLE de la recharge en cours (bonus de vitesse, délai global, paralysie compris) : retenue quand le temps restant remonte, pour que le tour d'horloge dure exactement la recharge (1 s = 1 s, 20 s = 20 s) */
+          const memoCd=REG.idleRechargeFxV1||(REG.idleRechargeFxV1={}),mc=memoCd[id]||(memoCd[id]={prev:0,total:1});
+          if(restant>mc.prev+80||restant>mc.total)mc.total=Math.max(1,restant);
+          mc.prev=restant;
+          const rechargePart=(restant>0?Math.min(1,restant/mc.total):0).toFixed(3);
+          if(btn.dataset.fxRecharge!==rechargePart){btn.dataset.fxRecharge=rechargePart;btn.style.setProperty('--recharge',rechargePart);}
+          btn.classList.toggle('en-recharge',restant>0);
         });
       }
 
@@ -1929,7 +1937,7 @@
           (titreVerrouillage?'title="'+idleHtml_(titreVerrouillage)+'" ':'')+
           'onclick="window.__utiliserCompetenceAdventureIdleV3__(\''+idleHtml_(def.id)+'\')" '+
           (unlocked?'':'disabled')+'>'+
-          '<span class="soreal-idle-adventure-skill-icon-v3">'+(/^(regular|strong|parry|piercing|ultimate|block|defensiveBuff|heal|offensiveBuff|charge|ultimateBuff|paralyze|hyperRegen)$/.test(def.id)?'<img src="/img/aventure/'+def.id+'.webp" alt="" draggable="false" width="56" height="56">':idleHtml_(def.icon))+'</span>'+
+          '<span class="soreal-idle-adventure-skill-icon-v3">'+(/^(regular|strong|parry|piercing|ultimate|block|defensiveBuff|heal|offensiveBuff|charge|ultimateBuff|paralyze|hyperRegen)$/.test(def.id)?'<img src="/img/aventure/'+def.id+'-v2.webp" alt="" draggable="false" width="280" height="224">':idleHtml_(def.icon))+'</span>'+
           '<span class="soreal-idle-adventure-skill-label-v3">'+idleHtml_(label)+'</span>'+
           '<span class="soreal-idle-adventure-skill-cd-v3"></span>'+
         '</button>';
