@@ -4,7 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Dans la pluie et la neige, l’eau et les flocons ne s’écrasent plus sur le trou comme sur le sol : sur la partie brun foncé, ils coulent doucement vers le noir et y disparaissent.",
-    "Les pièces d’or jetées dans le trou sont plus petites, et leur nombre grandit par paliers avec l’Or jeté (de 3 pièces à 60)."
+    "Sur téléphone, les fonds d’écran de certains menus, absents jusque-là, s’affichent maintenant comme sur ordinateur (on en voit moins, mais ils sont là)."
   ] };
 })();

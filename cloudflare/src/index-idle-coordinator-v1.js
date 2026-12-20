@@ -6,6 +6,7 @@ import { idleItopodNomRosterV1, idleItopodNomRosterParEmailV1, idleItopodCosmeti
 import { allegerCataloguesV1 } from "./idle-catalogues-v1.js";
 import { traduireReponseV1, OPERATIONS_SANS_TRADUCTION_V1 } from "./idle-traductions-v1.js";
 import { poserRelaisV1, lireRelaisV1 } from "./idle-relais-apk-v1.js";
+import { listerJoueursAdminIdleV1 } from "./idle-joueurs-admin-v1.js";
 import { creerInviteIdleV1, adresseInvitePourCleIdleV1, utilisateurInviteIdleV1, utilisateurGoogleLieIdleV1, lierInviteGoogleIdleV1 } from "./idle-invite-v1.js";
 import { idleScummvmSauvegardesTraiterV1 } from "./idle-scummvm-sauvegardes-v1.js";
 import { idleScummvmCompteAutoriseV1 } from "./idle-scummvm-acces-v1.js";
@@ -744,6 +745,9 @@ export class SorealIdleCoordinatorV1 {
       const p = await request.json().catch(() => ({}));
       if (typeof p?.actif === "boolean") definirLocalActifV1(this, p.actif);
       return Response.json({ ok: true, actif: localActifV1(this) }, { headers: { "cache-control": "no-store" } });
+    }
+    if (path === "/__soreal-idle-v1/joueurs-admin") {
+      return Response.json(listerJoueursAdminIdleV1(this), { headers: { "cache-control": "no-store" } });
     }
     if (path === "/__soreal-idle-v1/local-alertes") {
       return Response.json({ ok: true, alertes: lireAlertesLocalesV1(this) }, { headers: { "cache-control": "no-store" } });

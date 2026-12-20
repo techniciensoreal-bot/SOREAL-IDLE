@@ -16,7 +16,7 @@ const chargeurSrc = lire("public/modules/chargeur-v1.js");
 const bloc = index.match(/<script type="application\/json" id="soreal-modules-differes-v1">([\s\S]*?)<\/script>/);
 assert.ok(bloc, "table des modules à la demande dans index.html");
 const table = JSON.parse(bloc[1]);
-const ADMIN = ["studio-pilote-v1", "credit-exp-admin-v1", "admin-histoires-v1", "admin-tutoriel-v1", "mesure-reference-v1"];
+const ADMIN = ["studio-pilote-v1", "credit-exp-admin-v1", "joueurs-admin-v1", "admin-histoires-v1", "admin-tutoriel-v1", "mesure-reference-v1"];
 assert.deepEqual(table.admin.map((u) => u.replace(/^\/modules\/|\.js\?v=\d+$/g, "")), ADMIN, "groupe admin : mêmes modules, même ordre qu'avant");
 for (const u of table.admin) {
   assert.match(u, /^\/modules\/[a-z0-9-]+\.js\?v=\d+$/, "adresse avec son ?v=N : " + u);

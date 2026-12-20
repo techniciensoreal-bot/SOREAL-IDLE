@@ -437,7 +437,7 @@ html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v
  * continues de la borne. Les couleurs, cadres et formes restent ceux du style ITOPOD. */
 @media (max-width:700px){
   html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu]{
-    background:linear-gradient(180deg,var(--i-bg1),var(--i-bg2) 70%,#0b0814)!important;
+    background:var(--i-photo,linear-gradient(transparent,transparent)),linear-gradient(180deg,var(--i-bg1),var(--i-bg2) 70%,#0b0814)!important;   /* Norman (2026-12-20) : le fond-photo d'un menu (Wandoos) reste affiché sur téléphone : UNE image statique, rien d'animé ni de flou */
     box-shadow:inset 0 3px 0 rgba(255,255,255,.14),inset 0 -4px 0 rgba(0,0,0,.45),4px 4px 0 #000!important;}
   html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu]::before,
   html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu]::after{animation:none!important;box-shadow:none!important;}
@@ -1880,11 +1880,9 @@ html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v
 }
 html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28 .bm-entete[data-entete-menu] .bm-sous-titre{font-size:clamp(13px,2.4vw,18px);line-height:1.25;color:#f3c3cb}
 
-/* Wandoos sur ordinateur : une salle de serveurs lugubre éclairée aux néons derrière tout le cadre (Norman, 2026-10-30) ; le titre reste AU-DESSUS, un peu rentré : le dessin dépasse en haut, à gauche et à droite. Le poste (écran et clavier) se pose par-dessus au centre. Téléphone : fond d'origine. */
-@media (min-width:701px){
-  html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="wandoos"]{--i-photo:url("/wandoos/fond-pc-v1.webp") center/cover no-repeat}
-  html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="wandoos"]>.soreal-idle-page-head-v28{position:relative;z-index:1;margin:10px 22px 14px}
-}
+/* Wandoos (ordinateur ET téléphone) : une salle de serveurs lugubre éclairée aux néons derrière tout le cadre (Norman, 2026-10-30) ; le titre reste AU-DESSUS, un peu rentré : le dessin dépasse en haut, à gauche et à droite. Le poste (écran et clavier) se pose par-dessus au centre. */
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="wandoos"]{--i-photo:url("/wandoos/fond-pc-v1.webp") center/cover no-repeat}
+@media (min-width:701px){html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="wandoos"]>.soreal-idle-page-head-v28{position:relative;z-index:1;margin:10px 22px 14px}}
 
 /* Augmentations : circuit imprimé EN FOND de chaque carte (Norman, 2026-10-31). Décor statique en tuiles SVG répétées (pistes de cuivre à 45°, pastilles, vias, puces et résistances en filigrane) sur un fond vert très sombre / bleu nuit teinté de la couleur de l'Augment ;
    posé sur le pseudo-élément ::after, DERRIÈRE le texte, les barres et les boutons (la structure HTML ne change pas). Faible contraste, rien ne bouge, aucune priorité forcée. */

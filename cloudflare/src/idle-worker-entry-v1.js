@@ -646,6 +646,11 @@ export default {
       return idleLogoutV1(request, env);
     }
 
+    /* Liste des joueurs (ouvriers, comptes Google reliés, invités) : administrateur seul (idle-joueurs-admin-v1.js). */
+    if (request.method === "GET" && url.pathname === "/api/v1/admin/joueurs") {
+      if (!(await idleEstAdminV1(request, env))) return idleJsonV1({ ok: false, error: "SOREAL_IDLE_ADMIN_REQUIS" }, 403);
+      return idleCoordinatorFetchV1(env, "/__soreal-idle-v1/joueurs-admin", { method: "POST", body: "{}" });
+    }
     /* Notes de l'anti-triche du jeu local : administrateur seul. */
     if (request.method === "GET" && url.pathname === "/api/v1/local/alertes") {
       if (!(await idleEstAdminV1(request, env))) return idleJsonV1({ ok: false, error: "SOREAL_IDLE_ADMIN_REQUIS" }, 403);

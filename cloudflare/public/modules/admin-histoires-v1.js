@@ -421,7 +421,9 @@ function page_(){
     /* Tutoriel éditable (modules/admin-tutoriel-v1.js) : guides, étapes, cibles sur l'écran. */
     (window.__SOREAL_IDLE_ADMIN_TUTORIEL_V1__?window.__SOREAL_IDLE_ADMIN_TUTORIEL_V1__.pageHtml():'')+
     /* EXP des joueurs (modules/credit-exp-admin-v1.js) : crédit d'EXP et journal. */
-    (window.__SOREAL_IDLE_CREDIT_EXP_V1__?window.__SOREAL_IDLE_CREDIT_EXP_V1__.pageHtml():'');
+    (window.__SOREAL_IDLE_CREDIT_EXP_V1__?window.__SOREAL_IDLE_CREDIT_EXP_V1__.pageHtml():'')+
+    /* Joueurs (modules/joueurs-admin-v1.js) : ouvriers, comptes Google reliés, invités. */
+    (window.__SOREAL_IDLE_JOUEURS_ADMIN_V1__?window.__SOREAL_IDLE_JOUEURS_ADMIN_V1__.pageHtml():'');
 }
 
 /* ---------- lecture / suppression depuis la liste ---------- */
