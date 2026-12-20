@@ -33,13 +33,15 @@ function etat(acheter) {
   assert.equal(x.harvestLight.lit, true);
   assert.deepEqual(x.harvestLightFruits, ["gold"]);
 }
-// Fruit pas prêt : rien.
+// Fruit en croissance (2 niveaux sur 3) : contour éteint, mais ses fruits mûrs zooment (liste = fruits ayant au moins le niveau 1).
 {
   const s = etat(true);
   s.systems.yggdrasil.data.fruits.gold.growthHours = 2;
   const x = snap(s);
   assert.equal(x.harvestLight.lit, false);
-  assert.deepEqual(x.harvestLightFruits, []);
+  assert.deepEqual(x.harvestLightFruits, ["gold"]);
+  s.systems.yggdrasil.data.fruits.gold.growthHours = 0.9;
+  assert.deepEqual(snap(s).harvestLightFruits, [], "moins d'1 h : aucun fruit mûr, rien ne bouge");
 }
 // Fruit mangé (inactif, croissance remise à 0) : plus rien.
 {
@@ -59,7 +61,11 @@ function etat(acheter) {
   assert.equal(x.harvestLight.lit, true);
   s.systems.yggdrasil.data.fruits.gold.active = false;
   x = snap(s);
-  assert.equal(x.harvestLight.lit, x.harvestLightFruits.length > 0);
+  assert.equal(x.harvestLight.lit, true, "powerAlpha est complet (2/2) : le contour reste allumé");
+  s.systems.yggdrasil.data.fruits.powerAlpha.growthHours = 1;
+  x = snap(s);
+  assert.equal(x.harvestLight.lit, false, "plus aucun fruit complet : contour éteint");
+  assert.deepEqual(x.harvestLightFruits, ["powerAlpha"], "mais le fruit a le niveau 1 : zoom des fruits mûrs");
 }
 
 // Client : bouton de menu (même mécanisme que le Trou sans fond : vert + lueur pulsante .soreal-idle-nav-dispo-v1), uniquement via le drapeau serveur.
@@ -67,17 +73,33 @@ function etat(acheter) {
   const ui = lireUiComplet();
   assert.ok(/m\.id==='yggdrasil'&&yggExtraNav&&yggExtraNav\.harvestLight&&yggExtraNav\.harvestLight\.lit\s*\?' soreal-idle-nav-money-green-v1 soreal-idle-nav-dispo-v1'/.test(ui), "menu Yggdrasil : même lueur que le Money Pit");
 }
-// Client : page, seuls les fruits désignés par le serveur brillent.
+// Icônes du bouton (Norman, 2026-12-20) : dès qu'un fruit a au moins le niveau 1 ; le contour ne clignote que pour un fruit complètement poussé.
+{
+  const s0 = etat(true);
+  const f0 = s0.systems.yggdrasil.data.fruits.gold;
+  f0.growthHours = 0.5;
+  let h = snap(s0).harvestLight;
+  assert.equal(h.started, false, "moins d'1 h : rien");
+  f0.growthHours = 1;
+  h = snap(s0).harvestLight;
+  assert.equal(h.started, true, "niveau 1 atteint : les icônes s'illuminent");
+  assert.equal(h.lit, false, "mais le contour ne clignote pas (3 niveaux, 1 poussé)");
+  f0.growthHours = 3;
+  h = snap(s0).harvestLight;
+  assert.equal(h.started && h.lit, true, "complètement poussé : le contour clignote aussi");
+  assert.equal(snap(etat(false)).harvestLight.started, false, "sans l'achat : jamais");
+}
+{
+  const ui = lireUiComplet();
+  assert.ok(ui.includes("harvestLight.started||yggExtraNav.harvestLight.lit)?' soreal-idle-nav-ygg-icones-v1'"), "menu : classe des icônes via le drapeau serveur");
+  const css = readFileSync("cloudflare/public/soreal-idle-menus-boutons-v1.css", "utf8");
+  assert.ok(css.includes('[data-menu-id-v1="yggdrasil"].soreal-idle-nav-ygg-icones-v1 .soreal-idle-nav-deco-v1 .nb-g'), "css des icônes allumées");
+}
+// Page : le zoom avant-arrière ne touche que les fruits mûrs (.ygg-mur) ; plus d'éclat ni de lueur (Norman, 2026-12-20).
 const src = readFileSync("cloudflare/public/modules/yggdrasil-elfes-v1.js", "utf8");
-assert.ok(src.includes("x.harvestLightFruits") && src.includes("d.brille&&d.brille[id]&&v.active&&v.tier>0"), "la carte ne brille que pour un fruit désigné, actif et possédé");
-assert.ok(src.includes("(c.alerte?' ygg-alerte':'')"));
-// Boucles parfaites (règle n°3).
-const lueur = src.match(/@keyframes yggFruitAlerte\{0%,100%\{[^}]*\}50%\{/);
-assert.ok(lueur, "lueur du fruit : départ = arrivée (0 % = 100 %)");
-const eclat = src.includes("@keyframes yggEclatAlerte{0%{transform:translateX(-66.7%)}100%{transform:translateX(-8.7%)}}");
-assert.ok(eclat, "éclat : bande hors de la vitre aux deux bouts (boucle parfaite), glissé par transform (aucune repeinte)");
-assert.ok(src.includes("width:300%;z-index:2") && !src.includes("yggEclatAlerte{0%{background-position"), "l'éclat n'anime plus background-position");
-assert.ok(src.includes("@keyframes yggFruitAlerte{0%,100%{scale:1;opacity:.8}50%{scale:1.1;opacity:1}}"), "pulsation du fruit : scale et opacity seulement (compositeur), départ = arrivée");
-assert.ok(!src.includes("yggFruitAlerte{0%,100%{filter"), "la lueur n'anime plus filter (téléphone)");
-assert.ok(/prefers-reduced-motion:reduce\)\{\.ygg-carte\.ygg-alerte \.ygg-vitre\.ygg-decor \.ygg-fruit\.ygg-mur\{animation:none/.test(src) && src.includes(".ygg-vitre::after{animation:none;display:none}"), "mouvement réduit : lueur fixe, plus d'éclat");
+assert.ok(!src.includes("yggEclatAlerte") && !src.includes(".ygg-alerte .ygg-vitre::after"), "plus d'éclat qui parcourt la vitre");
+assert.ok(src.includes(".ygg-carte.ygg-alerte .ygg-vitre.ygg-decor .ygg-fruit.ygg-mur{animation:yggFruitAlerte 1.6s ease-in-out infinite;will-change:scale,opacity}"), "zoom seulement sur .ygg-mur (fruit mûr)");
+assert.ok(!/ygg-alerte[^']*\.ygg-fruit\{/.test(src) && !/ygg-alerte[^']*\.ygg-fruit:not/.test(src), "jamais sur tout fruit");
+assert.ok(src.includes("@keyframes yggFruitAlerte{0%,100%{scale:1;opacity:.8}50%{scale:1.1;opacity:1}}") && !src.includes("yggFruitAlerte{0%,100%{filter"), "boucle parfaite, scale/opacity seulement");
+assert.ok(src.includes("(c.alerte?' ygg-alerte':'')") && src.includes("d.brille&&d.brille[id]&&v.active&&v.tier>0"), "carte désignée par le serveur seulement");
 console.log("idle-yggdrasil-alerte-fruit-v1: OK");

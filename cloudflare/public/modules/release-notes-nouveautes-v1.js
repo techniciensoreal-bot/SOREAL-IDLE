@@ -4,6 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Auto Merge et Auto Boost : dans la dernière minute, le compte à rebours ne passe plus de 7 à 8 secondes avant de revenir à 7."
+    "Avec l’Alerte de récolte achetée, les deux icônes du bouton s’illuminent dès qu’un fruit a atteint au moins le niveau 1, et le contour ne clignote que lorsqu’un fruit a poussé complètement.",
+    "L’éclat blanc qui parcourait les fruits prêts est retiré (il débordait des cadres) ; le zoom avant-arrière ne touche plus que les fruits à taille pleine, pas celui qui grossit encore."
   ] };
 })();

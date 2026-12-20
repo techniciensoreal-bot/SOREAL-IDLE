@@ -41,13 +41,13 @@ function etat(acheter) {
 {
   const s = etat(false);
   s.systems.yggdrasil.data.fruits.gold.growthHours = 3;
-  assert.deepEqual(lumiere(s), { owned: false, lit: false });
+  assert.deepEqual(lumiere(s), { owned: false, lit: false, started: false });
 }
 
 // Avec l'achat : allumée quand le fruit ne pousse plus (croissance = tier).
 {
   const s = etat(true);
-  assert.deepEqual(lumiere(s), { owned: true, lit: false }, "2 h sur 3 : encore en croissance");
+  assert.deepEqual(lumiere(s), { owned: true, lit: false, started: true }, "2 h sur 3 : les icônes brillent, le contour non");
   s.systems.yggdrasil.data.fruits.gold.growthHours = 3;
   assert.equal(lumiere(s).lit, true, "tier atteint : totalement mûr");
   s.systems.yggdrasil.data.fruits.gold.active = false;
@@ -62,7 +62,8 @@ function etat(acheter) {
   f.growthHours = 0.5;
   assert.equal(lumiere(s).lit, false, "pas encore prêt");
   f.growthHours = 1;
-  assert.equal(lumiere(s).lit, true, "prêt, première récolte du Rebirth");
+  assert.equal(lumiere(s).lit, false, "la première récolte du Rebirth n'allume plus le contour (2026-12-20) ; les icônes, si");
+  assert.equal(lumiere(s).started, true);
 }
 
 // Client : le bouton de menu Yggdrasil lit yggExtra.harvestLight.lit.

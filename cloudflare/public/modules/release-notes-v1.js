@@ -35,6 +35,10 @@
           {menu:'aventure', titre:'Aventure', points:[
             'Auto Merge et Auto Boost : dans la dernière minute, le compte à rebours ne passe plus de 7 à 8 secondes avant de revenir à 7.'
           ]},
+          {menu:'yggdrasil', titre:'Yggdrasil', points:[
+            'Avec l’Alerte de récolte achetée, les deux icônes du bouton s’illuminent dès qu’un fruit a atteint au moins le niveau 1, et le contour ne clignote que lorsqu’un fruit a poussé complètement.',
+            'L’éclat blanc qui parcourait les fruits prêts est retiré (il débordait des cadres) ; le zoom avant-arrière ne touche plus que les fruits à taille pleine, pas celui qui grossit encore.'
+          ]},
           {menu:'moneyPit', titre:'Trou sans fond', points:[
             'Dans la pluie et la neige, l’eau et les flocons ne s’écrasent plus sur le trou comme sur le sol : sur la partie brun foncé, ils coulent doucement vers le noir et y disparaissent.',
             'Les pièces d’or jetées dans le trou sont plus petites, et leur nombre grandit par paliers avec l’Or jeté (de 3 pièces à 60).'

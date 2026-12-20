@@ -168,15 +168,10 @@
       /* Aura (Norman, 2026-10-29) : de la couleur du fruit, elle brille de plus en plus avec les heures de pousse, jusqu'à la 24e. */
       /* Aura des fruits mûrs, prêts à être récoltés (Norman, 2026-10-29) : de la couleur du fruit, douce ; le fruit qui pousse encore n'en a pas. */
       '.ygg-vitre.ygg-decor .ygg-fruit.ygg-mur{filter:saturate(.9) contrast(.97) brightness(.96) blur(.45px) drop-shadow(0 1.5px 2px rgba(15,8,0,.5)) drop-shadow(0 0 3px var(--ygg-aura)) drop-shadow(0 0 8px color-mix(in srgb,var(--ygg-aura) 65%,transparent))}',
-      /* Yggdrasil Harvest Light (achat de la boutique AP) : les fruits prêts pulsent et un éclat les parcourt (Norman, 2026-10-31). Boucle parfaite : opacité 0 aux deux bouts, un seul sens ; mouvement réduit = lueur fixe. Seule la lueur (filter) et l'éclat bougent. */
-      '.ygg-carte.ygg-alerte{z-index:1}',
-      /* Fluidité téléphone (Norman, 2026-11-17 : « le jeu fait beaucoup de sauts sur téléphone, Yggdrasil est insupportable ») : l'ancienne lueur animait `filter` (3 à 4 ombres portées, rayon jusqu'à 28 px) sur CHAQUE fruit mûr de CHAQUE carte, repeinte à chaque image. La lueur est maintenant FIXE (valeur moyenne, peinte une fois) et seule la pulsation bouge, par `scale` et `opacity` (compositeur, aucune repeinte). */
-      '.ygg-carte.ygg-alerte .ygg-vitre.ygg-decor .ygg-fruit.ygg-mur{filter:saturate(.9) contrast(.97) brightness(1.1) blur(.45px) drop-shadow(0 1.5px 2px rgba(15,8,0,.5)) drop-shadow(0 0 4px var(--ygg-aura)) drop-shadow(0 0 12px color-mix(in srgb,var(--ygg-aura) 70%,transparent));animation:yggFruitAlerte 1.6s ease-in-out infinite;will-change:scale,opacity}',
+      /* Zoom avant-arrière des fruits MÛRS (Norman, 2026-12-20 : « j'aime bien », mais plus d'éclat ni de lueur qui débordent) : seulement les fruits à taille pleine (.ygg-mur) ; le fruit qui grossit encore (8/9 à 8 h 10 : le 9e est plus petit) ne bouge pas. Boucle parfaite : scale/opacity (compositeur), départ = arrivée ; mouvement réduit = rien. */
+      '.ygg-carte.ygg-alerte .ygg-vitre.ygg-decor .ygg-fruit.ygg-mur{animation:yggFruitAlerte 1.6s ease-in-out infinite;will-change:scale,opacity}',
       '@keyframes yggFruitAlerte{0%,100%{scale:1;opacity:.8}50%{scale:1.1;opacity:1}}',
-      /* Éclat : une bande de 16 % dans un calque de 300 % de la vitre, glissé par `transform` (compositeur) ; hors de la vitre aux deux bouts du cycle (boucle parfaite, règle n°3). */
-      '.ygg-carte.ygg-alerte .ygg-vitre::after{content:"";position:absolute;top:0;bottom:0;left:0;width:300%;z-index:2;pointer-events:none;background:linear-gradient(105deg,transparent 0,transparent 42%,rgba(255,255,255,.5) 50%,transparent 58%,transparent 100%);animation:yggEclatAlerte 3.2s linear infinite;will-change:transform}',
-      '@keyframes yggEclatAlerte{0%{transform:translateX(-66.7%)}100%{transform:translateX(-8.7%)}}',
-      '@media (prefers-reduced-motion:reduce){.ygg-carte.ygg-alerte .ygg-vitre.ygg-decor .ygg-fruit.ygg-mur{animation:none;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px var(--ygg-aura)) brightness(1.2)}.ygg-carte.ygg-alerte .ygg-vitre::after{animation:none;display:none}}',
+      '@media (prefers-reduced-motion:reduce){.ygg-carte.ygg-alerte .ygg-vitre.ygg-decor .ygg-fruit.ygg-mur{animation:none}}',
       '.ygg-img{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 3px 2px rgba(0,0,0,.6));image-rendering:auto;}',
       '.ygg-barre{position:relative;z-index:10;height:clamp(9px,2cqw,14px);border:2px solid #000;border-radius:3px;background:#0a1d12;overflow:hidden;}',
       '.ygg-barre i{display:block;height:100%;background:linear-gradient(180deg,#d6ff9a,#55b062);box-shadow:0 0 8px rgba(160,255,150,.6);}',
@@ -602,7 +597,7 @@
   /* Modèle de vue d'une carte : tout ce que le composant dessine, calculé ici (avec les effets de bord d'avant : portes, sons, mémoire des tailles). */
   function carteVm_(d,v,pos){
     var def=v.def,id=def.id,c=choix_(id);
-    var alerte=Boolean(d.brille&&d.brille[id]&&v.active&&v.tier>0);/* Yggdrasil Harvest Light : le serveur ne liste que les fruits prêts ET achetés. */
+    var alerte=Boolean(d.brille&&d.brille[id]&&v.active&&v.tier>0);/* Yggdrasil Harvest Light : le serveur ne liste que les fruits actifs ayant au moins le niveau 1 (achat fait). */
     var frac=v.tier>0?Math.max(0,Math.min(1,v.growth/v.tier)):0;
     var heures=v.growth*d.tierSec/3600;
     var temps=v.tier>0?(window.__SOREAL_IDLE_META_HOST_V130__.formatterHeuresIdleV47_?window.__SOREAL_IDLE_META_HOST_V130__.formatterHeuresIdleV47_(heures)+' / '+window.__SOREAL_IDLE_META_HOST_V130__.formatterHeuresIdleV47_(v.tier*d.tierSec/3600):''):'';

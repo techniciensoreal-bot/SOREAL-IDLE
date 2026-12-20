@@ -318,6 +318,8 @@
               const classeRecolteYgg=
                 m.id==='yggdrasil'&&yggExtraNav&&yggExtraNav.harvestLight&&yggExtraNav.harvestLight.lit
                   ?' soreal-idle-nav-money-green-v1 soreal-idle-nav-dispo-v1':'';
+              /* Icônes du bouton Yggdrasil (Norman, 2026-12-20) : elles s'illuminent dès qu'un fruit a atteint au moins le niveau 1 (serveur : yggExtra.harvestLight.started) ; le contour, lui, ne clignote que pour un fruit complètement poussé (.lit, ci-dessus). */
+              const classeIconesYgg=m.id==='yggdrasil'&&yggExtraNav&&yggExtraNav.harvestLight&&(yggExtraNav.harvestLight.started||yggExtraNav.harvestLight.lit)?' soreal-idle-nav-ygg-icones-v1':'';
               /* Adventure Light (Boutique AP, wiki : « The Adventure button will light up when in a safe zone ») : même lueur verte que le Money Pit tant qu'on est en Zone sûre (Norman, 2026-10-12). */
               const catalogueAp=j&&j.systemes&&j.systemes.selloutShop&&Array.isArray(j.systemes.selloutShop.catalog)?j.systemes.selloutShop.catalog:[];
               const lumiereAventure=m.id==='aventure'&&catalogueAp.some(function(it){return it&&it.id==='adventureLight'&&idleNombre_(it.purchased)>0;});
@@ -341,7 +343,7 @@
                     nouveau
                       ?' soreal-idle-nav-new-v1'
                       :''
-                  }${menuMasqueIdleV1_(m.id)?' masque-v1':''}${classeAlerteAventure}${classeMoneyPit}${classeRenaissancePositif}${classeRecolteYgg}${classeLumiereAventure}${classeShopNouveau}${idleMenuTravailleV1_(m.id,j)?' travail-v1':''}"
+                  }${menuMasqueIdleV1_(m.id)?' masque-v1':''}${classeAlerteAventure}${classeMoneyPit}${classeRenaissancePositif}${classeRecolteYgg}${classeIconesYgg}${classeLumiereAventure}${classeShopNouveau}${idleMenuTravailleV1_(m.id,j)?' travail-v1':''}"
                   style="--nav-color:${
                     couleurDisponibilite||(m.id==='shop'?couleurBoutonShopIdleV1_():REG.IDLE_NAV_COULEURS_V1[m.id])||'#9aa5bb'
                   };--forme:${IDLE_NAV_FORMES_V1[(IDLE_NAV_IDENTITES_V1[m.id]||{}).forme]||IDLE_NAV_FORMES_V1.carte}"

@@ -3,7 +3,7 @@
  "resume": {
   "menus": 30,
   "pages": 36,
-  "keyframes": 451,
+  "keyframes": 450,
   "fichiersAvecWebAnimations": 22,
   "fichiersCanvas": 14,
   "pointsEntreeRejouables": 313,
@@ -4271,15 +4271,6 @@
   },
   {
    "nom": "yggBrilleMax",
-   "definiePar": [
-    "modules/yggdrasil-elfes-v1.js"
-   ],
-   "utilisePar": [
-    "modules/yggdrasil-elfes-v1.js"
-   ]
-  },
-  {
-   "nom": "yggEclatAlerte",
    "definiePar": [
     "modules/yggdrasil-elfes-v1.js"
    ],

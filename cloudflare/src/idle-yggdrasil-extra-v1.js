@@ -356,29 +356,42 @@ export function idleYggFruitOfQuirksQpV1(tier, multipliers = 1) {
 /*
  * 4G's Sellout Shop, « Yggdrasil Harvest Light » (50,000 AP) : « Buy this to
  * have the Yggdrasil menu light up when fruit is fully grown and ready to be
- * eaten of harvested » ; page Yggdrasil : « also light up for the first harvest
- * of a rebirth » ; Build History 2018 : « if you have any fruit at the max tier
- * that can't grow any further ». Lecture SOREAL (aucun nombre) : un fruit actif
- * dont la croissance a atteint son tier (il ne pousse plus), ou un fruit prêt
- * (au moins 1 h) dont la première récolte du Rebirth n'a pas encore eu lieu.
+ * eaten of harvested ». Lecture SOREAL (aucun nombre) : le CONTOUR du bouton ne s'allume que pour un fruit actif dont la croissance a
+ * atteint son tier (il ne pousse plus) ; les ICÔNES du bouton s'illuminent dès qu'un fruit actif a au moins 1 h de pousse
+ * (Norman, 2026-12-20 ; la « première récolte du Rebirth » n'allume plus le contour).
  */
 export function idleYggHarvestLightOwnedV1(state) {
   return Math.max(0, I(state?.selloutShop?.purchases?.yggdrasilHarvestLight, 0)) >= 1;
 }
 
-/* Un fruit précis allume-t-il la lueur ? (actif, découvert, tier atteint ou première récolte du Rebirth prête). Sans l'achat : jamais. */
-export function idleYggFruitLitV1(state, def) {
+/* Heures de pousse d'un fruit actif et découvert (achat fait) ; null si le fruit ne compte pas. */
+function idleYggFruitHeuresV1(state, def) {
   const data = state?.systems?.yggdrasil?.data;
-  if (!idleYggHarvestLightOwnedV1(state) || !state?.systems?.yggdrasil?.unlocked || !data?.fruits) return false;
+  if (!idleYggHarvestLightOwnedV1(state) || !state?.systems?.yggdrasil?.unlocked || !data?.fruits) return null;
   const f = data.fruits[def.id];
   const tier = I(f?.tier, 0);
-  if (!f || !f.active || tier < 1 || !idleYggFruitUnlockedV1(state, def.id)) return false;
-  const heures = Math.max(0, N(f.growthHours, 0));
-  return heures >= tier || (Boolean(f.firstHarvestThisRun) && heures >= 1);
+  if (!f || !f.active || tier < 1 || !idleYggFruitUnlockedV1(state, def.id)) return null;
+  return { heures: Math.max(0, N(f.growthHours, 0)), tier };
+}
+
+/* Un fruit précis allume-t-il le CONTOUR du bouton ? Seulement s'il a poussé complètement (9/9 : heures ≥ tier) (Norman, 2026-12-20 : « tout le contour ne doit clignoter que si un fruit a poussé complètement »). Sans l'achat : jamais. */
+export function idleYggFruitLitV1(state, def) {
+  const x = idleYggFruitHeuresV1(state, def);
+  return Boolean(x) && x.heures >= x.tier;
+}
+
+/* Un fruit a-t-il atteint au moins le niveau 1 (une heure de pousse) ? Les ICÔNES du bouton s'illuminent alors (Norman, 2026-12-20), sans faire clignoter le contour. */
+export function idleYggFruitStartedV1(state, def) {
+  const x = idleYggFruitHeuresV1(state, def);
+  return Boolean(x) && x.heures >= 1;
 }
 
 export function idleYggHarvestLightLitV1(state, fruitDefs) {
   return fruitDefs.some((def) => idleYggFruitLitV1(state, def));
+}
+
+export function idleYggHarvestLightStartedV1(state, fruitDefs) {
+  return fruitDefs.some((def) => idleYggFruitStartedV1(state, def));
 }
 
 /* ---------- Instantané client ---------- */
@@ -400,9 +413,9 @@ export function idleYggExtraSnapshotV1(state, fruitDefs, deps = {}) {
     tierSeconds: idleYggTierSecondsV1(state),
     maxTier: deps.maxTier,
     /* Yggdrasil Harvest Light : achetée, et allumée (menu Yggdrasil à faire briller). */
-    harvestLight: { owned: idleYggHarvestLightOwnedV1(state), lit: idleYggHarvestLightLitV1(state, fruitDefs) },
-    /* Les fruits (découverts) qui font briller la page Yggdrasil : liste vide sans l'achat. */
-    harvestLightFruits: fruitDefs.filter((def) => idleYggFruitLitV1(state, def)).map((def) => def.id),
+    harvestLight: { owned: idleYggHarvestLightOwnedV1(state), lit: idleYggHarvestLightLitV1(state, fruitDefs), started: idleYggHarvestLightStartedV1(state, fruitDefs) },
+    /* Les fruits (découverts) qui ont au moins le niveau 1 : leurs fruits mûrs font le zoom avant-arrière dans la page (Norman, 2026-12-20) ; liste vide sans l'achat. */
+    harvestLightFruits: fruitDefs.filter((def) => idleYggFruitStartedV1(state, def)).map((def) => def.id),
     /* Anti-spoil : mêmes fruits que `yggFruits` du snapshot (deps.fruitVisible) ; aucun fruit non découvert, Mayo compris. */
     fruits: Object.fromEntries(fruitDefs.filter((def) => typeof deps.fruitVisible !== "function" || deps.fruitVisible(def)).map((def) => {
       const f = state?.systems?.yggdrasil?.data?.fruits?.[def.id] || {};
