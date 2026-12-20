@@ -103,4 +103,11 @@ for (const c of M.CATEGORIES.filter((x) => x !== "clair")) assert.ok(M.couchesCa
 assert.ok(M.couchesCanvas("orage").includes("mp-m-foudre") && M.couchesCanvas("neige").includes("mp-m-sol"), "éclairs et sol enneigé gardés en HTML");
 assert.ok(!/mp-m-chute|mp-m-derive/.test(M.couchesCanvas("forte-pluie")), "gouttes et nuages ne sont plus des tuiles quand le canvas est là");
 assert.ok(/trou-meteo-canvas-v1\.js[^\n]*\n[^\n]*trou-meteo-v1\.js/.test(fs.readFileSync(new URL("../public/index.html", import.meta.url), "utf8")), "canvas chargé avant le module météo");
+/* Norman (2026-12-20) : « l'eau s'écrase comme si c'était le sol alors que c'est un trou » : une goutte ou un flocon qui entre dans l'ouverture n'éclabousse pas, il est avalé par le noir */
+assert.ok(/function dansTrou\(e,x,y\)/.test(src) && /if\(dansTrou\(e,q\.x,q\.y\)\)\{[^}]*e\.avales\.push/.test(src), "une goutte qui arrive dans l'ouverture continue dans le noir, sans éclaboussure");
+assert.ok(/var dans=false,g=1;/.test(src), "plus de ronds dans l'eau du trou");
+assert.ok(/if\(dansTrou\(e,p\.x,p\.y\)\)\{p\.fin=0;p\.trou=true;\}/.test(src), "un flocon qui entre dans l'ouverture est avalé");
+/* Norman (2026-12-20) : « la partie brun foncé est déjà le trou : c'est la pente descendante vers le trou, il faudrait que les gouttes glissent dessus » */
+assert.ok(/function dansPente\(e,x,y\)/.test(src) && /else if\(dansPente\(e,q\.x,q\.y\)\)\{[^}]*e\.glisses\.push/.test(src), "une goutte qui touche la pente glisse vers le noir");
+assert.ok(/else if\(dansPente\(e,p\.x,p\.y\)\)\{[^}]*p\.tx=tn\.x/.test(src), "un flocon qui touche la pente glisse vers le noir");
 console.log("idle-trou-meteo-canvas-v1: OK");

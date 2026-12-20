@@ -40,7 +40,7 @@ assert.ok(monte, "volute : opacité 0 à 0 % et 100 %, toujours vers le haut");
 // Salve : seulement par __jeterOrSalveV1__, appelée après la réponse du moteur à moneyPit
 assert.ok(page.includes("window.__jeterOrSalveV1__=function(n)"), "salve exposée");
 assert.equal((page.match(/mp3-chute/g) || []).length, 1, "pièces fabriquées uniquement dans pieceDeOrIdleV1_ (une génération, une règle CSS ou une classe)");
-assert.ok(!/mp3-pieces/.test(page.split("calquesTrouSansFondIdleV1_(){")[1].split("let compteurPiecesIdleV1_")[0]), "aucune pièce dans le rendu de la page");
+assert.ok(!/mp3-pieces/.test(page.split("calquesTrouSansFondIdleV1_(){")[1].split("const DEFS_PIECE_IDLEV1_")[0]), "aucune pièce dans le rendu de la page");
 const iHook = meta.indexOf("if(payload&&payload.action==='moneyPit'){");
 assert.ok(iHook > 0 && meta.indexOf("window.__jeterOrSalveV1__(", iHook) > iHook && meta.indexOf("window.__jeterOrSalveV1__(", iHook) < meta.indexOf("loginCalendar", iHook), "hook réel dans le bloc moneyPit");
 assert.equal((meta.match(/__jeterOrSalveV1__\(/g) || []).length, 1, "un seul appelant");
@@ -56,7 +56,18 @@ assert.ok(css.includes(".mp3-dehors .mp3-echelle{animation-name:mp3ChuteD}") && 
 /* Norman (2026-11-03) : pièces de taille normale (3,8 à 5 cqw, plus de grossissement à l'apparition), chute crédible : accélération de la pesanteur (chute en t², easeInQuad), dérive horizontale à vitesse constante, et en s'enfonçant dans le noir la pièce rapetisse (perspective) et s'assombrit. */
 assert.ok(css.includes("@keyframes mp3ChuteE{0%{opacity:0;transform:scale(1);filter:brightness(1)}9%{opacity:1;transform:scale(1);filter:brightness(1)}55%{opacity:1;transform:scale(.62);filter:brightness(.55)}100%{opacity:0;transform:scale(.1);filter:brightness(.12)}}"), "pièces dans le trou : rapetissent, s'assombrissent et s'effacent en fondu");
 assert.ok(css.includes("animation:mp3ChuteY var(--d) cubic-bezier(.11,0,.5,0) 1 both") && css.includes("animation:mp3ChuteX var(--d) linear 1 both"), "chute en t² (pesanteur), dérive horizontale constante");
-assert.ok(page.includes("t:(3.8+r(i+5)*1.2).toFixed(2)"), "pièces de taille normale");
+/* Norman (2026-12-20) : « certaines pièces sont encore trop grosses » : 1,7 à 2,6 cqw (avant 3,8 à 5) */
+assert.ok(page.includes("t:(1.7+r(i+5)*.9).toFixed(2)"), "pièces plus petites");
+/* paliers : de plus en plus de pièces selon l'Or jeté, 3 à 60 */
+assert.ok(page.includes("window.__nbPiecesSalveV1__=nbPiecesSalveIdleV1_") && meta.includes("window.__nbPiecesSalveV1__(orJete)"), "nombre de pièces par paliers");
+{
+  const m = page.match(/const PALIERS_PIECES_IDLEV1_=(\[\[.*?\]\]);/s);
+  const pal = JSON.parse(m[1]);
+  const nb = (v) => { if (!(v > 0)) return 8; if (!isFinite(v)) return 60; const l = Math.log10(v); for (const [seuil, n] of pal) if (l < seuil) return n; return 60; };
+  const suite = [1, 1e3, 1e6, 1e9, 1e12, 1e15, 1e18, 1e21, 1e24, 1e30, Infinity].map(nb);
+  for (let i = 1; i < suite.length; i++) assert.ok(suite[i] >= suite[i - 1], "jamais moins de pièces pour plus d'Or : " + suite);
+  assert.ok(suite[0] === 3 && suite[suite.length - 1] === 60 && nb(NaN) === 8, "3 pièces au minimum, 60 au maximum, 8 si le montant manque : " + suite);
+}
 assert.ok(css.includes(".mp3-chute:not(.mp3-dehors){animation-name:mp3ChuteYn}") && css.includes("@keyframes mp3ChuteYn{0%{transform:translateY(-30cqw)}100%{transform:translateY(9cqw)}}"), "elles continuent de tomber dans le noir au-delà du point d'arrivée");
 assert.ok(!css.includes("mp3Eclat") && !page.includes("mp3-eclat"), "plus d'éclat à la fin de la chute");
 // PC (Norman, 2026-10-31) : images côte à côte, menus dessous, tableaux côte à côte

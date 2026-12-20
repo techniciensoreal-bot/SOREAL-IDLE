@@ -557,11 +557,11 @@
                       window.__SOREAL_IDLE_AUDIO_V199__.moneyPit();
                     }
                   }catch(_e){}
-                  /* Salve d'or du Trou sans fond (money-pit-page-v1.js) : seulement après ce jet, 5 à 12 pièces selon log10 de l'or jeté (8 si le montant manque). */
+                  /* Salve d'or du Trou sans fond (money-pit-page-v1.js) : seulement après ce jet, 3 à 60 pièces par paliers de l'or jeté (window.__nbPiecesSalveV1__ ; 8 si le montant manque). */
                   try{
                     if(typeof window.__jeterOrSalveV1__==='function'){
                       const orJete=Number(res&&res.resultat&&(res.resultat.cost!==undefined?res.resultat.cost:res.resultat.orPerdu));
-                      window.__jeterOrSalveV1__(orJete>0?Math.max(5,Math.min(12,Math.floor(Math.log10(orJete)))):8);
+                      window.__jeterOrSalveV1__(typeof window.__nbPiecesSalveV1__==='function'?window.__nbPiecesSalveV1__(orJete):8);
                     }
                   }catch(_e){}
                 }

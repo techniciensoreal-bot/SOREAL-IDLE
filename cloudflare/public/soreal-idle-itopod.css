@@ -2022,7 +2022,7 @@ html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v
 .mp3-echelle{position:absolute;left:0;top:0;width:0;height:0;opacity:0;animation:mp3ChuteE var(--d) linear 1 both;animation-delay:var(--dl)}
 .mp3-pc{position:absolute;left:calc(var(--t)*-.5);top:calc(var(--t)*-.5);width:var(--t);height:var(--t);transform-style:preserve-3d;animation:mp3Tourne var(--d) linear 1 both;animation-delay:var(--dl)}
 .mp3-pc>*{position:absolute;inset:0;border-radius:50%;backface-visibility:visible}
-.mp3-tr{background:#a8700e;border:1px solid #6a4306}
+.mp3-tr{background:#a8700e;border:1px solid #6a4306}.mp3-defs{position:absolute;width:0;height:0;overflow:hidden}
 .mp3-pc svg{width:100%;height:100%;display:block}
 .mp3-fa{transform:translateZ(calc(var(--t)*.06))}
 .mp3-fb{transform:rotateY(180deg) translateZ(calc(var(--t)*.06))}

@@ -635,19 +635,31 @@
     '</div>';
   }
 
-  /* Salve d'or : SEULEMENT quand le joueur jette son or (meta-progression-v130.js, après la réponse du moteur à l'action moneyPit) ; n pièces, de 1 à 14. */
-  let compteurPiecesIdleV1_=0;
+  /* Salve d'or : SEULEMENT quand le joueur jette son or (meta-progression-v130.js, après la réponse du moteur à l'action moneyPit) ; n pièces, de 1 à 60 (nbPiecesSalveIdleV1_ : paliers selon l'Or jeté). */
+  const DEFS_PIECE_IDLEV1_='<svg class="mp3-defs" width="0" height="0" aria-hidden="true"><defs><radialGradient id="mpca" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff6c4"/><stop offset=".4" stop-color="#f6c540"/><stop offset=".8" stop-color="#c88a10"/><stop offset="1" stop-color="#8a5a06"/></radialGradient><linearGradient id="mpcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset="1" stop-color="#8a5a06"/></linearGradient></defs></svg>';
+  /* Paliers du nombre de pièces (Norman, 2026-12-20 : « plus ou moins de pièces suivant ce qu'on y jette… des paliers avec les pièces de plus en plus nombreuses ») : selon l'Or jeté. Moins de 1 000 → 3 pièces ; dès 1 000 → 5 ; M → 8 ; Md → 12 ; T → 17 ; Qa → 23 ; Qi → 30 ; Sx → 38 ; Sp (1e24) → 48 ; 1e30 et au-delà → 60. */
+  const PALIERS_PIECES_IDLEV1_=[[3,3],[6,5],[9,8],[12,12],[15,17],[18,23],[21,30],[24,38],[30,48]];
+  function nbPiecesSalveIdleV1_(or){
+    const v=Number(or);
+    if(!(v>0))return 8;
+    if(!isFinite(v))return 60;
+    const l=Math.log10(v);
+    for(let i=0;i<PALIERS_PIECES_IDLEV1_.length;i++)if(l<PALIERS_PIECES_IDLEV1_[i][0])return PALIERS_PIECES_IDLEV1_[i][1];
+    return 60;
+  }
+  window.__nbPiecesSalveV1__=nbPiecesSalveIdleV1_;
   function faceDePieceIdleV1_(){
-    const u='mpc'+(++compteurPiecesIdleV1_);
-    return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="'+u+'a" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff6c4"/><stop offset=".4" stop-color="#f6c540"/><stop offset=".8" stop-color="#c88a10"/><stop offset="1" stop-color="#8a5a06"/></radialGradient><linearGradient id="'+u+'b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset="1" stop-color="#8a5a06"/></linearGradient></defs>'+
+    /* les dégradés sont définis UNE fois par salve (DEFS_PIECE_IDLEV1_, ids fixes) : jusqu'à 60 pièces, donc 120 faces, ne portent plus chacune leurs dégradés */
+    const u='mpc';
+    return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">'+
       '<circle cx="50" cy="50" r="49" fill="#6a4306"/><circle cx="50" cy="50" r="46" fill="url(#'+u+'a)"/><circle cx="50" cy="50" r="46" fill="none" stroke="url(#'+u+'b)" stroke-width="6"/>'+
       '<circle cx="50" cy="50" r="33" fill="none" stroke="#8a5a06" stroke-width="3"/><circle cx="50" cy="50" r="30.5" fill="none" stroke="#fff3b0" stroke-width="1.4" opacity=".7"/>'+
       '<path d="M50 29 L61 50 L50 71 L39 50Z" fill="#b87a10" stroke="#6a4306" stroke-width="2"/><path d="M50 29 L61 50 L50 50Z" fill="#fff3b0" opacity=".55"/>'+
       '<path d="M18 36 A36 36 0 0 1 44 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/></svg>';
   }
-  function pieceDeOrIdleV1_(p,dl){
+  function pieceDeOrIdleV1_(p,dl,couches){
     let tr='';
-    for(let k=-3;k<=3;k++)tr+='<i class="mp3-tr" style="transform:translateZ(calc(var(--t)*'+(k*0.012)+'))"></i>';
+    for(let k=-couches;k<=couches;k++)tr+='<i class="mp3-tr" style="transform:translateZ(calc(var(--t)*'+(k*0.012)+'))"></i>';
     const st='--x1:'+p.x+'%;--y1:'+p.y+'%;--d:'+p.d+'s;--dl:'+dl+'s;--dx:'+p.dx+'cqw;--t:'+p.t+'cqw;--tours:'+p.tours+';--rx:'+p.rx+'deg;--inc:'+p.inc+'deg;';
     const face=faceDePieceIdleV1_();
     return '<div class="mp3-chute'+(p.dehors?' mp3-dehors':'')+'" style="'+st+'"><div class="mp3-derive"><div class="mp3-echelle" style="perspective:90cqw"><div class="mp3-pc">'+tr+'<div class="mp3-fa">'+face+'</div><div class="mp3-fb">'+faceDePieceIdleV1_()+'</div></div></div></div></div>'+
@@ -670,23 +682,25 @@
   }
   try{new MutationObserver(surveillerYeuxIdleV1_).observe(document.body,{childList:true,subtree:true});}catch(_e){}
   window.__jeterOrSalveV1__=function(n){
-    n=Math.max(1,Math.min(14,Math.round(Number(n))||8));
+    n=Math.max(1,Math.min(60,Math.round(Number(n))||8));
     const calques=document.querySelector('.mp3-calques');
     if(!calques)return;
     const r=function(k){return (Math.sin(k*91.7)+1)/2;};
-    let h='';
+    let h=DEFS_PIECE_IDLEV1_;
+    /* peu de pièces : tranche épaisse de 7 couches ; beaucoup : 3, puis 1 (une salve de 60 pièces reste légère) */
+    const couches=n<=14?3:(n<=32?1:0),etale=.55+Math.max(0,n-14)*.025;
     for(let i=0;i<n;i++){
       /* ~40 % des pièces passent le bord proche du trou (sa lèvre, y 60 à 66 % selon x) : le bord est au premier plan, elles disparaissent en le franchissant (calque coupé en CSS) ; les autres tombent dans le noir (y 50 à 56 %) en rapetissant et en s'effaçant */
       const dehors=r(i+11)<.4;
-      const p={dehors:dehors,x:(36+r(i+1)*13).toFixed(1),y:(dehors?68+r(i+7)*4:50+r(i+7)*6).toFixed(1),dx:((r(i+3)-.5)*30).toFixed(1),t:(3.8+r(i+5)*1.2).toFixed(2),tours:2+Math.round(r(i+9)*3)/2,rx:(12+r(i+2)*34).toFixed(0),inc:((r(i+4)-.5)*50).toFixed(0),d:(1.0+((i*37)%5)*0.1).toFixed(2)};
-      h+=pieceDeOrIdleV1_(p,(i/n*0.55).toFixed(2));
+      const p={dehors:dehors,x:(36+r(i+1)*13).toFixed(1),y:(dehors?68+r(i+7)*4:50+r(i+7)*6).toFixed(1),dx:((r(i+3)-.5)*30).toFixed(1),t:(1.7+r(i+5)*.9).toFixed(2),tours:2+Math.round(r(i+9)*3)/2,rx:(12+r(i+2)*34).toFixed(0),inc:((r(i+4)-.5)*50).toFixed(0),d:(1.0+((i*37)%5)*0.1).toFixed(2)};
+      h+=pieceDeOrIdleV1_(p,(i/n*etale).toFixed(2),couches);
     }
     /* une salve à la fois : l'ancienne est remplacée (son bloc porte data-morph-garder : le redessin de la page ne le retire pas) */
     let c=calques.querySelector('.mp3-pieces');
     if(!c){c=document.createElement('div');c.className='mp3-pieces';c.setAttribute('data-morph-garder','');calques.appendChild(c);}
     c.innerHTML=h;
     clearTimeout(c.__fin);
-    c.__fin=setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c);},2600);
+    c.__fin=setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c);},Math.round((1.5+etale)*1000)+500);
   };
 
   /*

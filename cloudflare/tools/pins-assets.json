@@ -608,16 +608,16 @@
   "sha": "a5688fb34e5b915f8804f5ecf9859ca24923f0d9"
  },
  "/modules/meta-progression-v130.js": {
-  "pin": 202610210,
-  "sha": "c9570cb2e5030a2669f5ddeda121800eb1a1c0a5"
+  "pin": 202610211,
+  "sha": "b718ed60c2a7402e551ae851809ee7fa967b9ee1"
  },
  "/modules/mobs-types-v1.js": {
   "pin": 9,
   "sha": "c99f4c8293b9b3793b8a06f2d2eafd8790f6d54d"
  },
  "/modules/money-pit-page-v1.js": {
-  "pin": 40,
-  "sha": "b70d37d3a99b2410627a65917c05bb5490c8df61"
+  "pin": 43,
+  "sha": "813c65bd8592550dc2c17dc733e4283bcb67e361"
  },
  "/modules/money-pit-vdom-v1.js": {
   "pin": 5,
@@ -776,12 +776,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 583,
-  "sha": "861d08bb8ff51631741be134bf9e1d7b6e33d87e"
+  "pin": 584,
+  "sha": "c0f1ee159dd6e1564ce66d200e7cc738cd8dc02f"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1232,
-  "sha": "f4cc37bc68c7161e8b3d90ffaf39686995e73c29"
+  "pin": 1233,
+  "sha": "01151c73de1a842c0fff5b48264ae1644971766d"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -896,20 +896,20 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1310,
-  "sha": "62ecb91a17313edc558c01b18738018bf9274443"
+  "pin": 1311,
+  "sha": "4cc3676c11f4e3e32630229fd631a5b9ff34f99f"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1131,
-  "sha": "07afe810d9de11e5d5a56b1a5fcba84f925bf020"
+  "pin": 1132,
+  "sha": "d5a89ee624fb0d3fd9c0a0d6bfaf15ce4c2b8cdf"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
   "sha": "64ac1cd2fca3e8b6ddd06376d5ed429addb1d4dc"
  },
  "/modules/trou-meteo-canvas-v1.js": {
-  "pin": 4,
-  "sha": "99796761a3c8159626ab0fd044887e12ce6c75b3"
+  "pin": 10,
+  "sha": "3c634f62745980b13315b51e4dcd81191fb19c24"
  },
  "/modules/trou-meteo-v1.js": {
   "pin": 7,
@@ -1240,8 +1240,8 @@
   "sha": "4aa0d0f9aa28fc4ae5ea3db5a979482eb061d3aa"
  },
  "/soreal-idle-itopod.css": {
-  "pin": 378,
-  "sha": "be6a4a2bf4353c1aaa732faa2d9998ba0e7cbd5e"
+  "pin": 380,
+  "sha": "8c350b9f910e5f0518e74c82dc044552d992c7a2"
  },
  "/soreal-idle-jeu.css": {
   "pin": 21,

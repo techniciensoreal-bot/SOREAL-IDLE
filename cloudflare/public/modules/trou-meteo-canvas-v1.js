@@ -54,15 +54,44 @@
 
   /* ---------- particules ---------- */
   var PARAM_PLUIE={'bruine':{n:46,vy:[430,620],len:[8,14],al:.5,eclab:.35},'pluie':{n:92,vy:[640,900],len:[11,21],al:.72,eclab:1},'forte-pluie':{n:165,vy:[760,1080],len:[14,27],al:.85,eclab:1.2},'orage':{n:180,vy:[820,1150],len:[15,29],al:.88,eclab:1.2}};
+  /* Le trou dans l'image (Norman, 2026-12-20 : « l'eau s'écrase comme si c'était le sol alors que c'est un trou… la partie brun foncé est déjà le trou : c'est la pente descendante vers le trou, il faudrait que les gouttes glissent dessus… juste la partie foncée du brun, pas la partie claire »).
+     Deux contours relevés sur l'image (trou/trou-sans-fond-v1.webp, carrée 1000 px), en proportions de la scène : PENTE = la terre brun FONCÉ qui descend vers le trou (pas le bord brun clair autour), TROU = le noir au fond. Une goutte ou un flocon qui touche la pente GLISSE vers le noir en accélérant, puis disparaît dedans ; dans le noir, il continue de tomber en rapetissant et en s'effaçant. Jamais d'éclaboussure sur la pente ni dans le noir ; le brun clair et l'herbe, eux, éclaboussent comme le sol. */
+  var PENTE=poly([[.278,.535],[.285,.505],[.335,.42],[.345,.385],[.39,.347],[.415,.36],[.47,.37],[.5,.4],[.56,.385],[.632,.37],[.662,.36],[.668,.4],[.655,.47],[.672,.52],[.64,.59],[.6,.64],[.555,.665],[.52,.64],[.48,.62],[.43,.6],[.395,.6],[.34,.57],[.29,.545]]);
+  var TROU=poly([[.405,.437],[.45,.47],[.53,.495],[.556,.52],[.555,.66],[.52,.64],[.48,.62],[.43,.6],[.395,.598],[.34,.57],[.29,.54],[.3,.515],[.34,.48]]);
+  function poly(pts){
+    var x0=1,y0=1,x1=0,y1=0,i;
+    for(i=0;i<pts.length;i++){x0=Math.min(x0,pts[i][0]);x1=Math.max(x1,pts[i][0]);y0=Math.min(y0,pts[i][1]);y1=Math.max(y1,pts[i][1]);}
+    return {pts:pts,x0:x0,y0:y0,x1:x1,y1:y1};
+  }
+  function dansPoly(e,T,x,y){
+    var px=x/e.w,py=y/e.h,P=T.pts,n=P.length,i,j,d=false;
+    if(px<T.x0||px>T.x1||py<T.y0||py>T.y1)return false;
+    for(i=0,j=n-1;i<n;j=i++)if((P[i][1]>py)!==(P[j][1]>py)&&px<(P[j][0]-P[i][0])*(py-P[i][1])/(P[j][1]-P[i][1])+P[i][0])d=!d;
+    return d;
+  }
+  function dansTrou(e,x,y){return dansPoly(e,TROU,x,y);}
+  function dansPente(e,x,y){return dansPoly(e,PENTE,x,y);}
+  /* un point au hasard dans un contour (rejet) */
+  function pointDans(e,T){
+    for(var i=0;i<20;i++){var x=alea(T.x0,T.x1)*e.w,y=alea(T.y0,T.y1)*e.h;if(dansPoly(e,T,x,y))return {x:x,y:y};}
+    return {x:(T.x0+T.x1)/2*e.w,y:(T.y0+T.y1)/2*e.h};
+  }
+  /* un point du fond noir où finit une glissade */
+  function pointDansTrou(e){return pointDans(e,TROU);}
+  /* position d'une glissade : l'eau COULE (Norman, 2026-12-20 : « juste couler, pas rebondir ») : départ lent, très légère accélération, jamais de sursaut */
+  function posGlisse(q,u){var f=u*(.55+.45*u);return {x:q.sx+(q.tx-q.sx)*f,y:q.sy+(q.ty-q.sy)*f};}
   function nbSurface(base,e){return Math.round(base*borne(e.w*e.h/142000,.8,2.4));}
 
   function goutte(e,haut){
     var p=PARAM_PLUIE[e.mode],z=[.55,.8,1][Math.floor(Math.random()*3)],vy=alea(p.vy[0],p.vy[1])*z*(.8+.2*e.k),pente=e.vent?.3:.13;
-    return {x:alea(0,e.w*1.2),y:haut?alea(-40,-4):alea(-30,e.h),len:alea(p.len[0],p.len[1])*z*e.k,vy:vy,vx:-vy*pente,z:z,cible:alea(e.h*.5,e.h*.97)};
+    var y0=haut?alea(-40,-4):alea(-30,e.h*.4),x0=alea(0,e.w*1.2),cible=alea(e.h*.5,e.h*.97),t;
+    /* un tiers des gouttes visent la pente : on choisit le point d'arrivée dans le trou, puis le départ qui y mène (la goutte penche selon le vent) */
+    if(Math.random()<.34){t=pointDans(e,PENTE);cible=t.y;x0=t.x+pente*(t.y-y0);}
+    return {x:x0,y:y0,len:alea(p.len[0],p.len[1])*z*e.k,vy:vy,vx:-vy*pente,z:z,cible:cible};
   }
   function flocon(e,haut){
     var z=[.5,.75,1][Math.floor(Math.random()*3)];
-    return {x:alea(0,e.w),y:haut?alea(-14,-2):alea(0,e.h),r:alea(1.4,3.8)*z*e.k,vy:alea(24,64)*z,ph:alea(0,6.28),amp:alea(8,24)*z,sw:alea(.5,1.4),z:z};
+    return {x:alea(0,e.w),y:haut?alea(-14,-2):alea(0,e.h),r:alea(1.4,3.8)*z*e.k,vy:alea(24,64)*z,ph:alea(0,6.28),amp:alea(8,24)*z,sw:alea(.5,1.4),z:z,cible:alea(e.h*.62,e.h*1.04),fin:-1,trou:false};
   }
   function nuage(e,depart){
     var sombre=e.mode==='couvert',sp=spriteNuage(Math.floor(Math.random()*8),sombre),l=sp.width*e.k*1.05,h=sp.height*e.k*1.05;
@@ -86,7 +115,7 @@
     return {x:dir>0?(entrant?alea(-120,-30):alea(0,e.w)):(entrant?e.w+alea(30,120):alea(0,e.w)),y:alea(e.h*.05,e.h*.36),v:alea(50,92)*dir*e.k,ph:alea(0,6.28),t:alea(11,17)*e.k,ondule:alea(6,16)*e.k,f:alea(6,8.5),aile:0,plane:Math.random()<.4,tf:alea(.4,2),pal:pal};
   }
   function initialiser(e){
-    var i,n,m=e.mode;e.parts=[];e.eclabs=[];e.vents=[];e.traits=[];
+    var i,n,m=e.mode;e.parts=[];e.eclabs=[];e.avales=[];e.glisses=[];e.vents=[];e.traits=[];
     if(PARAM_PLUIE[m]){n=nbSurface(PARAM_PLUIE[m].n,e);for(i=0;i<n;i++)e.parts.push(goutte(e,false));}
     else if(m==='neige'||m==='forte-neige'){n=nbSurface(m==='neige'?72:135,e);for(i=0;i<n;i++)e.parts.push(flocon(e,false));}
     else if(m==='nuageux'){n=Math.round(borne(e.w/170,2,4));for(i=0;i<n;i++)e.parts.push(nuage(e,true));}
@@ -102,7 +131,14 @@
     for(i=0;i<e.parts.length;i++){
       q=e.parts[i];q.y+=q.vy*dt;q.x+=q.vx*dt;
       if(q.y>=q.cible){
-        if(e.eclabs.length<34&&Math.random()<p.eclab){
+        if(dansTrou(e,q.x,q.y)){
+          /* le trou : la goutte continue dans le noir, plus petite et plus pâle, sans éclaboussure */
+          if(e.avales.length<60)e.avales.push({x:q.x,y:q.y,vx:q.vx*.55,vy:q.vy*.55,len:q.len,z:q.z,age:0,vie:alea(.22,.38)});
+        }else if(dansPente(e,q.x,q.y)){
+          /* la pente : la goutte glisse vers le noir */
+          var tt=pointDansTrou(e);
+          if(e.glisses.length<70)e.glisses.push({sx:q.x,sy:q.y,tx:tt.x,ty:tt.y,len:q.len*.45,z:q.z,age:0,vie:alea(.9,1.6)});
+        }else if(e.eclabs.length<34&&Math.random()<p.eclab){
           s={x:q.x,y:q.y,age:0,vie:alea(.4,.66),z:q.z,gt:[]};
           for(k=0;k<5;k++){a=alea(-2.9,-.25);s.gt.push({vx:Math.cos(a)*alea(30,100),vy:Math.sin(a)*alea(55,150),r:alea(.7,1.5)});}
           e.eclabs.push(s);
@@ -111,6 +147,8 @@
       }else if(q.x<-40)e.parts[i]=goutte(e,true);
     }
     for(j=e.eclabs.length-1;j>=0;j--){s=e.eclabs[j];s.age+=dt;if(s.age>=s.vie)e.eclabs.splice(j,1);}
+    for(j=e.avales.length-1;j>=0;j--){s=e.avales[j];s.age+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.age>=s.vie)e.avales.splice(j,1);}
+    for(j=e.glisses.length-1;j>=0;j--){s=e.glisses[j];s.age+=dt;if(s.age>=s.vie)e.glisses.splice(j,1);}
   }
   function dessinerPluie(e){
     var c=e.ctx,p=PARAM_PLUIE[e.mode],z,i,q,n,ux,uy,j,s,u,al,k,t;
@@ -120,10 +158,21 @@
       for(i=0;i<e.parts.length;i++){q=e.parts[i];if(q.z!==zz)continue;n=Math.hypot(q.vx,q.vy);ux=q.vx/n;uy=q.vy/n;c.moveTo(q.x,q.y);c.lineTo(q.x-ux*q.len,q.y-uy*q.len);}
       c.stroke();
     });
+    for(j=0;j<e.avales.length;j++){
+      s=e.avales[j];u=s.age/s.vie;n=Math.hypot(s.vx,s.vy);ux=s.vx/n;uy=s.vy/n;
+      c.strokeStyle='rgba(170,200,235,'+(p.al*.7*(1-u)*(1-u)).toFixed(3)+')';c.lineWidth=(.9+1.1*s.z)*Math.min(1.2,e.k)*(1-.5*u);
+      c.beginPath();c.moveTo(s.x,s.y);c.lineTo(s.x-ux*s.len*(1-.6*u),s.y-uy*s.len*(1-.6*u));c.stroke();
+    }
+    for(j=0;j<e.glisses.length;j++){
+      s=e.glisses[j];u=s.age/s.vie;
+      var hd=posGlisse(s,u),tl=posGlisse(s,Math.max(0,u-.09)),fo=Math.min(1,u/.18)*(u>.7?1-(u-.7)/.3:1);
+      c.strokeStyle='rgba(176,208,240,'+(p.al*.42*fo).toFixed(3)+')';c.lineWidth=(.8+.6*s.z)*Math.min(1.2,e.k)*(1-.3*u);
+      c.beginPath();c.moveTo(tl.x,tl.y);c.lineTo(hd.x,hd.y);c.stroke();
+    }
     for(j=0;j<e.eclabs.length;j++){
       s=e.eclabs[j];u=s.age/s.vie;al=1-u;
       /* dans l'ouverture du trou (eau) les ronds sont plus larges et plus bleus */
-      var dans=s.x>e.w*.29&&s.x<e.w*.56&&s.y>e.h*.43&&s.y<e.h*.66,g=dans?1.5:1;
+      var dans=false,g=1;
       c.strokeStyle=(dans?'rgba(170,215,255,':'rgba(214,236,255,')+(.62*al).toFixed(3)+')';c.lineWidth=(1.4*al+.4)*Math.min(1.2,e.k);
       c.beginPath();c.ellipse(s.x,s.y,(3+u*20)*e.k*g,(1.2+u*7)*e.k*g,0,0,6.283);c.stroke();
       c.beginPath();c.ellipse(s.x,s.y,(1.6+u*9)*e.k*g,(.6+u*3.2)*e.k*g,0,0,6.283);c.stroke();
@@ -132,14 +181,29 @@
     }
   }
   function majNeige(e,dt){
-    for(var i=0;i<e.parts.length;i++){var p=e.parts[i];p.y+=p.vy*dt;p.x+=Math.sin(e.temps*p.sw+p.ph)*p.amp*dt+(e.vent?60*dt:0);if(p.y>e.h+8||p.x<-16||p.x>e.w+16){e.parts[i]=flocon(e,true);e.parts[i].x=alea(0,e.w);}}
+    for(var i=0;i<e.parts.length;i++){
+      var p=e.parts[i],vie;
+      if(p.fin<0){
+        p.y+=p.vy*dt;p.x+=Math.sin(e.temps*p.sw+p.ph)*p.amp*dt+(e.vent?60*dt:0);
+        /* un flocon qui entre dans l'ouverture est avalé par le noir ; ailleurs il se pose et fond sur place */
+        if(dansTrou(e,p.x,p.y)){p.fin=0;p.trou=true;}
+        else if(dansPente(e,p.x,p.y)){var tn=pointDansTrou(e);p.fin=0;p.trou=true;p.sx=p.x;p.sy=p.y;p.tx=tn.x;p.ty=tn.y;}
+        else if(p.y>=p.cible){p.fin=0;p.trou=false;}
+      }else{
+        p.fin+=dt;vie=p.tx!==undefined?1.7:(p.trou?.6:.8);
+        if(p.tx!==undefined){var gp=posGlisse(p,Math.min(1,p.fin/vie));p.x=gp.x;p.y=gp.y;}
+        else if(p.trou)p.y+=p.vy*.5*dt;
+        if(p.fin>=vie){e.parts[i]=flocon(e,true);continue;}
+      }
+      if(p.y>e.h+8||p.x<-16||p.x>e.w+16){e.parts[i]=flocon(e,true);e.parts[i].x=alea(0,e.w);}
+    }
   }
   function dessinerNeige(e){
-    var c=e.ctx,i,p;
+    var c=e.ctx,i,p,u;
     c.fillStyle='rgba(255,255,255,.9)';
-    for(i=0;i<e.parts.length;i++){p=e.parts[i];c.globalAlpha=.55+.45*p.z;c.beginPath();c.arc(p.x,p.y,p.r,0,6.283);c.fill();}
+    for(i=0;i<e.parts.length;i++){p=e.parts[i];u=p.fin<0?0:Math.min(1,p.fin/(p.tx!==undefined?1.7:(p.trou?.6:.8)));c.globalAlpha=(.55+.45*p.z)*(p.tx!==undefined?(u>.65?1-(u-.65)/.35:1):1-u);c.beginPath();c.arc(p.x,p.y,p.r*(p.trou?1-.5*u:1),0,6.283);c.fill();}
     c.globalAlpha=.16;
-    for(i=0;i<e.parts.length;i++){p=e.parts[i];if(p.r>2){c.beginPath();c.arc(p.x,p.y,p.r*2.3,0,6.283);c.fill();}}
+    for(i=0;i<e.parts.length;i++){p=e.parts[i];if(p.r>2&&p.fin<0){c.beginPath();c.arc(p.x,p.y,p.r*2.3,0,6.283);c.fill();}}
     c.globalAlpha=1;
   }
   function majDefilement(e,dt,creer){
@@ -283,7 +347,7 @@
     var canvas=document.createElement('canvas');
     canvas.className='mp-m-canvas';canvas.setAttribute('aria-hidden','true');canvas.setAttribute('data-morph-vivant','');
     couche.appendChild(canvas);
-    var e={couche:couche,canvas:canvas,ctx:canvas.getContext('2d'),mode:mode,vent:vent,w:0,h:0,k:1,temps:0,dernier:0,raf:0,visible:true,parts:[],eclabs:[],vents:[],traits:[]};
+    var e={couche:couche,canvas:canvas,ctx:canvas.getContext('2d'),mode:mode,vent:vent,w:0,h:0,k:1,temps:0,dernier:0,raf:0,visible:true,parts:[],eclabs:[],avales:[],glisses:[],vents:[],traits:[]};
     etat=e;
     mesurer(e);initialiser(e);
     try{

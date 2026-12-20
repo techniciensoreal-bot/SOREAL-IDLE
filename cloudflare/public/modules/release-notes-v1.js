@@ -20,10 +20,21 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'9.2',
+    courante:'9.3',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'9.3',
+        nom:'L’eau coule dans le trou',
+        date:'2026-12-20',
+        groupes:[
+          {menu:'moneyPit', titre:'Trou sans fond', points:[
+            'Dans la pluie et la neige, l’eau et les flocons ne s’écrasent plus sur le trou comme sur le sol : sur la partie brun foncé, ils coulent doucement vers le noir et y disparaissent.',
+            'Les pièces d’or jetées dans le trou sont plus petites, et leur nombre grandit par paliers avec l’Or jeté (de 3 pièces à 60).'
+          ]}
+        ]
+      },
       {
         version:'9.2',
         nom:'Une barre d’Input propre partout',
