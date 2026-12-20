@@ -32,6 +32,9 @@
           {menu:'general', titre:'Général', points:[
             'Sur téléphone, les fonds d’écran de certains menus, absents jusque-là, s’affichent maintenant comme sur ordinateur (on en voit moins, mais ils sont là).'
           ]},
+          {menu:'aventure', titre:'Aventure', points:[
+            'Auto Merge et Auto Boost : dans la dernière minute, le compte à rebours ne passe plus de 7 à 8 secondes avant de revenir à 7.'
+          ]},
           {menu:'moneyPit', titre:'Trou sans fond', points:[
             'Dans la pluie et la neige, l’eau et les flocons ne s’écrasent plus sur le trou comme sur le sol : sur la partie brun foncé, ils coulent doucement vers le noir et y disparaissent.',
             'Les pièces d’or jetées dans le trou sont plus petites, et leur nombre grandit par paliers avec l’Or jeté (de 3 pièces à 60).'

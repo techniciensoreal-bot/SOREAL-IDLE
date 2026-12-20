@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Sur téléphone, les fonds d’écran de certains menus, absents jusque-là, s’affichent maintenant comme sur ordinateur (on en voit moins, mais ils sont là)."
+    "Auto Merge et Auto Boost : dans la dernière minute, le compte à rebours ne passe plus de 7 à 8 secondes avant de revenir à 7."
   ] };
 })();

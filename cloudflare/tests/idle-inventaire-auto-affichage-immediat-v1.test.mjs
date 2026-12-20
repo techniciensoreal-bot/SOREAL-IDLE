@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
  */
 const auto = readFileSync("cloudflare/public/modules/inventory-auto-v1.js", "utf8").replace(/\r\n/g, "\n");
 assert.ok(auto.includes("el.__restePrecV1"), "le minuteur garde la valeur précédente de chaque compteur");
-assert.ok(auto.includes("reste>prec&&prec>8&&reste-prec<cycle*0.5"), "pas de remontée hors déclenchement");
+assert.ok(auto.includes("reste>prec&&(reste-prec<3||(prec>8&&reste-prec<cycle*0.5))"), "pas de remontée hors déclenchement (même sous 8 s)");
 
 /* Comportement : même calcul que le tick, rejoué sur une suite de réponses légèrement en retard. */
 function tick(el, now) {
@@ -17,7 +17,7 @@ function tick(el, now) {
   let reste = el.rest - (now - el.at) / 1000;
   if (reste <= 0) reste = cycle - ((-reste) % cycle);
   const prec = el.prec;
-  if (typeof prec === "number" && reste > prec && prec > 8 && reste - prec < cycle * 0.5) reste = prec;
+  if (typeof prec === "number" && reste > prec && (reste - prec < 3 || (prec > 8 && reste - prec < cycle * 0.5))) reste = prec;
   el.prec = reste;
   return Math.ceil(reste);
 }
@@ -30,6 +30,13 @@ function tick(el, now) {
     assert.ok(v <= dernier, "jamais de remontée : " + dernier + " -> " + v);
     dernier = v;
   }
+  /* dernière minute (Norman, 2026-12-20 : « 7 s, 8 s, 7 s ») : une réponse en retard de moins de 3 s ne fait pas remonter l'affichage sous 8 s */
+  const e3 = { cycle: 1080, rest: 7.4, at: 0, prec: 7.2 };
+  assert.equal(tick(e3, 0), 8, "valeur de départ");
+  const e4 = { cycle: 1080, rest: 8.9, at: 0, prec: 7.2 };
+  assert.equal(tick(e4, 0), 8, "reste = prec (7,2) -> 8 affiché, pas plus");
+  e4.prec = 6.6; e4.rest = 7.9; e4.at = 0;
+  assert.equal(tick(e4, 0), 7, "6,6 s affiché 7 : une réponse à 7,9 ne le fait pas passer à 8");
   /* déclenchement : repart de la période complète */
   const e2 = { cycle: 1080, rest: 3, at: 0, prec: 3.5 };
   assert.equal(tick(e2, 1000), 2);
