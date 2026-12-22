@@ -29,8 +29,17 @@
         nom:'Repos à la bonne taille',
         date:'2026-12-22',
         groupes:[
+          {menu:'general', titre:'Général', points:[
+            '« En direct » raconte ce que font les autres joueurs avec beaucoup plus de phrases différentes, des chiffres intéressants (victoires, trophées, niveaux…) et de nouveaux sujets, toujours seulement pour les menus que tu as déjà.'
+          ]},
           {menu:'aventure', titre:'Aventure', points:[
             'Sur téléphone, l’image de la zone de repos a la même dimension que celle des ennemis : on la voit entière, sans être étirée sur toute la largeur.'
+          ]},
+          {menu:'tower', titre:'I.T.O.P.O.D', points:[
+            'Le délai avant l’ennemi suivant est toujours respecté, même quand tes statistiques montent pendant le combat.'
+          ]},
+          {menu:'yggdrasil', titre:'Yggdrasil', points:[
+            'Alerte de récolte : le bouton s’allume et clignote dès que le fruit est prêt, sans attendre que tu cliques quelque part.'
           ]},
           {menu:'chroniques', titre:'Chroniques', points:[
             '« Temps de jeu actif » : le compteur ne revient plus en arrière pendant que tu joues.'

@@ -1808,6 +1808,7 @@ window.__SOREAL_IDLE_ACTIVITE_V1__=function(){
           const trad=window.__SOREAL_IDLE_TRADUCTION_TEXTE_V1__;
           ((j.systemes&&Array.isArray(j.systemes.yggFruits))?j.systemes.yggFruits:[]).forEach(function(def){if(def&&def.id&&def.name)connus.fruits[String(def.id)]=String(typeof trad==='function'?(trad(String(def.name))||def.name):def.name);});
         }catch(e){}
+        connus.menus.evil=Boolean(j.systemes&&(j.systemes.difficulty==='difficile'||j.systemes.difficulty==='extreme'));
         return {farm:farm,boss:j.combatBossActif?idleEntier_(j.bossSelection):0,menu:String(REG.idleMenuActifV28||''),zones:zones,bossMax:idleEntier_(records&&records.highestBoss),connus:connus,achatsNoms:achatsNoms};
       };
 }

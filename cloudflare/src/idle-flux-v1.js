@@ -176,8 +176,18 @@ export function instantaneJoueurV1({ bossVaincus = 0, stats = null } = {}) {
     cartes: entier(sys("cards").stats && sys("cards").stats.spawned),
     repas: entier(sys("cooking").mealsEaten),
     garderie: Array.isArray(sys("daycare").slots) ? sys("daycare").slots.length : 0,
-    macguffins: Array.isArray(sys("macguffins").inventory) ? sys("macguffins").inventory.length : 0
+    macguffins: Array.isArray(sys("macguffins").inventory) ? sys("macguffins").inventory.length : 0,
+    /* Entraînement de base (total des niveaux), Atouts et Manies (niveaux achetés). */
+    entrainement: sommeNiveaux(stats && stats.entrainementBase && stats.entrainementBase.skills),
+    atouts: Object.values(sys("perks").levels || {}).reduce((t, x) => t + entier(x), 0),
+    manies: Object.values(sys("quirks").levels || {}).reduce((t, x) => t + entier(x), 0)
   };
+  const qs = sys("questing");
+  const quetes = entier(qs.stats && qs.stats.majorCompleted) + entier(qs.stats && qs.stats.minorCompleted);
+  const queteDerniere = qs.lastReward ? { majeure: Boolean(qs.lastReward.major), qp: entier(qs.lastReward.qp), auto: Boolean(qs.lastReward.auto) } : null;
+  const aboboJeu = (sys("scummvm").jeux && sys("scummvm").jeux.abobo) || {};
+  const abobo = { medailles: Array.isArray(aboboJeu.ordre) ? aboboJeu.ordre.length : 0, ap: entier(aboboJeu.apCredite) };
+  const cuisineExp = Math.max(0, N(sys("cooking").totalExpGainPct, 0));
   const wd = sys("wandoos");
   const wandoosOs = String(wd.os || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 12);
   const wandoosNiveau = entier(wd.dumpEnergyLevel) + entier(wd.dumpMagicLevel);
@@ -201,6 +211,10 @@ export function instantaneJoueurV1({ bossVaincus = 0, stats = null } = {}) {
   const roueN = Math.max(0, Math.floor(N(roue.totalSpins, 0)));
   const roueJet = dernierRoue ? { recompense: recompenseSure(dernierRoue.reward) } : null;
   return {
+    quetes,
+    queteDerniere,
+    abobo,
+    cuisineExp,
     dottAp,
     tmVitesse,
     tmOr,
@@ -276,10 +290,10 @@ export function evenementsV1(avant, apres, noms = {}) {
   for (const id of apres.succes || []) {
     if (connus.has(id) || nbSucces >= 3) continue;
     nbSucces += 1;
-    ev.push({ type: "succes", donnees: { id, nom: nom(noms.succes, id) } });
+    ev.push({ type: "succes", donnees: { id, nom: nom(noms.succes, id), total: (apres.succes || []).length } });
   }
   for (const [id, kills] of Object.entries(apres.titans || {})) {
-    if (kills > N((avant.titans || {})[id], 0)) ev.push({ type: "titan", donnees: { id, nom: nom(noms.titan, id) } });
+    if (kills > N((avant.titans || {})[id], 0)) ev.push({ type: "titan", donnees: { id, nom: nom(noms.titan, id), n: kills } });
   }
   for (const [cle, n] of Object.entries(apres.defis || {})) {
     if (n > N((avant.defis || {})[cle], 0)) {
@@ -293,7 +307,7 @@ export function evenementsV1(avant, apres, noms = {}) {
   /* Set complété : jamais un set déjà complété avant (instantané d'avant ce jalon : pas de comparaison). */
   if (Array.isArray(avant.sets)) {
     const dejaFaits = new Set(avant.sets);
-    for (const id of (apres.sets || []).filter((x) => !dejaFaits.has(x)).slice(0, 2)) ev.push({ type: "set", donnees: { id, nom: nom(noms.set, id) } });
+    for (const id of (apres.sets || []).filter((x) => !dejaFaits.has(x)).slice(0, 2)) ev.push({ type: "set", donnees: { id, nom: nom(noms.set, id), total: apres.sets.length } });
   }
   /* Achat en boutique : un événement par boutique dont le compteur d'achats a augmenté (instantané d'avant ce jalon : pas de comparaison, rien annoncé à tort). */
   if (avant.achats && typeof avant.achats === "object" && apres.achats) {
@@ -369,13 +383,16 @@ export function evenementsV1(avant, apres, noms = {}) {
    * Un seul message de jalon par battement (le plus avancé du battement), pour ne rien inonder.
    */
   if (avant.jalons && apres.jalons) {
-    for (const quoi of ["augmentations", "beards", "hacks", "wishes", "cartes", "repas"]) {
-      if (Number.isFinite(avant.jalons[quoi]) && palier(apres.jalons[quoi]) > palier(avant.jalons[quoi])) { ev.push({ type: "jalon", donnees: { quoi, n: apres.jalons[quoi] } }); break; }
+    for (const quoi of ["augmentations", "beards", "hacks", "wishes", "cartes", "repas", "entrainement"]) {
+      if (Number.isFinite(avant.jalons[quoi]) && palier(apres.jalons[quoi]) > palier(avant.jalons[quoi])) { ev.push({ type: "jalon", donnees: Object.assign({ quoi, n: apres.jalons[quoi] }, quoi === "repas" && apres.cuisineExp > 0 ? { exp: apres.cuisineExp } : {}) }); break; }
     }
-    for (const quoi of ["garderie", "macguffins"]) {
+    for (const quoi of ["garderie", "macguffins", "atouts", "manies"]) {
       if (Number.isFinite(avant.jalons[quoi]) && apres.jalons[quoi] > avant.jalons[quoi]) ev.push({ type: "jalon", donnees: { quoi, n: apres.jalons[quoi] } });
     }
   }
+  /* Quête terminée à la main (jamais une quête enchaînée toute seule) ; médaille d'Abobo's Big Adventure. */
+  if (Number.isFinite(avant.quetes) && apres.quetes > avant.quetes && apres.queteDerniere && !apres.queteDerniere.auto) ev.push({ type: "quete", donnees: { majeure: apres.queteDerniere.majeure, qp: apres.queteDerniere.qp, n: apres.quetes } });
+  if (avant.abobo && apres.abobo && apres.abobo.medailles > N(avant.abobo.medailles, 0)) ev.push({ type: "abobo", donnees: { medailles: apres.abobo.medailles, ap: apres.abobo.ap } });
   if (Number.isFinite(avant.tourEtage) && apres.tourEtage > avant.tourEtage && Math.floor(apres.tourEtage / 10) > Math.floor(avant.tourEtage / 10)) ev.push({ type: "tour", donnees: { etage: apres.tourEtage } });
   if (Number.isFinite(avant.cinematiques) && apres.cinematiques > avant.cinematiques && apres.cinematiqueDerniere > 0) ev.push({ type: "cinematique", donnees: { id: apres.cinematiqueDerniere } });
   if (monte("avanceNiveaux")) ev.push({ type: "avance", donnees: { n: apres.avanceNiveaux } });

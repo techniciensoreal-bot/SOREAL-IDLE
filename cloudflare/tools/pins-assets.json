@@ -392,8 +392,8 @@
   "sha": "64a8ef29f2f7afac43b5f60a06d069ae55b49704"
  },
  "/modules/flux-v1.js": {
-  "pin": 52,
-  "sha": "c63729c09d77d5dc54f4af56a036a30bb672a65f"
+  "pin": 56,
+  "sha": "6bcd90ce690afa545ae4a3739da8e6885deb768e"
  },
  "/modules/fond-combat-v1.js": {
   "pin": 2,
@@ -520,12 +520,12 @@
   "sha": "476443f433fa5bb3552449d25ff4e013c49d6e55"
  },
  "/modules/itopod-perks-page-v1.js": {
-  "pin": 16,
-  "sha": "99fa9e2e1514832894fdbdf489c2d263f7d92433"
+  "pin": 17,
+  "sha": "238fca1bc4ea17292ba3804e4d288db9bbd15d39"
  },
  "/modules/itopod-scene-v1.js": {
-  "pin": 25,
-  "sha": "8d63aa8f614761ef05b48324146b13a1cb56343c"
+  "pin": 26,
+  "sha": "498bb76f00d41c196282e902cc74bc3ebf4d640f"
  },
  "/modules/itopod-vdom-v1.js": {
   "pin": 6,
@@ -648,8 +648,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 439,
-  "sha": "a9d4cf75bb40177bb3b0df5f8b25c48fed73d017"
+  "pin": 440,
+  "sha": "7056c8878f191341dbed412fde26c3198a090be8"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -780,12 +780,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 592,
-  "sha": "477f9354867134bfac6a7f2866111aee82850d8e"
+  "pin": 595,
+  "sha": "50c90964ab4853e8b9c1aef3e3b4a98cdc813870"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1241,
-  "sha": "7f8b0ce87fa2abec98a784c9a80bd128249969bb"
+  "pin": 1244,
+  "sha": "e5b26b75d4e4d71dcbdce1bc2d4879e444f71b7f"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -900,12 +900,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1319,
-  "sha": "b0a4b1228a41ef77d88d8f4c8804b9f8dc328321"
+  "pin": 1322,
+  "sha": "c9d4e506e71659043c03375d611bd5e596d746ff"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1140,
-  "sha": "9d29a14770a3bac72faf6af714b300fa0e415c61"
+  "pin": 1143,
+  "sha": "14d2d9496f2598631b99eddd9214d8fe8d5f1deb"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -952,8 +952,8 @@
   "sha": "842f859ac3ab20f0a1ee7d6c142c959fbe6df312"
  },
  "/modules/ui-amorcage-v1.js": {
-  "pin": 26,
-  "sha": "b17cb99116199d91a1950c201df2451be6ebb5fa"
+  "pin": 27,
+  "sha": "379f69401bae4c4ce099c677e70b566149101820"
  },
  "/modules/ui-aventure-1-v1.js": {
   "pin": 78,
@@ -1004,8 +1004,8 @@
   "sha": "192a5f17ecb39c5ad715a80f69e01f6ac741bfe0"
  },
  "/modules/ui-menus-v1.js": {
-  "pin": 37,
-  "sha": "0cc1c4eeaffb69c871cc949f8e69960e3e35c5c2"
+  "pin": 38,
+  "sha": "5a0f164d85688a9ffe5c906cff16cfe10a4b9a22"
  },
  "/modules/ui-navigation-v1.js": {
   "pin": 20,

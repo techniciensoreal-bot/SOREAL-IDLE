@@ -4,6 +4,8 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "« Temps de jeu actif » : le compteur ne revient plus en arrière pendant que tu joues."
+    "« En direct » raconte ce que font les autres joueurs avec beaucoup plus de phrases différentes, des chiffres intéressants (victoires, trophées, niveaux…) et de nouveaux sujets, toujours seulement pour les menus que tu as déjà.",
+    "Le délai avant l’ennemi suivant est toujours respecté, même quand tes statistiques montent pendant le combat.",
+    "Alerte de récolte : le bouton s’allume et clignote dès que le fruit est prêt, sans attendre que tu cliques quelque part."
   ] };
 })();

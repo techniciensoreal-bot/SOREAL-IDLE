@@ -159,6 +159,137 @@
     ]
   };
   /*
+   * Variantes des phrases « En direct » (Norman, 2026-12-22 : « diversifier les phrases, pour chaque menu, avec des informations intéressantes »). Chaque entrée = [français, anglais] ; {nom} = le joueur, {x} = la chose (déjà masquée
+   * selon ce que le lecteur connaît : anti-spoil), {s} = le complément chiffré. La variante 0 reste la phrase de base ; le choix dépend du numéro de l'événement (le même pour tous les lecteurs).
+   */
+  const VARIANTES={
+    boss:[['{nom} a envoyé {x} au tapis{s}','{nom} knocked out {x}{s}'],
+      ['{x} ne se relèvera pas : {nom} est passé par là{s}','{x} is not getting up: {nom} was here{s}'],
+      ['Nouveau record pour {nom} : {x} est tombé{s}','New record for {nom}: {x} is down{s}'],
+      ['{nom} avance d’un boss de plus en battant {x}{s}','{nom} moves one boss further by beating {x}{s}'],
+      ['Ding ! {nom} a eu la peau de {x}{s}','Ding! {nom} got the better of {x}{s}']],
+    bossCombat:[['{nom} entre dans l’arène contre {x}','{nom} steps into the arena against {x}'],
+      ['Ça castagne : {nom} contre {x}','Fight on: {nom} versus {x}'],
+      ['{nom} a mis une pièce dans la borne pour affronter {x}','{nom} put a coin in the cabinet to face {x}'],
+      ['Retenez votre souffle, {nom} affronte {x}','Hold your breath, {nom} is facing {x}']],
+    titan:[['{x} est tombé sous les coups de {nom}{s}','{x} fell to {nom}{s}'],
+      ['{nom} a envoyé {x} manger la poussière{s}','{nom} made {x} bite the dust{s}'],
+      ['La terre tremble encore : {nom} a vaincu {x}{s}','The ground is still shaking: {nom} beat {x}{s}'],
+      ['{nom} repart les poches pleines après avoir battu {x}{s}','{nom} leaves with full pockets after beating {x}{s}']],
+    titanCombat:[['{nom} ose défier {x}','{nom} dares to challenge {x}'],
+      ['Gros combat en vue entre {nom} et {x}','Big fight ahead: {nom} facing {x}'],
+      ['{nom} retrousse ses manches contre {x}','{nom} rolls up their sleeves against {x}']],
+    titanPerdu:[['{x} a eu raison de {nom}, pour cette fois','{x} got the better of {nom}, this time'],
+      ['{x} a fait la démonstration de sa force, et {nom} a tâté le sol','{nom} felt the power of {x}, and then the floor'],
+      ['{nom} reviendra contre {x}, avec plus de muscles','{nom} will come back against {x}, with more muscle']],
+    titanFuite:[['{nom} a préféré rentrer plutôt que d’affronter {x}','{nom} would rather go home than face {x}'],
+      ['{x} attend toujours {nom}, parti en courant','{x} is still waiting for {nom}, who ran off']],
+    set:[['{nom} porte fièrement {x} au grand complet{s}','{nom} proudly wears every piece of {x}{s}'],
+      ['Collection complète : {nom} a fini {x}{s}','Full collection: {nom} finished {x}{s}'],
+      ['{nom} a réuni la dernière pièce manquante : {x} est à sa collection{s}','{nom} found the last piece of {x}{s}']],
+    succes:[['Une médaille de plus pour {nom} : {x}{s}','One more medal for {nom}: {x}{s}'],
+      ['{nom} peut frimer avec {x}{s}','{nom} can show off with {x}{s}'],
+      ['{x} rejoint la vitrine de {nom}{s}','{x} joins the trophy cabinet of {nom}{s}']],
+    defi:[['{nom} est venu à bout d’un Challenge{x}{s}','{nom} got through a Challenge{x}{s}'],
+      ['Challenge plié par {nom}{x}{s}','Challenge wrapped up by {nom}{x}{s}'],
+      ['{nom} a tenu bon jusqu’au bout du Challenge{x}{s}','{nom} held on to the end of the Challenge{x}{s}']],
+    defiLance:[['{nom} se complique la vie avec un Challenge','{nom} makes life harder with a Challenge'],
+      ['{nom} repart de zéro pour un Challenge, courage','{nom} starts over for a Challenge, good luck'],
+      ['Un Challenge commence pour {nom}','A Challenge begins for {nom}']],
+    rebirth:[['{nom} renaît plus fort{x}{s}','{nom} is reborn stronger{x}{s}'],
+      ['{nom} remet les compteurs à zéro{x}{s}','{nom} resets the counters{x}{s}'],
+      ['Nouveau départ pour {nom}{x}{s}','Fresh start for {nom}{x}{s}'],
+      ['Le Number de {nom} vient de grossir : Renaissance{x}{s}','{nom}’s Number just grew: Rebirth{x}{s}']],
+    farm:[['{nom} fait le ménage {x}','{nom} is cleaning house {x}'],
+      ['{nom} cherche du butin {x}','{nom} is hunting loot {x}'],
+      ['Les monstres se cachent : {nom} rôde {x}','Monsters, hide: {nom} is prowling {x}']],
+    calendrier:[['{nom} n’a pas oublié son cadeau du jour{s}','{nom} did not forget today’s gift{s}'],
+      ['Fidèle au poste, {nom} empoche sa récompense de connexion{s}','Loyal as ever, {nom} pockets the login reward{s}']],
+    achat:[['{nom} fait chauffer la carte : {x}','{nom} goes shopping: {x}'],
+      ['Nouvelle emplette pour {nom} : {x}','New purchase for {nom}: {x}'],
+      ['{nom} s’est fait plaisir avec {x}','{nom} treated themselves to {x}']],
+    sort:[['{nom} agite les mains au-dessus d’un chaudron et lance {x}','{nom} waves their hands over a cauldron and casts {x}'],
+      ['Ça sent le soufre chez {nom}, qui lance {x}','It smells of sulphur at {nom}’s, who casts {x}']],
+    histoire:[['{nom} a sorti le pop-corn pour une cinématique','{nom} grabbed the popcorn for a cutscene'],
+      ['{nom} fait une pause cinéma','{nom} is taking a movie break']],
+    connexion:[['{nom} débarque dans le jeu','{nom} just dropped into the game'],
+      ['{nom} est de retour aux affaires','{nom} is back in business'],
+      ['Revoilà {nom} !','Here comes {nom} again!'],
+      ['{nom} vient de pousser la porte','{nom} just walked in']],
+    tm:[['Tic, tac : {nom} atteint le niveau {x} à la Machine temporelle','Tick tock: {nom} reaches level {x} on the Time Machine'],
+      ['{nom} huile les engrenages du temps : niveau {x}','{nom} oils the gears of time: level {x}']],
+    tmOr:[['Ça tinte chez {nom} : {x} d’or par seconde','Coins are clinking at {nom}’s: {x} gold per second'],
+      ['{nom} imprime de l’or : {x} par seconde','{nom} is printing gold: {x} per second']],
+    wandoos:[['L’ordinateur de {nom} chauffe : {x} niveaux Wandoos','{nom}’s computer is heating up: {x} Wandoos levels'],
+      ['{nom} a survécu à une mise à jour : {x} niveaux Wandoos','{nom} survived an update: {x} Wandoos levels']],
+    wandoosOs:[['{nom} a formaté son disque dur, Wandoos change de tête','{nom} wiped the hard drive, Wandoos gets a new look'],
+      ['{nom} clique sur « Redémarrer » et croise les doigts','{nom} hits “Restart” and crosses their fingers']],
+    ngu:[['Les chiffres montent chez {nom} : NGU au niveau {x}{s}','Numbers go up for {nom}: NGU at level {x}{s}'],
+      ['{nom} regarde un nombre grandir avec émotion : niveau {x}{s}','{nom} watches a number grow with emotion: level {x}{s}']],
+    tour:[['{nom} monte, monte… étage {x} d’ITOPOD','{nom} climbs and climbs… ITOPOD floor {x}'],
+      ['Vue imprenable pour {nom} depuis l’étage {x} d’ITOPOD','Great view for {nom} from ITOPOD floor {x}'],
+      ['{nom} a laissé l’ascenseur en panne et atteint l’étage {x} d’ITOPOD','The lift is broken and {nom} still reached ITOPOD floor {x}']],
+    avance:[['{nom} soulève de la fonte : {x} niveaux d’Entraînement avancé','{nom} is pumping iron: {x} Advanced Training levels'],
+      ['Pas de jour de repos pour {nom} : {x} niveaux d’Entraînement avancé','No rest day for {nom}: {x} Advanced Training levels']],
+    diggers:[['Les savants de {nom} s’agitent : {x} labos actifs','{nom}’s scientists are busy: {x} labs running'],
+      ['{nom} a embauché à tour de bras : {x} labos en marche','{nom} is hiring: {x} labs up and running']],
+    diggersNiveau:[['Ça sent la science chez {nom} : {x} niveaux de labos','It smells like science at {nom}’s: {x} lab levels'],
+      ['Les blouses blanches de {nom} progressent : {x} niveaux de labos','{nom}’s lab coats are improving: {x} lab levels']],
+    fruit:[['L’arbre de {nom} a donné, et {x} n’a pas fait long feu','{nom}’s tree delivered, and {x} did not last long'],
+      ['{nom} passe au verger et repart avec {x}','{nom} visits the orchard and leaves with {x}']],
+    fruits:[['Grosse récolte chez {nom} : {x} fruits d’un coup','Big harvest for {nom}: {x} fruits at once'],
+      ['{nom} remplit son panier : {x} fruits','{nom} fills the basket: {x} fruits']],
+    augmentations:[['{nom} se greffe des pièces en plus : {x} niveaux d’Augmentations','{nom} bolts on more parts: {x} Augmentation levels'],
+      ['{nom} est de moins en moins humain : {x} niveaux d’Augmentations','{nom} is less human by the day: {x} Augmentation levels']],
+    beards:[['Le coiffeur de {nom} a démissionné : {x} niveaux de Barbes','{nom}’s barber quit: {x} Beard levels'],
+      ['On pourrait se perdre dans la barbe de {nom} : {x} niveaux','You could get lost in {nom}’s beard: {x} levels']],
+    hacks:[['{nom} tape très vite sur un clavier : {x} niveaux de Piratages','{nom} is typing very fast: {x} Hack levels'],
+      ['Accès autorisé pour {nom} : {x} niveaux de Piratages','Access granted for {nom}: {x} Hack levels']],
+    wishes:[['Le génie de {nom} n’a pas une minute à lui : {x} niveaux de Souhaits','{nom}’s genie has no time off: {x} Wish levels'],
+      ['Les vœux de {nom} prennent forme : {x} niveaux de Souhaits','{nom}’s wishes are taking shape: {x} Wish levels']],
+    cartes:[['{nom} abat ses cartes : {x} déjà apparues','{nom} lays the cards on the table: {x} spawned so far'],
+      ['La pioche de {nom} ne chôme pas : {x} cartes apparues','{nom}’s draw pile is busy: {x} cards spawned']],
+    repas:[['Bon appétit, {nom} : {x} repas au compteur{s}','Enjoy your meal, {nom}: {x} meals so far{s}'],
+      ['Le chef {nom} a encore fait des siennes : {x} repas{s}','Chef {nom} strikes again: {x} meals{s}']],
+    garderie:[['{nom} a trouvé une nounou pour son matériel : {x} à la garderie','{nom} found a sitter for the gear: {x} in daycare'],
+      ['{nom} laisse ses affaires en de bonnes mains : {x} à la garderie','{nom} leaves things in good hands: {x} in daycare']],
+    macguffins:[['{nom} ramasse un truc qui brille : {x} MacGuffins','{nom} picks up something shiny: {x} MacGuffins'],
+      ['La poche de {nom} déborde de bidules : {x} MacGuffins','{nom}’s pockets are full of gizmos: {x} MacGuffins']],
+    entrainement:[['{nom} enchaîne les pompes : {x} niveaux d’Entraînement de base','{nom} keeps doing push-ups: {x} Basic Training levels'],
+      ['{nom} frappe un sac depuis un moment : {x} niveaux d’Entraînement de base','{nom} has been punching a bag for a while: {x} Basic Training levels'],
+      ['À l’Entraînement de base, {nom} atteint {x} niveaux','{nom} reaches {x} levels in Basic Training']],
+    atouts:[['{nom} dépense ses PP : {x} niveaux d’Atouts en tout','{nom} spends PP: {x} Perk levels in total'],
+      ['{nom} s’offre un nouvel Atout ({x} niveaux en tout)','{nom} picks up a new Perk ({x} levels in total)']],
+    manies:[['{nom} a une nouvelle lubie : {x} niveaux de Manies','{nom} has a new whim: {x} Quirk levels'],
+      ['{nom} troque des QP contre une Manie ({x} niveaux en tout)','{nom} trades QP for a Quirk ({x} levels in total)']],
+    quete:[['{nom} a bouclé {x}{s}','{nom} completed {x}{s}'],
+      ['La Bête est satisfaite : {nom} rend {x}{s}','The Beast is pleased: {nom} turns in {x}{s}'],
+      ['{nom} rapporte le colis et termine {x}{s}','{nom} delivers the goods and finishes {x}{s}']],
+    abobo:[['{nom} a décroché une médaille dans Abobo’s Big Adventure{s}','{nom} earned a medal in Abobo’s Big Adventure{s}'],
+      ['Abobo distribue des claques et {nom} récolte une médaille{s}','Abobo hands out slaps and {nom} collects a medal{s}'],
+      ['{nom} progresse dans Abobo’s Big Adventure{s}','{nom} is making progress in Abobo’s Big Adventure{s}']]
+  };
+  function anglais(){try{return localStorage.getItem('soreal_idle_langue_v1')==='en';}catch(_e){return false;}}
+  /* Compléments ({x}, {s}) écrits en français : traduits ici pour les phrases anglaises (les noms propres restent tels quels). */
+  const FRAGMENTS_EN=[[/\(boss n°(\d+)\)/,'(boss #$1)'],[/ après (\d+) essais/,' after $1 tries'],[/ du premier coup/,' on the first try'],[/(\d+)(?:re|e) victoire contre lui/,'win no. $1 against it'],[/(\d+)(?:re|e) réussite/,'clear no. $1'],
+    [/(\d+)e set complété/,'set no. $1 completed'],[/(\d+)e Renaissance/,'Rebirth no. $1'],[/ après (.+?) de run/,' after a $1 run'],[/\((\d[^)]*?) au total\)/,'($1 in total)'],[/niveaux en tout/,'levels in total'],[/quêtes en tout/,'quests in total'],
+    [/médailles,/,'medals,'],[/ % d’EXP grâce à la cuisine/,'% EXP thanks to cooking'],[/^une quête majeure$/,'a major quest'],[/^une quête mineure$/,'a minor quest'],[/^un boss$/,'a boss'],[/^un Titan$/,'a Titan'],[/^le Titan /,'the Titan '],
+    [/^un trophée$/,'a trophy'],[/^le trophée /,'the trophy '],[/^un set d’équipement$/,'an equipment set'],[/^le set /,'the set '],[/^un sort de Magie du sang$/,'a Blood Magic spell'],[/^le sort /,'the spell '],[/^un fruit$/,'a fruit'],[/^le /,'the '],[/^ en /,' in ']];
+  function fragmentEn(v){return FRAGMENTS_EN.reduce(function(t,r){return t.replace(r[0],r[1]);},String(v==null?'':v));}
+  function varier(it,cle,defaut,nom,x,s){
+    if(it.moi)return defaut;
+    const l=VARIANTES[cle]||[];
+    /* En anglais, toujours une variante (elle porte sa traduction) : la phrase de base et ses compléments sont en français. */
+    const id=Math.abs(Math.floor(Number(it.id)||0)),en=anglais();
+    const i=en&&l.length?1+id%l.length:id%(l.length+1);
+    if(i===0)return defaut;
+    const tr=en?fragmentEn:function(v){return v==null?'':String(v);};
+    const t=l[i-1][en?1:0].split('{nom}').join(nom).split('{x}').join(tr(x)).split('{s}').join(tr(s));
+    return t.charAt(0).toUpperCase()+t.slice(1);
+  }
+  function rang(n){return n===1?'1re':n+'e';}
+
+  /*
    * Phrase d'un événement, ou null si elle ne doit pas être montrée à CE lecteur. Exportée pour les tests.
    * it = { type, nom, donnees, moi } ; ctx = résultat de __SOREAL_IDLE_ACTIVITE_V1__.
    */
@@ -175,7 +306,8 @@
         /* « Sébastien a battu Ent après 3 essais » (Norman, 2026-10-28) : les essais sont le nombre de clics sur Fight dans SA partie jusqu'à la victoire ; un seul essai : « du premier coup ». Pas d'essais connus (boss tué au NUKE) : rien d'ajouté. */
         const essais=Math.floor(Number(d.essais)||0);
         const suite=essais>1?' après '+essais+' essais':(essais===1?' du premier coup':'');
-        return {icone:'👹',texte:nom+verbe(' as battu',' a battu')+' '+(nomBoss||'un boss')+suite};
+        const info=suite+(nomBoss?' (boss n°'+n+')':'');
+        return {icone:'👹',texte:varier(it,'boss',nom+verbe(' as battu',' a battu')+' '+(nomBoss||'un boss')+suite,nom,nomBoss||'un boss',info)};
       }
       /* Fuite / défaite contre un boss (Norman, 2026-10-04) : le nom du boss n'est donné que si le lecteur l'a lui-même atteint (anti-spoil), comme pour la victoire. */
       case 'fuite':
@@ -198,7 +330,8 @@
         const rang=Number(d.sort)||0;
         const nomSort=['','Boost du nombre par le sang','Pilule de fer','Spaghetti au sang','Or contrefait'][rang]||'';
         const visible=Boolean(k.sorts&&k.sorts[rang]);
-        return {icone:'🩸',texte:nom+verbe(' as',' a')+' lancé '+(visible&&nomSort?'le sort '+nomSort:'un sort de Magie du sang')};
+        const quoiSort=visible&&nomSort?'le sort '+nomSort:'un sort de Magie du sang';
+        return {icone:'🩸',texte:varier(it,'sort',nom+verbe(' as',' a')+' lancé '+quoiSort,nom,quoiSort)};
       }
       /*
        * Magie placée dans un rituel (Norman, 2026-10-16) : une phrase propre à chaque rituel (« Saka s'entaille le bras avec du papier »). Seulement pour un lecteur qui a la Magie du sang ; le rituel n'est
@@ -233,15 +366,19 @@
         return {icone:'🎡',texte:nom+verbe(' as',' a')+' tourné la roue'+(r?' : '+r:'')};
       }
       case 'histoire':
-        return {icone:'🎬',texte:nom+verbe(' as regardé',' a regardé')+' une cinématique'};
+        return {icone:'🎬',texte:varier(it,'histoire',nom+verbe(' as regardé',' a regardé')+' une cinématique',nom)};
       case 'succes':{
         const nomSucces=k.succes[String(d.id)];
-        return {icone:'🏆',texte:nomSucces?nom+verbe(' as',' a')+' débloqué le trophée '+nomSucces:nom+verbe(' as',' a')+' débloqué un trophée'};
+        const total=Number(d.total)>0?' ('+Math.floor(Number(d.total))+' au total)':'';
+        const base=(nomSucces?nom+verbe(' as',' a')+' débloqué le trophée '+nomSucces:nom+verbe(' as',' a')+' débloqué un trophée')+total;
+        return {icone:'🏆',texte:varier(it,'succes',base,nom,nomSucces?'le trophée '+nomSucces:'un trophée',total)};
       }
       case 'titan':{
         if(!k.menus.titans)return null;
         const nomTitan=k.titan[String(d.id)];
-        return {icone:'🔥',texte:nomTitan?nom+verbe(' viens',' vient')+' de terrasser un Titan : '+nomTitan:nom+verbe(' viens',' vient')+' de terrasser un Titan'};
+        const fois=Number(d.n)>1?' ('+rang(Math.floor(Number(d.n)))+' victoire contre lui)':'';
+        const base=(nomTitan?nom+verbe(' viens',' vient')+' de terrasser un Titan : '+nomTitan:nom+verbe(' viens',' vient')+' de terrasser un Titan')+fois;
+        return {icone:'🔥',texte:varier(it,'titan',base,nom,nomTitan?'le Titan '+nomTitan:'un Titan',fois)};
       }
       /* Combat de titan lancé / perdu (Norman, 2026-10-04) : comme la victoire, seulement pour un lecteur qui connaît les Titans, nom donné s'il connaît ce titan. */
       case 'titanCombat':
@@ -250,28 +387,31 @@
         if(!k.menus.titans)return null;
         const nomTitan=k.titan[String(d.id)];
         const cible=nomTitan?'le Titan '+nomTitan:'un Titan';
-        if(it.type==='titanFuite')return {icone:'🏃',texte:nom+verbe(' as',' a')+' pris la fuite contre '+cible};
+        if(it.type==='titanFuite')return {icone:'🏃',texte:varier(it,'titanFuite',nom+verbe(' as',' a')+' pris la fuite contre '+cible,nom,cible)};
         return it.type==='titanCombat'
-          ?{icone:'⚔️',texte:nom+verbe(' as',' a')+' lancé le combat contre '+cible}
-          :{icone:'💀',texte:nom+verbe(' as',' a')+' perdu contre '+cible};
+          ?{icone:'⚔️',texte:varier(it,'titanCombat',nom+verbe(' as',' a')+' lancé le combat contre '+cible,nom,cible)}
+          :{icone:'💀',texte:varier(it,'titanPerdu',nom+verbe(' as',' a')+' perdu contre '+cible,nom,cible)};
       }
       case 'defi':
         if(!k.menus.challenges)return null;
         {
           const dc=dureeChallengeTexte(d.duree);
-          return {icone:'🏁',texte:nom+verbe(' as',' a')+' réussi un Challenge'+(dc?' en '+dc:'')};
+          const en=dc?' en '+dc:'',fois=Number(d.completion)>1?' ('+rang(Math.floor(Number(d.completion)))+' réussite)':'';
+          return {icone:'🏁',texte:varier(it,'defi',nom+verbe(' as',' a')+' réussi un Challenge'+en+fois,nom,en,fois)};
         }
       /* « X vient de se connecter » : les connexions des AUTRES joueurs (la tienne, tu la connais). */
       case 'connexion':
         if(it.moi)return null;
-        return {icone:'👋',texte:nom+' vient de se connecter'};
+        return {icone:'👋',texte:varier(it,'connexion',nom+' vient de se connecter',nom)};
       case 'defiLance':
         if(!k.menus.challenges)return null;
-        return {icone:'🏁',texte:nom+verbe(' as',' a')+' lancé un Challenge'};
+        return {icone:'🏁',texte:varier(it,'defiLance',nom+verbe(' as',' a')+' lancé un Challenge',nom)};
       case 'set':{
         /* Le nom d'un set n'est donné que si le lecteur l'a lui-même complété (anti-spoil) ; sinon un set d'équipement, sans nom. */
         const nomSet=(k.sets||{})[String(d.id)];
-        return {icone:'🛡️',texte:nomSet?nom+verbe(' as',' a')+' complété le set '+nomSet:nom+verbe(' as',' a')+' complété un set d’équipement'};
+        const total=Number(d.total)>1?' ('+Math.floor(Number(d.total))+'e set complété)':'';
+        const base=(nomSet?nom+verbe(' as',' a')+' complété le set '+nomSet:nom+verbe(' as',' a')+' complété un set d’équipement')+total;
+        return {icone:'🛡️',texte:varier(it,'set',base,nom,nomSet?'le set '+nomSet:'un set d’équipement',total)};
       }
       /* Achat en boutique (Norman, 2026-10-03 : « on voit l'achat des autres joueurs, oublie le sans spoil ») : annoncé à tous, avec l'article acheté. */
       case 'achat':{
@@ -279,26 +419,28 @@
         const noms=(c.achatsNoms&&c.achatsNoms[ap?'sellout':'exp'])||{};
         const article=String(noms[d.id]||d.nom||'').trim();
         const fois=Number(d.n)>1?' ×'+Number(d.n):'';
-        return {icone:'🛒',texte:article
+        const base=article
           ?nom+verbe(' as',' a')+' acheté '+article+fois+' dans la '+(ap?'Boutique AP':'boutique EXP')
-          :nom+verbe(' as',' a')+' fait un achat dans la '+(ap?'Boutique AP':'boutique EXP')};
+          :nom+verbe(' as',' a')+' fait un achat dans la '+(ap?'Boutique AP':'boutique EXP');
+        return {icone:'🛒',texte:article?varier(it,'achat',base,nom,article+fois):base};
       }
       /* Récompense de connexion (Norman, 2026-10-03) : annoncée aux joueurs qui connaissent déjà ce menu (comme les Titans ou les Challenges). */
       case 'calendrier':{
         if(!k.menus.moneyPit)return null;
         const ap=Number(d.ap)>0?' (+'+Math.round(Number(d.ap)).toLocaleString('fr-FR')+' AP)':'';
         const jour=Number(d.jour)>0?' du jour '+Math.floor(Number(d.jour)):'';
-        return {icone:'📅',texte:nom+verbe(' as',' a')+' récupéré '+verbe('ta','sa')+' récompense de connexion'+jour+ap};
+        return {icone:'📅',texte:varier(it,'calendrier',nom+verbe(' as',' a')+' récupéré '+verbe('ta','sa')+' récompense de connexion'+jour+ap,nom,'',ap)};
       }
       case 'rebirth':
         if(!k.menus.renaissance)return null;
         const dureeRun=dureeRunTexte(d.duree);
-        return {icone:'♻️',texte:nom+verbe(' as',' a')+' fait une Renaissance'+(dureeRun?' après '+dureeRun+' de run':'')};
+        const apres=dureeRun?' après '+dureeRun+' de run':'',combien=Number(d.n)>1?' ('+Math.floor(Number(d.n))+'e Renaissance)':'';
+        return {icone:'♻️',texte:varier(it,'rebirth',nom+verbe(' as',' a')+' fait une Renaissance'+apres+combien,nom,apres,combien)};
       /* Boss en cours de combat (Norman, 2026-10-07) : même règle que la victoire -- le nom n'est donné que si le lecteur a lui-même atteint ce boss. */
       case 'bossCombat':{
         const n=Number(d.boss)||0;
         const nomBoss=n>0&&n<=Number(c.bossMax||0)?k.boss[n]:'';
-        return {icone:'👹',texte:nom+verbe(' combats',' combat')+(nomBoss?' '+nomBoss:' un boss')};
+        return {icone:'👹',texte:varier(it,'bossCombat',nom+verbe(' combats',' combat')+(nomBoss?' '+nomBoss:' un boss'),nom,nomBoss||'un boss')};
       }
       /*
        * Le Coffre d'un joueur s'est chié dessus (Norman, 2026-10-15). Anti-spoil : le Coffre est dans l'inventaire d'Aventure, la phrase n'est montrée qu'aux lecteurs qui ont déjà ce menu.
@@ -397,7 +539,8 @@
       }
       case 'farm':{
         const connue=(c.zones||[]).some(function(z){return Number(z.id)===Number(d.zoneId);});
-        return {icone:'⚔️',texte:connue&&d.zoneNom?nom+verbe(' farmes',' farme')+' dans '+d.zoneNom:nom+verbe(' farmes',' farme')+' en Aventure'};
+        const ici=connue&&d.zoneNom?'dans '+d.zoneNom:'en Aventure';
+        return {icone:'⚔️',texte:varier(it,'farm',nom+verbe(' farmes ',' farme ')+ici,nom,connue&&d.zoneNom?(anglais()?'in ':'dans ')+d.zoneNom:(anglais()?'in Adventure':'en Aventure'))};
       }
       /*
        * Progrès des autres systèmes (Norman, 2026-10-25 : « ça ne parle jamais de la Machine temporelle, de Wandoos, de NGU, des Mineurs d'or ; ITOPOD pourrait donner l'étage où sont les autres ; l'Entraînement avancé… ça doit être vivant »). Un niveau ou un étage n'est
@@ -424,7 +567,7 @@
         const l=it.moi
           ?['Ta Machine temporelle produit '+g+' d’or par seconde','Tu règles ta Machine temporelle : '+g+' d’or par seconde','Ta Machine temporelle crache '+g+' d’or chaque seconde']
           :['La Machine temporelle de '+nom+' produit '+g+' d’or par seconde',nom+' règle sa Machine temporelle : '+g+' d’or par seconde','La Machine temporelle de '+nom+' crache '+g+' d’or chaque seconde'];
-        return {icone:'🪙',texte:l[v%l.length]};
+        return {icone:'🪙',texte:varier(it,'tmOr',l[v%l.length],nom,g)};
       }
       case 'tm':{
         if(!k.menus.machine)return null;
@@ -437,26 +580,27 @@
           ?['Tu pousses la vitesse de ta Machine temporelle au niveau '+n,'Ta Machine temporelle tourne au niveau '+n+' de vitesse']
           :['Ta Machine temporelle rapporte plus d’or : niveau '+n,'Tu fais cracher de l’or à ta Machine temporelle : niveau '+n];
         const l=it.moi?toi:lui;
-        return {icone:'⏱️',texte:l[v%l.length]};
+        return {icone:'⏱️',texte:varier(it,'tm',l[v%l.length],nom,n)};
       }
       case 'wandoosOs':{
         if(!k.menus.wandoos)return null;
         const v=Math.abs(Number(it.id)||0);
         const l=it.moi?['Tu changes de système sur Wandoos','Tu réinstalles Wandoos, la nostalgie en plus']:[nom+' change de système sur Wandoos',nom+' réinstalle Wandoos, la nostalgie en plus',nom+' a fini par installer un autre Wandoos'];
-        return {icone:'💻',texte:l[v%l.length]};
+        return {icone:'💻',texte:varier(it,'wandoosOs',l[v%l.length],nom)};
       }
       case 'wandoos':{
         if(!k.menus.wandoos)return null;
         const n=nombreCourt(Number(d.n)||0),v=Math.abs(Number(it.id)||0);
         const l=it.moi?['Tu fais ronronner Wandoos : '+n+' niveaux','Wandoos avale ton énergie : '+n+' niveaux']:[nom+' fait ronronner Wandoos : '+n+' niveaux','Wandoos de '+nom+' avale de l’énergie : '+n+' niveaux',nom+' envoie Wandoos à '+n+' niveaux'];
-        return {icone:'💻',texte:l[v%l.length]};
+        return {icone:'💻',texte:varier(it,'wandoos',l[v%l.length],nom,n)};
       }
       case 'ngu':{
         if(!k.menus.ngu)return null;
         const n=nombreCourt(Number(d.n)||0),v=Math.abs(Number(it.id)||0);
         if(d.debut)return {icone:'♾️',texte:it.moi?'Tu lances tes premiers NGU':nom+' lance ses premiers NGU'};
         const l=it.moi?['Tes NGU progressent : ton meilleur est au niveau '+n,'Ton meilleur NGU atteint le niveau '+n]:[nom+' fait grandir ses NGU : le meilleur est au niveau '+n,'Le meilleur NGU de '+nom+' atteint le niveau '+n,nom+' bichonne ses NGU, niveau '+n+' pour le plus avancé'];
-        return {icone:'♾️',texte:l[v%l.length]};
+        const tot=Number(d.total)>0?' ('+nombreCourt(Number(d.total))+' niveaux en tout)':'';
+        return {icone:'♾️',texte:varier(it,'ngu',l[v%l.length],nom,n,tot)};
       }
       case 'diggers':{
         if(!k.menus.diggers)return null;
@@ -467,25 +611,25 @@
           return {icone:'🧑‍🔬',texte:ll[vv%ll.length]};}}
         const n=Math.max(1,Math.floor(Number(d.actifs)||1)),v=Math.abs(Number(it.id)||0);
         const l=it.moi?['Tu mets un labo de plus au travail ('+n+' en tout)','Tes savants fous sont '+n+' à brasser']:[nom+' met un labo de plus au travail ('+n+' en tout)','Ça bouillonne chez '+nom+' : '+n+' labos en action',nom+' ouvre un labo de plus, ils sont '+n];
-        return {icone:'🧑‍🔬',texte:l[v%l.length]};
+        return {icone:'🧑‍🔬',texte:varier(it,'diggers',l[v%l.length],nom,n)};
       }
       case 'diggersNiveau':{
         if(!k.menus.diggers)return null;
         const n=nombreCourt(Number(d.n)||0),v=Math.abs(Number(it.id)||0);
         const l=it.moi?['Tes labos totalisent '+n+' niveaux','Tes potions sont plus fortes : '+n+' niveaux de labos']:['Les labos de '+nom+' totalisent '+n+' niveaux',nom+' améliore ses labos : '+n+' niveaux en tout','Les potions de '+nom+' sont de plus en plus fortes : '+n+' niveaux de labos'];
-        return {icone:'🧑‍🔬',texte:l[v%l.length]};
+        return {icone:'🧑‍🔬',texte:varier(it,'diggersNiveau',l[v%l.length],nom,n)};
       }
       case 'tour':{
         if(!k.menus.tower)return null;
         const e=Math.max(1,Math.floor(Number(d.etage)||1)),v=Math.abs(Number(it.id)||0);
         const l=it.moi?['Tu atteins l’étage '+e+' d’ITOPOD','Tu grimpes jusqu’à l’étage '+e+' d’ITOPOD']:[nom+' atteint l’étage '+e+' d’ITOPOD',nom+' grimpe jusqu’à l’étage '+e+' d’ITOPOD','Il y a du monde à l’étage '+e+' d’ITOPOD : '+nom,nom+' arrive à l’étage '+e+' d’ITOPOD, à bout de souffle'];
-        return {icone:'🏢',texte:l[v%l.length]};
+        return {icone:'🏢',texte:varier(it,'tour',l[v%l.length],nom,e)};
       }
       case 'avance':{
         if(!k.menus.avance)return null;
         const n=nombreCourt(Number(d.n)||0),v=Math.abs(Number(it.id)||0);
         const l=it.moi?['Ton Entraînement avancé monte : '+n+' niveaux en tout','Tu sues à l’Entraînement avancé : '+n+' niveaux']:[nom+' pousse l’Entraînement avancé : '+n+' niveaux en tout',nom+' sue à l’Entraînement avancé : '+n+' niveaux','L’Entraînement avancé de '+nom+' atteint '+n+' niveaux'];
-        return {icone:'🏋️',texte:l[v%l.length]};
+        return {icone:'🏋️',texte:varier(it,'avance',l[v%l.length],nom,n)};
       }
       /*
        * Fruits d'Yggdrasil (Norman, 2026-11-14) : un fruit seul est NOMMÉ (seulement si le lecteur le connaît : liste de ses fruits), plusieurs fruits d'un coup font un message de groupe. Anti-spoil : sans Yggdrasil, rien.
@@ -498,20 +642,20 @@
         const l=recolte
           ?(it.moi?['Tu récoltes '+objet,'Tu cueilles '+objet+' sur ton arbre']:[nom+' récolte '+objet,nom+' cueille '+objet+' sur son arbre',nom+' vide son arbre : '+objet])
           :(it.moi?['Tu croques dans '+objet,'Tu manges '+objet+', miam']:[nom+' croque dans '+objet,nom+' mange '+objet+', miam',nom+' se régale avec '+objet]);
-        return {icone:'🍎',texte:l[v%l.length]};
+        return {icone:'🍎',texte:varier(it,'fruit',l[v%l.length],nom,objet)};
       }
       case 'fruits':{
         if(!k.menus.yggdrasil)return null;
         const n=Math.max(2,Math.floor(Number(d.n)||2)),kk=Math.max(1,Math.floor(Number(d.k)||1)),v=Math.abs(Number(it.id)||0);
         const sortes=kk>1?' ('+kk+' sortes différentes)':'';
         const l=it.moi?['Tu te goinfres : '+n+' fruits d’un coup'+sortes,'Festin d’Yggdrasil : '+n+' fruits consommés'+sortes]:[nom+' se goinfre : '+n+' fruits d’un coup'+sortes,'Festin d’Yggdrasil chez '+nom+' : '+n+' fruits consommés'+sortes,nom+' vide son arbre : '+n+' fruits d’un coup'+sortes];
-        return {icone:'🍎',texte:l[v%l.length]};
+        return {icone:'🍎',texte:varier(it,'fruits',l[v%l.length],nom,n)};
       }
       /*
        * Un jalon par menu (Norman, 2026-11-14) : ce que les autres joueurs font, sans inonder (paliers). Anti-spoil : la phrase n'existe que pour un lecteur qui possède le menu concerné.
        */
       case 'jalon':{
-        const MENU={augmentations:'augmentations',beards:'beards',hacks:'hacks',wishes:'wishes',cartes:'cards',repas:'cooking',garderie:'daycare',macguffins:'macguffins'};
+        const MENU={augmentations:'augmentations',beards:'beards',hacks:'hacks',wishes:'wishes',cartes:'cards',repas:'cooking',garderie:'daycare',macguffins:'macguffins',entrainement:'entrainement',atouts:'tower',manies:'quirks'};
         const quoi=String(d.quoi||'');
         if(!MENU[quoi]||!k.menus[MENU[quoi]])return null;
         const n=nombreCourt(Number(d.n)||0),v=Math.abs(Number(it.id)||0);
@@ -524,10 +668,27 @@
           repas:[['Tu as avalé '+n+' repas en tout','Ta Cuisine tourne : '+n+' repas mangés'],[nom+' a avalé '+n+' repas en tout','La Cuisine de '+nom+' tourne : '+n+' repas mangés',nom+' passe à table : '+n+' repas au total']],
           garderie:[['Tu confies un objet à la garderie ('+n+' en tout)','Un objet de plus à la garderie : '+n],[nom+' confie un objet à la garderie ('+n+' en tout)','La garderie de '+nom+' accueille un objet de plus : '+n,nom+' dépose un objet à la garderie, '+n+' en tout']],
           macguffins:[['Tu trouves un nouveau MacGuffin ('+n+' en tout)','Ta collection de MacGuffins grossit : '+n],[nom+' trouve un nouveau MacGuffin ('+n+' en tout)','La collection de MacGuffins de '+nom+' grossit : '+n,nom+' met la main sur un MacGuffin : '+n+' en tout']]
+          ,entrainement:[['Ton Entraînement de base monte : '+n+' niveaux'],[nom+' sue à l’Entraînement de base : '+n+' niveaux']],
+          atouts:[['Tes Atouts totalisent '+n+' niveaux'],[nom+' améliore ses Atouts : '+n+' niveaux en tout']],
+          manies:[['Tes Manies totalisent '+n+' niveaux'],[nom+' améliore ses Manies : '+n+' niveaux en tout']]
         };
-        const ICONES={augmentations:'🔧',beards:'🧔',hacks:'💻',wishes:'🧞',cartes:'🃏',repas:'🍳',garderie:'🧸',macguffins:'🧩'};
+        const ICONES={entrainement:'💪',atouts:'⭐',manies:'🎩',augmentations:'🔧',beards:'🧔',hacks:'💻',wishes:'🧞',cartes:'🃏',repas:'🍳',garderie:'🧸',macguffins:'🧩'};
         const l=T[quoi][it.moi?0:1];
-        return {icone:ICONES[quoi],texte:l[v%l.length]};
+        const exp=quoi==='repas'&&Number(d.exp)>0?' (+'+(Math.round(Number(d.exp)*10)/10).toLocaleString('fr-FR')+' % d’EXP grâce à la cuisine)':'';
+        return {icone:ICONES[quoi],texte:varier(it,quoi,l[v%l.length]+exp,nom,n,exp)};
+      }
+      /* Quête rendue à la main (les quêtes enchaînées toutes seules ne sont jamais annoncées) : seulement pour un lecteur qui a les Quêtes. */
+      case 'quete':{
+        if(!k.menus.questing)return null;
+        const quete=d.majeure?'une quête majeure':'une quête mineure';
+        const gains=(Number(d.qp)>0?' : +'+nombreCourt(d.qp)+' QP':'')+(Number(d.n)>1?' ('+nombreCourt(d.n)+' quêtes en tout)':'');
+        return {icone:'📜',texte:varier(it,'quete',nom+verbe(' as',' a')+' terminé '+quete+gains,nom,quete,gains)};
+      }
+      /* Abobo's Big Adventure (second jeu d'Énigmes, difficulté Evil) : seulement pour un lecteur qui a le menu Énigmes ET a atteint Evil, sinon on révélerait ce second jeu. */
+      case 'abobo':{
+        if(!k.menus.scummvm||!k.menus.evil)return null;
+        const med=Number(d.medailles)>0?' ('+Math.floor(Number(d.medailles))+' médailles, '+nombreCourt(d.ap)+' AP)':'';
+        return {icone:'🥊',texte:varier(it,'abobo',nom+verbe(' as',' a')+' gagné une médaille dans Abobo’s Big Adventure'+med,nom,'',med)};
       }
       default:return null;
     }
