@@ -248,8 +248,8 @@
   "sha": "61d301049873fc71b6f06c146b4e2a7aebc9b2e0"
  },
  "/modules/competence-debloquee-v1.js": {
-  "pin": 1,
-  "sha": "6ff5cc7dacd3a4fee0497b7dac3d5864fd4870d5"
+  "pin": 2,
+  "sha": "3167dbda26fcdac2530a03784ec847b0a8b10647"
  },
  "/modules/confirmations-depense-v1.js": {
   "pin": 1,
@@ -780,12 +780,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 599,
-  "sha": "f36bb6c28779b7041a97c043ba35a4d435a502b7"
+  "pin": 601,
+  "sha": "bde3a018e91696fbd9269b5e6f1381526e998dac"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1248,
-  "sha": "358bddba8fc1ac1a28a96e873e6f153ca5d07251"
+  "pin": 1250,
+  "sha": "b1d460405de633024744beebef678ed6e3d02ea8"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -900,12 +900,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1326,
-  "sha": "fd12d5e80cdb8509a1174624f6fa923536838f5e"
+  "pin": 1328,
+  "sha": "eb45321a71fb5d2f784f242a98504da70a8d7f94"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1147,
-  "sha": "55b35c6595bc99ccd07bb4474dd8ea0d341a9b5e"
+  "pin": 1149,
+  "sha": "1dd4f124260efaa6436d8afcdd4ac41e59e26845"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -956,12 +956,12 @@
   "sha": "379f69401bae4c4ce099c677e70b566149101820"
  },
  "/modules/ui-aventure-1-v1.js": {
-  "pin": 78,
-  "sha": "cdc4058bb192b19495cdd5db592665b9aebd5963"
+  "pin": 79,
+  "sha": "50e421865ef4b248889f4e6f684d1875a15c981a"
  },
  "/modules/ui-aventure-2-v1.js": {
-  "pin": 80,
-  "sha": "3b1dbe564f0d9e9c56f19bc09a44460ea7b69c60"
+  "pin": 81,
+  "sha": "1636d462c5bc013f32821e341d3ee23c1b8c933a"
  },
  "/modules/ui-boucle-v1.js": {
   "pin": 48,
@@ -992,8 +992,8 @@
   "sha": "44198cb5d05bd379c5120cf50924946d50e37a71"
  },
  "/modules/ui-inventaire-v1.js": {
-  "pin": 41,
-  "sha": "84605db8318cd8e48441c165ce669bf0d718d0ff"
+  "pin": 43,
+  "sha": "0cca08d6bb95d6ec3de93cbc468dc3e297c40224"
  },
  "/modules/ui-machine-temporelle-v1.js": {
   "pin": 28,
@@ -1012,8 +1012,8 @@
   "sha": "3c241955bca940b52ac282e9728320dde77735e1"
  },
  "/modules/ui-noyau-v1.js": {
-  "pin": 25,
-  "sha": "f41d8f53a3a6ab56c297a09fde4a6e6cd908329c"
+  "pin": 26,
+  "sha": "1a1b1d599235e1d28f4ffd65026173001ef4861a"
  },
  "/modules/ui-popups-v1.js": {
   "pin": 15,

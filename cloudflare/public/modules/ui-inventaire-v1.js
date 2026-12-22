@@ -573,7 +573,7 @@
               '<div class="soreal-idle-collection-card-details-v1" id="soreal-idle-collection-details-'+idleHtml_(id)+'" style="display:none">'+
                 (estStatBearing
                   ?'<div>Puissance '+formatGrandNombreIdleV70_(puissance)+'</div><div>Endurance '+formatGrandNombreIdleV70_(solidite)+'</div>'
-                  :'<div>Objet spécial</div>')+
+                  :(window.__SOREAL_IDLE_COMPETENCE_V1__&&window.__SOREAL_IDLE_COMPETENCE_V1__.ligneFiche(id,niveau>=100))||'<div>Objet spécial</div>')+
               '</div>'+
             '</div>';
           }).join('')+
@@ -1500,6 +1500,7 @@
           /* Fusion ou boost glissé qui atteint le niveau 100 d'un boost : popup de validation (popup-effet-objet-v1.js ; l'Auto Merge / Auto Boost ne passent pas par ici). */
           try{if(window.__SOREAL_IDLE_POPUP_EFFET_V1__)window.__SOREAL_IDLE_POPUP_EFFET_V1__.apres({action:'adventure',adventure:tx.payload},res);}catch(_e){}
           const restAvant=REG.idleEtat&&REG.idleEtat.adventureRestPv;
+          if(window.__SOREAL_IDLE_COMPETENCE_V1__)window.__SOREAL_IDLE_COMPETENCE_V1__.surveiller(aventureMetaIdleV47_(res.joueur));
           res.joueur=garderFinCombatLocaleIdleV1_(res.joueur);
           if(!appliquerSynchroCombatSansReflowIdleV116_(res.joueur)){
             REG.idleEtat=res.joueur;

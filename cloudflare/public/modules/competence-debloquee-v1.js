@@ -14,6 +14,13 @@ var COMPETENCES={
   mysteriousGreyLiquid:{nom:'Move 69',icone:'🎲',texte:'Un mouvement spécial, utilisable une fois par heure. Disponible dans le mode manuel du combat d’Aventure.'}
 };
 
+/* Bonus permanent d'un liquide monté au niveau 100 (Norman, 2026-12-22 : « le liquide rouge ne rapporte rien au niveau 100 ») : écrit sur l'objet et annoncé une fois, au passage. Le gris n'en a pas. */
+var BONUS={
+  mysteriousRedLiquid:{drapeau:'redLiquidMaxed',nom:'Liquide rouge mystérieux',icone:'🧪',texte:'Ton attaque automatique et le délai entre deux actions passent de 1 s à 0,8 s.'},
+  mysteriousPurpleLiquid:{drapeau:'purpleLiquidMaxed',nom:'Liquide violet mystérieux',icone:'🧪',texte:'Le mode Bête multiplie ta Puissance par 1,5 au lieu de 1,4.'}
+};
+var dejaVus=null;
+
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
 function styles(){
@@ -39,12 +46,34 @@ function fermer(){var b=document.getElementById('competence-debloquee-v1');if(b&
 
 function annoncer(definitionId){
   var c=COMPETENCES[String(definitionId||'')];
-  if(!c)return false;
+  return c?popup('Nouvelle compétence débloquée !',c):false;
+}
+
+/* Appelée avec l'état d'Aventure à chaque réponse : annonce le bonus quand son drapeau passe à vrai pendant la partie. Le premier état lu ne fait que mémoriser (bonus déjà acquis). */
+function surveiller(a){
+  if(!a||!a.unlockFlags)return false;
+  var vus={},nouveau=null;
+  Object.keys(BONUS).forEach(function(id){
+    var actif=Boolean(a.unlockFlags[BONUS[id].drapeau]);
+    vus[id]=actif;
+    if(actif&&dejaVus&&!dejaVus[id])nouveau=BONUS[id];
+  });
+  dejaVus=vus;
+  return nouveau?popup('Niveau 100 atteint !',nouveau):false;
+}
+
+function ligneFiche(definitionId,actif){
+  var b=BONUS[String(definitionId||'')];
+  if(!b)return '';
+  return '<div class="idle-fiche-desc-v1"><b>'+(actif?'Bonus actif':'Bonus au niveau 100')+'</b><br><span>'+esc(b.texte)+'</span></div>';
+}
+
+function popup(titre,c){
   styles();
   fermer();
   var box=document.createElement('div');box.id='competence-debloquee-v1';box.className='cd-fond-v1';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
   box.innerHTML='<div class="cd-carte-v1"><div class="cd-icone-v1"><span>'+esc(c.icone)+'</span></div>'+
-    '<div class="cd-titre-v1">Nouvelle compétence débloquée !</div>'+
+    '<div class="cd-titre-v1">'+esc(titre)+'</div>'+
     '<div class="cd-nom-v1">'+esc(c.nom)+'</div>'+
     '<div class="cd-texte-v1">'+esc(c.texte)+'</div>'+
     '<button type="button" class="cd-bouton-v1">Super !</button></div>';
@@ -54,5 +83,5 @@ function annoncer(definitionId){
   return true;
 }
 
-window.__SOREAL_IDLE_COMPETENCE_V1__={annoncer:annoncer,fermer:fermer};
+window.__SOREAL_IDLE_COMPETENCE_V1__={annoncer:annoncer,fermer:fermer,surveiller:surveiller,ligneFiche:ligneFiche};
 })();

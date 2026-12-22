@@ -712,6 +712,8 @@
             REG.idleEtat.adventureRestPv=adventureRestPvAvantV2;
           }
         }
+        /* Un liquide qui vient d'atteindre le niveau 100 : message du bonus (competence-debloquee-v1.js). */
+        if(window.__SOREAL_IDLE_COMPETENCE_V1__)window.__SOREAL_IDLE_COMPETENCE_V1__.surveiller(aventureMetaIdleV47_(joueurRenduProtegeV208));
         pousserEtatVersRuntimePartageIdleV1_();
         REG.idleVictoireBossLocaleV49=false;
         REG.idleDernierTickLocalV40=

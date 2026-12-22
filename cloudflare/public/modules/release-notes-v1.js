@@ -33,6 +33,8 @@
             '« En direct » raconte ce que font les autres joueurs avec beaucoup plus de phrases différentes, des chiffres intéressants (victoires, trophées, niveaux…) et de nouveaux sujets, toujours seulement pour les menus que tu as déjà.'
           ]},
           {menu:'aventure', titre:'Aventure', points:[
+            'Transformer un objet n’affiche plus de message d’attente : la transformation est immédiate.',
+            'Certains objets spéciaux montés au niveau 100 affichent maintenant leur bonus permanent sur leur fiche, avec un message au moment où tu l’obtiens.',
             'Sur téléphone, l’image de la zone de repos a la même dimension que celle des ennemis : on la voit entière, sans être étirée sur toute la largeur.'
           ]},
           {menu:'tower', titre:'I.T.O.P.O.D', points:[

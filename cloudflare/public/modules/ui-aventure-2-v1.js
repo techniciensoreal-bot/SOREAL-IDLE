@@ -1836,7 +1836,8 @@
 
         corps.innerHTML=
           enteteFicheObjetIdleV1_(item,'Niveau '+niveau+'/100'+(item.fullyMaxed?' · tout au maximum':''))+
-          statsHtml+(window.__SOREAL_IDLE_EXILE_GLOP_V1__?window.__SOREAL_IDLE_EXILE_GLOP_V1__.descriptionFiche(a,item):'')+ /* texte de description du jeu (catalogue du serveur) */
+          statsHtml+(window.__SOREAL_IDLE_COMPETENCE_V1__?window.__SOREAL_IDLE_COMPETENCE_V1__.ligneFiche(item.definitionId,Boolean(a&&a.unlockFlags&&a.unlockFlags[item.definitionId==='mysteriousRedLiquid'?'redLiquidMaxed':'purpleLiquidMaxed'])):'')+
+          (window.__SOREAL_IDLE_EXILE_GLOP_V1__?window.__SOREAL_IDLE_EXILE_GLOP_V1__.descriptionFiche(a,item):'')+ /* texte de description du jeu (catalogue du serveur) */
           piedFicheObjetIdleV1_(item)+
           actionsObjetHtml;
         root.style.display='block';
