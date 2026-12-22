@@ -2715,6 +2715,7 @@
     "modules/daycare-page-v1.js",
     "modules/etagere-expression-v1.js",
     "modules/fade-notice-v1.js",
+    "modules/flux-v1.js",
     "modules/inventaire-volet-v1.js",
     "modules/inventory-auto-v1.js",
     "modules/itopod-vdom-v1.js",
