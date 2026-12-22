@@ -103,3 +103,20 @@ assert.ok(!/ygg-alerte[^']*\.ygg-fruit\{/.test(src) && !/ygg-alerte[^']*\.ygg-fr
 assert.ok(src.includes("@keyframes yggFruitAlerte{0%,100%{scale:1;opacity:.8}50%{scale:1.1;opacity:1}}") && !src.includes("yggFruitAlerte{0%,100%{filter"), "boucle parfaite, scale/opacity seulement");
 assert.ok(src.includes("(c.alerte?' ygg-alerte':'')") && src.includes("d.brille&&d.brille[id]&&v.active&&v.tier>0"), "carte désignée par le serveur seulement");
 console.log("idle-yggdrasil-alerte-fruit-v1: OK");
+
+/* Norman (2026-12-22) : le bouton s'allume sans attendre un redessin de la page : la mise à jour périodique du menu pose les mêmes classes que le dessin. */
+{
+  const ui = lireUiComplet();
+  const source = /function actualiserRecolteYggNavIdleV1_\([\s\S]*?\r?\n      \}/.exec(ui)[0];
+  const poser = new Function(source + ";return actualiserRecolteYggNavIdleV1_;")();
+  const classes = new Set();
+  const bouton = { classList: { toggle: (c, oui) => (oui ? classes.add(c) : classes.delete(c)) } };
+  const j = (lit, started) => ({ systemes: { yggExtra: { harvestLight: { lit, started } } } });
+  poser(bouton, j(true, true));
+  assert.deepEqual([...classes].sort(), ["soreal-idle-nav-dispo-v1", "soreal-idle-nav-money-green-v1", "soreal-idle-nav-ygg-icones-v1"]);
+  poser(bouton, j(false, true));
+  assert.deepEqual([...classes], ["soreal-idle-nav-ygg-icones-v1"], "fruit qui pousse : icônes allumées, pas de clignotement");
+  poser(bouton, j(false, false));
+  assert.equal(classes.size, 0, "après la récolte, tout s'éteint");
+  assert.match(ui, /==='yggdrasil'\)actualiserRecolteYggNavIdleV1_\(b,/, "appelée par la mise à jour périodique du menu");
+}

@@ -1041,10 +1041,20 @@
         return !IDLE_MENUS_CONSULTES_V1[id]&&idleMenuAlimenteV1_(id,j);
       }
 
+      /* Alerte de récolte Yggdrasil (Norman, 2026-12-22 : « le menu ne se met pas à clignoter tout de suite, on doit faire une action, comme si la page dormait ») : les classes du bouton n'étaient posées qu'au dessin de la page ; elles suivent maintenant chaque synchro (mêmes conditions que ui-navigation-v1.js). */
+      function actualiserRecolteYggNavIdleV1_(bouton,j){
+        const h=j&&j.systemes&&j.systemes.yggExtra&&j.systemes.yggExtra.harvestLight;
+        const pret=Boolean(h&&h.lit);
+        bouton.classList.toggle('soreal-idle-nav-money-green-v1',pret);
+        bouton.classList.toggle('soreal-idle-nav-dispo-v1',pret);
+        bouton.classList.toggle('soreal-idle-nav-ygg-icones-v1',Boolean(h&&(h.started||h.lit)));
+      }
+
       function actualiserNavAlimenteIdleV1_(){
         if(!REG.idleEtat)return;
         document.querySelectorAll('.soreal-idle-nav-button-v28[data-menu-id-v1]').forEach(function(b){
           b.classList.toggle('travail-v1',idleMenuTravailleV1_(b.getAttribute('data-menu-id-v1'),REG.idleEtat));
+          if(b.getAttribute('data-menu-id-v1')==='yggdrasil')actualiserRecolteYggNavIdleV1_(b,REG.idleEtat);
         });
       }
 
