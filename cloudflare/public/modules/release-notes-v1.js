@@ -20,10 +20,20 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'9.3',
+    courante:'9.4',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'9.4',
+        nom:'Repos à la bonne taille',
+        date:'2026-12-22',
+        groupes:[
+          {menu:'aventure', titre:'Aventure', points:[
+            'Sur téléphone, l’image de la zone de repos a la même dimension que celle des ennemis : on la voit entière, sans être étirée sur toute la largeur.'
+          ]}
+        ]
+      },
       {
         version:'9.3',
         nom:'L’eau coule dans le trou',

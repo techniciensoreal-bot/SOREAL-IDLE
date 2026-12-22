@@ -780,12 +780,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 589,
-  "sha": "624b17760a06ea13f0767d58b79ebe01f76d4ab9"
+  "pin": 590,
+  "sha": "3990dc62adf902e119c7e0fd944a8ac230d7b341"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1238,
-  "sha": "bd236066412e2ffa5865da44f0355a35ec8fe312"
+  "pin": 1239,
+  "sha": "b638e717713ddf48d47bd3ffcc405c4fb7d96a27"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -900,12 +900,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1316,
-  "sha": "f0957ca1867174b659187868d81dbdd3b49a46f8"
+  "pin": 1317,
+  "sha": "cb2f61f41cc5505c75c993ec43271a7bbeaa6a43"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1137,
-  "sha": "42ec351523bded8434bc9839bcfce8b1c948c0db"
+  "pin": 1138,
+  "sha": "8ee169390b9c2b9b069abacbd2326630726f2ce3"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1132,8 +1132,8 @@
   "sha": "6a62fa6ce0c34ccfca4dcff2361e9171548e582e"
  },
  "/soreal-idle-aventure-tel-v1.css": {
-  "pin": 9,
-  "sha": "0b7b05cc6cbd1ee8ec41bf011176222b10e69b4d"
+  "pin": 10,
+  "sha": "bca443ccaedb0c9631849d55f03a049442035712"
  },
  "/soreal-idle-barbes-v1.css": {
   "pin": 15,
