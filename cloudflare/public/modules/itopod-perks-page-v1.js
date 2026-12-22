@@ -348,6 +348,7 @@ function itopodEtagesIdleV1_(){
         const debut=document.getElementById('itopodDebutV1');
         const fin=document.getElementById('itopodFinV1');
         effacerBrouillonItopodIdleV1_();
+        window.__SOREAL_IDLE_ITOPOD_SCENE_V1__&&window.__SOREAL_IDLE_ITOPOD_SCENE_V1__.interrompre&&window.__SOREAL_IDLE_ITOPOD_SCENE_V1__.interrompre();
         actionMetaIdleV130_({action:'towerFloors',start:Number(debut&&debut.value)||0,end:Number(fin&&fin.value)||0});
       }
       window.__itopodEtagesIdleV1__=itopodEtagesIdleV1_;
@@ -360,6 +361,7 @@ function itopodPiluleIdleV1_(){
 /* « Optimal » (AdventureController::setOptimalFloor : une seule fois, pas un mode). */
 function itopodAutoIdleV1_(){
         effacerBrouillonItopodIdleV1_();
+        window.__SOREAL_IDLE_ITOPOD_SCENE_V1__&&window.__SOREAL_IDLE_ITOPOD_SCENE_V1__.interrompre&&window.__SOREAL_IDLE_ITOPOD_SCENE_V1__.interrompre();
         actionMetaIdleV130_({action:'towerFloors',auto:true});
       }
       window.__itopodAutoIdleV1__=itopodAutoIdleV1_;

@@ -162,3 +162,33 @@ console.log("idle-itopod-ennemis-frappent-mort-v1 (appliquer): OK");
   assert.ok(src.includes("displayEnemyStats") && src.includes("awardHighestLevelPP") && src.includes("activateLazyItopod"), "IL cités");
 }
 console.log("idle-itopod-ennemis-frappent-mort-v1 (alignement jeu): OK");
+
+// Norman (2026-12-22) : « un ennemi apparaît rapidement tous les 3 4 combats » : une synchro (PV max qui montent, nouvel étage du moteur) ne coupe jamais le délai de réapparition.
+{
+  const f6 = {};
+  let t6 = 4_000_000;
+  const D6 = function () { return new Date(t6); }; D6.now = () => t6;
+  const el6 = { _a: {}, getAttribute(n) { return this._a[n]; }, setAttribute(n, v) { this._a[n] = v; }, innerHTML: "", querySelector: () => null };
+  const c6 = { window: f6, localStorage: { getItem: () => "en" }, document: { hidden: false, querySelectorAll: () => [el6], addEventListener() {} }, fetch: () => Promise.reject(new Error("x")), Date: D6, Math };
+  for (const m of ["journal-jeu-v1.js", "itopod-scene-v1.js"]) vm.runInNewContext(lire("modules/" + m), c6);
+  const S6 = f6.__SOREAL_IDLE_ITOPOD_SCENE_V1__;
+  const base = { floor: 5, kills: 100, killsOnFloor: 0, hitsParKill: 1, intervalS: 1, respawnS: 4, actif: true, startFloor: 0, endFloor: 100, pvMax: 100, pv: 100, degatsCoup: 100, ennemiCoup: 1, ennemiPv: 600, regenPv: 0, ppBase: 200, ppMult: 1, ppProgress: 0 };
+  S6.html(base);
+  S6.pas();
+  assert.ok(S6.combat.mort, "ennemi mort");
+  const fin = S6.combat.prochain;
+  t6 += 500;
+  S6.maj(Object.assign({}, base, { pvMax: 101, kills: 101, killsOnFloor: 1 }));
+  S6.maj(Object.assign({}, base, { pvMax: 102, floor: 6, kills: 110 }));
+  S6.html(Object.assign({}, base, { pvMax: 103, kills: 111, killsOnFloor: 1 }));
+  assert.equal(S6.combat.prochain, fin, "le délai de réapparition continue");
+  assert.ok(S6.combat.mort, "toujours en attente");
+  t6 = fin + 1;
+  S6.pas();
+  assert.equal(S6.combat.mort, false, "l'ennemi suivant arrive au bout du délai");
+  assert.equal(S6.combat.decalage, 0, "victoire déjà comptée par le serveur : pas de double compte");
+  S6.interrompre();
+  S6.html(Object.assign({}, base, { kills: 111 }));
+  assert.equal(S6.combat.interrompre, false, "« Appliquer » : combat interrompu puis repris");
+}
+console.log("idle-itopod-ennemis-frappent-mort-v1 (délai de réapparition): OK");

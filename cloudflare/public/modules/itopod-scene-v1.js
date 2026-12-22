@@ -389,7 +389,8 @@ function pas(){
     return;
   }
   if(combat.mort){
-    combat.decalage++;combat.coups=0;combat.mort=false;combat.tEnnemi=0;combat.ia=null;
+    if(!combat.dejaCompte)combat.decalage++;
+    combat.dejaCompte=false;combat.coups=0;combat.mort=false;combat.tEnnemi=0;combat.ia=null;
     combat.prochain=maintenant+combat.intervalle*1000;
     remplir(el);
     return;
@@ -449,6 +450,10 @@ function charger(){
 }
 
 /* HTML de l'arène pour l'état de la tour d (floor, kills, killsOnFloor). */
+/* Le joueur attend le prochain ennemi (victoire ou mort) : une synchro ne raccourcit jamais ce délai. */
+function enAttente(){return (combat.mort||combat.sansEnnemi)&&combat.prochain>Date.now();}
+/* « Appliquer » / « Optimal » : le combat en cours est interrompu au prochain rendu (règle SOREAL). */
+function interrompre(){combat.interrompre=true;combat.sigServeur='';}
 /* Signature de ce qui décide du combat à l'écran : un changement venu du serveur (« Appliquer », « Auto », nouvel étage du moteur) doit se voir TOUT DE SUITE (Norman, 2026-11-22 : après « Appliquer », les ennemis de l'ancien étage restaient jusqu'à un changement de menu). */
 function signature(d){
   return [d&&d.floor,d&&d.startFloor,d&&d.endFloor,d&&d.hitsParKill,d&&d.optimalFloor,d&&d.ennemiPv,d&&d.pvMax,d&&d.idleMode].join('|');
@@ -458,9 +463,21 @@ function maj(d){
   if(typeof document==='undefined')return false;
   var els=document.querySelectorAll('.'+CLASSE);
   if(!els.length||signature(d)===combat.sigServeur)return false;
-  var r=lireDonnees(d);
   var el=els[0];
-  combat.decalage=0;combat.coups=0;combat.mort=false;combat.prochain=delaiNouvelEnnemi();combat.tEnnemi=0;
+  /* Une synchro ne doit ni couper le délai de réapparition ni remplacer un combat en cours (Norman, 2026-12-22 : « un ennemi apparaît rapidement tous les 3 4 combats » : les PV max montent en continu, chaque synchro remettait le combat à zéro).
+     Mêmes bornes et même étage (à un près : l'écran et le moteur ne changent pas d'étage au même instant) : seules les valeurs sont mises à jour, l'ennemi suivant les montrera. */
+  var etageServeur=Math.max(0,Math.floor(Number(d&&d.floor)||0));
+  var memeCombat=!combat.interrompre&&Math.max(0,Math.floor(Number(d&&d.startFloor)||0))===combat.debut&&Math.max(combat.debut,Math.floor(Number(d&&d.endFloor)||0))===combat.fin&&Math.abs(etageServeur-combat.etageCourant)<=1;
+  if(memeCombat){
+    var garde={};
+    ['killsServeur','decalage','coups','mort','dejaCompte','prochain','tEnnemi','reperage','sansEnnemi','ia','iaNom','finParalysie','lectureFigee','lectureJusqua','pv','dernierPas','haut'].forEach(function(k){garde[k]=combat[k];});
+    lireDonnees(d);
+    Object.keys(garde).forEach(function(k){combat[k]=garde[k];});
+    return false;
+  }
+  var attente=enAttente()&&!combat.interrompre;
+  var r=lireDonnees(d);
+  if(!attente){combat.decalage=0;combat.coups=0;combat.mort=false;combat.dejaCompte=false;combat.prochain=delaiNouvelEnnemi();combat.tEnnemi=0;}
   el.setAttribute('data-etage',String(r.etage));el.setAttribute('data-kills',String(r.kills));el.setAttribute('data-sur',String(r.sur));
   remplir(el);
   return true;
@@ -472,6 +489,7 @@ function html(d){
 }
 /* Lit les valeurs du serveur (étage, kills, coups par ennemi, PV, dégâts...) dans l'état du combat de l'écran. */
 function lireDonnees(d){
+  var attente=enAttente()&&!combat.interrompre;
   var etage=Math.max(0,Math.floor(Number(d&&d.floor)||0));
   var kills=Math.max(0,Math.floor(Number(d&&d.kills)||0));
   var sur=Math.max(0,Math.min(9,Math.floor(Number(d&&d.killsOnFloor!=null?d.killsOnFloor:kills%10)||0)));
@@ -484,9 +502,14 @@ function lireDonnees(d){
   combat.debut=Math.max(0,Math.floor(Number(d&&d.startFloor)||0));
   combat.fin=Math.max(combat.debut,Math.floor(Number(d&&d.endFloor)||0));
   combat.optimal=Math.max(0,Math.floor(Number(d&&d.optimalFloor)||0));
-  if(combat.killsServeur!==kills){var premierRendu=combat.killsServeur===-1;combat.killsServeur=kills;combat.decalage=0;combat.coups=0;combat.mort=false;combat.prochain=premierRendu?0:delaiNouvelEnnemi();combat.tEnnemi=0;}
+  if(combat.killsServeur!==kills||combat.interrompre){
+    var premierRendu=combat.killsServeur===-1;combat.killsServeur=kills;combat.decalage=0;combat.tEnnemi=0;
+    /* En pleine attente de réapparition, le délai continue : la victoire est déjà dans le compte du serveur (dejaCompte), la barre de vie reste vide. */
+    if(attente){combat.coups=combat.mort?Math.max(0,Math.floor(Number(d&&d.hitsParKill)||0)):0;combat.dejaCompte=combat.mort;}
+    else{combat.coups=0;combat.mort=false;combat.dejaCompte=false;combat.prochain=premierRendu?0:delaiNouvelEnnemi();}
+  }
   /* Un rendu de la page redonne la main au serveur : plus d'étage forcé par une mort visuelle. */
-  combat.reperage=null;combat.sansEnnemi=false;combat.ia=null;combat.finParalysie=0;combat.lectureFigee=false;
+  combat.reperage=null;if(!attente)combat.sansEnnemi=false;combat.interrompre=false;combat.ia=null;combat.finParalysie=0;combat.lectureFigee=false;
   /* Barre de vie du joueur et journal : valeurs du serveur à chaque rendu de la page (pv absent = pas de barre). */
   var nb=function(v){var x=Number(v);return Number.isFinite(x)&&x>0?x:0;};
   combat.pvMax=nb(d&&d.pvMax);
@@ -518,5 +541,5 @@ function lireDonnees(d){
   return {etage:etage,kills:kills,sur:sur};
 }
 
-window.__SOREAL_IDLE_ITOPOD_SCENE_V1__={pas:pas,texteProchain:texteProchain,combat:combat,estFlottant:estFlottant,html:html,maj:maj,numeroDecor:numeroDecor,indexEnnemi:indexEnnemi};
+window.__SOREAL_IDLE_ITOPOD_SCENE_V1__={pas:pas,texteProchain:texteProchain,combat:combat,estFlottant:estFlottant,html:html,maj:maj,numeroDecor:numeroDecor,indexEnnemi:indexEnnemi,interrompre:interrompre};
 })();
