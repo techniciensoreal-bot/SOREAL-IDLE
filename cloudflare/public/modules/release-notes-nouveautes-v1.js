@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Sur téléphone, l’image de la zone de repos a la même dimension que celle des ennemis : on la voit entière, sans être étirée sur toute la largeur."
+    "« Temps de jeu actif » : le compteur ne revient plus en arrière pendant que tu joues."
   ] };
 })();

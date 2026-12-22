@@ -31,6 +31,9 @@
         groupes:[
           {menu:'aventure', titre:'Aventure', points:[
             'Sur téléphone, l’image de la zone de repos a la même dimension que celle des ennemis : on la voit entière, sans être étirée sur toute la largeur.'
+          ]},
+          {menu:'chroniques', titre:'Chroniques', points:[
+            '« Temps de jeu actif » : le compteur ne revient plus en arrière pendant que tu joues.'
           ]}
         ]
       },

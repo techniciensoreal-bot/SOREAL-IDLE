@@ -188,6 +188,19 @@ export function listerSauvegardesLocalesV1(coord, email) {
   });
 }
 
+/*
+ * Temps de jeu ACTIF (classement) : seul le serveur le compte (battementSorealIdle) et l'écrit dans le « Stats JSON » de la ligne. La page envoie la valeur chargée à son démarrage : écrite telle quelle, elle
+ * ramenait le compteur en arrière à chaque envoi (Norman, 2026-12-22 : « temps de jeu actif, le compteur est faux »). La plus grande des deux valeurs est gardée.
+ */
+function garderTempsActifV1(serveur, cells) {
+  let srv = null, recu = null;
+  try { srv = JSON.parse(serveur[37]); recu = JSON.parse(cells[37]); } catch (_) { return; }
+  const connu = Number(srv && srv.tempsActifSec) || 0;
+  if (!recu || connu <= (Number(recu.tempsActifSec) || 0)) return;
+  recu.tempsActifSec = connu;
+  cells[37] = JSON.stringify(recu);
+}
+
 export function restaurerSauvegardeLocaleV1(coord, email, id) {
   invaliderTrajectoireV1();
   const mail = sv(email).toLowerCase();
@@ -204,6 +217,7 @@ export function restaurerSauvegardeLocaleV1(coord, email, id) {
   try { serveur = JSON.parse(actuelle.row_json); } catch (_) {}
   const cells = JSON.parse(copie.row_json);
   for (const c of COLS_DU_SERVEUR) cells[c] = serveur[c];
+  garderTempsActifV1(serveur, cells);
   cells[COL_DERNIERE_SYNCHRO] = new Date(maintenant).toISOString();
   coord.sql.exec("UPDATE idle_catalog SET row_json=?,updated_at=? WHERE sheet_name='JOUEURS' AND row_index=?", JSON.stringify(cells), maintenant, index);
   noterProgression(coord, mail, maintenant, "__restauration__");
@@ -434,6 +448,7 @@ export function recevoirDuMoteurLocalV1(coord, p) {
     sauvegarderSiBesoinLocalV1(coord, emailsDe(effectif(s.user))[0] || "", actuelle.row_json, Date.now(), choix ? "avant-choix-appareil" : p.importPartie === true ? "avant-import" : (alertes.length ? "avant-anomalie" : ""), appareil);
     const fusion = cells.slice();
     for (const c of COLS_DU_SERVEUR) fusion[c] = serveur[c];
+    garderTempsActifV1(serveur, fusion);
     appliquerRecordsRetiresV1(coord, emailsDe(effectif(s.user))[0] || "", fusion);
     coord.sql.exec("UPDATE idle_catalog SET row_json=?,updated_at=? WHERE sheet_name='JOUEURS' AND row_index=?", JSON.stringify(fusion), Date.now(), index);
     ecrit = true;
