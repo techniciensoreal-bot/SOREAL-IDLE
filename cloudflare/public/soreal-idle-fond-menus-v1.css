@@ -1,0 +1,27 @@
+/* Norman (2026-12-22) : fonds illustrés des menus. Les pages s'allongent avec la progression : le décor est donc FIXE à l'écran (calque position:fixed
+ * dans un conteneur de la page, découpé à la page par clip-path), jamais étiré sur toute la hauteur. inset:0 et non 100vw/100vh : la page est affichée avec un zoom. */
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28:is([data-menu="challenges"],[data-menu="questing"],[data-menu="wishes"],[data-menu="cards"],[data-menu="avance"],[data-menu="diggers"],[data-menu="macguffins"],[data-menu="yggdrasil"]){--fm-voile:linear-gradient(rgba(8,6,20,.18),rgba(8,6,20,.18));--i-photo:linear-gradient(transparent,transparent);isolation:isolate;clip-path:inset(0)}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="challenges"]{--fm-img:url("/img/fond-defis-v1.webp")}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="questing"]{--fm-img:url("/img/fond-quetes-v1.webp")}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="wishes"]{--fm-img:url("/img/fond-souhaits-v1.webp")}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="cards"]{--fm-img:url("/img/fond-cartes-v1.webp")}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="avance"]{--fm-img:url("/img/fond-entrainement-v1.webp")}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="diggers"]{--fm-img:url("/img/fond-labos-v1.webp")}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="challenges"] .dfi-grille::before,
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28:is([data-menu="questing"],[data-menu="cards"]) .soreal-idle-summary-grid-v28::before,
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28:is([data-menu="wishes"],[data-menu="macguffins"],[data-menu="yggdrasil"]) .soreal-idle-page-head-v28+*::before,
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="avance"] .soreal-idle-at-v1::before,
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="diggers"] .lp-page::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--fm-voile),var(--fm-img) var(--fm-pos,center)/cover no-repeat}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="macguffins"]{--fm-img:url("/img/fond-macguffins-v1.webp")}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="yggdrasil"]{--fm-img:url("/img/fond-yggdrasil-v1.webp")}
+/* Quêtes et Souhaits : panneaux transparents (leur fond se lit dans --i-bg1 / --i-bg2). Labos : bâtiment et étages transparents. */
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28:is([data-menu="questing"],[data-menu="wishes"]) .soreal-idle-section-v8{--i-bg1:rgba(22,16,34,.52);--i-bg2:rgba(22,16,34,.52)}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="diggers"] .lp-page .lp-donjon{background:rgba(21,15,29,.22)}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="diggers"] .lp-etage:is(.g1,.g2,.g3,.g4,.g5){background:rgba(20,16,34,.4)}
+@media (max-width:900px){
+  html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="wishes"]{--fm-pos:84% 50%}
+  html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="cards"]{--fm-pos:80% 50%}
+}
+/* MacGuffins : panneaux transparents. */
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="macguffins"] .mg-section{background:rgba(26,15,46,.5)}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="macguffins"] .mg-etape{background:rgba(26,15,46,.6)}

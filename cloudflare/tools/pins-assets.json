@@ -396,7 +396,7 @@
   "sha": "6bcd90ce690afa545ae4a3739da8e6885deb768e"
  },
  "/modules/fond-combat-v1.js": {
-  "pin": 2,
+  "pin": 6,
   "sha": "48375115b5f04ba3f40c52416447909992db57e7"
  },
  "/modules/foudre-borne-v1.js": {
@@ -780,12 +780,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 595,
-  "sha": "50c90964ab4853e8b9c1aef3e3b4a98cdc813870"
+  "pin": 599,
+  "sha": "f36bb6c28779b7041a97c043ba35a4d435a502b7"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1244,
-  "sha": "e5b26b75d4e4d71dcbdce1bc2d4879e444f71b7f"
+  "pin": 1248,
+  "sha": "358bddba8fc1ac1a28a96e873e6f153ca5d07251"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -900,12 +900,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1322,
-  "sha": "c9d4e506e71659043c03375d611bd5e596d746ff"
+  "pin": 1326,
+  "sha": "fd12d5e80cdb8509a1174624f6fa923536838f5e"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1143,
-  "sha": "14d2d9496f2598631b99eddd9214d8fe8d5f1deb"
+  "pin": 1147,
+  "sha": "55b35c6595bc99ccd07bb4474dd8ea0d341a9b5e"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1231,6 +1231,14 @@
   "pin": 1,
   "sha": "5ef57c6ff8e7d704299802d3c3e4ffb50cf7491e"
  },
+ "/soreal-idle-fond-itopod-v1.css": {
+  "pin": 1,
+  "sha": "68b8d9ae901b9f44f38b462709cea24011977910"
+ },
+ "/soreal-idle-fond-menus-v1.css": {
+  "pin": 3,
+  "sha": "ccb4093eadbb8d1d521e7ee6572d4c339599537c"
+ },
  "/soreal-idle-hacks-v1.css": {
   "pin": 6,
   "sha": "c54a1d46ffc7a0ecc09f5402c2a48d0f9afd4c34"
@@ -1248,7 +1256,7 @@
   "sha": "0855150516375819363e924f478c33f7c43e2436"
  },
  "/soreal-idle-jeu.css": {
-  "pin": 21,
+  "pin": 23,
   "sha": "d5fb25486255fc0fd1632dea01623dde040574a7"
  },
  "/soreal-idle-labos-habillage-v1.css": {

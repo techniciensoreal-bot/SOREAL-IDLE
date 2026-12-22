@@ -1,0 +1,7 @@
+/* Fond de la page ITOPOD (Norman, 2026-12-22) : l'intérieur de la tour. L'image passe par l'emplacement de fond-photo du thème (--i-photo, comme Wandoos).
+ * Téléphone : la page est très haute, l'image reste à la taille de l'écran pendant le défilement (calque fixe découpé par le cadre ; background-attachment:fixed est ignoré par iOS). */
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="tower"]{--itp-voile:linear-gradient(rgba(8,6,20,.18),rgba(8,6,20,.18));--i-photo:var(--itp-voile),url("/img/fond-itopod-v1.webp") center top/cover no-repeat}
+@media (max-width:900px){
+  html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="tower"]{--i-photo:linear-gradient(transparent,transparent);isolation:isolate;clip-path:inset(0)}
+  html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu="tower"] .itp-page::before{content:"";position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;background:var(--itp-voile),url("/img/fond-itopod-v1.webp") center/cover no-repeat}
+}

@@ -36,9 +36,32 @@
             'Sur téléphone, l’image de la zone de repos a la même dimension que celle des ennemis : on la voit entière, sans être étirée sur toute la largeur.'
           ]},
           {menu:'tower', titre:'I.T.O.P.O.D', points:[
+            'Nouveau fond : la page est maintenant à l’intérieur de la tour.',
             'Le délai avant l’ennemi suivant est toujours respecté, même quand tes statistiques montent pendant le combat.'
           ]},
+          {menu:'challenges', titre:'Défis', points:[
+            'Nouveau fond : une arène avec ses bannières et ses braseros.'
+          ]},
+          {menu:'questing', titre:'Quêtes', points:[
+            'Nouveau fond : la taverne et son tableau de quêtes, avec des panneaux transparents.'
+          ]},
+          {menu:'wishes', titre:'Souhaits', points:[
+            'Nouveau fond : un vieux puits sous les étoiles.'
+          ]},
+          {menu:'cards', titre:'Cartes', points:[
+            'Nouveau fond : la salle d’un collectionneur de cartes.'
+          ]},
+          {menu:'avance', titre:'Entraînement avancé', points:[
+            'Nouveau fond : une salle d’armes avec ses mannequins et ses cibles.'
+          ]},
+          {menu:'diggers', titre:'Labos', points:[
+            'Nouveau fond : un laboratoire avec ses fioles et ses tuyaux, visible aussi quand la page s’allonge.'
+          ]},
+          {menu:'macguffins', titre:'MacGuffins', points:[
+            'Nouveau fond : une réserve d’objets bizarres, avec des panneaux transparents.'
+          ]},
           {menu:'yggdrasil', titre:'Yggdrasil', points:[
+            'Nouveau fond : le pied de l’arbre-monde dans la brume.',
             'Alerte de récolte : le bouton s’allume et clignote dès que le fruit est prêt, sans attendre que tu cliques quelque part.'
           ]},
           {menu:'chroniques', titre:'Chroniques', points:[
