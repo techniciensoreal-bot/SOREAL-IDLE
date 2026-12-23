@@ -20,8 +20,9 @@ const couleurs = ids.map((id) => {
 });
 assert.equal(new Set(couleurs).size, 5, "cinq couleurs différentes : " + couleurs.join(" "));
 assert.ok(css.includes(".soreal-idle-summary-v28[data-tuile]{\n  --tc:#9aa5bb;"), "couleur neutre par défaut, plus faible que les couleurs par chiffre");
-assert.ok(css.includes("border-left:4px solid var(--tc)!important") && css.includes("sorealTuileReflet"), "bande d'accent et reflet");
-assert.ok(css.includes("@media (prefers-reduced-motion:reduce)"), "reflet coupé si l'animation est réduite");
+/* Norman (2026-12-23) : cadres en verre lumineux (cadre à coins coupés étiré par border-image, dessin néon). */
+assert.ok(css.includes("border-image:var(--bi) 22 fill / var(--bw,14px) / 0 stretch!important"), "cadre de verre");
+for (const id of ids) assert.ok(new RegExp('\\[data-tuile="' + id + '"\\]\\{--tc:#[0-9a-f]{6};--bi:url').test(css), "cadre et dessin de " + id);
 // La mise à jour en direct des chiffres ne dépend que des identifiants des valeurs : elle n'est pas touchée.
 for (const idVal of ["sorealIdleSummaryAttackV50", "sorealIdleSummaryDefenseV50", "sorealIdleSummaryGoldV50", "sorealIdleSummaryExpV50", "sorealIdleSummaryApV210"]) assert.ok(bloc.includes(`id="${idVal}"`), idVal);
 console.log("idle-tuiles-couleurs-v1: OK");

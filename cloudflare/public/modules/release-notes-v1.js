@@ -30,6 +30,7 @@
         date:'2026-12-23',
         groupes:[
           {menu:'general', titre:'Général', points:[
+            'Les cases Attaque, Défense, Or, EXP, AP et Temps en haut de l’écran ont un nouveau style en verre lumineux, avec leurs propres dessins.',
             'Placer de l’énergie puis faire défiler la page avec la barre de défilement ne la ramène plus à l’endroit du clic.'
           ]}
         ]

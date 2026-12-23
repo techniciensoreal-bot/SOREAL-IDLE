@@ -3,7 +3,7 @@
  "resume": {
   "menus": 30,
   "pages": 36,
-  "keyframes": 450,
+  "keyframes": 449,
   "fichiersAvecWebAnimations": 22,
   "fichiersCanvas": 14,
   "pointsEntreeRejouables": 313,
@@ -3749,15 +3749,6 @@
   },
   {
    "nom": "sorealTmRouageV1",
-   "definiePar": [
-    "soreal-idle-themes.css"
-   ],
-   "utilisePar": [
-    "soreal-idle-themes.css"
-   ]
-  },
-  {
-   "nom": "sorealTuileReflet",
    "definiePar": [
     "soreal-idle-themes.css"
    ],

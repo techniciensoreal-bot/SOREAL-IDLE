@@ -879,7 +879,7 @@
           /* Norman (2026-11-03) : « le timer doit apparaître tout de suite et ne jamais disparaître » : après un Rebirth le menu Renaissance n'est plus proposé pendant environ trois minutes ; la case reste donc affichée dès qu'un Rebirth a eu lieu (et tant que le menu est proposé avant le premier). */
           if(rebirths>0||(REG.menuDisponibleIdleV28_&&REG.menuDisponibleIdleV28_('renaissance',j))){
             const api=window.__SOREAL_IDLE_TIME_FORMAT_V1__;
-            if(api&&typeof api.runSecondes==='function')tempsRebirth='<div class="soreal-idle-summary-v28" data-tuile="rebirth" title="Temps du Rebirth en cours">⏱️ Temps<b id="sorealIdleSummaryRebirthTempsV1" data-sans-traduction>'+api.duree(api.runSecondes(j))+'</b></div>';
+            if(api&&typeof api.runSecondes==='function')tempsRebirth='<div class="soreal-idle-summary-v28" data-tuile="rebirth" title="Temps du Rebirth en cours"><i class="hv-ico" aria-hidden="true"></i>Temps<b id="sorealIdleSummaryRebirthTempsV1" data-sans-traduction>'+api.duree(api.runSecondes(j))+'</b></div>';
           }
         }catch(_e){tempsRebirth='';}
 
@@ -890,24 +890,24 @@
         return `
           <div class="soreal-idle-summary-grid-v28" style="--nb-tuiles:${nbTuiles}">
             <div class="soreal-idle-summary-v28" data-tuile="attack">
-              ⚔️ Attaque
+              <i class="hv-ico" aria-hidden="true"></i>Attaque
               <b id="sorealIdleSummaryAttackV50">${formatGrandNombreIdleV70_(combat.attaque||j.puissance||0)}</b>
             </div>
             <div class="soreal-idle-summary-v28" data-tuile="defense">
-              🛡️ Défense
+              <i class="hv-ico" aria-hidden="true"></i>Défense
               <b id="sorealIdleSummaryDefenseV50">${formatGrandNombreIdleV70_(combat.defense||j.defense||0)}</b>
             </div>
             <div class="soreal-idle-summary-v28" data-tuile="gold">
-              🪙 Or
+              <i class="hv-ico" aria-hidden="true"></i>Or
               <b id="sorealIdleSummaryGoldV50">${formatGrandNombreIdleV70_(monnaies.gold||0)}</b>
             </div>
             <div class="soreal-idle-summary-v28" data-tuile="exp">
-              ⭐ EXP
+              <i class="hv-ico" aria-hidden="true"></i>EXP
               <b id="sorealIdleSummaryExpV50">${formatGrandNombreIdleV70_(monnaies.experience||j.xp||0)}</b>
             </div>
             ${apVisible
               ?`<div class="soreal-idle-summary-v28" data-tuile="ap">
-                  💠 AP
+                  <i class="hv-ico" aria-hidden="true"></i>AP
                   <b id="sorealIdleSummaryApV210">${formatGrandNombreIdleV70_(monnaies.ap||0)}</b>
                 </div>`
               :''}

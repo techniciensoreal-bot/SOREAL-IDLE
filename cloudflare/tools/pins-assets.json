@@ -780,12 +780,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 602,
-  "sha": "9148e037ad7b8ca4f2497a7e65d80624c79c1055"
+  "pin": 603,
+  "sha": "125ce6a6750403221ddb018ff0d0dc4fb14c9abc"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1251,
-  "sha": "73bfd1f75f44fe07f63baef7eafc12cec14b94ce"
+  "pin": 1252,
+  "sha": "93ece5875c9d626c381f69b54d5f37ecca2fec45"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -900,12 +900,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1329,
-  "sha": "e143fee308acbf95f7945ce57ecf12f68b3c83bb"
+  "pin": 1331,
+  "sha": "1768cae88b579e0aa4e036f0146e4b24fc0676ec"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1150,
-  "sha": "29e13fd4ca180db16d215d4da8fbe66536193b56"
+  "pin": 1152,
+  "sha": "44e3d64bb956fbd50181b2e15a60ffb7df336072"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -956,8 +956,8 @@
   "sha": "379f69401bae4c4ce099c677e70b566149101820"
  },
  "/modules/ui-aventure-1-v1.js": {
-  "pin": 79,
-  "sha": "50e421865ef4b248889f4e6f684d1875a15c981a"
+  "pin": 80,
+  "sha": "d9fe61e2473bb8775662f97e87c2beca3e484146"
  },
  "/modules/ui-aventure-2-v1.js": {
   "pin": 81,
@@ -1316,8 +1316,8 @@
   "sha": "9248c3cf238f1e1951cd94f777c404869605a490"
  },
  "/soreal-idle-themes.css": {
-  "pin": 181,
-  "sha": "7577da5de4140b642c3ca60c92250b4c29f84b7b"
+  "pin": 183,
+  "sha": "d758a6043a196e16f868188d3411f9f26c9e32f8"
  },
  "/soreal-idle-ui.css": {
   "pin": 100,

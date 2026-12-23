@@ -14,7 +14,7 @@ assert.ok(ui.includes("host.__htmlLignesV1") && ui.includes("host.insertAdjacent
 assert.ok(ui.includes("function poserNoteCombatAdventureIdleV1_(") && !/noteOuBoutonEl\.outerHTML=\s*'<div class="soreal-idle-adventure-fight-note-v1">⚔️ Combat/.test(ui), "note de combat écrite en place");
 assert.ok(ui.includes("titreSac.dataset.sacV160!==cleTitre") && ui.includes("!trashActuelV165.isEqualNode(trashSuivantV165)"), "titre du sac et corbeille non recréés à l'identique");
 assert.ok(ui.includes("if(node.dataset.slotIndex!==String(desc.index))node.dataset.slotIndex=String(desc.index);"), "attributs des cases du sac écrits seulement s'ils changent");
-assert.ok(!/@keyframes sorealTuileReflet\{[^}]*left:/.test(themes) && themes.includes("@keyframes sorealTuileReflet{0%,70%{transform:translateX(-158%) skewX(-18deg)}"), "reflet des tuiles par transform");
+assert.ok(!themes.includes("@keyframes sorealTuileReflet"), "plus de reflet sur les tuiles (cadres de verre, 2026-12-23)");
 assert.ok(!ui.includes("'🏃 Fuite · combat interrompu.'\n          );\n\n          ajouterLogCombatIdleV70_") , "plus de message flottant à la fuite");
 assert.ok(ui.includes("ajouterLogCombatIdleV70_(\n            'system',\n            '🏃 Fuite : combat interrompu.'"), "l'entrée du journal de combat reste");
 assert.ok(!hud.includes("translateY(") && hud.includes("function reapparaitSansDecaler"), "une barre qui revient reprend sa place sans décalage par transform (2026-10-11)");

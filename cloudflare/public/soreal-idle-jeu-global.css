@@ -73,7 +73,6 @@ body.soreal-idle-active-v47 .soreal-idle-summary-v28{
   border-color:#000!important;border-width:3px!important;border-style:solid!important;
   box-shadow:var(--jv-biseau),var(--jv-ombre-petite)!important;
 }
-body.soreal-idle-active-v47 .soreal-idle-summary-v28[data-tuile]{box-shadow:var(--jv-biseau),var(--jv-ombre-petite),0 0 14px -4px var(--tc)!important}
 
 /* ---- Titre de page ---- */
 body.soreal-idle-active-v47 .soreal-idle-page-head-v28{
