@@ -4,7 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Transformer un objet n’affiche plus de message d’attente : la transformation est immédiate.",
-    "Certains objets spéciaux montés au niveau 100 affichent maintenant leur bonus permanent sur leur fiche, avec un message au moment où tu l’obtiens."
+    "Placer de l’énergie puis faire défiler la page avec la barre de défilement ne la ramène plus à l’endroit du clic."
   ] };
 })();

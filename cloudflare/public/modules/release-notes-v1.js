@@ -20,10 +20,20 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'9.4',
+    courante:'9.5',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'9.5',
+        nom:'La page reste où tu la mets',
+        date:'2026-12-23',
+        groupes:[
+          {menu:'general', titre:'Général', points:[
+            'Placer de l’énergie puis faire défiler la page avec la barre de défilement ne la ramène plus à l’endroit du clic.'
+          ]}
+        ]
+      },
       {
         version:'9.4',
         nom:'Repos à la bonne taille',
