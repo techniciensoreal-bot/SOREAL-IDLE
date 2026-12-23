@@ -531,6 +531,49 @@ function cielCss_(){
      '@keyframes nlScint{0%,100%{opacity:.3}50%{opacity:1}}}';
   return o;
 }
+/* Décor peint du NGU (Norman, 2026-12-23 : style A ; « le soleil, la lune, les étoiles, toutes les lumières doivent luire »). Deux calques à la taille de l'image : le haut (ciel, astre) et le bas (paysage), fondus sur la couleur du ciel quand la page est plus haute.
+ * La lueur de chaque calque est une image des seuls points lumineux, floutée, posée en « screen » et qui respire (boucle parfaite, mêmes valeurs à 0 % et 100 %). */
+var PEINTURE_CSS=(function(){
+  var p='.nl-v1[data-nl-racine][data-nl-onglet="';
+  var o='.nl-v1>.nl-peinture{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none;display:block}'+
+    '.nl-peinture>i{position:absolute;left:0;width:100%;aspect-ratio:768/1344;background-size:100% 100%}'+
+    '.nl-p-haut{top:0;-webkit-mask:linear-gradient(#000 40%,transparent 60%);mask:linear-gradient(#000 40%,transparent 60%)}'+
+    '.nl-p-bas{bottom:0;-webkit-mask:linear-gradient(transparent 45%,#000 63%);mask:linear-gradient(transparent 45%,#000 63%)}'+
+    '.nl-peinture>i::before,.nl-peinture>i::after{content:"";position:absolute;inset:0;background-size:100% 100%;mix-blend-mode:screen;pointer-events:none}'+
+    ['>.nl-arc','>.nl-soleil','>.nl-astre','>.nl-etoiles','[data-nl-onglet="energy"]>.nl-nuages','[data-nl-onglet] .nl-etoiles','[data-nl-onglet]>.nl-arc','[data-nl-onglet]>.nl-astre','[data-nl-onglet] .nl-astre'].map(function(c){return '.nl-v1[data-nl-racine]'+c;}).join(',')+'{display:none}';
+  [['energy','jour','#8eb6cf','89.6% 8.3%','255,226,140'],['magic','nuit','#2c3358','76% 14%','214,226,255']].forEach(function(m){
+    var q=p+m[0]+'"]';
+    o+=q+'{background-image:none;background-color:'+m[2]+'}'+
+      q+' .nl-peinture>i{background-image:url("/img/fond-ngu-'+m[1]+'-v1.webp")}'+
+      q+' .nl-peinture>i::before{background-image:url("/img/fond-ngu-'+m[1]+'-lueur-v1.webp")}'+
+      q+' .nl-p-haut::after{background:radial-gradient(circle at '+m[3]+',rgba('+m[4]+',.75) 0,rgba('+m[4]+',.3) 11%,transparent 32%)}';
+  });
+  /* Cartes en verre sombre : les textes restent lisibles sur le ciel clair et le paysage. */
+  o+='.nl-v1 .nl-section .nl-barre{background-color:rgba(12,16,46,.58)}.nl-v1 .nl-eta,.nl-v1 .nl-paliers,.nl-v1 .nl-resume{text-shadow:0 1px 3px #000,0 0 6px #000}';
+  /* Bande de ciel libre en haut : le soleil et la lune ne sont pas cachés par les panneaux. */
+  o+='.nl-v1[data-nl-racine]{padding-top:clamp(70px,20vw,200px)}';
+  /* Nuages (Norman, 2026-12-23 : « sous Blender avec les nuages qui se dissipent ») : planche de 36 images 6 x 6 rendue par tools/blender-nuages-ngu.py. --nl-f (0 = couvert, 35 = dégagé) glisse quand la ligne est alimentée et revient à l'envers quand elle ne l'est plus : transition CSS seule, qui survit au redessin. */
+  var e=p+'energy"]',banc=e+'>.nl-gris::before,'+e+' .nl-barre[data-nl-res="energy"]::after,'+e+' .nl-resume::before';
+  var degage=e+'[data-nl-ouvert="1"]>.nl-gris::before,'+e+' .nl-barre[data-nl-res="energy"].actif::after,.nl-v1[data-nl-racine][data-nl-tout="1"][data-nl-onglet="energy"] .nl-resume::before';
+  o+='@property --nl-f{syntax:"<number>";inherits:false;initial-value:0}'+
+    e+'>.nl-gris{background:none;top:0;height:clamp(300px,52vw,520px);opacity:1}'+
+    e+'>.nl-gris::before{content:"";position:absolute;left:-6%;right:-6%;top:-40px;bottom:-40px}'+
+    banc+'{opacity:1;background-image:url("/img/nuages-ngu-v1.webp");background-repeat:no-repeat;background-size:600% 600%;--nl-f:0;transition:--nl-f 3.4s linear;'+
+      'background-position:calc(mod(round(down,var(--nl-f),1),6)*20%) calc(round(down,round(down,var(--nl-f),1)/6,1)*20%)}'+
+    e+' .nl-barre[data-nl-res="energy"]::after{left:-9%;right:-9%;top:-150px;bottom:-150px}'+
+    e+' .nl-barre[data-nl-res="energy"]:nth-child(2n)::after{scale:-1 1}'+
+    e+' .nl-resume::before{left:-9%;right:-9%;top:-150px;bottom:-120px}'+
+    degage+'{--nl-f:35}'+
+    '@supports not (background-position:calc(mod(3,2)*1%) 0){'+degage+'{opacity:0}}'+
+    '@media(max-width:700px){'+e+' .nl-barre[data-nl-res="energy"]::after{left:-32%;right:-32%;top:-90px;bottom:-90px}'+e+' .nl-resume::before{left:-32%;right:-32%}'+e+'>.nl-gris::before{left:-30%;right:-30%}}'+
+    /* dérive lente, aller et retour (boucle parfaite) */
+    '@media(prefers-reduced-motion:no-preference){'+banc+'{animation:nlDerive 46s ease-in-out infinite alternate}'+e+' .nl-barre[data-nl-res="energy"]:nth-child(3n)::after{animation-duration:61s;animation-direction:alternate-reverse}@keyframes nlDerive{from{translate:-3% 0}to{translate:3% 0}}}'+
+    '@media(prefers-reduced-motion:reduce){'+banc+'{transition:none}}';
+  o+='.nl-peinture>i::before,.nl-peinture>i::after{opacity:calc(.8 + var(--nl-lueur,0)*.2)}'+
+    '@media(prefers-reduced-motion:no-preference){.nl-peinture>i::before{animation:nlLuire 3.6s ease-in-out infinite}.nl-peinture>.nl-p-bas::before{animation-duration:2.6s}.nl-peinture>i::after{animation:nlLuire 6s ease-in-out infinite}'+
+    '@keyframes nlLuire{0%,100%{opacity:.35}50%{opacity:1}}}';
+  return o;
+})();
 var CSS=
   '.nl-v1{--nl-ciel:#58a6ee;position:relative;isolation:isolate;box-sizing:border-box;margin:0 0 12px;padding:16px 14px 22px;color:#eaf0ff;border-radius:20px;border:2px solid rgba(170,110,255,.6);overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif;'+
     'background-color:#0a0620;background-image:linear-gradient(160deg,#1b0f45 0%,#120a33 45%,#0a0620 100%);'+
@@ -836,7 +879,8 @@ function preparer_(j,local){
 /* Ciel : l'arc, puis l'astre et les nuages (nuit) ou le soleil et le banc gris (jour), selon l'ONGLET seulement ; rendu par Preact, jamais ajouté ni retiré à la main. */
 function Ciel_(onglet){
   var nuit=veutAstres_(onglet),jour=veutGris_(onglet);
-  return [h('span',{class:'nl-arc','aria-hidden':'true',key:'arc'}),
+  return [h('span',{class:'nl-peinture','aria-hidden':'true',key:'peinture'},h('i',{class:'nl-p-haut'}),h('i',{class:'nl-p-bas'})),
+    h('span',{class:'nl-arc','aria-hidden':'true',key:'arc'}),
     nuit?h('span',{class:'nl-astre','aria-hidden':'true',key:'astre'}):null,nuit?h('span',{class:'nl-nuages','aria-hidden':'true',key:'nuages'}):null,
     jour?h('span',{class:'nl-soleil','aria-hidden':'true',key:'soleil'}):null,jour?h('span',{class:'nl-gris','data-morph-vivant':'','aria-hidden':'true',key:'gris'}):null];
 }
@@ -846,7 +890,7 @@ function Page_(vm){
     return h('button',{type:'button',class:'nl-btn'+(p.actif?' actif':''),key:p.t,disabled:p.actif,onClick:p.actif?undefined:function(){window.__actionMetaV47__({action:'setNguTier',tier:p.t});}},p.label);
   })):h('div',{class:'nl-paliers'},h('span',null,'Palier : '+vm.palierSeul));
   return h(Fr,null,
-    h('style',{dangerouslySetInnerHTML:{__html:CSS}}),
+    h('style',{dangerouslySetInnerHTML:{__html:CSS+PEINTURE_CSS}}),
     h('div',{class:'nl-v1','data-nl-racine':'','data-nl-onglet':vm.onglet,'data-nl-actif':vm.actif,'data-nl-niv':String(vm.niv),'data-nl-ouvert':vm.ouvert,'data-nl-tout':vm.tout,style:'--nl-lueur:'+vm.lueur+';--nl-sol:'+vm.sol},
       Ciel_(vm.onglet),
       h('div',{class:'nl-haut'},

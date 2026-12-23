@@ -3,7 +3,7 @@
  "resume": {
   "menus": 30,
   "pages": 36,
-  "keyframes": 449,
+  "keyframes": 451,
   "fichiersAvecWebAnimations": 22,
   "fichiersCanvas": 14,
   "pointsEntreeRejouables": 313,
@@ -2443,6 +2443,15 @@
    ]
   },
   {
+   "nom": "nlDerive",
+   "definiePar": [
+    "modules/ngu-labo-v1.js"
+   ],
+   "utilisePar": [
+    "modules/ngu-labo-v1.js"
+   ]
+  },
+  {
    "nom": "nlEtoile",
    "definiePar": [
     "modules/ngu-labo-v1.js"
@@ -2471,6 +2480,15 @@
   },
   {
    "nom": "nlLigneScintB",
+   "definiePar": [
+    "modules/ngu-labo-v1.js"
+   ],
+   "utilisePar": [
+    "modules/ngu-labo-v1.js"
+   ]
+  },
+  {
+   "nom": "nlLuire",
    "definiePar": [
     "modules/ngu-labo-v1.js"
    ],
@@ -4967,7 +4985,7 @@
   "garderie/queues": 21,
   "garderie/yeux": 33,
   "icons": 3,
-  "img": 91,
+  "img": 96,
   "img/aventure": 27,
   "img/cuisine": 20,
   "img/macguffins": 22,

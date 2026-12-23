@@ -660,8 +660,8 @@
   "sha": "5f7c2621ad1fec81ee0aa0b27bc6caf41bece885"
  },
  "/modules/ngu-labo-v1.js": {
-  "pin": 118,
-  "sha": "6e192e7fee566b2c5966eab12a6966960946d6dc"
+  "pin": 124,
+  "sha": "a98748399eea7b50336c710157772b831e09ccc7"
  },
  "/modules/nombres-couleur-v1.js": {
   "pin": 7,
@@ -780,12 +780,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 603,
-  "sha": "125ce6a6750403221ddb018ff0d0dc4fb14c9abc"
+  "pin": 605,
+  "sha": "b3336367db07eef12a1e74a96dd75c091eb2ac9e"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1252,
-  "sha": "93ece5875c9d626c381f69b54d5f37ecca2fec45"
+  "pin": 1254,
+  "sha": "2134d922cbe3edf99875199df5dad68223431e4f"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -900,12 +900,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1331,
-  "sha": "1768cae88b579e0aa4e036f0146e4b24fc0676ec"
+  "pin": 1332,
+  "sha": "e234a15bd5a01f8c7543897ad65fe3a30b5f0e94"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1152,
-  "sha": "44e3d64bb956fbd50181b2e15a60ffb7df336072"
+  "pin": 1153,
+  "sha": "6517f3db54ccd9576e8f7f6d7bea4e6ad2103417"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,

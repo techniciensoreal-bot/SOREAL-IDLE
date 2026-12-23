@@ -11,8 +11,12 @@ const src = readFileSync("cloudflare/public/modules/ngu-labo-v1.js", "utf8").spl
 const sansCommentaires = src.replace(/\/\*[\s\S]*?\*\//g, "");
 
 // --- énergie : le gris est un BANC DE CUMULUS DESSINÉ (SVG), un par ligne ; seule l'opacité s'anime (formes fixes, 16 s)
-const breche = src.match(/\.nl-barre\[data-nl-res="energy"\]::after\{[^}]*\}/)[0];
-assert.ok(breche.includes("transition:opacity 16s ease-in-out;"), "ouverture et fermeture : 16 s, ease-in-out, OPACITÉ seule");
+const breche = src.slice(src.indexOf("var CSS=")).match(/\.nl-barre\[data-nl-res="energy"\]::after\{[^}]*\}/)[0];
+/* Norman (2026-12-23) : les nuages sont rendus sous Blender et se DISSIPENT : une planche de 36 images remplace le fondu d'opacité ; --nl-f glisse de 0 (couvert) à 35 (dégagé) quand la ligne est alimentée, et revient à l'envers. */
+const peinture = src.slice(src.indexOf("var PEINTURE_CSS="), src.indexOf("var CSS="));
+assert.ok(peinture.includes('url("/img/nuages-ngu-v1.webp")') && peinture.includes("--nl-f:0;transition:--nl-f 3.4s linear") && peinture.includes("+'{--nl-f:35}'"), "dissipation image par image, dans les deux sens, par la CSS seule");
+assert.ok(peinture.includes(".actif::after") && peinture.includes('[data-nl-ouvert="1"]>.nl-gris::before') && peinture.includes('[data-nl-tout="1"]'), "par ligne, en haut de page et au résumé");
+assert.ok(peinture.includes("@media(prefers-reduced-motion:reduce)"), "dissipation instantanée si l'animation est réduite");
 assert.ok(!/transform|scale|mask|filter|blur|width\s*:|height\s*:/.test(breche), "le banc ne grandit pas et n'est ni masqué ni flouté : aucun transform, scale, masque, filtre, largeur ou hauteur");
 assert.ok(breche.includes("opacity:1;"), "fermé (ligne non alimentée) : banc plein, déjà en place à sa forme finale");
 assert.ok(src.includes('.nl-barre[data-nl-res="energy"].actif::after{opacity:0}'), "le banc s'efface seulement sur la ligne où une ressource est placée (classe actif posée par le HTML : survit au redessin)");
