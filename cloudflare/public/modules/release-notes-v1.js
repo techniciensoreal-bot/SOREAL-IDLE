@@ -45,6 +45,9 @@
             'De nuit, sans magie tout est éteint ; avec de la magie la lune, les étoiles et le paysage s’illuminent, les fenêtres du château vacillent comme des bougies, et plus les barres vont vite, plus ça brille.',
             'De jour, avec de l’énergie, des animaux et des oiseaux s’animent dans le paysage, de plus en plus nombreux quand les barres vont vite ; ils passent derrière les plantes du premier plan.'
           ]},
+          {menu:'diggers', titre:'Labos', points:[
+            'Les boutons pour ouvrir ou améliorer un labo sont bien plus lisibles quand tu as assez d’or.'
+          ]},
           {menu:'sang', titre:'Magie du sang', points:[
             'La page est bien plus fluide.'
           ]},

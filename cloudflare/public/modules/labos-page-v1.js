@@ -101,6 +101,10 @@
       P+'.lp-btn.lp-manque small,'+P+'.lp-btn:disabled small{text-shadow:0 1px 0 #000;--lp-fs:13px;font-weight:400;letter-spacing:.02em;opacity:1}',
       P+'.lp-btn.lp-manque small .nb-suf,'+P+'.lp-btn:disabled small .nb-suf{color:#ffd978;filter:none;font-weight:400}',
       '.lp-btn small{font:400 11px "Russo One",sans-serif;opacity:.85;margin-left:4px}',
+      /* Achat possible LISIBLE (Norman, 2026-12-24 : « le noir sur le jaune n'est pas très lisible ») : bleu profond, texte blanc, prix doré plus grand, lettres d'unité de la couleur du prix, liseré or pour dire « achetable ». */
+      P+'.lp-btn.lp-achat{color:#fff;background:linear-gradient(180deg,#2568c8,#113a80);text-shadow:0 2px 0 #000;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 0 0 2px #ffd34d,2px 2px 0 2px #000}',
+      P+'.lp-btn.lp-achat small{color:#ffe27a;opacity:1;--lp-fs:13px;text-shadow:0 1px 0 #000}',
+      P+'.lp-btn.lp-achat small .nb-suf{color:#ffe27a;filter:none;font-weight:400}',
       '.lp-nivactif{min-width:56px;text-align:center;font-size:14px}',
       '.lp-labo.neuf .lp-poste{filter:saturate(.45) brightness(.8)}',
       /* polices du jeu (Norman : titres et boutons en Bangers, textes en Russo One) : la règle générale de la page impose Comic Neue en !important, il faut la même spécificité */
@@ -226,7 +230,7 @@
         h('div',{class:'lp-ligne'},
           max>0?h('button',{type:'button',class:'lp-btn'+(on?'':' vert'),onClick:pont_('__toggleDiggerIdleV47__',id,!on)},on?'Mettre au repos':'Mettre au travail'):null,
           /* Or manquant : grisé mais CLIQUABLE (le moteur répond). `or` vient de la dernière synchro (jusqu'à ~4 s) et l'Or arrive en continu : un bouton `disabled` resterait bloqué à tort jusqu'au redessin suivant. Seul « au maximum » (plus de prochain coût) est réellement désactivé. */
-          h('button',{type:'button',class:'lp-btn'+(max>0?'':' vert')+(l.manque?' lp-manque':''),'aria-disabled':l.coutNul?'true':undefined,
+          h('button',{type:'button',class:'lp-btn'+(max>0?'':' vert')+(l.manque?' lp-manque':' lp-achat'),'aria-disabled':l.coutNul?'true':undefined,
             /* Clic droit du jeu (appui long sur téléphone) : tous les niveaux payables. */
             onContextMenu:l.coutNul?undefined:function(e){e.preventDefault();if(typeof window.__actionMetaV47__==='function')window.__actionMetaV47__({action:'upgradeDigger',digger:id,all:true});},onClick:l.coutNul?undefined:function(){if(typeof window.__actionMetaV47__==='function')window.__actionMetaV47__({action:'upgradeDigger',digger:id});}},max>0?'Améliorer le labo':'Ouvrir le labo',h('small',null,l.coutTexte)))));
   }
