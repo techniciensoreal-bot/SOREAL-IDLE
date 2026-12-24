@@ -26,7 +26,7 @@
   var OPACITE_FIN=0.4;      /* lu dans le jeu : 0,4 - 0,05 x trouvailles. */
   function opacitesDe(forme){var f=Math.max(0,Math.min(3,Math.floor(Number(forme)||0)-1));return {debut:OPACITE_DEBUT-0.05*f,fin:OPACITE_FIN-0.05*f};}
   var MENUS_EXCLUS={admin:1}; /* outil de l'administrateur, pas un menu du jeu. */
-  var CLASSE='soreal-idle-walderp-cachette-v1'; /* styles : soreal-idle-ui.css (aucune feuille injectée par le JS) */
+  var CLASSE='soreal-idle-walderp-cachette-v1'; /* styles : soreal-idle-ui.css et soreal-idle-walderp-fete-v1.css (aucune feuille injectée par le JS) */
   var noeud=null,minuterie=0,cleAffichee='';
 
   /* Entier 32 bits déterministe à partir de la graine, du numéro de cycle et d'un sel (même résultat sur tous les appareils du compte). */
@@ -112,10 +112,58 @@
     noeud.hidden=true;
     noeud.setAttribute('aria-label','Walderp');
     noeud.addEventListener('click',function(){
+      var r=noeud.getBoundingClientRect?noeud.getBoundingClientRect():null,img=r?noeud.querySelector('img'):null;
+      noeud.hidden=true; /* un seul clic compte */
+      if(r)celebrer(r.left+r.width/2,r.top+r.height/2,img?img.src:'',r.width);
       if(typeof window.__trouverWalderpIdleV147__==='function')window.__trouverWalderpIdleV147__();
     });
     document.body.appendChild(noeud);
     return noeud;
+  }
+
+  /* Attrapé (Norman, 2026-12-24 : « il disparaît juste et on ne sait pas si on l'a eu ») : il grossit, se débat, tourne et disparaît dans une gerbe d'étoiles, avec « Trouvé ! ».
+   * Nœud à part accroché à <body> (aucun redessin ne le touche), retiré à la fin ; ne bloque aucun clic. */
+  var ETOILE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3.2 7 7.6.8-5.7 5.1 1.6 7.5L12 17.6l-6.7 3.8 1.6-7.5L1.2 8.8 8.8 8z"/></svg>';
+  function celebrer(x,y,src,taille){
+    var doc=document,calme=typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var t=Math.max(34,Number(taille)||52);
+    var fete=doc.createElement('div');
+    fete.className=CLASSE+'-fete';
+    fete.setAttribute('role','status');
+    fete.style.left=x+'px';
+    fete.style.top=y+'px';
+    function el(tag,classe,parent){var n=doc.createElement(tag);n.className=classe;(parent||fete).appendChild(n);return n;}
+    var onde=el('i','onde'),corps;
+    if(src){corps=el('img','attrape');corps.alt='';corps.src=src;}else{corps=el('span','attrape');corps.textContent='👻';}
+    corps.style.width=t+'px';
+    var etoiles=[],i;
+    for(i=0;i<(calme?0:14);i++){var s=el('i','etoile');s.innerHTML=ETOILE;etoiles.push(s);}
+    var mot=el('b','mot');
+    mot.textContent='Trouvé !';
+    /* le mot reste dans l'écran même si l'image est près d'un bord */
+    doc.body.appendChild(fete);
+    var demi=mot.offsetWidth/2+8,dx=Math.max(demi-x,Math.min(0,window.innerWidth-demi-x));
+    function anime(n,images,options){if(typeof n.animate==='function')n.animate(images,Object.assign({fill:'both'},options));}
+    var base='translate(-50%,-50%) ';
+    anime(corps,calme?[{opacity:1,transform:base},{opacity:0,transform:base}]:[
+      {opacity:1,transform:base+'scale(1) rotate(0deg)',offset:0},
+      {opacity:1,transform:base+'scale(2.7) rotate(0deg)',offset:.2},
+      {opacity:1,transform:base+'scale(2.4) rotate(-18deg)',offset:.3},
+      {opacity:1,transform:base+'scale(2.4) rotate(18deg)',offset:.4},
+      {opacity:1,transform:base+'scale(2.4) rotate(-14deg)',offset:.5},
+      {opacity:1,transform:base+'scale(2.9) rotate(0deg)',offset:.62},
+      {opacity:0,transform:base+'scale(0) rotate(900deg)',offset:1}],{duration:1500,easing:'ease-in-out'});
+    anime(onde,[{opacity:.95,transform:base+'scale(.2)'},{opacity:0,transform:base+'scale(3.6)'}],{duration:650,easing:'ease-out'});
+    etoiles.forEach(function(s,k){
+      var a=(k/etoiles.length)*Math.PI*2,d=t*(k%2?2.1:3.1);
+      anime(s,[{opacity:0,transform:base+'translate(0px,0px) scale(.2) rotate(0deg)'},{opacity:1,offset:.25},
+        {opacity:0,transform:base+'translate('+Math.round(Math.cos(a)*d)+'px,'+Math.round(Math.sin(a)*d+t*.6)+'px) scale('+(k%2?.8:1.2)+') rotate('+(k%2?-240:240)+'deg)'}],
+        {duration:900,delay:880,easing:'cubic-bezier(.15,.6,.45,1)'});
+    });
+    var haut=Math.min(t*2.2,y-40),m='translate(calc(-50% + '+Math.round(dx)+'px),'+Math.round(-haut)+'px) ';
+    anime(mot,[{opacity:0,transform:m+'scale(.3)'},{opacity:1,transform:m+'scale(1.25)',offset:.14},{opacity:1,transform:m+'scale(1)',offset:.22},{opacity:1,transform:m+'scale(1)',offset:.82},{opacity:0,transform:m+'scale(1) translateY(-18px)'}],{duration:2300,easing:'ease-out'});
+    setTimeout(function(){fete.remove();},2400);
+    return fete;
   }
 
   /* Image : le sprite « dans les menus » ; à défaut l'image de la forme en cours ; à défaut un fantôme (jamais une cachette vide). */
@@ -185,6 +233,7 @@
 
   window.__SOREAL_IDLE_WALDERP_CACHETTE_V1__={
     mettreAJour:mettreAJour,
+    celebrer:celebrer,
     /* Fonctions pures, pour les tests. */
     hasard:hasard,menuDuCycle:menuDuCycle,placeDuCycle:placeDuCycle,cycleEnCours:cycleEnCours,opacite:opacite,situation:situation,
     CYCLE_MS:CYCLE_MS,OPACITE_DEBUT:OPACITE_DEBUT,OPACITE_FIN:OPACITE_FIN

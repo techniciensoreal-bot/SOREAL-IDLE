@@ -1,0 +1,8 @@
+/* Walderp attrapé : animation posée par walderp-cachette-v1.js, au-dessus de tout, sans bloquer les clics. */
+.soreal-idle-walderp-cachette-v1-fete{position:fixed;z-index:2147483000;width:0;height:0;pointer-events:none}
+.soreal-idle-walderp-cachette-v1-fete>*{position:absolute;left:0;top:0;transform:translate(-50%,-50%);will-change:transform,opacity}
+.soreal-idle-walderp-cachette-v1-fete>.attrape{max-width:none;height:auto;image-rendering:pixelated;font-size:34px;line-height:1;filter:drop-shadow(0 0 10px #ffe27a)}
+.soreal-idle-walderp-cachette-v1-fete>.onde{width:64px;height:64px;border-radius:50%;border:4px solid #ffe27a;box-shadow:0 0 18px #ffb52e,inset 0 0 18px #ffb52e;opacity:0}
+.soreal-idle-walderp-cachette-v1-fete>.etoile{width:22px;height:22px;opacity:0}
+.soreal-idle-walderp-cachette-v1-fete>.etoile svg{display:block;width:100%;height:100%;fill:#ffd84a;stroke:#7a3b00;stroke-width:1.4}
+.soreal-idle-walderp-cachette-v1-fete>.mot{font-family:Bangers,"Russo One",sans-serif;font-weight:400;font-size:40px;letter-spacing:.04em;white-space:nowrap;color:#ffe45c;-webkit-text-stroke:2px #3a1600;paint-order:stroke fill;text-shadow:0 4px 0 #3a1600,0 0 18px rgba(255,190,50,.8);opacity:0}
