@@ -659,9 +659,13 @@
   "pin": 4,
   "sha": "5f7c2621ad1fec81ee0aa0b27bc6caf41bece885"
  },
+ "/modules/ngu-faune-v1.js": {
+  "pin": 2,
+  "sha": "d97df38aaa18698c2755f27aa636e917834e031d"
+ },
  "/modules/ngu-labo-v1.js": {
-  "pin": 127,
-  "sha": "1d55460e3146e4f92d2229586b9efebeb5992bcf"
+  "pin": 130,
+  "sha": "b965bfcd66852897aedbbbe6ec71a0d7edb6f273"
  },
  "/modules/nombres-couleur-v1.js": {
   "pin": 7,
@@ -780,12 +784,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 606,
-  "sha": "1c38695f8081b39c3c9ae413aa3f07c0f3a1d8e0"
+  "pin": 612,
+  "sha": "21dc9880f4b952119019e4c0abbdb2f9c0e822f6"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1255,
-  "sha": "8b0225ed7d8319155a648c899026f1a98a73a6ee"
+  "pin": 1261,
+  "sha": "a333475ffdf11fbb5cf789a1cdb5a06d8d99ae4d"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -900,12 +904,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1333,
-  "sha": "ec7a086056a8c0ecffcb5ec97462199ed1ed0eaf"
+  "pin": 1338,
+  "sha": "bbc978872e673e6be7500b4e5cc2f213fed9f0c1"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1154,
-  "sha": "9f20117071b2f442e9b367eaa6462310f060fa72"
+  "pin": 1159,
+  "sha": "05a6b239e1356b00d1d3bfa2c609943459115dcd"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1004,8 +1008,8 @@
   "sha": "192a5f17ecb39c5ad715a80f69e01f6ac741bfe0"
  },
  "/modules/ui-menus-v1.js": {
-  "pin": 39,
-  "sha": "aa16a222dc0d3efa2e48a2d782ff552e3e22d720"
+  "pin": 40,
+  "sha": "08b274d65357796c1d119ebc4dcc8e9612bb388e"
  },
  "/modules/ui-navigation-v1.js": {
   "pin": 20,
@@ -1072,8 +1076,8 @@
   "sha": "232419b2bae595259e4ee2440beb07323cfb68a0"
  },
  "/modules/walderp-cachette-v1.js": {
-  "pin": 3,
-  "sha": "813c8eb9bc917c96321cae6100b339e54c10c1fa"
+  "pin": 5,
+  "sha": "96c73c9b27f0bda5c4b6371362a47c7ed14bc654"
  },
  "/modules/wandoos-retro-v1.js": {
   "pin": 97,
@@ -1316,16 +1320,20 @@
   "sha": "9248c3cf238f1e1951cd94f777c404869605a490"
  },
  "/soreal-idle-themes.css": {
-  "pin": 183,
-  "sha": "d758a6043a196e16f868188d3411f9f26c9e32f8"
+  "pin": 184,
+  "sha": "6cfb9cdb1244517d6e52ff75762f0291c443b333"
  },
  "/soreal-idle-ui.css": {
-  "pin": 100,
+  "pin": 102,
   "sha": "c70f934c6e4b4917198bfe96353df29f946cf7bf"
  },
  "/soreal-idle-ui.js": {
   "pin": 671,
   "sha": "ebc512c1168d2de48955ebe8abea20bb188ebb77"
+ },
+ "/soreal-idle-walderp-fete-v1.css": {
+  "pin": 1,
+  "sha": "47cb4babcfb658dcbe95b2f457ff79e179808486"
  },
  "/soreal-idle-wishes-v1.css": {
   "pin": 5,

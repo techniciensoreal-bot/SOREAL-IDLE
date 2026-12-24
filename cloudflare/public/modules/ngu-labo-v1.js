@@ -442,7 +442,6 @@ function barre_(b){
   boutons.push(h('button',{type:'button',title:'Retirer toute l’énergie de cette barre',onClick:function(){ajusterCmd_(id,'zero');}},'0'));
   return h('div',{class:'nl-barre'+(b.alloc>0?' actif':'')+(b.pleine?' pleine':''),'data-nl-ngu':id,'data-nl-res':b.res,'data-nl-p':b.p,'data-nl-spl':b.spl,'data-nl-n':b.niveau,'data-nl-cible':b.cible,'data-nl-t0':b.t0,'data-nl-nuage':b.nuage?'1':undefined,style:b.style,key:id,
       ref:function(f){if(f)synchroniserBarre_(f,b);}},
-    b.res==='energy'?h('i',{class:'nl-cote g','aria-hidden':'true'}):null,b.res==='energy'?h('i',{class:'nl-cote d','aria-hidden':'true'}):null,
     h('div',{class:'nl-tete'},h('div',{class:'nl-nom'},b.nom),h('div',{class:'nl-vit',title:'Niveaux gagnés par seconde'},'⚡ ',h('b',null,b.vit),' niv/s'),
       h('div',{class:'nl-niveau'},'Niveau ',h('b',{'data-nl-niv':'',dangerouslySetInnerHTML:{__html:esc_(b.niveauTxt)}}))),
     h('div',{class:'nl-tuyau'},
@@ -542,48 +541,45 @@ var PEINTURE_CSS=(function(){
     '.nl-p-bas{bottom:0;-webkit-mask:linear-gradient(transparent 45%,#000 63%);mask:linear-gradient(transparent 45%,#000 63%)}'+
     '.nl-peinture>i::before,.nl-peinture>i::after{content:"";position:absolute;inset:0;background-size:100% 100%;mix-blend-mode:screen;pointer-events:none}'+
     ['>.nl-arc','>.nl-soleil','>.nl-astre','>.nl-etoiles','[data-nl-onglet="energy"]>.nl-nuages','[data-nl-onglet] .nl-etoiles','[data-nl-onglet]>.nl-arc','[data-nl-onglet]>.nl-astre','[data-nl-onglet] .nl-astre'].map(function(c){return '.nl-v1[data-nl-racine]'+c;}).join(',')+'{display:none}';
-  [['energy','jour','#8eb6cf','89.6% 8.3%','255,226,140'],['magic','nuit','#2c3358','76% 14%','214,226,255']].forEach(function(m){
+  [['energy','jour','jour-v2','#8eb6cf','89.6% 8.3%','255,226,140'],['magic','nuit','nuit-eteinte-v2','#0b0e24','76% 14%','214,226,255']].forEach(function(m){
     var q=p+m[0]+'"]';
-    o+=q+'{background-image:none;background-color:'+m[2]+'}'+
-      q+' .nl-peinture>i{background-image:url("/img/fond-ngu-'+m[1]+'-v1.webp")}'+
+    if(m[0]==='energy')o+=q+' .nl-peinture>i::before{z-index:2}';
+    o+=q+'{background-image:none;background-color:'+m[3]+'}'+
+      q+' .nl-peinture>i{background-image:url("/img/fond-ngu-'+m[2]+'.webp")}'+
       q+' .nl-peinture>i::before{background-image:url("/img/fond-ngu-'+m[1]+'-lueur-v1.webp")}'+
-      q+' .nl-p-haut::after{background:radial-gradient(circle at '+m[3]+',rgba('+m[4]+',.75) 0,rgba('+m[4]+',.3) 11%,transparent 32%)}';
+      q+' .nl-p-haut::after{background:radial-gradient(circle at '+m[4]+',rgba('+m[5]+',.75) 0,rgba('+m[5]+',.3) 11%,transparent 32%)}';
   });
   /* Cartes en verre sombre : les textes restent lisibles sur le ciel clair et le paysage. */
   o+='.nl-v1 .nl-section .nl-barre{background-color:rgba(12,16,46,.58)}.nl-v1 .nl-eta,.nl-v1 .nl-paliers,.nl-v1 .nl-resume{text-shadow:0 1px 3px #000,0 0 6px #000}';
   /* Bande de ciel libre en haut : le soleil et la lune ne sont pas cachés par les panneaux. */
   o+='.nl-v1[data-nl-racine]{padding-top:clamp(70px,20vw,200px)}';
-  /* Nuages (Norman, 2026-12-23 : « sous Blender avec les nuages qui se dissipent ») : planche de 36 images 6 x 6 rendue par tools/blender-nuages-ngu.py. --nl-f (0 = couvert, 35 = dégagé) glisse quand la ligne est alimentée et revient à l'envers quand elle ne l'est plus : transition CSS seule, qui survit au redessin. */
-  var e=p+'energy"]',banc=e+'>.nl-gris::before,'+e+' .nl-barre[data-nl-res="energy"]::after,'+e+' .nl-resume::before';
-  var degage=e+'[data-nl-ouvert="1"]>.nl-gris::before,'+e+' .nl-barre[data-nl-res="energy"].actif::after,.nl-v1[data-nl-racine][data-nl-tout="1"][data-nl-onglet="energy"] .nl-resume::before';
-  o+='@property --nl-f{syntax:"<number>";inherits:false;initial-value:0}'+
-    e+'>.nl-gris{background:none;top:0;height:clamp(300px,52vw,520px);opacity:1}'+
-    e+'>.nl-gris::before{content:"";position:absolute;left:-6%;right:-6%;top:-40px;bottom:-40px}'+
-    banc+'{opacity:1;background-image:url("/img/nuages-ngu-v1.webp");background-repeat:no-repeat;background-size:600% 600%;--nl-f:0;transition:--nl-f 3.4s linear;'+
-      'background-position:calc(mod(round(down,var(--nl-f),1),6)*20%) calc(round(down,round(down,var(--nl-f),1)/6,1)*20%)}'+
-    e+' .nl-barre[data-nl-res="energy"]::after{left:-9%;right:-9%;top:-150px;bottom:-150px}'+
-    e+' .nl-barre[data-nl-res="energy"]:nth-child(2n)::after{scale:-1 1}'+
-    e+' .nl-resume::before{left:-9%;right:-9%;top:-150px;bottom:-120px}'+
-    degage+'{--nl-f:35}'+
-    '@supports not (background-position:calc(mod(3,2)*1%) 0){'+degage+'{opacity:0}}'+
-    '@media(max-width:700px){'+e+' .nl-barre[data-nl-res="energy"]::after{left:-32%;right:-32%;top:-90px;bottom:-90px}'+e+' .nl-resume::before{left:-32%;right:-32%}'+e+'>.nl-gris::before{left:-30%;right:-30%}}'+
-    /* dérive lente, aller et retour (boucle parfaite) */
-    '@media(prefers-reduced-motion:no-preference){'+banc+'{animation:nlDerive 46s ease-in-out infinite alternate}'+e+' .nl-barre[data-nl-res="energy"]:nth-child(3n)::after{animation-duration:61s;animation-direction:alternate-reverse}@keyframes nlDerive{from{translate:-3% 0}to{translate:3% 0}}}'+
-    '@media(prefers-reduced-motion:reduce){'+banc+'{transition:none}}';
-  /* Grand écran (Norman, 2026-12-24 : « les nuages font une colonne et sur les côtés il n'y en a pas ») : les panneaux sont plus étroits que la page, un banc de chaque côté de chaque ligne couvre les marges et se dissipe avec elle. */
-  var cote=e+' .nl-barre[data-nl-res="energy"]>.nl-cote';
-  o+='.nl-v1 .nl-barre>.nl-cote{display:none}'+
-    '@media(min-width:1000px){'+cote+'{display:block;position:absolute;z-index:-1;top:-150px;bottom:-150px;width:100%;pointer-events:none;background-image:url("/img/nuages-ngu-v1.webp");background-repeat:no-repeat;background-size:600% 600%;--nl-f:0;transition:--nl-f 3.4s linear;'+
-      'background-position:calc(mod(round(down,var(--nl-f),1),6)*20%) calc(round(down,round(down,var(--nl-f),1)/6,1)*20%)}'+
-    /* Fondu des bords : le dessin touche les côtés de chaque image, sans lui on voit le raccord. */
-    cote+','+e+' .nl-barre[data-nl-res="energy"]::after{-webkit-mask:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}'+
-    cote+'.g{right:74%}'+cote+'.d{left:74%;scale:-1 1}'+
-    e+' .nl-barre[data-nl-res="energy"].actif>.nl-cote{--nl-f:35}'+
-    '@supports not (background-position:calc(mod(3,2)*1%) 0){'+e+' .nl-barre[data-nl-res="energy"].actif>.nl-cote{opacity:0}}'+
-    '@media(prefers-reduced-motion:no-preference){'+cote+'{animation:nlDerive 53s ease-in-out infinite alternate}'+cote+'.d{animation-direction:alternate-reverse}}'+
-    '@media(prefers-reduced-motion:reduce){'+cote+'{transition:none}}}';
+  /* Nuages (Norman, 2026-12-24 : « que la page entière forme des nuages avec des formes différentes ; quand on place de l'énergie, tous les nuages se dégagent ») : une seule couche derrière tout le contenu, huit formes rendues sous
+   * Blender (tools/blender-nuages-ngu-formes.py) et un voile couvert. Placer de l'énergie dans n'importe quelle ligne écarte et efface tout ; la retirer les ramène (transitions CSS, elles survivent au redessin). */
+  var e=p+'energy"]',libre=e+'[data-nl-ouvert="1"]';
+  o+=e+'>.nl-gris,'+e+' .nl-barre[data-nl-res="energy"]::after,'+e+' .nl-resume::before{display:none}'+
+    '.nl-v1>.nl-nuee{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;display:block;container-type:inline-size}'+
+    '.nl-nuee>s{position:absolute;inset:0;background:linear-gradient(180deg,#8d9db8,#a9b4c8 45%,#8f9cb4);opacity:.9;transition:opacity 2.4s ease}'+
+    '.nl-nuee>i{position:absolute;aspect-ratio:8/5;background-size:100% 100%;transition:translate 3s cubic-bezier(.45,.05,.4,1),scale 3s ease,opacity 2.6s ease,visibility 0s}'+
+    [0,1,2,3,4,5,6,7].map(function(k){return '.nl-nuee>i.f'+k+'{background-image:url("/img/nuage-ngu-f'+k+'-v1.webp")}';}).join('')+
+    libre+'>.nl-nuee>s{opacity:0}'+
+    libre+'>.nl-nuee>i{translate:var(--dx) -4cqw;scale:1.35;opacity:0;visibility:hidden;transition:translate 3s cubic-bezier(.45,.05,.4,1) var(--r),scale 3s ease var(--r),opacity 2.6s ease var(--r),visibility 0s 4s}'+
+    '@media(prefers-reduced-motion:no-preference){.nl-nuee>i{animation:nlDerive var(--d) ease-in-out infinite alternate}@keyframes nlDerive{from{transform:translateX(-3%)}to{transform:translateX(3%)}}}'+
+    '@media(prefers-reduced-motion:reduce){.nl-nuee>i,.nl-nuee>s{transition:none}}';
+  /* Nuit (même demande) : sans magie, sombre, la lune seule. Avec de la magie, tout s'illumine ; chaque étoile, fenêtre et luciole scintille à son rythme, d'autant plus fort que les lignes vont vite (--nl-astres). */
+  var n=p+'magic"]',allume=n+'[data-nl-magie="1"]';
+  o+=n+' .nl-peinture>i::before{background-image:url("/img/fond-ngu-nuit-v2.webp");mix-blend-mode:normal;animation:none;opacity:0;transition:opacity 2.6s ease}'+
+    n+' .nl-p-haut::after{display:none}'+
+    allume+' .nl-peinture>i::before{opacity:var(--nl-astres,.3)}'+
+    '.nl-bougies{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity 1.8s ease,visibility 0s 1.8s}'+allume+' .nl-bougies{opacity:1;visibility:visible;transition:opacity 1.8s ease,visibility 0s}'+
+    '.nl-bougies>b{position:absolute;width:var(--t);height:calc(var(--t)*1.6);translate:-50% -50%;border-radius:45% 45% 20% 20%;background:#ffc451;box-shadow:0 0 var(--t) calc(var(--t)*.45) rgba(255,150,40,.55);opacity:.9}'+
+    '@media(prefers-reduced-motion:no-preference){.nl-bougies>b{animation:nlBougie var(--d) linear var(--r) infinite}@keyframes nlBougie{0%,100%{opacity:.92}11%{opacity:.66}19%{opacity:.86}31%{opacity:.72}44%{opacity:1}57%{opacity:.6}66%{opacity:.9}78%{opacity:.76}89%{opacity:.97}}}'+
+    '.nl-astres{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity 2.6s ease,visibility 0s 2.6s}'+
+    allume+' .nl-astres{opacity:var(--nl-astres,.4);visibility:visible;transition:opacity 2.6s ease,visibility 0s}'+
+    '.nl-astres>b{position:absolute;width:var(--t);height:var(--t);translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#fff 0 8%,rgba(var(--c),.75) 20%,rgba(var(--c),.18) 45%,transparent 70%);mix-blend-mode:screen;opacity:.7}'+
+    '.nl-astres>b.lune{aspect-ratio:1;height:auto;background:radial-gradient(circle,rgba(255,250,225,.35) 0 34%,rgba(214,226,255,.45) 40%,transparent 70%)}'+
+    '@media(prefers-reduced-motion:no-preference){.nl-astres>b{animation:nlScintille var(--d) ease-in-out var(--r) infinite}@keyframes nlScintille{0%,100%{opacity:.12;scale:.7}50%{opacity:1;scale:1.15}}}';
   o+='.nl-peinture>i::before,.nl-peinture>i::after{opacity:calc(.8 + var(--nl-lueur,0)*.2)}'+
-    '@media(prefers-reduced-motion:no-preference){.nl-peinture>i::before{animation:nlLuire 3.6s ease-in-out infinite}.nl-peinture>.nl-p-bas::before{animation-duration:2.6s}.nl-peinture>i::after{animation:nlLuire 6s ease-in-out infinite}'+
+    '@media(prefers-reduced-motion:no-preference){'+p+'energy"] .nl-peinture>i::before{animation:nlLuire 3.6s ease-in-out infinite}'+p+'energy"] .nl-peinture>.nl-p-bas::before{animation-duration:2.6s}.nl-peinture>i::after{animation:nlLuire 6s ease-in-out infinite}'+
     '@keyframes nlLuire{0%,100%{opacity:.35}50%{opacity:1}}}';
   return o;
 })();
@@ -885,14 +881,50 @@ function preparer_(j,local){
     return {res:res,cache:onglet!==res,coche:Boolean(avance[res]),barres:barres};
   }
   return {onglet:onglet,magieOk:magieOk,niv:nivDe_(lueur),actif:liste.some(function(n){return nombre_(n.allocation)>0;})?'1':'0',ouvert:nbOuvertes>0?'1':'0',tout:nbOuvertes>0&&nbOuvertes===nbEnergie?'1':'0',
-    lueur:lueur.toFixed(3),sol:solDe_(nbOuvertes),aide:aideOuverte,resumeOuvert:resumeOuvert,
+    lueur:lueur.toFixed(3),magie:liste.some(function(n){return n.resource==='magic'&&nombre_(n.allocation)>0;})?'1':'0',astres:(.3+.7*allureDe_(liste.filter(function(n){return n.resource==='magic';}))).toFixed(3),vie:(function(e){return e.some(function(n){return nombre_(n.allocation)>0;})?String(1+Math.round(allureDe_(e)*4)):'0';})(liste.filter(function(n){return n.resource==='energy';})),sol:solDe_(nbOuvertes),aide:aideOuverte,resumeOuvert:resumeOuvert,
     paliers:paliers.map(function(t){return {t:t,label:nomPalier[t]||t,actif:t===courant};}),palierSeul:paliers.length>1?null:(nomPalier[courant]||courant),plusieurs:paliers.length>1,
     outils:outilsVm_(j),sections:[section('energy')].concat(magieOk?[section('magic')]:[]),resume:resume};
 }
 /* Ciel : l'arc, puis l'astre et les nuages (nuit) ou le soleil et le banc gris (jour), selon l'ONGLET seulement ; rendu par Preact, jamais ajouté ni retiré à la main. */
+/* Étoiles, fenêtres et lucioles peintes sur la nuit (x %, y %, taille, chaude), relevées sur l'image. */
+var POINTS_NUIT=[[36.08,4.42,9,0],[56.42,32.3,6,0],[18.29,10.33,6,0],[7.28,3.66,6,0],[44.05,17.85,6,0],[36.88,1.29,5,0],[37.51,21.21,5,0],[32.12,27.5,5,0],[31.18,29.3,5,0],[23.59,2.09,5,0],[79.78,0.76,4,0],[50.43,16.5,5,0],[38.63,22.52,4,0],[44.55,1.37,4,0],[25.45,29.19,4,0],[57.1,15.67,4,0],[40.54,22.85,4,0],[29.16,24.4,4,0],[84.99,0.07,4,0],[39.38,10.83,4,0],[19.49,1.88,4,0],[21.63,1.34,3,0],[32.72,26.06,3,0],[17.26,6.87,4,0],[88.88,2.44,3,0],[44.57,13.6,3,0],[44,3.41,3,0],[34.19,3.58,3,0],[74.21,25.34,3,0],[38.61,16.36,4,0],[86.95,91.96,9,1],[20.15,75.33,9,1],[28.67,73.61,8,1],[86.19,89.06,8,1],[17.77,72.53,8,1],[26.37,76.02,8,1],[18.81,77.42,8,1],[23.1,74.48,7,1],[19.82,83.79,6,1],[71.24,97.52,6,1],[71.86,86.41,5,0],[15.2,75.69,6,1],[23.55,69.02,5,1],[66,88.22,5,1],[21.72,76.83,5,1],[68.37,87.72,5,1],[23.88,76.96,5,1],[71.17,87.49,5,0],[16.43,77.62,4,1],[87.28,86.04,4,1],[68.8,85.73,4,0],[89.36,86.12,4,1],[50.81,81.57,4,0],[85.03,85.9,3,0],[7.13,78.82,4,0],[30.15,81.59,4,0]];
+/* Tirage fixe (le même à chaque rendu) entre 0 et 1. */
+function hasardNuee_(i,sel){var x=Math.sin((i+1)*12.9898+sel*78.233)*43758.5453;return x-Math.floor(x);}
+function astres_(haut){
+  var l=POINTS_NUIT.filter(function(q){return (q[1]<55)===haut&&!fenetre_(q);}).map(function(q,i){
+    var k=i+(haut?0:100);
+    return h('b',{key:k,style:'left:'+q[0]+'%;top:'+q[1]+'%;--t:'+(q[2]*.55).toFixed(2)+'cqw;--c:'+(q[3]?'255,200,90':'214,226,255')+';--d:'+(2.2+hasardNuee_(k,1)*3.8).toFixed(2)+'s;--r:-'+(hasardNuee_(k,2)*6).toFixed(2)+'s'});
+  });
+  if(haut)l.push(h('b',{key:'lune',class:'lune',style:'left:76%;top:13.9%;--t:42%;--d:7.3s;--r:-2s'}));
+  return h('span',{class:'nl-astres','aria-hidden':'true',style:'container-type:inline-size'},l);
+}
+var NUEE_=null;
+function nuee_(){
+  if(NUEE_)return NUEE_;
+  var l=[h('s',{key:'voile'})];
+  for(var k=0;k<48;k+=1)for(var c=0;c<3;c+=1){
+    var i=k*3+c,w=56+hasardNuee_(i,1)*26,x=-22+c*40+(k%2)*13+(hasardNuee_(i,2)-.5)*18-(w-66)/2;
+    l.push(h('i',{key:i,class:'f'+((k*3+c*5+Math.floor(hasardNuee_(i,3)*2))%8),style:'left:'+x.toFixed(1)+'%;top:calc('+(k-1)+' * max(11cqw,84px) + '+((hasardNuee_(i,4)-.5)*7).toFixed(1)+'cqw);width:'+w.toFixed(1)+'%;--dx:'+(x+w/2<50?-1:1)*(55+Math.round(hasardNuee_(i,5)*40))+'cqw;--r:'+(hasardNuee_(i,6)*.9).toFixed(2)+'s;--d:'+Math.round(30+hasardNuee_(i,7)*34)+'s'+(hasardNuee_(i,8)>.5?';rotate:y 180deg':'')}));
+  }
+  NUEE_=l;return l;
+}
+/* Vitesse de la ligne la plus rapide (Norman, 2026-12-24) : 1 niveau/s et en dessous = minimum, 50 niveaux/s = maximum. Rend 0 à 1. */
+function allureDe_(noeuds){
+  var v=0;noeuds.forEach(function(n){if(nombre_(n.allocation)>0&&Number(n.secondsPerLevel)>0)v=Math.max(v,1/Number(n.secondsPerLevel));});
+  return Math.max(0,Math.min(1,(v-1)/49));
+}
+/* Fenêtres du château (points chauds en haut de la colline de gauche) : une flamme de bougie, pas une étoile. */
+function fenetre_(q){return q[3]===1&&q[0]<33&&q[1]>66&&q[1]<81;}
+function bougies_(){
+  return h('span',{class:'nl-bougies','aria-hidden':'true',style:'container-type:inline-size'},POINTS_NUIT.filter(fenetre_).map(function(q,i){
+    return h('b',{key:i,style:'left:'+q[0]+'%;top:'+q[1]+'%;--t:'+(q[2]*.2).toFixed(2)+'cqw;--d:'+(1.6+hasardNuee_(i,3)*1.7).toFixed(2)+'s;--r:-'+(hasardNuee_(i,4)*3).toFixed(2)+'s'});
+  }));
+}
+function faune_(haut){var F=window.__SOREAL_IDLE_NGU_FAUNE_V1__;return F?F.noeuds(h,haut):null;}
 function Ciel_(onglet){
   var nuit=veutAstres_(onglet),jour=veutGris_(onglet);
-  return [h('span',{class:'nl-peinture','aria-hidden':'true',key:'peinture'},h('i',{class:'nl-p-haut'}),h('i',{class:'nl-p-bas'})),
+  return [h('span',{class:'nl-peinture','aria-hidden':'true',key:'peinture'},h('i',{class:'nl-p-haut'},nuit?astres_(true):faune_(true)),h('i',{class:'nl-p-bas'},nuit?[astres_(false),bougies_()]:faune_(false))),
+    jour?h('span',{class:'nl-nuee','aria-hidden':'true',key:'nuee'},nuee_()):null,
     h('span',{class:'nl-arc','aria-hidden':'true',key:'arc'}),
     nuit?h('span',{class:'nl-astre','aria-hidden':'true',key:'astre'}):null,nuit?h('span',{class:'nl-nuages','aria-hidden':'true',key:'nuages'}):null,
     jour?h('span',{class:'nl-soleil','aria-hidden':'true',key:'soleil'}):null,jour?h('span',{class:'nl-gris','data-morph-vivant':'','aria-hidden':'true',key:'gris'}):null];
@@ -903,8 +935,8 @@ function Page_(vm){
     return h('button',{type:'button',class:'nl-btn'+(p.actif?' actif':''),key:p.t,disabled:p.actif,onClick:p.actif?undefined:function(){window.__actionMetaV47__({action:'setNguTier',tier:p.t});}},p.label);
   })):h('div',{class:'nl-paliers'},h('span',null,'Palier : '+vm.palierSeul));
   return h(Fr,null,
-    h('style',{dangerouslySetInnerHTML:{__html:CSS+PEINTURE_CSS}}),
-    h('div',{class:'nl-v1','data-nl-racine':'','data-nl-onglet':vm.onglet,'data-nl-actif':vm.actif,'data-nl-niv':String(vm.niv),'data-nl-ouvert':vm.ouvert,'data-nl-tout':vm.tout,style:'--nl-lueur:'+vm.lueur+';--nl-sol:'+vm.sol},
+    h('style',{dangerouslySetInnerHTML:{__html:CSS+PEINTURE_CSS+((window.__SOREAL_IDLE_NGU_FAUNE_V1__||{}).css||'')}}),
+    h('div',{class:'nl-v1','data-nl-racine':'','data-nl-onglet':vm.onglet,'data-nl-actif':vm.actif,'data-nl-niv':String(vm.niv),'data-nl-ouvert':vm.ouvert,'data-nl-tout':vm.tout,'data-nl-magie':vm.magie,'data-nl-vie':vm.vie,style:'--nl-lueur:'+vm.lueur+';--nl-sol:'+vm.sol+';--nl-astres:'+vm.astres},
       Ciel_(vm.onglet),
       h('div',{class:'nl-haut'},
         h('button',{type:'button',class:'nl-btn',onClick:function(){window.__SOREAL_IDLE_NGU_LABO_V1__.aide();}},'Je fais quoi ?'),

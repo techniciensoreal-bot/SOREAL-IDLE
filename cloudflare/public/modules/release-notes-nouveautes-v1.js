@@ -4,6 +4,12 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Sur grand écran, les nuages du NGU couvrent maintenant toute la largeur de la page, et plus seulement une colonne au milieu."
+    "Sur PC, les décors illustrés descendent maintenant jusqu’au bas de l’écran, même sur les pages courtes.",
+    "Quand tu trouves un adversaire caché dans un menu et que tu cliques dessus, une animation montre que tu l’as bien attrapé.",
+    "Décors de jour et de nuit en bien meilleure définition.",
+    "De jour, des nuages de formes différentes couvrent toute la page ; dès que tu places de l’énergie, ils s’en vont tous.",
+    "Après un clic, descendre tout en bas avec la barre de défilement ne renvoie plus la page en haut.",
+    "De nuit, sans magie tout est éteint ; avec de la magie la lune, les étoiles et le paysage s’illuminent, les fenêtres du château vacillent comme des bougies, et plus les barres vont vite, plus ça brille.",
+    "De jour, avec de l’énergie, des animaux et des oiseaux s’animent dans le paysage, de plus en plus nombreux quand les barres vont vite ; ils passent derrière les plantes du premier plan."
   ] };
 })();

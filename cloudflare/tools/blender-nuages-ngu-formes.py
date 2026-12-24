@@ -1,13 +1,13 @@
 import bpy, sys, math, random, os
 from mathutils import Vector
-out=os.path.abspath(sys.argv[sys.argv.index('--')+1]); frames=[int(x) for x in sys.argv[sys.argv.index('--')+2].split(',')]; N=36
+out=os.path.abspath(sys.argv[sys.argv.index('--')+1]); variantes=[int(x) for x in sys.argv[sys.argv.index('--')+2].split(',')]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene; sc.render.engine='CYCLES'
 pr=bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type='OPTIX'; pr.get_devices()
 for d in pr.devices: d.use=True
 sc.cycles.device='GPU'; sc.cycles.samples=48; sc.cycles.use_denoising=True
 sc.cycles.volume_bounces=4; sc.cycles.volume_max_steps=256; sc.cycles.volume_step_rate=1.0
-sc.render.resolution_x=960; sc.render.resolution_y=540; sc.render.film_transparent=True
+sc.render.resolution_x=960; sc.render.resolution_y=600; sc.render.film_transparent=True
 sc.view_settings.view_transform='Standard'
 sc.render.image_settings.file_format='PNG'; sc.render.image_settings.color_mode='RGBA'
 cam=bpy.data.cameras.new('c'); cam.type='ORTHO'; cam.ortho_scale=16
@@ -42,17 +42,17 @@ def mat():
     v=nd('ShaderNodeVolumePrincipled'); v.inputs['Color'].default_value=(0.93,0.94,0.97,1); v.inputs['Anisotropy'].default_value=0.35; L(d,v.inputs['Density'])
     o=nd('ShaderNodeOutputMaterial'); L(v.outputs[0],o.inputs['Volume'])
     return m,off,thr,fade
-random.seed(7); puffs=[]
-for x,z,sx,sz in [(-5.6,1.9,3.0,1.8),(-0.6,2.4,3.4,1.9),(4.8,1.7,3.2,1.9),(-3.2,-0.3,3.4,2.0),(2.2,-0.1,3.6,2.0),(6.8,-0.8,2.6,1.7),(-6.6,-1.6,2.7,1.7),(-0.8,-2.2,3.4,1.8),(4.2,-2.3,3.1,1.7)]:
-    bpy.ops.mesh.primitive_cube_add(size=2,location=(x,random.uniform(-0.8,0.8),z)); ob=bpy.context.object; ob.scale=(sx,1.9,sz)
-    m,off,thr,fade=mat(); ob.data.materials.append(m); puffs.append((ob,off,thr,fade,x,z,random.uniform(0,0.25)))
-for f in frames:
-    t=f/(N-1)
-    for ob,off,thr,fade,x,z,dl in puffs:
-        u=min(1,max(0,(t-dl*(abs(x)/7))/(1-0.25))); e=u*u*(3-2*u)
-        side=-1 if x<0 else 1
-        ob.location.x=x+side*e*(4.5+abs(x)*0.25); ob.location.z=z+e*(0.6 if z>0 else -0.3)
-        off.inputs[0].default_value=-side*e*2.2+x; off.inputs[2].default_value=-e*0.8
-        thr.outputs[0].default_value=0.05+e*1.35
-        fade.outputs[0].default_value=2.6*(1-e**2)
-    sc.render.filepath=os.path.join(out,'f%03d.png'%f); bpy.ops.render.render(write_still=True)
+# Huit nuages de formes différentes (Norman, 2026-12-24 : « pas une répétition de la même image ») : chaque variante tire ses boules au hasard, le tout reste dans le cadre (aucun bord coupé).
+for v in variantes:
+    random.seed(100+v*13)
+    for ob in [o for o in sc.collection.objects if o.type=='MESH']: bpy.data.objects.remove(ob)
+    n=random.randint(5,10); etale=random.uniform(2.6,4.6)
+    for k in range(n):
+        x=-etale+2*etale*k/(n-1)+random.uniform(-0.8,0.8)
+        dome=1-(x/(etale+1.5))**2
+        sz=random.uniform(0.9,1.9)*(0.55+dome*0.6); sx=sz*random.uniform(1.1,1.8)
+        z=random.uniform(-0.5,0.3)+dome*random.uniform(0,1.5)-0.4
+        bpy.ops.mesh.primitive_cube_add(size=2,location=(x,random.uniform(-0.8,0.8),z)); ob=bpy.context.object; ob.scale=(sx,1.8,sz)
+        m,off,thr,fade=mat(); ob.data.materials.append(m)
+        off.inputs[0].default_value=v*11.0+k; off.inputs[2].default_value=v*5.0; thr.outputs[0].default_value=0.05; fade.outputs[0].default_value=2.6
+    sc.render.filepath=os.path.join(out,'n%d.png'%v); bpy.ops.render.render(write_still=True)

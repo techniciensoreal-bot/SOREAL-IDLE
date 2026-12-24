@@ -12,10 +12,10 @@ const sansCommentaires = src.replace(/\/\*[\s\S]*?\*\//g, "");
 
 // --- énergie : le gris est un BANC DE CUMULUS DESSINÉ (SVG), un par ligne ; seule l'opacité s'anime (formes fixes, 16 s)
 const breche = src.slice(src.indexOf("var CSS=")).match(/\.nl-barre\[data-nl-res="energy"\]::after\{[^}]*\}/)[0];
-/* Norman (2026-12-23) : les nuages sont rendus sous Blender et se DISSIPENT : une planche de 36 images remplace le fondu d'opacité ; --nl-f glisse de 0 (couvert) à 35 (dégagé) quand la ligne est alimentée, et revient à l'envers. */
+/* Norman (2026-12-24) : un seul ciel de nuages aux formes différentes sur toute la page ; il se dégage entièrement dès qu'une ligne d'énergie est alimentée. La nuit est sombre (lune seule) sans magie. */
 const peinture = src.slice(src.indexOf("var PEINTURE_CSS="), src.indexOf("var CSS="));
-assert.ok(peinture.includes('url("/img/nuages-ngu-v1.webp")') && peinture.includes("--nl-f:0;transition:--nl-f 3.4s linear") && peinture.includes("+'{--nl-f:35}'"), "dissipation image par image, dans les deux sens, par la CSS seule");
-assert.ok(peinture.includes(".actif::after") && peinture.includes('[data-nl-ouvert="1"]>.nl-gris::before') && peinture.includes('[data-nl-tout="1"]'), "par ligne, en haut de page et au résumé");
+assert.ok(peinture.includes("nuage-ngu-f") && peinture.includes('libre=e+\'[data-nl-ouvert="1"]\'') && peinture.includes("libre+'>.nl-nuee>i{translate:var(--dx)"), "tous les nuages se dégagent ensemble dès qu'une énergie est placée");
+assert.ok(peinture.includes("nuit-eteinte-v2") && peinture.includes('allume=n+\'[data-nl-magie="1"]\'') && peinture.includes("var(--nl-astres"), "nuit sombre sans magie, illuminée avec, éclat selon la vitesse");
 assert.ok(peinture.includes("@media(prefers-reduced-motion:reduce)"), "dissipation instantanée si l'animation est réduite");
 assert.ok(!/transform|scale|mask|filter|blur|width\s*:|height\s*:/.test(breche), "le banc ne grandit pas et n'est ni masqué ni flouté : aucun transform, scale, masque, filtre, largeur ou hauteur");
 assert.ok(breche.includes("opacity:1;"), "fermé (ligne non alimentée) : banc plein, déjà en place à sa forme finale");
