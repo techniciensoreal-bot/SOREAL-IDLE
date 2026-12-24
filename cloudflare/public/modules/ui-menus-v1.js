@@ -186,7 +186,7 @@
             n=parent;
           }
           const hautStable=hautSansTransformIdleV1_(el);
-          const pin={ancre:signatureClicIdleV1_(el,racine,chemin,hautStable),haut:hautStable,y:window.scrollY||0,debut:performance.now(),raf:0};
+          const pin={ancre:signatureClicIdleV1_(el,racine,chemin,hautStable),haut:hautStable,y:window.scrollY||0,total:document.documentElement.scrollHeight,debut:performance.now(),raf:0};
           idlePinClicV1=pin;
           (function boucle(){
             if(idlePinClicV1!==pin)return;
@@ -205,9 +205,12 @@
                  * Norman (2026-12-23, NGU : « quand je place de l'énergie et que je scroll, la page fait un saut pour se repositionner ») : la barre de défilement (et le défilement automatique du clic molette) ne
                  * déclenche ni molette, ni doigt, ni clavier. Le défilement a changé ET l'élément a bougé = c'est le joueur : l'épingle s'arrête. Un bloc qui apparaît au-dessus ne change pas le défilement ;
                  * une page raccourcie bute en bas, ce qui n'est pas un geste du joueur.
+                 * Norman (2026-12-24) : descendre tout en bas avec la barre renvoyait en haut. Ce qui n'est pas un geste du joueur, c'est la page RACCOURCIE qui bute en bas, pas le bas lui-même.
                  */
-                const y=window.scrollY||0;
-                if(Math.abs(dy)>1&&Math.abs(y-pin.y)>2&&y<document.documentElement.scrollHeight-window.innerHeight-2){idlePinClicV1=null;return;}
+                const y=window.scrollY||0,total=document.documentElement.scrollHeight;
+                const bute=total<pin.total&&y<pin.y&&y>=total-window.innerHeight-2;
+                pin.total=total;
+                if(Math.abs(dy)>1&&Math.abs(y-pin.y)>2&&!bute){idlePinClicV1=null;return;}
                 if(Math.abs(dy)>1){window.scrollBy(0,dy);pin.stables=0;}else pin.stables=(pin.stables||0)+1;
                 pin.y=window.scrollY||0;
               }
