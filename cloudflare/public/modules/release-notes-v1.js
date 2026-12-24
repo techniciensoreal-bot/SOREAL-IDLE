@@ -20,10 +20,20 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'9.5',
+    courante:'9.6',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'9.6',
+        nom:'Des nuages d’un bord à l’autre',
+        date:'2026-12-24',
+        groupes:[
+          {menu:'ngu', titre:'NGU', points:[
+            'Sur grand écran, les nuages du NGU couvrent maintenant toute la largeur de la page, et plus seulement une colonne au milieu.'
+          ]}
+        ]
+      },
       {
         version:'9.5',
         nom:'La page reste où tu la mets',

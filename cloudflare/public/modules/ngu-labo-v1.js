@@ -442,6 +442,7 @@ function barre_(b){
   boutons.push(h('button',{type:'button',title:'Retirer toute l’énergie de cette barre',onClick:function(){ajusterCmd_(id,'zero');}},'0'));
   return h('div',{class:'nl-barre'+(b.alloc>0?' actif':'')+(b.pleine?' pleine':''),'data-nl-ngu':id,'data-nl-res':b.res,'data-nl-p':b.p,'data-nl-spl':b.spl,'data-nl-n':b.niveau,'data-nl-cible':b.cible,'data-nl-t0':b.t0,'data-nl-nuage':b.nuage?'1':undefined,style:b.style,key:id,
       ref:function(f){if(f)synchroniserBarre_(f,b);}},
+    b.res==='energy'?h('i',{class:'nl-cote g','aria-hidden':'true'}):null,b.res==='energy'?h('i',{class:'nl-cote d','aria-hidden':'true'}):null,
     h('div',{class:'nl-tete'},h('div',{class:'nl-nom'},b.nom),h('div',{class:'nl-vit',title:'Niveaux gagnés par seconde'},'⚡ ',h('b',null,b.vit),' niv/s'),
       h('div',{class:'nl-niveau'},'Niveau ',h('b',{'data-nl-niv':'',dangerouslySetInnerHTML:{__html:esc_(b.niveauTxt)}}))),
     h('div',{class:'nl-tuyau'},
@@ -569,6 +570,18 @@ var PEINTURE_CSS=(function(){
     /* dérive lente, aller et retour (boucle parfaite) */
     '@media(prefers-reduced-motion:no-preference){'+banc+'{animation:nlDerive 46s ease-in-out infinite alternate}'+e+' .nl-barre[data-nl-res="energy"]:nth-child(3n)::after{animation-duration:61s;animation-direction:alternate-reverse}@keyframes nlDerive{from{translate:-3% 0}to{translate:3% 0}}}'+
     '@media(prefers-reduced-motion:reduce){'+banc+'{transition:none}}';
+  /* Grand écran (Norman, 2026-12-24 : « les nuages font une colonne et sur les côtés il n'y en a pas ») : les panneaux sont plus étroits que la page, un banc de chaque côté de chaque ligne couvre les marges et se dissipe avec elle. */
+  var cote=e+' .nl-barre[data-nl-res="energy"]>.nl-cote';
+  o+='.nl-v1 .nl-barre>.nl-cote{display:none}'+
+    '@media(min-width:1000px){'+cote+'{display:block;position:absolute;z-index:-1;top:-150px;bottom:-150px;width:100%;pointer-events:none;background-image:url("/img/nuages-ngu-v1.webp");background-repeat:no-repeat;background-size:600% 600%;--nl-f:0;transition:--nl-f 3.4s linear;'+
+      'background-position:calc(mod(round(down,var(--nl-f),1),6)*20%) calc(round(down,round(down,var(--nl-f),1)/6,1)*20%)}'+
+    /* Fondu des bords : le dessin touche les côtés de chaque image, sans lui on voit le raccord. */
+    cote+','+e+' .nl-barre[data-nl-res="energy"]::after{-webkit-mask:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}'+
+    cote+'.g{right:74%}'+cote+'.d{left:74%;scale:-1 1}'+
+    e+' .nl-barre[data-nl-res="energy"].actif>.nl-cote{--nl-f:35}'+
+    '@supports not (background-position:calc(mod(3,2)*1%) 0){'+e+' .nl-barre[data-nl-res="energy"].actif>.nl-cote{opacity:0}}'+
+    '@media(prefers-reduced-motion:no-preference){'+cote+'{animation:nlDerive 53s ease-in-out infinite alternate}'+cote+'.d{animation-direction:alternate-reverse}}'+
+    '@media(prefers-reduced-motion:reduce){'+cote+'{transition:none}}}';
   o+='.nl-peinture>i::before,.nl-peinture>i::after{opacity:calc(.8 + var(--nl-lueur,0)*.2)}'+
     '@media(prefers-reduced-motion:no-preference){.nl-peinture>i::before{animation:nlLuire 3.6s ease-in-out infinite}.nl-peinture>.nl-p-bas::before{animation-duration:2.6s}.nl-peinture>i::after{animation:nlLuire 6s ease-in-out infinite}'+
     '@keyframes nlLuire{0%,100%{opacity:.35}50%{opacity:1}}}';
