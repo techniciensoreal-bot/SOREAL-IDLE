@@ -1407,8 +1407,8 @@ body.soreal-idle-active-v47 .soreal-idle-nav-v28 .alimente-v1[data-effet-v1="wis
   body.soreal-idle-active-v47 .soreal-idle-native-v4{padding-bottom:0!important}
   /* Zone de la barre assez haute pour toute page (Norman, 2026-12-19 : « cliquer sur un bouton du menu ne doit jamais décaler les boutons ») : la barre collée à 14 px du haut a besoin de sa hauteur + 14 px (haut), SANS marge basse (la marge de 14 px, comptée dans la zone, la repoussait de 4 px en bas de page) ; une page courte (Chroniques, Chat : 939 px pour une barre de 923) la faisait remonter de 14 px au clic, et à chaque variation de hauteur du document en bas de page (4 px). La hauteur minimale suit donc la hauteur réelle de la barre (--nav-dispo posée par __ajusterMenuHauteurIdleV1__). */
   body.soreal-idle-active-v47 .soreal-idle-native-v4{min-height:calc(min(100vh - 14px,var(--nav-dispo,100vh)) + 14px)}
-  /* et une page courte garde une hauteur minimale (fenêtre - 200 px) : le document reste assez haut pour que le défilement en cours ne soit jamais ramené en arrière, donc que la barre reste exactement où elle était */
-  body.soreal-idle-active-v47 .soreal-idle-native-v4>.soreal-idle-page-root-v28{margin-bottom:110px;min-height:calc(100vh - 200px)}
+  /* La page va jusqu’au bas de la fenêtre pour que les illustrations la remplissent (Norman, 2026-12-24) ; /.86 = zoom de la page, 124 px = bandeau et marge. Le document reste assez haut pour que le défilement en cours ne soit jamais ramené en arrière, donc que la barre reste exactement où elle était */
+  body.soreal-idle-active-v47 .soreal-idle-native-v4>.soreal-idle-page-root-v28{margin-bottom:12px;min-height:calc((100vh - 124px)/.86)}
   /*
    * Boutons plus larges et plus longs, titres et icônes plus grands (Norman, 2026-10-04 : « sur PC les boutons des menus doivent être plus larges et plus longs, les titres et icônes plus grands », puis « ils ont l'air trop
    * petits par rapport au reste de l'interface, harmonise le tout ») : mêmes proportions que la carte de base (pastille de 46 px, emoji de 26 px, titre de 16 px, verbe lisible dessous), colonne de 300 px.
