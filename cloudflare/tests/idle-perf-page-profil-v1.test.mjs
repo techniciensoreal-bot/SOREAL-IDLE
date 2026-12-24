@@ -38,7 +38,7 @@ assert.ok(boucle.includes("window.__idleAugRateesV1__.clear()") && boucle.includ
 
 const tm = fs.readFileSync("cloudflare/public/modules/machine-dessin-v1.js", "utf8");
 assert.ok(tm.includes("function maj(vueMachine,apresRedessin){") && tm.includes("suivreCentre(racine,apresRedessin);") && tm.includes("}else if(apresRedessin)zonesSuivies.forEach(function(z){if(z.__tmmHors)poserPauseZone(z);});"), "getAnimations() seulement après un redessin");
-assert.ok(tm.includes("function rafraichir(){maj(null,true);}"), "le crochet « après redessin » demande la remise en pause");
+assert.ok(tm.includes("function rafraichir(){rangerAnimations();maj(null,true);}"), "le crochet « après redessin » demande la remise en pause");
 /* ---- 3. NGU : la mesure du banc du haut ne se fait plus à chaque image (profil du téléphone émulé : getBoundingClientRect = 43 % du temps actif) ---- */
 {
   const ngu = fs.readFileSync("cloudflare/public/modules/ngu-labo-v1.js", "utf8");
