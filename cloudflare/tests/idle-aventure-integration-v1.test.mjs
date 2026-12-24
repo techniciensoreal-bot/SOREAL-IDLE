@@ -8,7 +8,8 @@ assert.ok(css.includes("--i-a:#7a5430") && css.includes('[data-menu="aventure"]'
 assert.ok(!/animation|@keyframes/.test(css), "rien ne bouge en boucle (règle n°3)");
 assert.ok(!/important/.test(css), "aucune surcharge forcée");
 const fl = fs.readFileSync("cloudflare/public/modules/journal-fleches-v1.js", "utf8");
-assert.ok(fl.includes("ro.observe(parent);ro.observe(document.body)"), "les flèches du journal suivent le déplacement du journal");
+assert.ok(fl.includes("ro.observe(host);ro.observe(parent);") && fl.includes("new ResizeObserver(replacerTout).observe(document.body)"), "les flèches du journal suivent le déplacement du journal");
+assert.ok(fl.includes("new WeakRef(c)") && (fl.match(/window\.addEventListener\(/g) || []).length === 1, "un seul écouteur de fenêtre partagé : les anciens journaux ne sont pas retenus en mémoire");
 console.log("idle-aventure-integration-v1: OK");
 const tel = fs.readFileSync("cloudflare/public/soreal-idle-aventure-tel-v1.css", "utf8");
 assert.ok(/soreal-idle-aventure-tel-v1\.css\?v=\d+/.test(html), "feuille téléphone chargée");

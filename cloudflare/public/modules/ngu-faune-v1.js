@@ -1,6 +1,6 @@
 /*
  * La vie du décor de jour du NGU (Norman, 2026-12-24 : « qu'on voit des animaux divers qui gambadent, des oiseaux également »). Dessins originaux en SVG (les pattes et les ailes bougent dans le dessin),
- * posés sur la peinture. Visibles seulement quand de l'énergie est placée ; plus la ligne la plus rapide va vite (1 niveau/s et moins -> 50 niveaux/s), plus ils sont nombreux (data-nl-vie 1 à 5).
+ * posés sur la peinture. Visibles seulement quand de l'énergie est placée ; plus la ligne la plus rapide va vite, plus ils sont nombreux, un par un : un seul à 1 niveau/s et moins, tous à 50 niveaux/s (data-nl-vie = nombre d'animaux montrés).
  */
 (function(){
   'use strict';
@@ -33,25 +33,28 @@
     papillon:svg('0 0 40 32','<g class="p"><path d="M20 16C12 0 1 2 3 11c1 6 9 7 17 5zM20 16c-8 2-14 6-11 11 4 5 10-1 11-11z" fill="#ffb02e"/><path d="M20 16C28 0 39 2 37 11c-1 6-9 7-17 5zM20 16c8 2 14 6 11 11-4 5-10-1-11-11z" fill="#ff8f1f"/></g><rect x="18.8" y="8" width="2.4" height="17" rx="1.2" fill="#3a2412"/>')
   };
 
-  /* [dessin, palier d'apparition 1-5, x de départ %, x d'arrivée %, y % de l'image, largeur % de la page, durée s, décalage s] */
+  /* [dessin, rang d'apparition, x de départ %, x d'arrivée %, y % de l'image, largeur % de la page, durée s, décalage s] */
   var SOL=[
-    ['lapin',1,4,30,93,4.6,19,3],['mouton',1,62,82,89.5,6,44,11],['renard',1,70,36,95.5,7,27,6],['ecureuil',2,90,74,97,3.8,15,2],['cerf',2,12,34,86,6.4,52,20],
-    ['lapin',2,86,68,93.5,4,17,9],['mouton',3,20,8,90.5,5.4,39,30],['lapin',3,40,58,96.5,5,21,14],['cerf',4,80,60,85.5,5.8,58,5],['renard',4,8,44,91.5,6,23,17],
-    ['ecureuil',5,44,62,88,3,13,7],['mouton',5,46,30,87,4.6,47,23],['lapin',5,72,96,97.5,5.2,18,1]
+    ['lapin',1,4,30,93,4.6,19,3],['mouton',3,62,82,89.5,6,44,11],['renard',5,70,36,95.5,7,27,6],['ecureuil',7,90,74,97,3.8,15,2],['cerf',9,12,34,86,6.4,52,20],
+    ['lapin',11,86,68,93.5,4,17,9],['mouton',13,20,8,90.5,5.4,39,30],['lapin',15,40,58,96.5,5,21,14],['cerf',17,80,60,85.5,5.8,58,5],['renard',19,8,44,91.5,6,23,17],
+    ['ecureuil',21,44,62,88,3,13,7],['mouton',23,46,30,87,4.6,47,23],['lapin',25,72,96,97.5,5.2,18,1]
   ];
-  /* [dessin, palier, y % (moitié haute de l'image < 55, sinon basse), largeur %, durée s, décalage s, sens] */
+  /* [dessin, rang, y % (moitié haute de l'image < 55, sinon basse), largeur %, durée s, décalage s, sens] */
   var CIEL=[
-    ['oiseau',1,30,3.6,34,4,1],['rouge',1,70,3.2,29,17,-1],['papillon',1,92,1.8,23,6,1],['oiseau',2,38,2.6,42,25,-1],['papillon',2,88,1.5,31,13,-1],['rouge',2,20,2.4,38,30,1],
-    ['oiseau',3,74,2.8,26,9,1],['papillon',3,95,1.7,19,2,1],['oiseau',3,26,3,31,12,-1],['rouge',4,45,2.2,47,21,1],['oiseau',4,66,2,36,28,-1],['papillon',4,84,1.4,27,11,1],
-    ['oiseau',5,34,1.8,50,40,1],['oiseau',5,35.5,1.6,50,38.6,1],['rouge',5,78,2.6,24,15,-1],['papillon',5,90,1.6,21,8,-1]
+    ['oiseau',2,30,3.6,34,4,1],['rouge',4,70,3.2,29,17,-1],['papillon',6,92,1.8,23,6,1],['oiseau',8,38,2.6,42,25,-1],['papillon',10,88,1.5,31,13,-1],['rouge',12,20,2.4,38,30,1],
+    ['oiseau',14,74,2.8,26,9,1],['papillon',16,95,1.7,19,2,1],['oiseau',18,26,3,31,12,-1],['rouge',20,45,2.2,47,21,1],['oiseau',22,66,2,36,28,-1],['papillon',24,84,1.4,27,11,1],
+    ['oiseau',26,34,1.8,50,40,1],['oiseau',27,35.5,1.6,50,38.6,1],['rouge',28,78,2.6,24,15,-1],['papillon',29,90,1.6,21,8,-1]
   ];
+
+  var TOTAL=SOL.length+CIEL.length,RANGS=[];
+  for(var r=1;r<=TOTAL;r++)RANGS.push(r);
 
   var CSS='.nl-faune{position:absolute;inset:0;container-type:inline-size;opacity:0;visibility:hidden;transition:opacity 1.2s ease,visibility 0s 1.2s}'+
     '.nl-v1[data-nl-ouvert="1"] .nl-faune{opacity:1;visibility:visible;transition:opacity 1.6s ease 1.2s,visibility 0s 1.2s}'+
     '.nl-faune>.nl-plan{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:1536/1100;background-size:100% 100%}'+
     ['milieu','devant'].map(function(k){return '.nl-faune>.nl-plan.'+k+'{background-image:url("/img/ngu-plan-'+k+'-v1.webp")}';}).join('')+
     '.nl-faune>u{position:absolute;left:0;text-decoration:none;display:none;aspect-ratio:var(--f);width:var(--l);translate:var(--a) -100%}'+
-    [1,2,3,4,5].map(function(k){return '.nl-v1[data-nl-vie="'+k+'"] .nl-faune>u:is('+[1,2,3,4,5].slice(0,k).map(function(n){return '.n'+n;}).join(',')+'){display:block}';}).join('')+
+    RANGS.map(function(k){return '.nl-v1[data-nl-vie="'+k+'"] .nl-faune>u:is('+RANGS.slice(0,k).map(function(n){return '.n'+n;}).join(',')+'){display:block}';}).join('')+
     '.nl-faune>u>b{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat}'+
     Object.keys(DESSINS).map(function(k){return '.nl-faune>u.'+k+'>b{background-image:'+DESSINS[k]+'}';}).join('')+
     '@media(prefers-reduced-motion:no-preference){'+
@@ -87,5 +90,5 @@
     return h('span',{class:'nl-faune','aria-hidden':'true'},l);
   }
 
-  window.__SOREAL_IDLE_NGU_FAUNE_V1__={css:CSS,noeuds:noeuds,sol:SOL,ciel:CIEL,dessins:DESSINS};
+  window.__SOREAL_IDLE_NGU_FAUNE_V1__={css:CSS,noeuds:noeuds,sol:SOL,ciel:CIEL,dessins:DESSINS,total:TOTAL};
 })();

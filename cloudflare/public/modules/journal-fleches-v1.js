@@ -7,6 +7,21 @@
 (function(){
 'use strict';
 if(window.__SOREAL_IDLE_JOURNAL_FLECHES_V1__)return;
+/*
+ * Un seul écouteur de fenêtre et un seul observateur de la page, partagés : les flèches ne sont tenues que FAIBLEMENT (audit de mémoire, 2026-12-24 : un écouteur ajouté à chaque visite retenait tous les anciens journaux).
+ */
+let suivies=[],partage=false;
+function replacerTout(){
+  suivies=suivies.filter(function(r){const c=r.deref();if(c)c.__placer();return !!c;});
+}
+function suivre(c){
+  if(typeof WeakRef!=='function')return;
+  suivies.push(new WeakRef(c));
+  if(partage)return;
+  partage=true;
+  window.addEventListener('resize',replacerTout);
+  if(typeof ResizeObserver==='function'){try{new ResizeObserver(replacerTout).observe(document.body);}catch(_e){}}
+}
 function installer(host,surAppui){
   const parent=host&&host.parentNode;
   if(!parent)return;
@@ -24,8 +39,9 @@ function installer(host,surAppui){
   };
   placer();
   /* Les flèches suivent aussi le DÉPLACEMENT du journal (Norman, 2026-12-19 : en basculant le Mode Idle, le panneau des attaques apparaît au-dessus et pousse le journal ; les flèches restaient à l'ancienne hauteur, par-dessus les attaques) : le parent et la page changent de hauteur dans ce cas. */
-  if(typeof ResizeObserver==='function'){try{const ro=new ResizeObserver(placer);ro.observe(host);ro.observe(parent);ro.observe(document.body);}catch(_e){}}
-  window.addEventListener('resize',placer);
+  if(typeof ResizeObserver==='function'){try{const ro=new ResizeObserver(placer);ro.observe(host);ro.observe(parent);}catch(_e){}}
+  c.__placer=placer;
+  suivre(c);
   c.addEventListener('click',function(e){
     const b=e.target&&e.target.closest?e.target.closest('button[data-sens]'):null;
     if(!b)return;

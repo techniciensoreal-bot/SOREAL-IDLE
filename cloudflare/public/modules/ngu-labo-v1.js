@@ -563,7 +563,7 @@ var PEINTURE_CSS=(function(){
     [0,1,2,3,4,5,6,7].map(function(k){return '.nl-nuee>i.f'+k+'{background-image:url("/img/nuage-ngu-f'+k+'-v1.webp")}';}).join('')+
     libre+'>.nl-nuee>s{opacity:0}'+
     libre+'>.nl-nuee>i{translate:var(--dx) -4cqw;scale:1.35;opacity:0;visibility:hidden;transition:translate 3s cubic-bezier(.45,.05,.4,1) var(--r),scale 3s ease var(--r),opacity 2.6s ease var(--r),visibility 0s 4s}'+
-    '@media(prefers-reduced-motion:no-preference){.nl-nuee>i{animation:nlDerive var(--d) ease-in-out infinite alternate}@keyframes nlDerive{from{transform:translateX(-3%)}to{transform:translateX(3%)}}}'+
+    '@media(prefers-reduced-motion:no-preference){.nl-nuee>i{animation:nlDerive var(--d) ease-in-out infinite alternate}@keyframes nlDerive{from{transform:translateX(-3%)}to{transform:translateX(3%)}}'+libre+'>.nl-nuee>i{animation-play-state:paused}}'+
     '@media(prefers-reduced-motion:reduce){.nl-nuee>i,.nl-nuee>s{transition:none}}';
   /* Nuit (même demande) : sans magie, sombre, la lune seule. Avec de la magie, tout s'illumine ; chaque étoile, fenêtre et luciole scintille à son rythme, d'autant plus fort que les lignes vont vite (--nl-astres). */
   var n=p+'magic"]',allume=n+'[data-nl-magie="1"]';
@@ -881,7 +881,7 @@ function preparer_(j,local){
     return {res:res,cache:onglet!==res,coche:Boolean(avance[res]),barres:barres};
   }
   return {onglet:onglet,magieOk:magieOk,niv:nivDe_(lueur),actif:liste.some(function(n){return nombre_(n.allocation)>0;})?'1':'0',ouvert:nbOuvertes>0?'1':'0',tout:nbOuvertes>0&&nbOuvertes===nbEnergie?'1':'0',
-    lueur:lueur.toFixed(3),magie:liste.some(function(n){return n.resource==='magic'&&nombre_(n.allocation)>0;})?'1':'0',astres:(.3+.7*allureDe_(liste.filter(function(n){return n.resource==='magic';}))).toFixed(3),vie:(function(e){return e.some(function(n){return nombre_(n.allocation)>0;})?String(1+Math.round(allureDe_(e)*4)):'0';})(liste.filter(function(n){return n.resource==='energy';})),sol:solDe_(nbOuvertes),aide:aideOuverte,resumeOuvert:resumeOuvert,
+    lueur:lueur.toFixed(3),magie:liste.some(function(n){return n.resource==='magic'&&nombre_(n.allocation)>0;})?'1':'0',astres:(.3+.7*allureDe_(liste.filter(function(n){return n.resource==='magic';}))).toFixed(3),vie:(function(e){return e.some(function(n){return nombre_(n.allocation)>0;})?String(1+Math.floor(allureDe_(e)*(((window.__SOREAL_IDLE_NGU_FAUNE_V1__||{}).total||1)-1)+.01)):'0';})(liste.filter(function(n){return n.resource==='energy';})),sol:solDe_(nbOuvertes),aide:aideOuverte,resumeOuvert:resumeOuvert,
     paliers:paliers.map(function(t){return {t:t,label:nomPalier[t]||t,actif:t===courant};}),palierSeul:paliers.length>1?null:(nomPalier[courant]||courant),plusieurs:paliers.length>1,
     outils:outilsVm_(j),sections:[section('energy')].concat(magieOk?[section('magic')]:[]),resume:resume};
 }
@@ -899,14 +899,18 @@ function astres_(haut){
   return h('span',{class:'nl-astres','aria-hidden':'true',style:'container-type:inline-size'},l);
 }
 var NUEE_=null;
+/* Seules les PROPRIÉTÉS sont gardées : Preact écrit dans chaque nœud virtuel (parent, élément de la page) ; réutiliser les mêmes nœuds retenait en mémoire les anciennes pages NGU (audit, 2026-12-24). */
 function nuee_(){
-  if(NUEE_)return NUEE_;
-  var l=[h('s',{key:'voile'})];
+  if(!NUEE_)NUEE_=nueeProps_();
+  return [h('s',{key:'voile'})].concat(NUEE_.map(function(p){return h('i',{key:p.key,class:p.class,style:p.style});}));
+}
+function nueeProps_(){
+  var l=[];
   for(var k=0;k<48;k+=1)for(var c=0;c<3;c+=1){
     var i=k*3+c,w=56+hasardNuee_(i,1)*26,x=-22+c*40+(k%2)*13+(hasardNuee_(i,2)-.5)*18-(w-66)/2;
-    l.push(h('i',{key:i,class:'f'+((k*3+c*5+Math.floor(hasardNuee_(i,3)*2))%8),style:'left:'+x.toFixed(1)+'%;top:calc('+(k-1)+' * max(11cqw,84px) + '+((hasardNuee_(i,4)-.5)*7).toFixed(1)+'cqw);width:'+w.toFixed(1)+'%;--dx:'+(x+w/2<50?-1:1)*(55+Math.round(hasardNuee_(i,5)*40))+'cqw;--r:'+(hasardNuee_(i,6)*.9).toFixed(2)+'s;--d:'+Math.round(30+hasardNuee_(i,7)*34)+'s'+(hasardNuee_(i,8)>.5?';rotate:y 180deg':'')}));
+    l.push({key:i,class:'f'+((k*3+c*5+Math.floor(hasardNuee_(i,3)*2))%8),style:'left:'+x.toFixed(1)+'%;top:calc('+(k-1)+' * max(11cqw,84px) + '+((hasardNuee_(i,4)-.5)*7).toFixed(1)+'cqw);width:'+w.toFixed(1)+'%;--dx:'+(x+w/2<50?-1:1)*(55+Math.round(hasardNuee_(i,5)*40))+'cqw;--r:'+(hasardNuee_(i,6)*.9).toFixed(2)+'s;--d:'+Math.round(30+hasardNuee_(i,7)*34)+'s'+(hasardNuee_(i,8)>.5?';rotate:y 180deg':'')});
   }
-  NUEE_=l;return l;
+  return l;
 }
 /* Vitesse de la ligne la plus rapide (Norman, 2026-12-24) : 1 niveau/s et en dessous = minimum, 50 niveaux/s = maximum. Rend 0 à 1. */
 function allureDe_(noeuds){

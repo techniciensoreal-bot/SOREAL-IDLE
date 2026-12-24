@@ -46,14 +46,14 @@ function pentacle(classe){
 }
 
 function bougie(){
-  return '<svg class="bm-bougie" viewBox="0 0 40 90" aria-hidden="true" focusable="false">'+
+  return '<span class="bm-bougie" aria-hidden="true"><svg viewBox="0 0 40 90" focusable="false">'+
     '<ellipse cx="20" cy="84" rx="17" ry="5" fill="#1a0a0d" stroke="#000" stroke-width="2"/>'+
     '<path d="M10 40 L10 82 Q20 88 30 82 L30 40 Z" fill="url(#bm-g-cire)" stroke="#000" stroke-width="2.4" stroke-linejoin="round"/>'+
     '<path d="M10 40 Q14 50 17 41 Q20 54 24 41 Q27 48 30 40" fill="#e8dcc4" stroke="#000" stroke-width="2" stroke-linejoin="round"/>'+
     '<path d="M20 40 L20 32" stroke="#000" stroke-width="2.4" stroke-linecap="round"/>'+
-    '<g class="bm-flamme"><path d="M20 4 C28 16 30 24 20 33 C10 24 12 16 20 4 Z" fill="#ff7a1a" stroke="#000" stroke-width="2"/>'+
-    '<path d="M20 15 C24 22 24 27 20 31 C16 27 16 22 20 15 Z" fill="#ffe27a"/></g>'+
-    '</svg>';
+    '</svg><svg class="bm-flamme" viewBox="0 0 40 90" focusable="false"><path d="M20 4 C28 16 30 24 20 33 C10 24 12 16 20 4 Z" fill="#ff7a1a" stroke="#000" stroke-width="2"/>'+
+    '<path d="M20 15 C24 22 24 27 20 31 C16 27 16 22 20 15 Z" fill="#ffe27a"/>'+
+    '</svg></span>';
 }
 
 /* Dessins partagés (une seule fois dans la page) : calice, dégradés, bol de découpe. */
@@ -739,7 +739,7 @@ var secVue={},secVueLe={};
 /*
  * Avancement du niveau (Norman, 2026-10-11) : la punaise (ou la feuille) se rapproche tout doucement de l'endroit où elle pique pendant TOUT le niveau, et le mouvement se termine exactement quand le chrono se termine :
  * c'est là que le coup part. Niveaux lents seulement (au-delà de PERIODE_BOUCLE) ; en boucle rapide, la scène pique déjà sans arrêt. Cycle d'un niveau (durée P) : le coup finit de se jouer (0,9 s, l'objet reste au contact),
- * l'objet recule (jusqu'à 1,5 s), puis avance en ligne droite jusqu'à la fin du niveau. L'horloge est calée sur la barre du moteur ; propriété « top » (la punaise et la feuille se déplacent déjà par transform et translate).
+ * l'objet recule (jusqu'à 1,5 s), puis avance en ligne droite jusqu'à la fin du niveau. L'horloge est calée sur la barre du moteur ; décalage ajouté à « transform ».
  */
 var APPROCHE={punaise:{base:14,loin:-26},papier:{base:-36,loin:-70}};
 function approche(sc,src,sec,actif,attente){
@@ -755,11 +755,11 @@ function approche(sc,src,sec,actif,attente){
     if(sc.__ap){try{sc.__ap.cancel();}catch(_e){}}
     var h=Math.min(.4,0.9/P),r=Math.min(.7,1.5/P);
     sc.__ap=el.animate([
-      {top:def.base+'px',offset:0},
-      {top:def.base+'px',offset:h,easing:'ease-in-out'},
-      {top:def.loin+'px',offset:r,easing:'linear'},
-      {top:def.base+'px',offset:1}
-    ],{duration:P*1000,iterations:Infinity,easing:'linear'});
+      {transform:'translateY(0px)',offset:0},
+      {transform:'translateY(0px)',offset:h,easing:'ease-in-out'},
+      {transform:'translateY('+(def.loin-def.base)+'px)',offset:r,easing:'linear'},
+      {transform:'translateY(0px)',offset:1}
+    ],{duration:P*1000,iterations:Infinity,easing:'linear',composite:'add'});
     sc.__apCle=cle;
     if(pb!=null)sc.__ap.currentTime=pb*P*1000;
   }else if(!attente&&pb!=null&&sc.__ap.effect){
@@ -1958,8 +1958,9 @@ function css(){
     P+'.bm-entete-texte{text-align:center;min-width:0}',
     P+'.bm-titre{margin:0;font-family:var(--f-titre,"Bangers",cursive)!important;font-weight:400;font-size:clamp(30px,7vw,54px);letter-spacing:.12em;line-height:1;color:#ffdce1;text-transform:uppercase;text-shadow:0 3px 0 #000,0 0 18px rgba(255,30,60,.85),0 0 34px rgba(190,10,40,.7);-webkit-text-stroke:1px #000}',
     P+'.bm-sous-titre{margin:6px 0 0;font-family:var(--f-texte,"Russo One",sans-serif);font-size:clamp(11px,2.3vw,15px);color:#e9aeb8;text-shadow:0 1px 0 #000}',
-    P+'.bm-bougie{flex:0 0 auto;width:clamp(26px,6vw,40px);height:auto;filter:drop-shadow(0 0 10px rgba(255,150,40,.55))}',
-    P+'.bm-flamme{transform-origin:20px 33px;animation:bmFlamme 1.3s ease-in-out infinite}',
+    P+'.bm-bougie{position:relative;display:block;flex:0 0 auto;width:clamp(26px,6vw,40px);height:auto;filter:drop-shadow(0 0 10px rgba(255,150,40,.55))}',
+    P+'.bm-bougie>svg{display:block;width:100%;height:auto;overflow:visible}',
+    P+'.bm-bougie>.bm-flamme{position:absolute;inset:0;transform-origin:50% 36.667%;animation:bmFlamme 1.3s ease-in-out infinite}',
     P+'.bm-entete .bm-bougie:last-of-type .bm-flamme{animation-delay:-.6s}',
     /* Rituel : carte noire cerclée de sang */
     P+'.bm-rituel{position:relative;margin:0;padding:12px 12px 12px;border:3px solid #000;border-radius:14px;background:radial-gradient(ellipse 90% 60% at 50% 0,rgba(150,10,36,.42),transparent 72%),linear-gradient(170deg,#2b0710,#150409);box-shadow:inset 0 0 0 2px rgba(210,40,66,calc(.22 + var(--bm-r,0)*.07)),0 0 calc(var(--bm-r,0)*5px) rgba(220,20,50,.45),4px 4px 0 #000;color:#f3d9de;overflow:hidden}',

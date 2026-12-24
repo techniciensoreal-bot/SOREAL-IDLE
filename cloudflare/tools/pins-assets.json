@@ -540,8 +540,8 @@
   "sha": "55c29c2409e23f4dc885c6193b5f74974fd0fb2c"
  },
  "/modules/journal-fleches-v1.js": {
-  "pin": 2,
-  "sha": "53c6cd9542a51d00629247cd08bfece354093de1"
+  "pin": 3,
+  "sha": "dc3137a1e6f52a93ee34ba967d756ebbf7be1a91"
  },
  "/modules/journal-fr-v1.js": {
   "pin": 2,
@@ -588,8 +588,8 @@
   "sha": "1fd6bb94774707ef7ca64cd517ef5cd2e5d1d9cc"
  },
  "/modules/machine-dessin-v1.js": {
-  "pin": 32,
-  "sha": "25ecff120fd97a58812988ba207577c5969abc99"
+  "pin": 33,
+  "sha": "aa86318988665b0fdecd390b697acecef690b4eb"
  },
  "/modules/machine-page-vdom-v1.js": {
   "pin": 1,
@@ -660,12 +660,12 @@
   "sha": "5f7c2621ad1fec81ee0aa0b27bc6caf41bece885"
  },
  "/modules/ngu-faune-v1.js": {
-  "pin": 2,
-  "sha": "d97df38aaa18698c2755f27aa636e917834e031d"
+  "pin": 3,
+  "sha": "def4a3951e2dfa6333ecf0c14929bafd53062bfa"
  },
  "/modules/ngu-labo-v1.js": {
-  "pin": 130,
-  "sha": "b965bfcd66852897aedbbbe6ec71a0d7edb6f273"
+  "pin": 133,
+  "sha": "0eb83c4e93de66e83bfa1f41c42a24d1edbf4685"
  },
  "/modules/nombres-couleur-v1.js": {
   "pin": 7,
@@ -784,12 +784,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 612,
-  "sha": "21dc9880f4b952119019e4c0abbdb2f9c0e822f6"
+  "pin": 613,
+  "sha": "9e953dcb5f64d81bca5560da39cc38851dc52ef5"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1261,
-  "sha": "a333475ffdf11fbb5cf789a1cdb5a06d8d99ae4d"
+  "pin": 1262,
+  "sha": "ccc4bd63aa0ecdc0d8a1a2e29b238667d58f5339"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -804,8 +804,8 @@
   "sha": "c34e602f716b3e1dd88f17906c9a100e890b0eb7"
  },
  "/modules/sang-rituel-decor-v1.js": {
-  "pin": 250,
-  "sha": "0a5b2808460ec0bd951f308e3929d99bd71c230b"
+  "pin": 254,
+  "sha": "9f95eab3710dbfcfaeba2bf167b9cc3481011011"
  },
  "/modules/sang-rituel-garde-v1.js": {
   "pin": 1,
@@ -904,12 +904,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1338,
-  "sha": "bbc978872e673e6be7500b4e5cc2f213fed9f0c1"
+  "pin": 1339,
+  "sha": "a0335362323649dde6428f2e785c52c053ad64a8"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1159,
-  "sha": "05a6b239e1356b00d1d3bfa2c609943459115dcd"
+  "pin": 1160,
+  "sha": "42206e6ffb999fa50f1386d2d086d870cc01d11a"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,

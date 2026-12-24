@@ -293,6 +293,15 @@
     if(r.closest&&r.closest('.tmm-haut')){var c=cleTour(r);return Math.max(0,vitesseRoueTour(c?tours[c].vue:0)*dents*10);}
     return Math.max(.0001,tourDeReference(vue)*dents*10);
   }
+  /* Une animation sans fin posée sur un dessin retiré de la page le garde en mémoire (audit, 2026-12-24) : elle est annulée, et recréée par lancerRoues si le même dessin revient. */
+  var animees=[];
+  function rangerAnimations(){
+    animees=animees.filter(function(el){
+      if(el.isConnected)return true;
+      if(el.__tmmAnim){try{el.__tmmAnim.cancel();}catch(_e){}el.__tmmAnim=null;}
+      return false;
+    });
+  }
   function lancerRoues(racine){
     if(calme)return;
     if(!racine.__toursInit){racine.__toursInit=true;viserTours(true);}
@@ -303,12 +312,14 @@
       r.style.transform='';
       r.__tmmAnim=r.animate([{transform:'rotate('+off+'deg)'},{transform:'rotate('+(off+360*sens)+'deg)'}],{duration:10000,iterations:Infinity,easing:'linear'});
       r.__tmmAnim.playbackRate=cadenceRoue(r);
+      animees.push(r);
     });
     reglerPieces(racine);
     racine.querySelectorAll('.tmm-anneau').forEach(function(g){
       if(g.__tmmAnim)return;
       g.__tmmAnim=g.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:22000,iterations:Infinity,easing:'linear'});
       g.__tmmAnim.playbackRate=rythmeAnneau(tours.or.vue);
+      animees.push(g);
     });
   }
   /*
@@ -330,7 +341,7 @@
       var opt={duration:periode*1000,iterations:Infinity,delay:-rang*periode*1000/8,easing:'linear'};
       try{
         if(g.__tmmAnim){g.__tmmAnim.effect.setKeyframes(kf);g.__tmmAnim.effect.updateTiming(opt);}
-        else g.__tmmAnim=g.animate(kf,opt);
+        else{g.__tmmAnim=g.animate(kf,opt);animees.push(g);}
       }catch(_e){try{if(g.__tmmAnim)g.__tmmAnim.cancel();}catch(_f){} g.__tmmAnim=g.animate(kf,opt);}
       if(g.style.display)g.style.display='';
     });
@@ -437,7 +448,7 @@
       zonesSuivies.forEach(function(z){z.__tmmHors=false;zonesObs.observe(z);});
     }else if(apresRedessin)zonesSuivies.forEach(function(z){if(z.__tmmHors)poserPauseZone(z);});   /* animations créées depuis (redessin de la page) : remises en pause. Seulement APRÈS un redessin (profil sur la partie de Norman, 2026-11-06 : getAnimations() à chaque synchro = la fonction la plus coûteuse de la page pendant une rafale d'actions) */
   }
-  function rafraichir(){maj(null,true);}
+  function rafraichir(){rangerAnimations();maj(null,true);}
 
   /* Après chaque redessin de la page (AGENTS.md règle n°4) : les rotations repartent dans la même tâche. */
   (window.__SOREAL_IDLE_APRES_REDESSIN_V1__=window.__SOREAL_IDLE_APRES_REDESSIN_V1__||[]).push(rafraichir);
