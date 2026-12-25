@@ -652,8 +652,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 440,
-  "sha": "7056c8878f191341dbed412fde26c3198a090be8"
+  "pin": 442,
+  "sha": "eee60fd6c5de37fed665d8c8343cf63ef95fe8f8"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -664,12 +664,16 @@
   "sha": "5f7c2621ad1fec81ee0aa0b27bc6caf41bece885"
  },
  "/modules/ngu-faune-v1.js": {
-  "pin": 3,
-  "sha": "def4a3951e2dfa6333ecf0c14929bafd53062bfa"
+  "pin": 4,
+  "sha": "44516a59c33a562575c1cd82f61ca80f0a698ad5"
  },
  "/modules/ngu-labo-v1.js": {
-  "pin": 133,
-  "sha": "0eb83c4e93de66e83bfa1f41c42a24d1edbf4685"
+  "pin": 134,
+  "sha": "e76796064ddb8533cbc99b59eaf1fd83a39abb6d"
+ },
+ "/modules/ngu-toile-v1.js": {
+  "pin": 7,
+  "sha": "2818ca6edf91926aa66d3374e09ce18480ebc4c1"
  },
  "/modules/nombres-couleur-v1.js": {
   "pin": 7,
@@ -788,12 +792,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 614,
-  "sha": "3d51692e840c56d6245ee5ac20ee2c45f8101e0e"
+  "pin": 615,
+  "sha": "48adefd07f062eadb8f6c2dd0ea1c05a770de04e"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1263,
-  "sha": "4cd4a64246f4b7bd2abce29ed71abde1b0e08086"
+  "pin": 1264,
+  "sha": "2b9de7940e509600c0883380f01e3c463cab8606"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -908,12 +912,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1340,
-  "sha": "ea784c9b2dc9aedeeddc6211355d6838382d19fc"
+  "pin": 1341,
+  "sha": "3e5aaae5e0066f9ea0ee460fc88b359027e9fd67"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1161,
-  "sha": "ab237014ae643d280111e1b937d46d369ceb4454"
+  "pin": 1162,
+  "sha": "9bc35be093a5e08835d9b5aff7bdfe1be922ab37"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1286,6 +1290,10 @@
  "/soreal-idle-menus-boutons-v1.css": {
   "pin": 66,
   "sha": "86f28df9c58e40b9f4f0b2517271fa88857d22a7"
+ },
+ "/soreal-idle-ngu-toile.css": {
+  "pin": 1,
+  "sha": "2ee5c562c797acfd8db3ffb307257efec19be7b4"
  },
  "/soreal-idle-reglages-v1.css": {
   "pin": 13,

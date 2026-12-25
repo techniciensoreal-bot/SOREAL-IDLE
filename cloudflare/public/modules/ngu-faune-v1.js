@@ -69,21 +69,26 @@
   /* Plans (Norman : « les plantes au premier plan doivent cacher les animaux quand ils passent derrière ») : les plantes détourées dans la peinture (tools/decouper-plans-ngu.mjs). Ordre : animaux du fond (pieds au-dessus
    * de 90,6 %), plantes du milieu, animaux proches, plantes du premier plan, puis oiseaux et papillons qui volent devant tout. */
   var LIMITE_FOND=90.6;
+  function ratio(genre){var p=FORMES[genre].split('/');return Number(p[0])/(Number(p[1])||1);}
   /* « haut » : la moitié haute de la peinture (ciel) ; sinon la moitié basse (pré). Rendu fixe, les mêmes nœuds à chaque fois. */
   function noeuds(h,haut){
-    var l=[];
+    var l=[],toile=Boolean(window.__SOREAL_IDLE_NGU_TOILE_V1__);
+    function calque(cle,liste){return h('canvas',{key:cle,class:'nl-toile','data-nl-toile':'faune',ref:function(c){if(c)c.__liste=liste;}});}
+    function sol(q){var droite=q[3]>q[2];return {sol:true,genre:q[0],n:q[1],a:q[2],z:q[3],y:q[4],l:q[5],d:q[6],r:q[7],s:droite?1:-1,f:ratio(q[0])};}
+    function ciel(q){return {genre:q[0],n:q[1],y:q[2],l:q[3],d:q[4],r:q[5],s:q[6],a:q[6]>0?-8:108,z:q[6]>0?108:-8,f:ratio(q[0])};}
     function animal(q,i){
       var droite=q[3]>q[2];
       return h('u',{key:'s'+i,class:'sol '+q[0]+' n'+q[1],style:'top:'+q[4]+'%;--f:'+FORMES[q[0]]+';--l:'+q[5]+'%;--a:'+q[2]+'cqw;--z:'+q[3]+'cqw;--s:'+(droite?1:-1)+';--t:'+(droite?-1:1)+';--d:'+q[6]+'s;--r:-'+q[7]+'s'},h('b'));
     }
     if(!haut){
       var tous=SOL.map(function(q,i){return {q:q,n:animal(q,i)};});
-      tous.forEach(function(a){if(a.q[4]<LIMITE_FOND)l.push(a.n);});
+      if(toile)l.push(calque('t1',SOL.filter(function(q){return q[4]<LIMITE_FOND;}).map(sol)));else tous.forEach(function(a){if(a.q[4]<LIMITE_FOND)l.push(a.n);});
       l.push(h('i',{key:'milieu',class:'nl-plan milieu'}));
-      tous.forEach(function(a){if(a.q[4]>=LIMITE_FOND)l.push(a.n);});
+      if(toile)l.push(calque('t2',SOL.filter(function(q){return q[4]>=LIMITE_FOND;}).map(sol)));else tous.forEach(function(a){if(a.q[4]>=LIMITE_FOND)l.push(a.n);});
       l.push(h('i',{key:'devant',class:'nl-plan devant'}));
     }
-    CIEL.forEach(function(q,i){
+    if(toile)l.push(calque('t3',CIEL.filter(function(q){return (q[2]<55)===haut;}).map(ciel)));
+    else CIEL.forEach(function(q,i){
       if((q[2]<55)!==haut)return;
       l.push(h('u',{key:'v'+i,class:'vol '+q[0]+' n'+q[1],style:'top:'+q[2]+'%;--f:'+FORMES[q[0]]+';--l:'+q[3]+'%;--a:'+(q[6]>0?-8:108)+'cqw;--z:'+(q[6]>0?108:-8)+'cqw;--s:'+q[6]+';--d:'+q[4]+'s;--r:-'+q[5]+'s'},h('b')));
     });

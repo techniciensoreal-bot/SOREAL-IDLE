@@ -5,8 +5,8 @@
   "pages": 36,
   "keyframes": 462,
   "fichiersAvecWebAnimations": 22,
-  "fichiersCanvas": 14,
-  "pointsEntreeRejouables": 314,
+  "fichiersCanvas": 15,
+  "pointsEntreeRejouables": 315,
   "mortsDeBase": 3,
   "retoursJoueur": 8,
   "retoursBoss": 7,
@@ -319,6 +319,7 @@
     "modules/nettoyage-ap-v1.js",
     "modules/ngu-faune-v1.js",
     "modules/ngu-labo-v1.js",
+    "modules/ngu-toile-v1.js",
     "modules/nombres-couleur-v1.js",
     "modules/nouvelle-version-v1.js",
     "modules/nuke-blindage-v1.js",
@@ -3019,6 +3020,7 @@
     "modules/nettoyage-ap-v1.js",
     "modules/ngu-faune-v1.js",
     "modules/ngu-labo-v1.js",
+    "modules/ngu-toile-v1.js",
     "modules/perso-boutons-v1.js",
     "modules/phrases-coffre-valise-v1.js",
     "modules/plein-ecran-v1.js",
@@ -4803,6 +4805,7 @@
     "modules/morts-joueur-nouvelles-v1.js",
     "modules/ngu-faune-v1.js",
     "modules/ngu-labo-v1.js",
+    "modules/ngu-toile-v1.js",
     "modules/prefs-compte-v1.js",
     "modules/profil-badavatar-editeur-v1.js",
     "modules/profil-visage-v1.js",
@@ -5014,6 +5017,10 @@
   {
    "fichier": "modules/morts-joueur-nouvelles-v1.js",
    "contextes": 2
+  },
+  {
+   "fichier": "modules/ngu-toile-v1.js",
+   "contextes": 8
   },
   {
    "fichier": "modules/profil-visage-v1.js",
@@ -5341,6 +5348,7 @@
   "__SOREAL_IDLE_NETTOYAGE_JUSQUA_V1__": "modules/coffre-accident-v1.js",
   "__SOREAL_IDLE_NGU_FAUNE_V1__": "modules/ngu-faune-v1.js",
   "__SOREAL_IDLE_NGU_LABO_V1__": "modules/ngu-labo-v1.js",
+  "__SOREAL_IDLE_NGU_TOILE_V1__": "modules/ngu-toile-v1.js",
   "__SOREAL_IDLE_NOMBRES_COULEUR_V1__": "modules/nombres-couleur-v1.js",
   "__SOREAL_IDLE_NOUVELLE_VERSION_V1__": "modules/nouvelle-version-v1.js",
   "__SOREAL_IDLE_NUKE_BLINDAGE_V1__": "modules/nuke-blindage-v1.js",

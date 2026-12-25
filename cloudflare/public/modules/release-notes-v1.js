@@ -20,10 +20,24 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'9.6',
+    courante:'9.7',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'9.7',
+        nom:'NGU plus léger',
+        date:'2026-12-25',
+        groupes:[
+          {menu:'general', titre:'Général', points:[
+            'Dans « En direct », chaque évènement n’est plus annoncé qu’une seule fois.'
+          ]},
+          {menu:'ngu', titre:'NGU', points:[
+            'La page NGU est maintenant dessinée par la carte graphique : elle demande moins d’efforts à ton appareil, de jour comme de nuit.',
+            'De nuit, quand une barre est au maximum, son tuyau est entièrement rempli, avec les étoiles qui défilent par-dessus.'
+          ]}
+        ]
+      },
       {
         version:'9.6',
         nom:'Des nuages d’un bord à l’autre',

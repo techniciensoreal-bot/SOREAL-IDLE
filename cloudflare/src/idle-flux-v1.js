@@ -286,12 +286,10 @@ export function evenementsV1(avant, apres, noms = {}) {
   /* Ancien instantané sans record (compteur de run) : pas de comparaison cette fois-ci, pour ne rien annoncer à tort. */
   if (Number.isFinite(avant.bossMax) && apres.bossMax > avant.bossMax) ev.push({ type: "boss", donnees: Object.assign({ boss: apres.bossMax, nom: nom(noms.boss, apres.bossMax) }, apres.bossEssais && apres.bossEssais[apres.bossMax] > 0 ? { essais: apres.bossEssais[apres.bossMax] } : {}) });
   const connus = new Set(avant.succes || []);
-  let nbSucces = 0;
-  for (const id of apres.succes || []) {
-    if (connus.has(id) || nbSucces >= 3) continue;
-    nbSucces += 1;
-    ev.push({ type: "succes", donnees: { id, nom: nom(noms.succes, id), total: (apres.succes || []).length } });
-  }
+  const nouveauxSucces = (apres.succes || []).filter((id) => !connus.has(id));
+  /* Plusieurs trophées au même battement : chacun porte SON total (un lecteur qui ne les connaît pas lisait sinon plusieurs fois la même phrase « un trophée (45 au total) »). */
+  const totalAvant = (apres.succes || []).length - nouveauxSucces.length;
+  nouveauxSucces.slice(0, 3).forEach((id, i) => ev.push({ type: "succes", donnees: { id, nom: nom(noms.succes, id), total: totalAvant + i + 1 } }));
   for (const [id, kills] of Object.entries(apres.titans || {})) {
     if (kills > N((avant.titans || {})[id], 0)) ev.push({ type: "titan", donnees: { id, nom: nom(noms.titan, id), n: kills } });
   }
@@ -407,6 +405,67 @@ function lireEtatV1(sql, email) {
 }
 
 /*
+ * UNE SEULE FOIS PAR ÉVÈNEMENT (Norman, 2026-12-25 : « je vois qu'il a eu le trophée plusieurs fois »). La ligne du joueur peut REVENIR en arrière (la copie de l'appareil, poussée après un calcul fait par le serveur, ne contient pas encore un trophée
+ * que le serveur avait déjà vu) : le jalon « réapparaissait » et s'annonçait à nouveau. Ce qui ne s'obtient qu'une fois dans une partie est donc mémorisé sans jamais redescendre (trophées, sets, record de boss, titans, défis, Renaissances).
+ * Seule une remise à zéro complète du compte efface cette mémoire (oublierJalonsFluxV1).
+ */
+function memoireJalonsV1(precedent, instantane) {
+  if (!precedent) return instantane;
+  const m = Object.assign({}, instantane);
+  for (const cle of ["succes", "sets"]) {
+    if (Array.isArray(precedent[cle])) m[cle] = Array.from(new Set(precedent[cle].concat(instantane[cle] || []))).sort();
+  }
+  for (const cle of ["bossMax", "rebirths"]) if (Number.isFinite(precedent[cle])) m[cle] = Math.max(precedent[cle], N(instantane[cle], 0));
+  for (const cle of ["titans", "defis"]) {
+    const o = Object.assign({}, instantane[cle]);
+    for (const [id, n] of Object.entries(precedent[cle] || {})) o[id] = Math.max(N(o[id], 0), N(n, 0));
+    m[cle] = o;
+  }
+  return m;
+}
+
+/* Remise à zéro complète d'un compte : la nouvelle partie annonce de nouveau ses trophées (la marque « remiseAZero », jamais lue par personne, sépare l'ancienne partie de la nouvelle pour le filtre des doublons ; rien n'est supprimé du fil). */
+export function oublierJalonsFluxV1(sql, { email, nom = "Joueur" }) {
+  assurerFluxV1(sql);
+  const cle = String(email || "").trim().toLowerCase();
+  if (!cle) return;
+  sql.exec("DELETE FROM idle_flux_etat WHERE email=?", cle);
+  sql.exec("INSERT INTO idle_flux(at,email,nom,type,donnees) VALUES((SELECT COALESCE(MAX(at),0) FROM idle_flux),?,?,?,?)", cle, String(nom).slice(0, 80), "remiseAZero", "{}");
+}
+
+/* Ce qui identifie un évènement qui n'arrive qu'une fois (les autres types sont répétables et toujours montrés). */
+const UNIQUES_V1 = {
+  succes: (d) => d.id,
+  boss: (d) => d.boss,
+  set: (d) => d.id,
+  defi: (d) => d.id && [d.tier, d.id, d.completion].join(":"),
+  titan: (d) => d.id && [d.id, d.n].join(":"),
+  rebirth: (d) => d.n,
+  calendrier: (d) => d.jour
+};
+
+/* Doublons DÉJÀ enregistrés : seule la première ligne d'un même évènement est montrée (rien n'est supprimé). */
+function sansDoublonsV1(sql, rows) {
+  if (!rows.some((r) => UNIQUES_V1[r.type])) return rows;
+  const vus = new Set();
+  const doublons = new Set();
+  const types = Object.keys(UNIQUES_V1).concat("remiseAZero").map((t) => "'" + t + "'").join(",");
+  for (const r of sqlRows(sql.exec("SELECT id,email,type,donnees FROM idle_flux WHERE type IN (" + types + ") ORDER BY id"))) {
+    if (r.type === "remiseAZero") {
+      for (const k of vus) if (k.startsWith(r.email + "|")) vus.delete(k);
+      continue;
+    }
+    let ident;
+    try { ident = UNIQUES_V1[r.type](JSON.parse(r.donnees)); } catch (_e) { continue; }
+    if (ident === undefined || ident === null || ident === "") continue;
+    const cle = r.email + "|" + r.type + "|" + ident;
+    if (vus.has(cle)) doublons.add(Number(r.id));
+    else vus.add(cle);
+  }
+  return rows.filter((r) => !doublons.has(Number(r.id)));
+}
+
+/*
  * Compare l'instantané du joueur au précédent, enregistre les événements et mémorise le nouvel état. visible=false : rien n'est publié (l'état
  * est tout de même mémorisé, pour ne pas rattraper d'un coup au retour dans le classement). activite = activité normalisée du battement.
  */
@@ -417,7 +476,7 @@ export function enregistrerJalonsV1(sql, { email, nom, visible = true, instantan
   /* Partie d'essai (partie B) : rien n'est jamais annoncé, et ce qui l'aurait été avant est effacé. */
   if (idleDevEstEmailPartieTestV1(cle)) { sql.exec("DELETE FROM idle_flux WHERE email LIKE '%+partie_@%'"); return 0; }
   const precedent = lireEtatV1(sql, cle);
-  const etat = Object.assign({}, instantane, {
+  const etat = Object.assign({}, memoireJalonsV1(precedent, instantane), {
     farmZone: precedent ? N(precedent.farmZone, 0) : 0,
     farmAt: precedent ? N(precedent.farmAt, 0) : 0,
     bossVu: precedent ? N(precedent.bossVu, 0) : 0,
@@ -554,11 +613,11 @@ export function lireFluxV1(sql, { apresId = 0, limite = IDLE_FLUX_LIMITE_LECTURE
   const max = Math.max(1, Math.min(IDLE_FLUX_LIMITE_LECTURE_V1, Math.floor(Number(limite) || IDLE_FLUX_LIMITE_LECTURE_V1)));
   /* seulementFrais (lecture « en direct » du bandeau) : jamais d'historique, seulement ce qui date de moins de IDLE_FLUX_FRAICHEUR_MS_V1. */
   const rows = seulementFrais
-    ? sqlRows(sql.exec("SELECT id,at,email,nom,type,donnees FROM idle_flux WHERE id > ? AND at >= ? AND email NOT LIKE '%+partie_@%' AND type<>'visite' ORDER BY id LIMIT ?", after, now - IDLE_FLUX_FRAICHEUR_MS_V1, max))
+    ? sqlRows(sql.exec("SELECT id,at,email,nom,type,donnees FROM idle_flux WHERE id > ? AND at >= ? AND email NOT LIKE '%+partie_@%' AND type NOT IN ('visite','remiseAZero') ORDER BY id LIMIT ?", after, now - IDLE_FLUX_FRAICHEUR_MS_V1, max))
     : after > 0
-    ? sqlRows(sql.exec("SELECT id,at,email,nom,type,donnees FROM idle_flux WHERE id > ? AND email NOT LIKE '%+partie_@%' AND type<>'visite' ORDER BY id LIMIT ?", after, max))
-    : sqlRows(sql.exec("SELECT id,at,email,nom,type,donnees FROM (SELECT id,at,email,nom,type,donnees FROM idle_flux WHERE email NOT LIKE '%+partie_@%' AND type<>'visite' ORDER BY id DESC LIMIT ?) ORDER BY id", max));
-  return rows.map((r) => {
+    ? sqlRows(sql.exec("SELECT id,at,email,nom,type,donnees FROM idle_flux WHERE id > ? AND email NOT LIKE '%+partie_@%' AND type NOT IN ('visite','remiseAZero') ORDER BY id LIMIT ?", after, max))
+    : sqlRows(sql.exec("SELECT id,at,email,nom,type,donnees FROM (SELECT id,at,email,nom,type,donnees FROM idle_flux WHERE email NOT LIKE '%+partie_@%' AND type NOT IN ('visite','remiseAZero') ORDER BY id DESC LIMIT ?) ORDER BY id", max));
+  return sansDoublonsV1(sql, rows).map((r) => {
     let donnees = {};
     try { donnees = JSON.parse(r.donnees); } catch (_e) { /* détail illisible : événement sans détail */ }
     return { id: Number(r.id), at: Number(r.at), nom: r.nom, type: r.type, donnees, moi: r.email === moi };

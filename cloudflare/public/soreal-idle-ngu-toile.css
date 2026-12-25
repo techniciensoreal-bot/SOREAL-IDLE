@@ -1,0 +1,5 @@
+/* NGU dessiné sur des toiles (modules/ngu-toile-v1.js) : ce que la toile remplace n'est plus ni animé ni peint. */
+.nl-toile{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:block}
+.nl-toile-on .nl-nuee>i,.nl-toile-on .nl-faune>u,.nl-toile-on .nl-astres>b,.nl-toile-on .nl-bougies>b,.nl-toile-on.nl-v1 .nl-ciel b{display:none!important}
+.nl-toile-on.nl-v1 .nl-barre.pleine[data-nl-res="magic"] .nl-ciel{background:none;-webkit-mask-image:none;mask-image:none;animation:none}
+.nl-toile-on.nl-v1 .nl-barre.pleine[data-nl-res="magic"] .nl-ciel::before,.nl-toile-on.nl-v1 .nl-barre.pleine[data-nl-res="magic"] .nl-ciel::after{display:none}

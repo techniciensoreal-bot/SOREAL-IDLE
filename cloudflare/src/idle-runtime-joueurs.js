@@ -6,6 +6,7 @@
 import { idleDevSlotForUserV1, idleDevSlotsAvailableV1, idleDevEstAdminV1, idleDevEstEmailPartieTestV1, idleDevNormalizeSlotV1 } from "./idle-dev-save-slots-v1.js";
 import { lireProfilIdleV1, noterPassageProfilIdleV1, libelleJoueurIdleV1, nomJeuJoueurIdleV1, definirPseudoProfilIdleV1, listerJoueursExternesIdleV1, profilsParEmailIdleV1 } from "./idle-profile-v1.js";
 import { sqlRows } from "./core/sqlite-core.js";
+import { oublierJalonsFluxV1 } from "./idle-flux-v1.js";
 import { CONFIG_SOREAL_IDLE, nombreSorealIdle_, normaliserEmailSorealIdle_ } from "./idle-runtime-config.js";
 import { LockService, SpreadsheetApp, __idleCtx } from "./idle-sqlite-runtime.js";
 import { assurerDonneesJeuSorealIdle_, exigerAccesSorealIdle_, extraireEmailsUtilisateurSorealIdle_, obtenirFeuilleJoueursSorealIdle_, obtenirSpreadsheetSorealIdle_, trouverLigneJoueurSorealIdle_ } from "./idle-runtime-acces.js";
@@ -1109,6 +1110,11 @@ export function reinitialiserCompteCompletSorealIdle(
       .clearContent();
 
     SpreadsheetApp.flush();
+
+    /* « En direct » : la nouvelle partie pourra de nouveau annoncer ses trophées (jamais pour une partie d'essai, qui n'est pas annoncée). */
+    if (__idleCtx.__idleSql && idleDevSlotForUserV1(acces.user) === 'a') {
+      oublierJalonsFluxV1(__idleCtx.__idleSql, { email: cleJoueurSorealIdle_(acces) });
+    }
 
     return {
       ok: true,

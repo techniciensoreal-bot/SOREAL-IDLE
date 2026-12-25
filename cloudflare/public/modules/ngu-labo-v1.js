@@ -406,7 +406,7 @@ function barreVm_(n,ancre,rang){
   var rempli=pleine?1:Math.round(p*1000)/1000;
   var present=alloc>0||p>0;
   var nu=fumeeEtat_(spl,rempli,spl>0,spl>0&&typeof performance!=='undefined'?performance.now():0).nuages;
-  return {id:n.id,res:n.resource,stamp:ancre,niveau:niveau,niveauTxt:format_(niveau),alloc:alloc,allocTxt:format_(alloc),p:p,spl:spl,cible:cible,pleine:pleine,rempli:rempli,pct:Math.round(rempli*100)+' %',
+  return {id:n.id,res:n.resource,teinte:Math.round((Object.keys(COULEURS).indexOf(n.id)*137.5+12)%360),rang:rang||0,stamp:ancre,niveau:niveau,niveauTxt:format_(niveau),alloc:alloc,allocTxt:format_(alloc),p:p,spl:spl,cible:cible,pleine:pleine,rempli:rempli,pct:Math.round(rempli*100)+' %',
     t0:spl>0?ancre:0,nuage:present,nuages:nu,
     nom:'NGU '+String(n.name||n.id).toUpperCase(),vit:vitesseTexte_(spl),eta:etaTexte_(spl,rempli,cible>0&&niveau>=cible,n.resource),
     details:detailsNgu_(n),effet:n.effect,effetTxt:(n.id==='respawn'?'-':'+')+format_(n.effectPct,2)+' %',avecCap:n.plafond!=null,
@@ -429,6 +429,8 @@ function synchroniserBarre_(f,b){
   if(tube)tube.__nlD=undefined;
   Array.prototype.forEach.call(f.querySelectorAll('.nl-ciel b'),function(x){x.__nlV=undefined;});
 }
+function toileOn_(){return Boolean(window.__SOREAL_IDLE_NGU_TOILE_V1__);}
+function toile_(genre,donnees){return toileOn_()?h('canvas',{class:'nl-toile','data-nl-toile':genre,'aria-hidden':'true',key:'toile',ref:function(c){if(c)Object.keys(donnees).forEach(function(k){c['__'+k]=donnees[k];});}}):null;}
 function ajusterCmd_(id,mode){var A=window.__SOREAL_IDLE_NGU_LABO_V1__;if(A)A.ajuster(id,mode);}
 function barre_(b){
   var id=b.id;
@@ -448,7 +450,7 @@ function barre_(b){
       h('i',{class:'nl-bride g'}),
       h('div',{class:'nl-tube',style:b.fumee},
         h('i',{class:'nl-liq-in','data-nl-fill':'',style:'transform:scaleX('+b.rempli+')'}),
-        h('i',{class:'nl-ciel','aria-hidden':'true'},b.nuages.map(function(v,k){return h('b',{key:k,style:b.nuage&&v!=null?'left:'+(v*100)+'%':'left:-30%;visibility:hidden'});})),
+        h('i',{class:'nl-ciel','aria-hidden':'true'},b.nuages.map(function(v,k){return h('b',{key:k,style:b.nuage&&v!=null?'left:'+(v*100)+'%':'left:-30%;visibility:hidden'});}),toile_('tube',{teinte:b.teinte,rang:b.rang,id:id})),
         h('span',{class:'nl-pct','data-nl-pct':'',dangerouslySetInnerHTML:{__html:esc_(b.pct)}})),
       h('i',{class:'nl-bride d'})),
     h('div',{class:'nl-eta','data-nl-eta':'',dangerouslySetInnerHTML:{__html:b.eta}}),
@@ -891,24 +893,29 @@ var POINTS_NUIT=[[36.08,4.42,9,0],[56.42,32.3,6,0],[18.29,10.33,6,0],[7.28,3.66,
 /* Tirage fixe (le même à chaque rendu) entre 0 et 1. */
 function hasardNuee_(i,sel){var x=Math.sin((i+1)*12.9898+sel*78.233)*43758.5453;return x-Math.floor(x);}
 function astres_(haut){
+  var points=[];
   var l=POINTS_NUIT.filter(function(q){return (q[1]<55)===haut&&!fenetre_(q);}).map(function(q,i){
     var k=i+(haut?0:100);
+    points.push({x:q[0],y:q[1],t:q[2]*.55,c:q[3]?'255,200,90':'214,226,255',d:2.2+hasardNuee_(k,1)*3.8,r:hasardNuee_(k,2)*6});
     return h('b',{key:k,style:'left:'+q[0]+'%;top:'+q[1]+'%;--t:'+(q[2]*.55).toFixed(2)+'cqw;--c:'+(q[3]?'255,200,90':'214,226,255')+';--d:'+(2.2+hasardNuee_(k,1)*3.8).toFixed(2)+'s;--r:-'+(hasardNuee_(k,2)*6).toFixed(2)+'s'});
   });
   if(haut)l.push(h('b',{key:'lune',class:'lune',style:'left:76%;top:13.9%;--t:42%;--d:7.3s;--r:-2s'}));
-  return h('span',{class:'nl-astres','aria-hidden':'true',style:'container-type:inline-size'},l);
+  if(haut)points.push({x:76,y:13.9,c:'214,226,255',d:7.3,r:2,lune:true});
+  return h('span',{class:'nl-astres','aria-hidden':'true',style:'container-type:inline-size'},l,toile_('astres',{points:points}));
 }
 var NUEE_=null;
 /* Seules les PROPRIÉTÉS sont gardées : Preact écrit dans chaque nœud virtuel (parent, élément de la page) ; réutiliser les mêmes nœuds retenait en mémoire les anciennes pages NGU (audit, 2026-12-24). */
 function nuee_(){
   if(!NUEE_)NUEE_=nueeProps_();
+  if(toileOn_())return [h('s',{key:'voile'}),toile_('nuages',{liste:NUEE_})];
   return [h('s',{key:'voile'})].concat(NUEE_.map(function(p){return h('i',{key:p.key,class:p.class,style:p.style});}));
 }
 function nueeProps_(){
   var l=[];
   for(var k=0;k<48;k+=1)for(var c=0;c<3;c+=1){
     var i=k*3+c,w=56+hasardNuee_(i,1)*26,x=-22+c*40+(k%2)*13+(hasardNuee_(i,2)-.5)*18-(w-66)/2;
-    l.push({key:i,class:'f'+((k*3+c*5+Math.floor(hasardNuee_(i,3)*2))%8),style:'left:'+x.toFixed(1)+'%;top:calc('+(k-1)+' * max(11cqw,84px) + '+((hasardNuee_(i,4)-.5)*7).toFixed(1)+'cqw);width:'+w.toFixed(1)+'%;--dx:'+(x+w/2<50?-1:1)*(55+Math.round(hasardNuee_(i,5)*40))+'cqw;--r:'+(hasardNuee_(i,6)*.9).toFixed(2)+'s;--d:'+Math.round(30+hasardNuee_(i,7)*34)+'s'+(hasardNuee_(i,8)>.5?';rotate:y 180deg':'')});
+    var f=(k*3+c*5+Math.floor(hasardNuee_(i,3)*2))%8,dy=(hasardNuee_(i,4)-.5)*7,dx=(x+w/2<50?-1:1)*(55+Math.round(hasardNuee_(i,5)*40)),r=hasardNuee_(i,6)*.9,d=Math.round(30+hasardNuee_(i,7)*34),miroir=hasardNuee_(i,8)>.5;
+    l.push({key:i,k:k,f:f,x:x,w:w,dy:dy,dx:dx,r:r,d:d,miroir:miroir,class:'f'+f,style:'left:'+x.toFixed(1)+'%;top:calc('+(k-1)+' * max(11cqw,84px) + '+dy.toFixed(1)+'cqw);width:'+w.toFixed(1)+'%;--dx:'+dx+'cqw;--r:'+r.toFixed(2)+'s;--d:'+d+'s'+(miroir?';rotate:y 180deg':'')});
   }
   return l;
 }
@@ -922,7 +929,7 @@ function fenetre_(q){return q[3]===1&&q[0]<33&&q[1]>66&&q[1]<81;}
 function bougies_(){
   return h('span',{class:'nl-bougies','aria-hidden':'true',style:'container-type:inline-size'},POINTS_NUIT.filter(fenetre_).map(function(q,i){
     return h('b',{key:i,style:'left:'+q[0]+'%;top:'+q[1]+'%;--t:'+(q[2]*.2).toFixed(2)+'cqw;--d:'+(1.6+hasardNuee_(i,3)*1.7).toFixed(2)+'s;--r:-'+(hasardNuee_(i,4)*3).toFixed(2)+'s'});
-  }));
+  }),toile_('bougies',{points:POINTS_NUIT.filter(fenetre_).map(function(q,i){return {x:q[0],y:q[1],t:q[2]*.2,d:1.6+hasardNuee_(i,3)*1.7,r:hasardNuee_(i,4)*3};})}));
 }
 function faune_(haut){var F=window.__SOREAL_IDLE_NGU_FAUNE_V1__;return F?F.noeuds(h,haut):null;}
 function Ciel_(onglet){
@@ -940,7 +947,7 @@ function Page_(vm){
   })):h('div',{class:'nl-paliers'},h('span',null,'Palier : '+vm.palierSeul));
   return h(Fr,null,
     h('style',{dangerouslySetInnerHTML:{__html:CSS+PEINTURE_CSS+((window.__SOREAL_IDLE_NGU_FAUNE_V1__||{}).css||'')}}),
-    h('div',{class:'nl-v1','data-nl-racine':'','data-nl-onglet':vm.onglet,'data-nl-actif':vm.actif,'data-nl-niv':String(vm.niv),'data-nl-ouvert':vm.ouvert,'data-nl-tout':vm.tout,'data-nl-magie':vm.magie,'data-nl-vie':vm.vie,style:'--nl-lueur:'+vm.lueur+';--nl-sol:'+vm.sol+';--nl-astres:'+vm.astres},
+    h('div',{class:'nl-v1'+(toileOn_()?' nl-toile-on':''),'data-nl-racine':'','data-nl-onglet':vm.onglet,'data-nl-actif':vm.actif,'data-nl-niv':String(vm.niv),'data-nl-ouvert':vm.ouvert,'data-nl-tout':vm.tout,'data-nl-magie':vm.magie,'data-nl-vie':vm.vie,style:'--nl-lueur:'+vm.lueur+';--nl-sol:'+vm.sol+';--nl-astres:'+vm.astres},
       Ciel_(vm.onglet),
       h('div',{class:'nl-haut'},
         h('button',{type:'button',class:'nl-btn',onClick:function(){window.__SOREAL_IDLE_NGU_LABO_V1__.aide();}},'Je fais quoi ?'),
@@ -1042,6 +1049,7 @@ function tick_(){
   var racine=document.querySelector('[data-nl-racine]');
   if(!racine){arreter_();return;}
   var maintenant=typeof performance!=='undefined'?performance.now():0;
+  if(toileOn_())window.__SOREAL_IDLE_NGU_TOILE_V1__.dessiner(racine,maintenant);
   attacherMesure_(racine);
   mesureSiBesoin_(racine,maintenant);
   /* Textes et ciel : toutes les 100 ms suffisent ; le liquide, lui, est mis à jour à chaque image. */

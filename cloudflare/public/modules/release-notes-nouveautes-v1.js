@@ -4,6 +4,8 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Les boutons pour ouvrir ou améliorer un labo sont bien plus lisibles quand tu as assez d’or."
+    "Dans « En direct », chaque évènement n’est plus annoncé qu’une seule fois.",
+    "La page NGU est maintenant dessinée par la carte graphique : elle demande moins d’efforts à ton appareil, de jour comme de nuit.",
+    "De nuit, quand une barre est au maximum, son tuyau est entièrement rempli, avec les étoiles qui défilent par-dessus."
   ] };
 })();
