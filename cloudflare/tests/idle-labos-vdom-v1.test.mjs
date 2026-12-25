@@ -8,8 +8,8 @@ import { IDLE_NGU_DIGGERS } from "../src/idle-ngu-catalogues.js";
 /*
  * Page Labos rendue par composants Preact (modules/labos-page-v1.js, chantier de fluidité 2026-11-18) : le VRAI Preact, le VRAI pont et le VRAI morph sur un faux DOM.
  *  (a) la page ne donne au morph qu'une chaîne STABLE ; rendu initial complet ;
- *  (b) un nouveau rendu (or qui change, niveau qui monte) ne REMPLACE aucun nœud existant : cartes, scènes de savants (SVG animés en CSS) et boutons gardent leur identité ;
- *  (c) la scène d'un labo qui ne change pas d'état n'est jamais réécrite (l'animation CSS ne repart pas) ; un changement d'état (repos <-> travail) la réécrit seule ;
+ *  (b) un nouveau rendu (or qui change, niveau qui monte) ne REMPLACE aucun nœud existant : cartes, toiles des savants et boutons gardent leur identité ;
+ *  (c) la toile d'un labo n'est jamais remplacée (l'animation ne repart pas) ; un changement d'état (repos <-> travail) ne change que son attribut data-etat ;
  *  (d) le conteneur survit à un redessin complet de la page ; un changement de menu le démonte ;
  *  (e) un clic part vers le bon pont (window.__x__), un bouton grisé ne fait rien ;
  *  (f) anti-spoil (règle n°2) : un labo de système verrouillé n'est jamais rendu.
@@ -58,9 +58,10 @@ assert.equal(racine.querySelectorAll(".lp-fiole").length, 2, "deux emplacements"
 assert.ok(carte("drop").className.includes("on") && carte("stats").className.includes("repos") && carte("adventure").className.includes("neuf"));
 assert.equal(chaine, redessiner(joueur(10)), "un redessin identique donne la même chaîne");
 
-// (c) animation : le bloc de la scène (nœud brut) est posé une fois ; on y pose des marques pour détecter une réécriture
+// (c) animation : la toile est posée une fois
 const poste = (id) => carte(id).querySelector(".lp-poste");
-const posteDrop = poste("drop"), brutDrop = posteDrop.childNodes[0], brutStats = poste("stats").childNodes[0];
+const posteDrop = poste("drop"), toileDrop = posteDrop.childNodes[0], toileStats = poste("stats").childNodes[0];
+assert.equal(toileDrop.getAttribute("data-etat"), "on");
 const bouton = (id, texte) => carte(id).querySelectorAll("button").find((b) => b.textContent.startsWith(texte));
 const ameliorerDrop = bouton("drop", "Améliorer le labo");
 assert.ok(ameliorerDrop.className.includes("lp-manque"), "or insuffisant : grisé (mais cliquable)");
@@ -75,14 +76,14 @@ assert.equal(remplaces.length, 0, "aucun nœud existant remplacé : " + remplace
 assert.ok(racine.querySelector('[data-vdom="labos"]') === conteneur, "même conteneur");
 assert.ok(bouton("drop", "Améliorer le labo") === ameliorerDrop && !ameliorerDrop.className.includes("lp-manque"), "même bouton, plus grisé");
 assert.equal(carte("drop").querySelector(".lp-nivactif").textContent, "4", "niveau actif mis à jour");
-assert.ok(poste("drop") === posteDrop && posteDrop.childNodes[0] === brutDrop && poste("stats").childNodes[0] === brutStats, "scènes inchangées : jamais réécrites (l'animation CSS ne repart pas)");
+assert.ok(poste("drop") === posteDrop && posteDrop.childNodes[0] === toileDrop && poste("stats").childNodes[0] === toileStats, "toiles inchangées : jamais remplacées");
 
-// (c) changement d'état : le labo passe au repos, SA scène est réécrite, pas celle des autres
+// (c) changement d'état : le labo passe au repos, SA toile (la même) reçoit le nouvel état
 sys = donnees({ drop: { maxLevel: 5, runLevel: 4, active: false }, stats: { maxLevel: 2, runLevel: 0, active: false } });
 redessiner(joueur(5000));
 assert.ok(carte("drop").className.includes("repos"));
-assert.ok(poste("drop") === posteDrop && posteDrop.childNodes[0] !== brutDrop, "la scène du labo qui change d'état est réécrite");
-assert.ok(poste("stats").childNodes[0] === brutStats, "celle d'un autre labo ne bouge pas");
+assert.ok(posteDrop.childNodes[0] === toileDrop && toileDrop.getAttribute("data-etat") === "repos", "même toile, nouvel état");
+assert.ok(poste("stats").childNodes[0] === toileStats, "celle d'un autre labo ne bouge pas");
 assert.ok(bouton("drop", "Mettre au travail"), "bouton Mettre au travail");
 
 // (d) redessin complet de la page par le morph autour du même conteneur : il survit, son contenu n'est pas touché

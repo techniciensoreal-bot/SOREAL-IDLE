@@ -556,16 +556,16 @@
   "sha": "ec318946571a1a131982d6b1c21eae94e7a343a8"
  },
  "/modules/labos-page-v1.js": {
-  "pin": 15,
-  "sha": "8f40346f4c36e676724a59766351cbc51fb84a75"
+  "pin": 16,
+  "sha": "ef2af97d3dd1ca12e95741ad3e4a7d6bf6376e4b"
  },
  "/modules/labos-pixel-adventure-v1.js": {
   "pin": 1,
   "sha": "44d82d7cd3e1b9f35278bd1685a5090cd02b8f78"
  },
  "/modules/labos-pixel-base-v1.js": {
-  "pin": 1,
-  "sha": "68e3937958ec3736abb5a99571ca94a1a555bfcd"
+  "pin": 2,
+  "sha": "771c0d7979db4988772f8db668d6a7d84c2aa43b"
  },
  "/modules/labos-pixel-blood-v1.js": {
   "pin": 1,
@@ -604,16 +604,16 @@
   "sha": "e8d877ea4ca4790823ef30fdc623b8800c074feb"
  },
  "/modules/labos-pixel-portes-1-v1.js": {
-  "pin": 1,
-  "sha": "938dd9d9352654343753994248656dbe7ae052ea"
+  "pin": 2,
+  "sha": "4453bf9df3edbba0a789f30fde133fb7f38d7f7a"
  },
  "/modules/labos-pixel-portes-2-v1.js": {
-  "pin": 1,
-  "sha": "8a323ee73615396eaf945f832fe9327b868054a4"
+  "pin": 2,
+  "sha": "8ec09112462140274a9adf9c8b6068931048414c"
  },
  "/modules/labos-pixel-portes-3-v1.js": {
-  "pin": 1,
-  "sha": "d307d393d74e6c048be0c8407dded45e82cda681"
+  "pin": 2,
+  "sha": "f577cc339bf4f3b58eb2a2347ca617a262728220"
  },
  "/modules/labos-pixel-pp-v1.js": {
   "pin": 1,
@@ -624,16 +624,16 @@
   "sha": "bdbc6ed63a54c134b59848d43d54bf4aad915aa0"
  },
  "/modules/labos-pixel-v1.js": {
-  "pin": 4,
-  "sha": "a482455d56be89312d1be00cf3f1f80534c2ae34"
+  "pin": 5,
+  "sha": "16b8c11b730c3693122c8fefbd888f7080260044"
  },
  "/modules/labos-pixel-wandoos-v1.js": {
   "pin": 1,
   "sha": "6c0560b61f1e3e8c33ff49d40a6d920f53413c59"
  },
  "/modules/labos-savants-v1.js": {
-  "pin": 1,
-  "sha": "5db7f346089d173ca39b0931971378b8c0a16229"
+  "pin": 2,
+  "sha": "1ded8a464966a5c5e40e800eb7b1831b520a71cd"
  },
  "/modules/lecteur-chroniques-v1.js": {
   "pin": 14,
@@ -864,12 +864,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 616,
-  "sha": "b5eda92c97de355942887599cc42f4e88663530d"
+  "pin": 617,
+  "sha": "3af14124574dc057509cae6227779e79fbb57364"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1266,
-  "sha": "bc64225e8209e41a14aa61c5e00294b10454f233"
+  "pin": 1267,
+  "sha": "49a33c4e8458955f96ae73f49d531f26206cbe78"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -884,7 +884,7 @@
   "sha": "c34e602f716b3e1dd88f17906c9a100e890b0eb7"
  },
  "/modules/sang-rituel-decor-v1.js": {
-  "pin": 254,
+  "pin": 259,
   "sha": "9f95eab3710dbfcfaeba2bf167b9cc3481011011"
  },
  "/modules/sang-rituel-garde-v1.js": {
@@ -984,12 +984,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1342,
-  "sha": "8bee15398dcce70cecc26c7378867717a351a51c"
+  "pin": 1343,
+  "sha": "000f70b282161c7b1f406a87322fb063bb1f1f6b"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1163,
-  "sha": "ae8da6681222a93396e226e65f7e60823005ae0d"
+  "pin": 1164,
+  "sha": "71dafc8989db91614ee804e6591f5b4397fc0457"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,

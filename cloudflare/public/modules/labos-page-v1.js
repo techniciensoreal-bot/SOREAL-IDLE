@@ -1,12 +1,11 @@
 /*
  * SOREAL IDLE — page « Labos » (Norman, 2026-11-08 : « remplace les mineurs par les labos dans le jeu ; change le menu Mineurs par Labos ; refais toute la page »).
- * Les anciens mineurs d'or sont devenus des LABOS : chacun est une pièce de donjon (une image de décor propre, voir modules/labos-savants-v1.js) où un savant fou brasse une potion
- * qui améliore quelque chose. Au travail, le savant marche derrière l'établi et verse sa potion dans le flacon, les tubes et le bécher ; au repos, la pièce est dans la pénombre et
- * le savant garde les bras baissés. Le moteur est inchangé : ce sont toujours les « Diggers » (diggerView, idle-ngu-systemes.js) ; aucune formule n'est refaite ici.
+ * Les anciens mineurs d'or sont devenus des LABOS : chacun est une pièce où un savant fou brasse une potion qui améliore quelque chose. Au travail, le savant s'anime
+ * (pixel art, modules/labos-pixel-*.js, chargés à la première ouverture du menu) ; au repos, la pièce est fermée (porte, rideau, herse…). Le moteur est inchangé : ce sont toujours les « Diggers » (diggerView, idle-ngu-systemes.js) ; aucune formule n'est refaite ici.
  *
  * Anti-spoil (AGENTS.md règle n°2) : un labo n'apparaît que quand l'étage précédent a au moins un labo ouvert ; jamais un prix ni un nom de ce qui n'est pas encore atteint, jamais
- * l'ensemble des décors (chaque carte ne montre que SA pièce). Dépendances (lues à l'exécution) : window.__SOREAL_IDLE_META_HOST_V130__, window.__SOREAL_IDLE_META_PARTAGE_V130__ et
- * window.__SOREAL_IDLE_LABOS_SAVANTS_V1__ (le dessin des savants). Expose window.__SOREAL_IDLE_LABOS_PAGE_V1__.
+ * l'ensemble des salles (chaque carte ne montre que la sienne). Dépendances (lues à l'exécution) : window.__SOREAL_IDLE_META_HOST_V130__, window.__SOREAL_IDLE_META_PARTAGE_V130__ et
+ * window.__SOREAL_IDLE_LABOS_SAVANTS_V1__ (noms et potions). Expose window.__SOREAL_IDLE_LABOS_PAGE_V1__.
  */
 (function(){
   'use strict';
@@ -32,20 +31,17 @@
   };
   /* Système du jeu que le nom d'un labo révèle (identifiants du moteur) ; les autres labos (chance, statistiques, Aventure, étoiles, EXP) ne nomment aucun système verrouillé. */
   var SYSTEME_DU_LABO={wandoos:'wandoos',energyNgu:'ngu',magicNgu:'ngu',energyBeard:'beards',magicBeard:'beards',blood:'bloodMagic',daycare:'daycare'};
-  var DOSSIER='/img/mineurs/labos/';
-  function images_(){
-    var o={decor:{},etabli:DOSSIER+'etabli.webp',flacon:DOSSIER+'flacon.webp',tubes:DOSSIER+'tubes.webp',becher:DOSSIER+'becher.webp'};
-    var c=S().cellules;for(var id in c)o.decor[id]=DOSSIER+c[id];
-    return o;
-  }
-  var ORDRE=[];ETAGES.forEach(function(g){g.ids.forEach(function(id){ORDRE.push(id);});});
-  /* La scène d'un labo (SVG 316 x 268). Le départ de chaque savant est décalé (un douzième de cycle par labo) : ils ne bougent pas tous ensemble. */
-  function scene(id,travaille){
-    var i=ORDRE.indexOf(id);
-    return S().scene(id,images_(),Boolean(travaille),(i<0?0:i)/ORDRE.length);
+  /* La toile d'un labo : le code du dessin (groupe « labos » de index.html, modules/chargeur-v1.js) est demandé à la première toile posée dans la page, puis la toile est branchée.
+   * Preact rappelle ce branchement à chaque rendu : un chargement raté est redemandé, un changement d'état est transmis. */
+  function brancher_(el){
+    var A=window.__SOREAL_IDLE_LABOS_ANIM_V1__;
+    if(A){A.brancher(el);return;}
+    var C=window.__SOREAL_IDLE_CHARGEUR_V1__;
+    if(!el||!C)return;
+    C.charger('labos').then(function(){var B=window.__SOREAL_IDLE_LABOS_ANIM_V1__;if(B&&el.isConnected)B.brancher(el);},function(){});
   }
 
-  /* ---------- le style (injecté une fois ; le dessin et les animations des savants viennent de labos-savants-v1.js) ---------- */
+  /* ---------- le style (injecté une fois) ---------- */
   var STYLE_ID='soreal-idle-labos-style-v1';
   var P='html body.soreal-idle-active-v47.soreal-idle-active-v47 ';
   function style_(){
@@ -76,7 +72,6 @@
       '@container (min-width:1000px){.lp-liste{grid-template-columns:repeat(4,minmax(0,1fr))}}',
       '.lp-labo{position:relative;aspect-ratio:316/268;overflow:hidden;border:3px solid #000;border-radius:12px;color:#f3e7cf;background:#140e12;box-shadow:0 3px 0 rgba(0,0,0,.5)}',
       '.lp-poste{position:absolute;inset:0}',
-      '.lp-poste svg.lb{position:absolute;inset:0;width:100%;height:100%;display:block}',
       '.lp-hautb,.lp-basb{position:absolute;left:0;right:0;z-index:2;padding:6px 8px}',
       '.lp-hautb{top:0;background:linear-gradient(180deg,rgba(8,4,14,.84),rgba(8,4,14,.55) 70%,transparent)}',
       '.lp-basb{bottom:0;display:grid;gap:5px;padding-top:14px;background:linear-gradient(0deg,rgba(8,4,14,.9),rgba(8,4,14,.62) 72%,transparent)}',
@@ -113,16 +108,16 @@
       P+'.lp-page :is(.lp-effet,.lp-niv,.lp-petit,.lp-nivactif,.lp-potion){font-family:"Russo One",system-ui,sans-serif!important;font-weight:400!important}',
       P+'.lp-btn small{font-family:"Russo One",sans-serif!important;font-size:var(--lp-fs,11px)!important;--f-texte:"Russo One",sans-serif}',
       P+'.lp-btn.carre{font-family:"Russo One",system-ui,sans-serif!important;font-size:19px!important;line-height:1!important}'
-    ].join('\n')+'\n'+(S()?S().css():'');
+    ].join('\n');
     (document.head||document.documentElement).appendChild(s);
   }
 
   /*
    * ---------- la page ----------
    * Rendu par composants Preact (chantier de fluidité, 2026-11-18, AGENTS.md règle n°4) : la page n'est plus une chaîne HTML (jusqu'à 76 Ko) comparée au DOM toutes les 4 s mais un arbre de composants (h(), sans JSX)
-   * rendu par modules/vdom-pont-v1.js dans un conteneur persistant ; les cartes, les scènes de savants (SVG animés en CSS) et les boutons gardent les mêmes nœuds d'un rendu à l'autre, seul ce qui change est touché.
-   * Rien n'a d'effet de bord ici : preparer_() calcule le modèle de vue (mêmes règles qu'avant, anti-spoil compris), les composants ne font que le dessiner. La scène d'un labo est un bloc SVG fabriqué par labos-savants-v1.js ;
-   * tant que sa chaîne ne change pas (labo au travail ou au repos, même décor), Preact ne touche pas à ce bloc : l'animation ne repart jamais à zéro.
+   * rendu par modules/vdom-pont-v1.js dans un conteneur persistant ; les cartes, les toiles des savants et les boutons gardent les mêmes nœuds d'un rendu à l'autre, seul ce qui change est touché.
+   * Rien n'a d'effet de bord ici : preparer_() calcule le modèle de vue (mêmes règles qu'avant, anti-spoil compris), les composants ne font que le dessiner. La scène d'un labo est une toile :
+   * Preact garde le même nœud d'un rendu à l'autre, l'animation ne repart jamais à zéro.
    */
   var P_=window.preact||null;
   var h=P_&&P_.h;
@@ -154,8 +149,7 @@
       drain:nombre_(run>0?v.drain:v.nextDrain)+' d’or/s',
       effet:effet,
       coutTexte:v.nextCost!=null?nombre_(v.nextCost)+' Or':'au maximum',
-      coutNul:v.nextCost==null,manque:v.nextCost==null||!abordable,
-      svg:scene(id,on)
+      coutNul:v.nextCost==null,manque:v.nextCost==null||!abordable
     };
   }
   function preparer_(j){
@@ -220,10 +214,8 @@
       /* Toujours cliquable (Norman, 2026-11-09 : « ça fonctionne sauf quand c'est placé sur le niveau maximal ») : le moteur ramène le niveau demandé (le plus haut possédé) au plus haut niveau que l'or par seconde supporte (setDiggerLevel, ajuster) ; même posé sur le niveau possédé le plus haut, le clic rabaisse un niveau trop gourmand pour l'or. */
       h('button',{type:'button',class:'lp-btn',onClick:pont_('__setDiggerIdleV47__',id,max,true)},'Au maximum')):null;
     return h('div',{class:'lp-labo '+l.etat,'data-labo':id},
-      /* Labo au savant animé (pixel art, modules/labos-pixel-v1.js) : une toile à la place du dessin SVG. */
-      window.__SOREAL_IDLE_LABOS_ANIM_V1__&&window.__SOREAL_IDLE_LABOS_ANIM_V1__.a(id)
-        ?h('div',{key:'anim',class:'lp-poste'},h('canvas',{class:'lp-toile',ref:function(el){window.__SOREAL_IDLE_LABOS_ANIM_V1__.brancher(el);},'data-labo-anim':id,'data-etat':l.etat,role:'img','aria-label':l.nom}))
-        :h('div',{key:'svg',class:'lp-poste',dangerouslySetInnerHTML:{__html:l.svg}}),
+      /* Labo au savant animé : la toile de modules/labos-pixel-v1.js. */
+      h('div',{class:'lp-poste'},h('canvas',{class:'lp-toile',ref:function(el){brancher_(el);},'data-labo-anim':id,'data-etat':l.etat,role:'img','aria-label':l.nom})),
       h('div',{class:'lp-hautb'},
         h('div',{class:'lp-titre'},h('b',null,l.nom),h('span',{class:'lp-niv'},l.niveau,h('br'),l.drain)),
         l.potion?h('div',{class:'lp-potion'},l.potion):null,
@@ -277,5 +269,5 @@
     return h&&V?V.rendreHtml(Page_,vm):'';
   }
 
-  window.__SOREAL_IDLE_LABOS_PAGE_V1__={page:page,html:html,scene:scene,etages:ETAGES,effets:EFFETS,systemes:SYSTEME_DU_LABO};
+  window.__SOREAL_IDLE_LABOS_PAGE_V1__={page:page,html:html,etages:ETAGES,effets:EFFETS,systemes:SYSTEME_DU_LABO};
 })();

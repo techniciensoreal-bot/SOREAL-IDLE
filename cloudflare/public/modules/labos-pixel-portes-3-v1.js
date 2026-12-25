@@ -54,8 +54,7 @@
     etoile4(CX+14,CY-19,4,OR[4]);etoile4(CX-18,CY+17,3,ROSE);etoile4(CX-17,CY-17,2,CYAN);etoile4(CX+20,CY+17,2,BLEU);
     for(i=0;i<4;i++){var m=PI/4+i*PI/2;G.disque(CX+M.cos(m)*66,CY+M.sin(m)*66,5,5,OR[0]);G.disque(CX+M.cos(m)*66,CY+M.sin(m)*66,4,4,OR[2]);G.disque(CX+M.cos(m)*66-1,CY+M.sin(m)*66-1,2,2,OR[4]);}
     var TG=M.tan(SEC/2),NX=[],NY=[],q;for(q=0;q<8;q++){NX.push(M.cos(q*SEC));NY.push(M.sin(q*SEC));}
-    var T_=tex.p;
-    function lire(x,y){var X=clamp(M.floor((x+.5)*z),0,W-1),Y=clamp(M.floor((y+.5)*z),0,H-1);return T_[Y*W+X];}
+    var T_=tex.p,min_=M.min;
     function noircir(c,k){return (255<<24|((c>>16&255)*k)<<16|((c>>8&255)*k)<<8|((c&255)*k))>>>0;}
     return function peindre(p,t){
       if(p>=1)return;
@@ -63,21 +62,24 @@
       var dev=doux(p/.2),cadran=dev*PI/2+(p>.2&&p<.26?M.sin((p-.2)/.06*PI)*.05:0);
       var u=clamp((p-.22)/.78,0,1),ouv=u*u*(3-2*u),a=ouv*168,rot=ouv*.5,cr=M.cos(rot),sr=M.sin(rot),joint=p>.02?clamp((p-.1)/.15,0,1):0;
       var cc=M.cos(cadran),sc=M.sin(cadran);
-      G.remplir(0,0,240,204,function(x,y){
-        var dx=x-CX,dy=y-CY,qx=dx*cr+dy*sr,qy=-dx*sr+dy*cr,ax=qx<0?-qx:qx,ay=qy<0?-qy:qy,
+      var q=G.cible().p,Xf=min_(W-1,M.ceil(240*z)),Yf=min_(H-1,M.ceil(204*z)),X,Y;
+      for(Y=0;Y<=Yf;Y++){var y=(Y+.5)/z-.5,dy=y-CY;for(X=0;X<=Xf;X++){
+        var x=(X+.5)/z-.5,dx=x-CX,qx=dx*cr+dy*sr,qy=-dx*sr+dy*cr,ax=qx<0?-qx:qx,ay=qy<0?-qy:qy,
           k=ay<=ax*TG?(qx>0?0:4):ax<=ay*TG?(qy>0?2:6):qy>0?(qx>0?1:3):(qx>0?7:5),nx=NX[k],ny=NY[k],d=qx*nx+qy*ny,h=-qx*ny+qy*nx;
-        if(d<a){if(a-d<6&&p<.93){var i=M.round((y+.5)*z)*W+M.round((x+.5)*z);if(bayer(M.round(x*z),M.round(y*z))<1-(a-d)/6)G.melange(M.floor((x+.5)*z),M.floor((y+.5)*z),K,.45);}return 0;}
+        if(d<a){if(a-d<6&&p<.93){if(bayer(M.round(x*z),M.round(y*z))<1-(a-d)/6)G.melange(M.floor((x+.5)*z),M.floor((y+.5)*z),K,.45);}continue;}
         var tx=qx-nx*a+ny*a*.22,ty=qy-ny*a-nx*a*.22,r2=tx*tx+ty*ty,c;
         if(r2<31*31&&cadran>0){var vx=tx*cc+ty*sc,vy=-tx*sc+ty*cc;tx=vx;ty=vy;}
-        c=lire(CX+tx,CY+ty);
+        var lx=M.floor((CX+tx+.5)*z),ly=M.floor((CY+ty+.5)*z);
+        c=T_[(ly<0?0:ly>H-1?H-1:ly)*W+(lx<0?0:lx>W-1?W-1:lx)];
         if(a>0){
-          if(d-a<1.2)return OR[5];if(d-a<3)return OR[3];if(d-a<4.2)return OR[1];
+          if(d-a<1.2)c=OR[5];else if(d-a<3)c=OR[3];else if(d-a<4.2)c=OR[1];
+          if(d-a<4.2){q[Y*W+X]=c;continue;}
         }
-        var bord=d*TG-(h<0?-h:h);
-        if(joint>0&&bord<1.1)return noircir(c,1-.75*joint);
-        if(joint>0&&h<0&&bord<2.4)return joint>bayer(M.round(x*z),M.round(y*z))?OR[2]:c;
-        return c;
-      });
+        if(joint>0){var bord=d*TG-(h<0?-h:h);
+          if(bord<1.1)c=noircir(c,1-.75*joint);
+          else if(h<0&&bord<2.4&&joint>bayer(M.round(x*z),M.round(y*z)))c=OR[2];}
+        q[Y*W+X]=c;
+      }}
       /* la lumière qui court sur les joints au moment du déclic */
       if(p>.08&&p<.34){var f=M.sin((p-.08)/.26*PI),n;for(n=0;n<8;n++){var ang=(n+.5)*SEC+rot,rr=M.max(a*1.1,4)+(p-.08)*420;
         G.tache(CX+M.cos(ang)*rr,CY+M.sin(ang)*rr,7,7,CYAN,.75*f,4);G.point(CX+M.cos(ang)*rr,CY+M.sin(ang)*rr,BLANC);}}
@@ -115,7 +117,7 @@
     baguette(0,126,240,6);baguette(0,197,240,7);
     /* l'arc-en-ciel autour de la grande lucarne ronde, coupée par le milieu */
     var arc=[ROUGE,JAUNE,VERT,BLEU,VIOL];
-    G.remplir(40,20,200,104,function(x,y){var dx=x-120,dy=y-99,r=M.sqrt(dx*dx+dy*dy);if(dy>0||r<47||r>77)return 0;var k=M.floor((77-r)/6),f=((77-r)%6),c=arc[k];return f<1?c.l:f>5?c.o:f>3.8?c.d:c.b;});
+    G.remplir(40,20,200,104,function(x,y){var dx=x-120,dy=y-99,r=M.sqrt(dx*dx+dy*dy);if(dy>0||r<47||r>77)return 0;var k=M.floor((77-r)/6),f=((77-r)%6),c=arc[k]||arc[4];return f<1?c.l:f>5?c.o:f>3.8?c.d:c.b;});
     [[52,99],[188,99]].forEach(function(c){G.volume({o:TURQ[2],d:TURQ[4],b:BLANC,l:BLANC},function(){G.mEllipse(c[0]-9,c[1]+1,9,7);G.mEllipse(c[0]+2,c[1]-3,11,9);G.mEllipse(c[0]+12,c[1]+2,8,6);});});
     /* le médaillon : l'ourson endormi */
     G.disque(122,100,40,40,TURQ[0]);
@@ -143,7 +145,7 @@
       G.disque(o+4,12,3,3,OR.b);G.disque(o+116,12,3,3,OR.b);});
     /* quelques cœurs et étoiles collés */
     coeur(26,62,6,ROUGE);coeur(216,58,6,ROUGE);astre(22,104,8,JAUNE);astre(218,108,8,JAUNE);coeur(70,120,3,ROUGE);astre(170,121,4,JAUNE);
-    var T_=tex.p;
+    var T_=tex.p,CX=new Int32Array(W),CS=new Int32Array(W),CB=new Int32Array(W),CM=new Int32Array(W),CE=new Float64Array(W),CL=new Float64Array(W);
     return function peindre(p,t){
       if(p>=1)return;
       /* le bouton tourne (petit tremblement), les battants pivotent sur leurs gonds, butent et s'effacent */
@@ -154,17 +156,32 @@
         var gond=cote>0?-fuite:240+fuite,larg=120*c+9*s+1;
         /* l'ombre portée du battant sur la chambre */
         if(p>.14&&p<.9){var bx=gond+cote*larg,k;for(k=0;k<10;k++)G.remplir(M.min(bx+cote*k,bx+cote*(k+1)),0,M.max(bx+cote*k,bx+cote*(k+1))-.5,204,function(x,y,X,Y){if(bayer(X,Y)<(1-k/10)*.9)G.melange(X,Y,K,.42*(1-p));return 0;});}
-        G.remplir(cote>0?M.max(0,gond-1):gond-larg-1,0,cote>0?gond+larg:M.min(240,gond+1),204,function(x,y,X,Y){
-          var d=(x-gond)*cote-(cote>0?secousse:-secousse);if(d<-1.2)return 0;d=M.max(0,d);
-          var w=d/c,plein=w<=120.6,ww=M.min(w,120),ech=1+.2*(ww/120)*s,yy=102+(y-102)/ech;
-          if(yy<0||yy>203.6)return 0;
-          if(!plein){var e=d-120*c;if(e>9*s)return 0;return e<1?CREME.l:e>9*s-1.2?ROSE_[0]:yy>128?ROSE_[1]:TURQ[1];}
+        var X0=M.max(0,M.floor((cote>0?M.max(0,gond-1):gond-larg-1)*z)),Xf=M.min(W-1,M.ceil((cote>0?gond+larg:M.min(240,gond+1))*z)),Yf=M.min(H-1,M.ceil(204*z)),q=G.cible().p,X,Y;
+        var n=0,i;
+        for(X=X0;X<=Xf;X++){
+          /* tout ce qui ne dépend que de la colonne */
+          var x=(X+.5)/z-.5,d=(x-gond)*cote-(cote>0?secousse:-secousse);if(d<-1.2)continue;d=M.max(0,d);
+          var w=d/c,plein=w<=120.6,ww=M.min(w,120),e=d-120*c;
+          if(!plein&&e>9*s)continue;
           var tx=cote>0?w:240-w;tx=clamp(tx,0,239);
-          var col=T_[clamp(M.floor((yy+.5)*z),0,H-1)*W+clamp(M.floor((tx+.5)*z),0,W-1)];
-          if(p===0&&w>119.2)return cote>0?K:col;
-          if(s>.02){var lum=1-.42*s*(1-w/150);col=(255<<24|((col>>16&255)*lum)<<16|((col>>8&255)*lum)<<8|((col&255)*lum))>>>0;}
-          return col;
-        });
+          CX[n]=X;CE[n]=1+.2*(ww/120)*s;CB[n]=plein?0:e<1?1:e>9*s-1.2?2:3;CS[n]=clamp(M.floor((tx+.5)*z),0,W-1);
+          CM[n]=p===0&&w>119.2?(cote>0?1:2):s>.02?3:0;CL[n]=1-.42*s*(1-w/150);n++;
+        }
+        for(Y=0;Y<=Yf;Y++){
+          var yo=((Y+.5)/z-.5)-102,o_=Y*W;
+          for(i=0;i<n;i++){
+            var yy=102+yo/CE[i];if(yy<0||yy>203.6)continue;
+            var col,b=CB[i];
+            if(b)col=b===1?CREME.l:b===2?ROSE_[0]:yy>128?ROSE_[1]:TURQ[1];
+            else{
+              col=T_[clamp(M.floor((yy+.5)*z),0,H-1)*W+CS[i]];
+              var mode=CM[i];
+              if(mode===1)col=K;
+              else if(mode===3){var lum=CL[i];col=(255<<24|((col>>16&255)*lum)<<16|((col>>8&255)*lum)<<8|((col&255)*lum))>>>0;}
+            }
+            if(col)q[o_+CX[i]]=col;
+          }
+        }
       });
       /* un rai de lumière dorée entre les battants qui s'entrouvrent, et des confettis */
       if(p>.14&&p<.55){var f=M.sin((p-.14)/.41*PI),demi=120*(1-c)+2,i;G.tache(120,102,demi*.7+5,120,rgb('#fff4c0'),.45*f,4);
@@ -236,17 +253,25 @@
       var sol=204-lev;
       /* la lueur rouge et l'ombre sous la herse */
       if(p>0&&sol>0&&sol<230)G.remplir(0,sol,240,sol+26,function(x,y,X,Y){var k=1-(y-sol)/26;if(k>0&&bayer(X,Y)<k)G.melange(X,Y,VERRE_[1],.55*(1-p*.6));return 0;});
-      G.remplir(0,0,240,M.min(204,sol+17),function(x,y){
-        var X=x-tremble,ty=y+lev;
+      var q=G.cible().p,Xf=M.min(W-1,M.ceil(240*z)),Yf=M.min(H-1,M.ceil(M.min(204,sol+17)*z)),Xi,Yi,COL=[];
+      for(Xi=0;Xi<=Xf;Xi++)COL[Xi]=clamp(M.floor(((Xi+.5)/z-.5-tremble+.5)*z),0,W-1);
+      for(Yi=0;Yi<=Yf;Yi++){
+        var y=(Yi+.5)/z-.5,o_=Yi*W;
         if(y>sol-7){
           var bas=y-sol;
-          if(bas<=0){return bas<-5.6?FER.l:bas<-1.2?FER.b:FER.o;}
-          var h=pointe(X);if(bas>h)return 0;var k=((X-4)%19+19)%19;if(k>9.5)k-=19;var demi=(15-bas)/2.6;
-          return M.abs(k)>demi-1?FER.o:k<0?FER.l:bas>11?SANG.d:FER.d;
+          for(Xi=0;Xi<=Xf;Xi++){
+            var col;
+            if(bas<=0)col=bas<-5.6?FER.l:bas<-1.2?FER.b:FER.o;
+            else{var X=(Xi+.5)/z-.5-tremble;if(bas>pointe(X))continue;var k=((X-4)%19+19)%19;if(k>9.5)k-=19;var demi=(15-bas)/2.6;
+              col=M.abs(k)>demi-1?FER.o:k<0?FER.l:bas>11?SANG.d:FER.d;}
+            q[o_+Xi]=col;
+          }
+        }else{
+          var ty=y+lev;if(ty>203.6)ty=203.6;
+          var r_=clamp(M.floor((ty+.5)*z),0,H-1)*W;
+          for(Xi=0;Xi<=Xf;Xi++){var c=T_[r_+COL[Xi]];if(c)q[o_+Xi]=c;}
         }
-        if(ty>203.6)ty=203.6;
-        return T_[clamp(M.floor((ty+.5)*z),0,H-1)*W+clamp(M.floor((X+.5)*z),0,W-1)];
-      });
+      }
       /* le sang perle aux pointes et tombe ; la poussière de pierre part des glissières */
       if(p>.1&&p<.95){var i;for(i=0;i<12;i++){var x=4+19*i+tremble,c=(p*2.6+alea(i*17))%1,y=sol+15+c*c*70;if(y<204&&i%2===0){G.point(x,y,SANG.b);G.point(x,y-1.5,SANG.d);G.point(x,y-1,SANG.d);G.point(x,y+1,SANG.l);}else if(sol+15<204){G.point(x,sol+15,SANG.b);}}}
       if(p>.02&&p<.45){var j,q=(p-.02)/.43,P1=rgb('#c49880');for(j=0;j<40;j++){var cote=j%2?1:-1,dx=alea(j*3)*26*q+alea(j*7)*8,px=cote>0?dx:239-dx,py=alea(j*11)*200+q*40*(.4+alea(j));G.teinte(px,py,P1,.85*(1-q));}}
@@ -306,7 +331,7 @@
     G.volume(T('#4a2a08','#b05c10','#e48c20','#fcc050'),function(){G.mPoly([[116,96],[124,96],[120,104]]);});
     for(e=0;e<3;e++)for(i=0;i<4-e%2;i++){var px=111+i*6+(e%2)*3,py=106+e*4.6;G.ligne(px-2,py,px,py+2,OR.o);G.ligne(px,py+2,px+2,py,OR.o);}
     bloc(TB,99,120,42,5);G.ligne(111,118,111,121,OR.l,1.6);G.ligne(115,118,115,121,OR.l,1.6);G.ligne(125,118,125,121,OR.l,1.6);G.ligne(129,118,129,121,OR.l,1.6);
-    var T_=tex.p,F=420,DEMI=120,EP=26,CX=120,CY=102;
+    var T_=tex.p,F=420,DEMI=120,EP=26,CX=120,CY=102,KX=new Int32Array(W),KT=new Int32Array(W),KC=new Int32Array(W),KK=new Float64Array(W),KU=new Float64Array(W),KL=new Float64Array(W);
     function sombre(c,k){return (255<<24|((c>>16&255)*k)<<16|((c>>8&255)*k)<<8|((c&255)*k))>>>0;}
     /* le livre rouge qui sert de loquet, dessiné sur la face : il bascule vers l'avant */
     function livre(u,v,bas){
@@ -323,26 +348,42 @@
       var trem=u>0&&u<1?M.sin(p*170)*.7*(1-u):0,ech=1-recul*.025;
       /* l'ombre du meuble sur le bureau du professeur */
       if(u>0&&p<.92){var bord=CX+glisse-DEMI*c*F/(F+DEMI*s);G.remplir(bord-16,0,bord,204,function(x,y,X,Y){if(bayer(X,Y)<(x-bord+16)/16)G.melange(X,Y,NOIR,.5*(1-p));return 0;});}
-      G.remplir(0,0,240,204,function(x,y){
-        var sx=(x-CX-glisse-trem)/ech,den=c*F+sx*s;
-        if(den<=0)return 0;
+      var q=G.cible().p,Xf=M.min(W-1,M.ceil(240*z)),Yf=M.min(H-1,M.ceil(204*z)),X,Y;
+      var n=0,i;
+      for(X=0;X<=Xf;X++){
+        /* la face, la tranche ou le noir : la colonne décide une fois */
+        var x=(X+.5)/z-.5,sx=(x-CX-glisse-trem)/ech,den=c*F+sx*s;
+        if(den<=0)continue;
         var w=sx*F/den;
         if(w>=-DEMI-.6&&w<=DEMI+.6){
-          var k=F/(F-w*s),v=CY+(y-CY)/(k*ech);
-          if(v<0||v>203.8){if(p<.3&&p>0)return NOIR;return 0;}
-          var tx=clamp(w+120,0,239),col=livre(tx,v,tire)||T_[clamp(M.floor((v+.5)*z),0,H-1)*W+clamp(M.floor((tx+.5)*z),0,W-1)];
-          if(s>.01)col=sombre(col,1-s*(.5-w/600));
-          return col;
+          var k=F/(F-w*s),tx=clamp(w+120,0,239);
+          KX[n]=X;KT[n]=0;KK[n]=k*ech;KU[n]=tx;KC[n]=clamp(M.floor((tx+.5)*z),0,W-1);KL[n]=1-s*(.5-w/600);n++;continue;
         }
         if(w>DEMI&&s>.3){
           /* la tranche du meuble */
-          var q=(F*DEMI*c-sx*(F-DEMI*s))/(sx*c-F*s);
-          if(q>=0&&q<=EP){var k2=F/(F-DEMI*s+q*c),v2=CY+(y-CY)/k2;if(v2<0||v2>204)return 0;
-            if(q<1.5)return BOIS[6];if(q>EP-1.5)return BOIS[0];if(v2<9||v2>190)return BOIS[2];return ton(.34+(M.sin(q*.9+M.sin(v2*.07)*3)>.8?-.12:0),x,y);}
+          var qe=(F*DEMI*c-sx*(F-DEMI*s))/(sx*c-F*s);
+          if(qe>=0&&qe<=EP){KX[n]=X;KT[n]=1;KK[n]=F/(F-DEMI*s+qe*c);KU[n]=qe;n++;continue;}
         }
         /* tout autour, tant que le meuble recule à peine : le noir du passage */
-        return recul>0?NOIR:0;
-      });
+        if(recul>0){KX[n]=X;KT[n]=2;n++;}
+      }
+      var eteint=s>.01,dehors=p<.3&&p>0;
+      for(Y=0;Y<=Yf;Y++){
+        var y=(Y+.5)/z-.5,dy=y-CY,o_=Y*W;
+        for(i=0;i<n;i++){
+          var type=KT[i];X=KX[i];
+          if(type===0){
+            var v=CY+dy/KK[i];
+            if(v<0||v>203.8){if(dehors)q[o_+X]=NOIR;continue;}
+            var tu=KU[i],col=(tu>=57&&tu<66?livre(tu,v,tire):0)||T_[clamp(M.floor((v+.5)*z),0,H-1)*W+KC[i]];
+            if(eteint)col=sombre(col,KL[i]);
+            if(col)q[o_+X]=col;
+          }else if(type===1){
+            var v2=CY+dy/KK[i],e2=KU[i];if(v2<0||v2>204)continue;
+            q[o_+X]=e2<1.5?BOIS[6]:e2>EP-1.5?BOIS[0]:(v2<9||v2>190)?BOIS[2]:ton(.34+(M.sin(e2*.9+M.sin(v2*.07)*3)>.8?-.12:0),(X+.5)/z-.5,y);
+          }else q[o_+X]=NOIR;
+        }
+      }
       /* le déclic : une lueur au pied du livre, puis la poussière qui tombe de la corniche */
       if(p>.06&&p<.3){var f=M.sin((p-.06)/.24*PI);G.tache(CX-58.5,128,20,18,LUEUR,.6*f,4);}
       if(p>.2&&p<.85){var q2=(p-.2)/.65,i2,P1=rgb('#e8d0a8');for(i2=0;i2<55;i2++){var px=alea(i2*3.3)*240,py=alea(i2*7.7)*30+q2*q2*(60+alea(i2)*140);if(py<204)G.teinte(px+M.sin(q2*9+i2)*2,py,P1,.8*(1-q2));}}

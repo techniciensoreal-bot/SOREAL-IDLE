@@ -88,10 +88,21 @@
         if(lisere&&y>0&&x+cote>=0&&x+cote<W&&(!p[i-W]||!p[i+cote])){r+=lisere[0];g+=lisere[1];b+=lisere[2];}
         q[i]=(255<<24|(b>255?255:b)<<16|(g>255?255:g)<<8|(r>255?255:r))>>>0;}
     }
+    /* la feuille visée (pour les boucles serrées des portes, qui écrivent directement dans ses pixels) */
+    function cible(){return F;}
+    /* pose la feuille f, décalée de (a, b) PIXELS, dans le rectangle (x0, y0, x1, y1) en unités de scène ; [s0, s1] borne la colonne lue dans f, [d0, d1] la colonne écrite.
+     * Même résultat que remplir() avec une lecture de f, sans un appel de fonction par pixel. (La boîte x0…y1 de la feuille n'est pas utilisée : melange() n'y compte pas.) */
+    function glisser(f,a,b,x0,y0,x1,y1,s0,s1,d0,d1){
+      var X0=M.max(0,M.floor(x0*z),(s0||0)+a,d0||0),Xf=M.min(W-1,M.ceil(x1*z),(s1===undefined?W-1:s1)+a,d1===undefined?W-1:d1),
+          Y0=M.max(0,M.floor(y0*z),b),Yf=M.min(H-1,M.ceil(y1*z),H-1+b),X,Y,s=f.p,q=F.p;
+      if(X0>Xf||Y0>Yf)return;
+      for(Y=Y0;Y<=Yf;Y++){var i=Y*W,j=(Y-b)*W-a;for(X=X0;X<=Xf;X++){var c=s[j+X];if(c)q[i+X]=c;}}
+      if(X0<F.x0)F.x0=X0;if(Xf>F.x1)F.x1=Xf;if(Y0<F.y0)F.y0=Y0;if(Yf>F.y1)F.y1=Yf;
+    }
     function coller(img,f){var x,y,p=f.p,q=img.p;for(y=f.y0;y<=f.y1;y++)for(x=f.x0;x<=f.x1;x++){var i=y*W+x;if(p[i])q[i]=(p[i]|0xff000000)>>>0;}}
 
     var o={rgb:rgb,emi:emi,T:T,clamp:clamp,mix:mix,doux:doux,rebond:rebond,alea:alea,bayer:bayer,Feuille:Feuille,viser:viser,vider:vider,point:point,rect:rect,ligne:ligne,remplir:remplir,disque:disque,anneau:anneau,
-      melange:melange,teinte:teinte,tache:tache,volume:volume,mEllipse:mEllipse,mCapsule:mCapsule,mPoly:mPoly,etoile:etoile,lumiere:lumiere,eclairer:eclairer,composer:composer,coller:coller};
+      melange:melange,teinte:teinte,tache:tache,volume:volume,mEllipse:mEllipse,mCapsule:mCapsule,mPoly:mPoly,etoile:etoile,lumiere:lumiere,eclairer:eclairer,composer:composer,coller:coller,cible:cible,glisser:glisser};
     for(var k in o)G[k]=o[k];
     return G;
   }

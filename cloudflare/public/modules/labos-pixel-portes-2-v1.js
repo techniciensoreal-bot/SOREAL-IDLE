@@ -9,7 +9,7 @@
   /* ====================== NGU d'énergie : la porte blindée qui se fend en éclair ====================== */
   R.portes.energyNgu=function(G){
     var M=Math,sin=M.sin,cos=M.cos,abs=M.abs,floor=M.floor,sqrt=M.sqrt,max=M.max,min=M.min,PI=M.PI,PI2=PI*2;
-    var rgb=G.rgb,emi=G.rgb,clamp=G.clamp,doux=G.doux,alea=G.alea,bayer=G.bayer,remplir=G.remplir,disque=G.disque,ligne=G.ligne,tache=G.tache,point=G.point;
+    var rgb=G.rgb,emi=G.rgb,clamp=G.clamp,doux=G.doux,alea=G.alea,bayer=G.bayer,remplir=G.remplir,disque=G.disque,ligne=G.ligne,tache=G.tache,point=G.point,W=G.W,H=G.H,z=G.z;
     var ACIER=[rgb('#22253a'),rgb('#353a54'),rgb('#484e6c'),rgb('#646c8e'),rgb('#8a94b4'),rgb('#c4cce4')];
     var CUIVRE=[rgb('#3c1808'),rgb('#7a3a14'),rgb('#b06024'),rgb('#dc8c3c'),rgb('#ffc478')];
     var NOIR=rgb('#14121c'),JAUNE=rgb('#e8b818'),JAUNEO=rgb('#a87808');
@@ -21,15 +21,13 @@
     function dans(x,y,P){var i,j,c=false;for(i=0,j=P.length-1;i<P.length;j=i++){var a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
     function rivet(du,dv){var d=du*du+dv*dv;if(d>5.2)return -1;return (du+dv<-1)?5:(du+dv>1.2)?0:3;}
 
-    function battant(cote,dec,rot,verrou,voyant){
-      remplir(0,0,240,205,function(x,y,X,Y){
-        var f=fente(y),lx=x-cote*dec;if(cote<0?lx>=f:lx<f)return 0;
-        var bord=abs(lx-f),ex=lx-120,ey=y-104,r=sqrt(ex*ex+ey*ey),lum=1.16-abs(ex)/330-abs(y-70)/420,k,i;
+    /* la couleur d'un point du battant, en coordonnées du battant (les verrous mobiles exceptés : posés par-dessus) */
+    function couleur(cote,lx,y,X,Y,rot,voyant){
+        var f=fente(y),bord=abs(lx-f),ex=lx-120,ey=y-104,r=sqrt(ex*ex+ey*ey),lum=1.16-abs(ex)/330-abs(y-70)/420,k,i;
         /* le chant de la fente : reflet puis bande de danger */
         if(bord<1.4)return K(cote<0?ACIER[5]:ACIER[0],lum,X,Y);
         /* les verrous : de gros pênes d'acier à cheval sur la fente */
         for(i=0;i<2;i++){var vy=i?170:38,dv=y-vy;if(abs(dv)<6.5){var fv=fente(vy),g=lx-fv;
-          if(cote<0&&g>-34-verrou*16&&g<-verrou*24){if(abs(dv)>5.2||g<-32.6-verrou*16)return NOIR;return K(ACIER[dv<-3?5:dv<0?4:dv<3?3:1],lum,X,Y);}
           if(cote<0?g>-30&&g<-20:g>5&&g<16){if(abs(dv)>5.4)return NOIR;return K(CUIVRE[dv<-2?3:dv<2?2:1],lum,X,Y);}}}
         /* le médaillon : couronne de cuivre à crans, cœur sombre et éclair */
         if(r<47){
@@ -62,7 +60,52 @@
         if(alea(floor(lx*.8)*13+floor(y*.8)*91)>.992)k=CUIVRE[1];
         if(py>38)k=ACIER[1];
         return K(k,lum,X,Y);
-      });
+    }
+    /* chaque battant est peint UNE fois sur sa feuille (au premier dessin) puis glissé d'un nombre entier de pixels ; seuls la couronne (qui tourne), les voyants et les pênes sont recalculés */
+    var fixes={},zones=null;
+    function fixe(cote){
+      var f=fixes[cote];if(f)return f;
+      var avant=G.cible();f=fixes[cote]=new G.Feuille();G.viser(f);
+      remplir(0,0,240,205,function(x,y,X,Y){var fe=fente(y);if(cote<0?x>=fe:x<fe)return 0;return couleur(cote,x,y,X,Y,0,false);});
+      G.viser(avant);return f;
+    }
+    function zones_(){
+      var a=[],v=[],X,Y;
+      for(Y=0;Y<H;Y++)for(X=0;X<W;X++){
+        var x=(X+.5)/z-.5,y=(Y+.5)/z-.5,ex=x-120,ey=y-104,r=sqrt(ex*ex+ey*ey),qx=abs(ex)-58,qy=y-30;
+        if(r<47&&r>29)a.push(Y*W+X);
+        else if(qx*qx+qy*qy<52)v.push(Y*W+X);
+      }
+      return {couronne:a,voyants:v};
+    }
+    function retoucher(liste,cote,D,rot,voyant){
+      var q=G.cible().p,n;
+      for(n=0;n<liste.length;n++){
+        var i=liste[n],X=i%W,Y=(i-X)/W,x=(X+.5)/z-.5,y=(Y+.5)/z-.5,fe=fente(y),Xd=X+D;
+        if(Xd<0||Xd>=W||(cote<0?x>=fe:x<fe))continue;
+        var c=couleur(cote,x,y,X,Y,rot,voyant);if(c)q[Y*W+Xd]=c;
+      }
+    }
+    function penes(D,verrou){
+      var q=G.cible().p,i,X,Y;
+      for(i=0;i<2;i++){
+        var vy=i?170:38,fv=fente(vy),g0=-34-verrou*16,g1=-verrou*24;
+        for(Y=M.floor((vy-6.5)*z);Y<=M.ceil((vy+6.5)*z)&&Y<H;Y++){
+          var y=(Y+.5)/z-.5,dv=y-vy;if(!(abs(dv)<6.5))continue;var fe=fente(y);
+          for(X=max(0,M.floor((fv+g0)*z)-1);X<=M.ceil((fv+g1)*z)+1&&X<W;X++){
+            var lx=(X+.5)/z-.5,g=lx-fv,Xd=X+D;if(Xd<0||Xd>=W||lx>=fe||!(g>g0&&g<g1)||abs(lx-fe)<1.4)continue;
+            q[Y*W+Xd]=(abs(dv)>5.2||g<-32.6-verrou*16)?NOIR:K(ACIER[dv<-3?5:dv<0?4:dv<3?3:1],1.16-abs(lx-120)/330-abs(y-70)/420,X,Y);
+          }
+        }
+      }
+    }
+    function battant(cote,dec,rot,verrou,voyant){
+      var D=Math.round(cote*dec*z);
+      if(!zones)zones=zones_();
+      G.glisser(fixe(cote),D,0,0,0,240,205);
+      retoucher(zones.couronne,cote,D,rot,voyant);
+      if(voyant)retoucher(zones.voyants,cote,D,rot,voyant);
+      if(cote<0)penes(D,verrou);
     }
     function linteau(h,bas,t,voyant){
       remplir(0,0,240,19,function(x,y,X,Y){var v=y+h;if(v>=18)return 0;
@@ -101,7 +144,7 @@
   /* ====================== NGU de magie : le sceau qui se défait, puis les deux vantaux qui s'ouvrent ====================== */
   R.portes.magicNgu=function(G){
     var M=Math,sin=M.sin,cos=M.cos,abs=M.abs,floor=M.floor,sqrt=M.sqrt,max=M.max,min=M.min,PI=M.PI,PI2=PI*2;
-    var rgb=G.rgb,emi=G.rgb,clamp=G.clamp,doux=G.doux,alea=G.alea,bayer=G.bayer,remplir=G.remplir,ligne=G.ligne,tache=G.tache,etoile=G.etoile,melange=G.melange;
+    var rgb=G.rgb,emi=G.rgb,clamp=G.clamp,doux=G.doux,alea=G.alea,bayer=G.bayer,remplir=G.remplir,ligne=G.ligne,tache=G.tache,etoile=G.etoile,melange=G.melange,W=G.W,H=G.H,z=G.z;
     var BOIS=[rgb('#160a24'),rgb('#2a1440'),rgb('#3e2058'),rgb('#542e72'),rgb('#70428e')];
     var FER=[rgb('#0c0a18'),rgb('#201e34'),rgb('#38364e'),rgb('#5c5a78'),rgb('#9894bc')];
     var OR=[rgb('#4a2c08'),rgb('#8a5c10'),rgb('#c89020'),rgb('#f4c844'),rgb('#fff0a0')];
@@ -134,23 +177,49 @@
       if(veine>.86)return [BOIS,ton-1];if(veine<-.9)return [BOIS,ton+1];
       return [BOIS,ton];
     }
+    /* la matière d'un vantail est peinte UNE fois (au premier dessin), à la position fermée : couleur, reflet du bord libre et lumière fixe de chaque pixel ; le battant qui pivote ne fait que la relire */
+    var textures={},TRAME=[],VX=new Int32Array(W),VS=new Int32Array(W),VT=new Int32Array(W),VH=new Float64Array(W),VB=new Float64Array(W),VO=new Float64Array(W),VR=new Float64Array(W);(function(){var i;for(i=0;i<16;i++)TRAME[i]=bayer(i&3,i>>2);})();
+    function texture(cote){
+      var t=textures[cote];if(t)return t;
+      t=textures[cote]={c0:new Uint32Array(W*H),c1:new Uint32Array(W*H),k:new Float64Array(W*H),h:new Float64Array(W*H)};
+      var X,Y;
+      for(Y=0;Y<H;Y++){var y=(Y+.5)/z-.5,ly=(y+1)/206*205-.5;
+        for(X=0;X<W;X++){var x=(X+.5)/z-.5,v=cote<0?x:239-x;if(v<-2||v>122)continue;
+          var u=clamp(v,0,120),m=matiere(u,ly,cote),i=Y*W+X;
+          t.c0[i]=m[0][m[1]];t.c1[i]=m[0][min(4,m[1]+1)];t.k[i]=1.14-abs(120-u)/520-abs(ly-90)/460;
+          /* hors de l'arc, le bois reste en retrait */
+          t.h[i]=(m[0]===BOIS&&ly<184&&(ly<104?(128.4-u)*(128.4-u)+(ly-104)*(ly-104)>7815:u<40))?.64:1;
+        }
+      }
+      return t;
+    }
     function vantail(cote,a){
-      var ca=max(0,cos(a)),sa=sin(a),recul=7*sa*sa*sa*sa,w=120*ca,ep=6*sa;
-      remplir(0,0,240,205,function(x,y,X,Y){
-        var v=(cote<0?x:239-x)+recul;
-        if(v<0||v>w+ep)return 0;
-        var h=min(1,w>0?v/w:1),haut=h*sa*24-1,bas=205-h*sa*28;if(y<haut||y>bas)return 0;
-        if(v>w)return K(BOIS[v>w+ep-1.4?4:1],1,X,Y);
-        var u=v/w*120,ly=(y-haut)/(bas-haut)*205-.5,m=matiere(u,ly,cote);
-        var k=1.14-abs(120-u)/520-abs(ly-90)/460;
+      var ca=max(0,cos(a)),sa=sin(a),recul=7*sa*sa*sa*sa,w=120*ca,ep=6*sa,tex=texture(cote),q=G.cible().p,X,Y,n=0,i;
+      /* ce qui ne dépend que de la colonne ; l'image se remplit ensuite ligne par ligne (bien plus rapide) */
+      for(X=0;X<W;X++){
+        var x=(X+.5)/z-.5,v=(cote<0?x:239-x)+recul;
+        if(v<0||v>w+ep)continue;
+        var h=min(1,w>0?v/w:1),u=v/w*120,tranche=v>w;
+        VX[n]=X;VH[n]=h*sa*24-1;VB[n]=205-h*sa*28;
         /* le bois pivote dans l'ombre et la lumière de la salle lèche le bord libre */
-        k*=1-sa*.55*(1-h*h*.7);
-        /* hors de l'arc, le bois reste en retrait */
-        if(m[0]===BOIS&&ly<184&&(ly<104?(128.4-u)*(128.4-u)+(ly-104)*(ly-104)>7815:u<40))k*=.64;
-        var c=K(m[0][m[1]],k,X,Y);
-        if(sa>.02&&u>100){var f=(u-100)/20*sa*.7;if(f>bayer(X,Y))c=K(m[0][min(4,m[1]+1)],k+.45,X,Y);}
-        return c;
-      });
+        VO[n]=1-sa*.55*(1-h*h*.7);
+        VT[n]=tranche?(v>w+ep-1.4?4:1):-1;
+        VS[n]=tranche?0:clamp(Math.round(((cote<0?u:239-u)+.5)*z-.5),0,W-1);VR[n]=(!tranche&&sa>.02&&u>100)?(u-100)/20*sa*.7:0;n++;
+      }
+      for(Y=0;Y<H;Y++){
+        var y=(Y+.5)/z-.5,o_=Y*W;
+        for(i=0;i<n;i++){
+          var haut=VH[i],bas=VB[i];if(y<haut||y>bas)continue;
+          X=VX[i];
+          if(VT[i]>=0){q[o_+X]=K(BOIS[VT[i]],1,X,Y);continue;}
+          var ly=(y-haut)/(bas-haut)*205-.5,Y2=((ly+.5)/205*206-1+.5)*z|0,t=(Y2<0?0:Y2>H-1?H-1:Y2)*W+VS[i],k=tex.k[t];
+          k*=VO[i];k*=tex.h[t];
+          var trame=TRAME[(X&3)+(Y&3)*4],col=tex.c0[t],reflet=VR[i];if(reflet&&reflet>trame){col=tex.c1[t];k+=.45;}
+          k=((k*14+trame)|0)/14;
+          var rr=(col&255)*k,gg=(col>>8&255)*k,bb=(col>>16&255)*k;
+          q[o_+X]=(255<<24|(bb<255?bb:255)<<16|(gg<255?gg:255)<<8|(rr<255?rr:255))>>>0;
+        }
+      }
     }
     /* le sceau : deux cercles, une étoile à six branches, un croissant */
     var CX=120,CY=100;
@@ -196,7 +265,7 @@
   /* ====================== barbe d'énergie : le grand store rayé du barbier ====================== */
   R.portes.energyBeard=function(G){
     var M=Math,sin=M.sin,cos=M.cos,abs=M.abs,floor=M.floor,sqrt=M.sqrt,max=M.max,min=M.min,PI=M.PI,PI2=PI*2;
-    var rgb=G.rgb,emi=G.rgb,clamp=G.clamp,doux=G.doux,alea=G.alea,bayer=G.bayer,remplir=G.remplir,ligne=G.ligne,tache=G.tache;
+    var rgb=G.rgb,emi=G.rgb,clamp=G.clamp,doux=G.doux,alea=G.alea,bayer=G.bayer,remplir=G.remplir,ligne=G.ligne,tache=G.tache,W=G.W,H=G.H,z=G.z;
     var LAITON=[rgb('#3a2206'),rgb('#7a5210'),rgb('#b4861e'),rgb('#e4bc40'),rgb('#fff0a0')];
     var CREME=rgb('#e8dcb8'),ROUGE=rgb('#b03430'),VERT=rgb('#1e7a58'),FONCE=rgb('#0c241c'),FIL=rgb('#f0d890');
     function K(c,k,X,Y){k=floor(k*15+bayer(X,Y))/15;var r=min(255,(c&255)*k),g=min(255,(c>>8&255)*k),b=min(255,(c>>16&255)*k);return (255<<24|b<<16|g<<8|r)>>>0;}
@@ -226,29 +295,55 @@
       if(ex*ex+(y-88)*(y-88)<7)return [LAITON[x+y<207?4:1],1];
       return [VERT,r>36?.62:(lo>.3?1.06:.96)-r/130];
     }
+    /* la toile est peinte UNE fois (au premier dessin) dans ses propres coordonnées : couleur et lumière du tissu ; la lumière de la pièce, elle, reste liée à l'écran.
+     * sorte : 0 rien, 1 couleur telle quelle, 2 tissu (lumière propre), 3 tissu éclairé par la pièce */
+    var TOILE=null;
+    function peindreToile(){
+      var y0=-M.ceil(14*z),n=M.ceil(228*z)-y0+1,C=new Uint32Array(W*n),F=new Float64Array(W*n),S=new Uint8Array(W*n),X,R_;
+      for(R_=0;R_<n;R_++){var ly=(R_+y0+.5)/z-.5;
+        for(X=0;X<W;X++){
+          var x=(X+.5)/z-.5,i=R_*W+X,f=ly-226,feston=abs(sin((x+4)/24*PI))*9,c=0,m=0,s=0;
+          /* la barre de laiton, puis le lambrequin festonné et ses franges */
+          if(!(f>-12+feston)){
+            var plis=.93+.11*sin((x%24)/24*PI)+(x%24<1.4?-.2:0);
+            if(f>-16+feston){c=LAITON[f>-13.4+feston?0:(x%3<1.6?3:1)];m=plis;s=3;}
+            else{
+              var bande=floor(x/24)%10,col=bande%2?CREME:(floor(bande/2)%2?VERT:ROUGE);
+              if(f>-34){s=3;m=plis;
+                if(f<-32)c=LAITON[0];else if(f<-28.5)c=LAITON[f<-30.5?4:2];else if(f<-27)c=LAITON[0];
+                else if(f>-18+feston)c=FIL;else{c=col;m=plis*(f<-25?.62:1.05);}
+              }else{
+                var e=embleme(x,ly);
+                if(e){if(!e[1]){c=e[0];s=1;}else{c=e[0];m=e[1]*(.9+plis*.12);s=2;}}
+                else{
+                  c=col;s=3;m=plis;
+                  if(sqrt((x-120)*(x-120)+(ly-102)*(ly-102))<56)m*=.66;
+                  /* la trame du tissu, les coutures */
+                  var bx=x%24;if((bx>2.4&&bx<3.6||bx>20.4&&bx<21.6)&&((ly%5)+5)%5<3)m*=1.22;
+                  else{
+                    if((floor(x)+floor(ly)*2)%5===0)m*=.93;
+                    if(alea(floor(x*.6)*7+floor(ly*.6)*131)>.985)m*=.86;
+                    m*=1-max(0,sin(ly*.075+x*.011)-.82)*.55;
+                  }
+                }
+              }
+            }
+          }
+          C[i]=c;F[i]=m;S[i]=s;
+        }
+      }
+      return {y0:y0,n:n,C:C,F:F,S:S};
+    }
     function toile(bas,glisse,vague){
-      var dy=bas-226;
-      remplir(0,0,240,205,function(x,y,X,Y){
-        var ond=sin(x*.052+vague)*vague*.35,ly=y-dy-glisse-ond,f=y-bas-ond;
-        /* la barre de laiton, puis le lambrequin festonné et ses franges */
-        var feston=abs(sin((x+4)/24*PI))*9;
-        if(f>-12+feston)return 0;
-        var plis=.93+.11*sin((x%24)/24*PI)+(x%24<1.4?-.2:0),lum=plis*(1.12-abs(x-120)/560-abs(y-90)/520);
-        if(f>-16+feston)return K(LAITON[f>-13.4+feston?0:(x%3<1.6?3:1)],lum,X,Y);
-        var bande=floor(x/24)%10,col=bande%2?CREME:(floor(bande/2)%2?VERT:ROUGE);
-        if(f>-34){if(f<-32)return K(LAITON[0],lum,X,Y);if(f<-28.5)return K(LAITON[f<-30.5?4:2],lum,X,Y);if(f<-27)return K(LAITON[0],lum,X,Y);
-          if(f>-18+feston)return K(FIL,lum,X,Y);return K(col,lum*(f<-25?.62:1.05),X,Y);}
-        var e=embleme(x,ly);
-        if(e){if(!e[1])return e[0];return K(e[0],e[1]*(.9+plis*.12),X,Y);}
-        var d=sqrt((x-120)*(x-120)+(ly-102)*(ly-102));
-        if(d<56)lum*=.66;
-        /* la trame du tissu, les coutures */
-        var bx=x%24;if((bx>2.4&&bx<3.6||bx>20.4&&bx<21.6)&&((ly%5)+5)%5<3)return K(col,lum*1.22,X,Y);
-        if((floor(x)+floor(ly)*2)%5===0)lum*=.93;
-        if(alea(floor(x*.6)*7+floor(ly*.6)*131)>.985)lum*=.86;
-        lum*=1-max(0,sin(ly*.075+x*.011)-.82)*.55;
-        return K(col,lum,X,Y);
-      });
+      var dy=bas-226,T=TOILE||(TOILE=peindreToile()),q=G.cible().p,X,Y;
+      for(X=0;X<W;X++){
+        var x=(X+.5)/z-.5,ond=sin(x*.052+vague)*vague*.35,saut=Math.round((-dy-glisse-ond)*z)-T.y0,piece=1.12-abs(x-120)/560;
+        for(Y=0;Y<H;Y++){
+          var r=Y+saut;if(r<0||r>=T.n)continue;
+          var i=r*W+X,s=T.S[i];if(!s)continue;
+          q[Y*W+X]=s===1?T.C[i]:K(T.C[i],s===2?T.F[i]:T.F[i]*(piece-abs((Y+.5)/z-.5-90)/520),X,Y);
+        }
+      }
     }
     function rouleau(cy,r,tour){
       /* l'ombre sous le rouleau */
@@ -285,7 +380,7 @@
   /* ====================== barbe de magie : le paravent de l'apothicaire, qui se replie en accordéon ====================== */
   R.portes.magicBeard=function(G){
     var M=Math,sin=M.sin,cos=M.cos,abs=M.abs,floor=M.floor,sqrt=M.sqrt,max=M.max,min=M.min,PI=M.PI,PI2=PI*2;
-    var rgb=G.rgb,emi=G.emi,clamp=G.clamp,doux=G.doux,alea=G.alea,bayer=G.bayer,remplir=G.remplir,tache=G.tache,etoile=G.etoile,ligne=G.ligne;
+    var rgb=G.rgb,emi=G.emi,clamp=G.clamp,doux=G.doux,alea=G.alea,bayer=G.bayer,remplir=G.remplir,tache=G.tache,etoile=G.etoile,ligne=G.ligne,W=G.W,H=G.H,z=G.z;
     var BOIS=[rgb('#1c0810'),rgb('#3c1620'),rgb('#5c2630'),rgb('#7c3a3c'),rgb('#a45a4c')];
     var OR=[rgb('#4a2808'),rgb('#8a5410'),rgb('#c88a24'),rgb('#f4bc48'),rgb('#ffeca0')];
     var SOIE=[rgb('#240a3c'),rgb('#3a1258'),rgb('#54207a'),rgb('#74329c')];
@@ -351,20 +446,42 @@
       }
       return BOIS[sin(u*.9+sin(v*.06+n)*2+n)>.8?1:2];
     }
+    /* chaque feuille du paravent est peinte UNE fois (au premier dessin), à plat : couleur et lumière fixe ; le repli ne fait que la relire */
+    var plats=[],TRAME=[],CX=new Int32Array(W),CS=new Int32Array(W),CH=new Float64Array(W),CB=new Float64Array(W);(function(){var i;for(i=0;i<16;i++)TRAME[i]=bayer(i&3,i>>2);})();
+    function plat(n){
+      var t=plats[n];if(t)return t;
+      var Xa=max(0,floor((n*40-1)*z)),Xb=min(W-1,M.ceil((n*40+41)*z)),l=Xb-Xa+1,C=new Uint32Array(l*H),F=new Float64Array(l*H),X,Y;
+      for(Y=0;Y<H;Y++){var v=(((Y+.5)/z-.5)+1)/206*205-.5;
+        for(X=Xa;X<=Xb;X++){
+          var u=clamp((((X+.5)/z-.5)-n*40)/40,0,1)*40,c=embleme(n*40+u,v),i=Y*l+X-Xa;if(!c)c=matiere(u,v,n);
+          C[i]=c;F[i]=1.14-abs(n*40+u-120)/600-abs(v-86)/480;
+        }
+      }
+      return plats[n]={Xa:Xa,l:l,C:C,F:F};
+    }
     function feuille(n,x0,x1,d0,d1,a){
       if(x1-x0<.3)return;
-      var pair=n%2,sa=sin(a);
-      remplir(x0-1,0,x1+1,205,function(x,y,X,Y){
-        if(x<x0-.5||x>x1+.5)return 0;
-        var h=clamp((x-x0)/(x1-x0),0,1),dec=d0+(d1-d0)*h,haut=dec-1,bas=205-dec;if(y<haut||y>bas)return 0;
-        var u=h*40,v=(y-haut)/(bas-haut)*205-.5;
-        var c=embleme(n*40+u,v);if(!c)c=matiere(u,v,n);
-        if((c>>>24)===254)return (c|0xff000000)>>>0;
-        var k=1.14-abs(n*40+u-120)/600-abs(v-86)/480;
+      var pair=n%2,sa=sin(a),t=plat(n),q=G.cible().p,X,Y,m=0,i_,
         /* un pli sur deux accroche la lumière, l'autre s'enfonce */
-        k*=pair===(n<3?0:1)?1+sa*.16:1-sa*.55;
-        return K(c,k,X,Y);
-      });
+        fac=pair===(n<3?0:1)?1+sa*.16:1-sa*.55,
+        X0=max(0,floor((x0-1)*z)),Xf=min(W-1,M.ceil((x1+1)*z));
+      for(X=X0;X<=Xf;X++){
+        var x=(X+.5)/z-.5;if(x<x0-.5||x>x1+.5)continue;
+        var h=clamp((x-x0)/(x1-x0),0,1),dec=d0+(d1-d0)*h,u=h*40;
+        CX[m]=X;CH[m]=dec-1;CB[m]=205-dec;CS[m]=clamp(Math.round((n*40+u+.5)*z-.5)-t.Xa,0,t.l-1);m++;
+      }
+      for(Y=0;Y<H;Y++){
+        var y=(Y+.5)/z-.5,o_=Y*W;
+        for(i_=0;i_<m;i_++){
+          var haut=CH[i_],bas=CB[i_];if(y<haut||y>bas)continue;
+          var v=(y-haut)/(bas-haut)*205-.5,Y2=((v+.5)/205*206-1+.5)*z|0,i=(Y2<0?0:Y2>H-1?H-1:Y2)*t.l+CS[i_],c=t.C[i];
+          if(!c)continue;
+          X=CX[i_];
+          if((c>>>24)===254){q[o_+X]=(c|0xff000000)>>>0;continue;}
+          var k=((t.F[i]*fac*15+TRAME[(X&3)+(Y&3)*4])|0)/15,rr=(c&255)*k,gg=(c>>8&255)*k,bb=(c>>16&255)*k;
+          q[o_+X]=(255<<24|(bb<255?bb:255)<<16|(gg<255?gg:255)<<8|(rr<255?rr:255))>>>0;
+        }
+      }
     }
     function moitie(cote,a,glisse){
       var w=max(7,40*cos(a)),relief=sin(a)*13,i;

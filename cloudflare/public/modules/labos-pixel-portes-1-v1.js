@@ -76,7 +76,9 @@
       for(var x=12;x<240;x+=27){G.tache(x,198,14,11,rgb('#ffd860'),0.5,4);G.volume(OR,function(){G.mEllipse(x,203,8,6);});G.ligne(x,198,x,204,OR.d);G.ligne(x-4,199,x-6,204,OR.d);G.ligne(x+4,199,x+6,204,OR.d);G.disque(x,197.5,3,2,rgb('#fff6c0'));}
     });
 
-    function pan(g,p){
+    /* les deux pans sont le miroir l'un de l'autre : la géométrie (et le pli) d'une ligne n'est calculée qu'une fois ; seule la colonne lue dans le velours change */
+    var PU=new Float64Array(W),PV=new Float64Array(W),PK=new Float64Array(W);
+    function pans(p){
       var o=clamp(p/0.74,0,1),sortie=doux((p-0.72)/0.24),onde=sin(clamp(p/0.12,0,1)*PI);
       var lev=doux((p-0.04)/0.7);
       /* largeur du pan à la hauteur y : le cordon serre vers y = 132, le bas reste plus large */
@@ -84,18 +86,31 @@
       for(Y=0;Y<H;Y++){var y=Y/z,pince=y<132?M.pow(clamp(y/132,0,1),1.5):1-doux((y-132)/70)*0.34;
         var w=120*(1-doux(o)*(0.12+0.66*pince))+sin(y*0.07-p*22)*3*onde;
         larg[Y]=w-sortie*(w+14);}
-      G.remplir(g?0:0,0,240,205,function(x,y,X,Y){
-        var xx=g?x:239-x,w=larg[Y];if(w<=0||xx>w)return 0;
-        var u=clamp(xx/w*120,0,119.5),serre=clamp(1-w/120,0,1);
-        /* le bas se relève en courbe vers la fente */
-        var leve=lev*86*M.pow(u/120,1.7),v=y<120?y:120+(y-120)*85/max(10,85-leve);
-        if(v>204.6)return 0;
-        var sx=round((g?u:239-u)*z),sy=min(H-1,round(v*z)),c=tissu.p[sy*W+clamp(sx,0,W-1)];if(!c)return 0;
-        if(u>117.5&&v<181){var f=fente.p[sy*W+clamp(sx,0,W-1)];if(f)c=f;}
-        var k=1;if(serre>0.02){var pli=sin(xx*PI/max(2.6,w/8)+(y-132)*0.045);k=1+pli*0.34*serre-serre*0.12;}
-        if(w-xx<1.4&&p>0.02)return OR.d;
-        if(k===1)return c;
-        return (255<<24|min(255,(c>>16&255)*k)<<16|min(255,(c>>8&255)*k)<<8|min(255,(c&255)*k))>>>0;});
+      var q=G.cible().p,T_=tissu.p,F_=fente.p,Y_,X,n;
+      for(Y_=0;Y_<H;Y_++){
+        var wl=larg[Y_];if(wl<=0)continue;
+        var yl=(Y_+.5)/z-.5,serre=clamp(1-wl/120,0,1),pince_=serre>0.02,demi=max(2.6,wl/8),phase=(yl-132)*0.045,bas_=yl>=120,l86=lev*86,o0=Y_*W;
+        for(n=0;n<W;n++){
+          var xx=(n+.5)/z-.5;if(xx>wl)break;
+          var u=clamp(xx/wl*120,0,119.5),v=yl;
+          /* le bas se relève en courbe vers la fente */
+          if(bas_){var leve=l86===0?0:l86*M.pow(u/120,1.7);v=120+(yl-120)*85/max(10,85-leve);}
+          PU[n]=u;PV[n]=v;
+          if(pince_){var pli=sin(xx*PI/demi+phase);PK[n]=1+pli*0.34*serre-serre*0.12;}else PK[n]=1;
+        }
+        for(var cote=0;cote<2;cote++)for(X=0;X<n;X++){
+          var vv=PV[X];if(vv>204.6)continue;
+          var uu=PU[X],sx=round((cote?239-uu:uu)*z),sy=min(H-1,round(vv*z)),o_=sy*W+(sx<0?0:sx>W-1?W-1:sx),c=T_[o_];if(!c)continue;
+          if(uu>117.5&&vv<181){var f=F_[o_];if(f)c=f;}
+          var k=PK[X];
+          if(wl-((X+.5)/z-.5)<1.4&&p>0.02)c=OR.d;
+          else if(k!==1)c=(255<<24|min(255,(c>>16&255)*k)<<16|min(255,(c>>8&255)*k)<<8|min(255,(c&255)*k))>>>0;
+          q[o0+(cote?W-1-X:X)]=c;
+        }
+      }
+      cordon(p,larg,sortie,true);cordon(p,larg,sortie,false);
+    }
+    function cordon(p,larg,sortie,g){
       /* le cordon et son gland */
       var a=doux((p-0.02)/0.2);
       if(a>0&&sortie<1){
@@ -108,10 +123,10 @@
         for(i=-4;i<=4;i+=2)G.ligne(gx+bal+i*0.5,gy+12,gx+bal*1.6+i,gy+22,OR.d);
       }
     }
-    function glisse(f,dy,y0,y1){var d=round(dy*z);G.remplir(0,max(0,y0+dy),240,min(205,y1+dy),function(x,y,X,Y){var s=Y-d;return s<0||s>=H?0:f.p[s*W+X];});}
+    function glisse(f,dy,y0,y1){G.glisser(f,0,round(dy*z),0,max(0,y0+dy),240,min(205,y1+dy));}
 
     return function peindre(p,t){
-      pan(true,p);pan(false,p);
+      pans(p);
       var s=doux((p-0.68)/0.31),boum=sin(clamp((p-0.55)/0.13,0,1)*PI)*2.4;
       glisse(rampe,s*24,183,205);
       glisse(haut,boum-s*(46+boum),0,44);
@@ -177,7 +192,7 @@
     var seuil=couche(function(){G.volume(SOMBRE,function(){G.mPoly([[-4,198],[244,198],[244,210],[-4,210]]);});for(var x=10;x<240;x+=22)rivet(x,202);G.rect(0,198,240,1,CHROME.d);});
     G.eclairer(seuil,lum);
 
-    function glisse(f,dy,y0,y1){var d=round(dy*z);G.remplir(0,max(0,y0+dy),240,min(205,y1+dy),function(x,y,X,Y){var s=Y-d;return s<0||s>=H?0:f.p[s*W+X];});}
+    function glisse(f,dy,y0,y1){G.glisser(f,0,round(dy*z),0,max(0,y0+dy),240,min(205,y1+dy));}
     var J=[],Y_;for(Y_=0;Y_<H;Y_++)J[Y_]=round((joint(Y_/z)+0.5)*z);
     /* l'ouverture : un choc, puis deux à-coups de vérin */
     function ecart(p){if(p<0.3)return 0;if(p<0.37)return 3.5*G.rebond((p-0.3)/0.07);if(p<0.55)return 3.5+34*doux((p-0.4)/0.13);if(p<0.6)return 37.5+sin((p-0.55)/0.05*PI)*-2;return 37.5+112*M.pow(clamp((p-0.6)/0.34,0,1),1.6);}
@@ -185,9 +200,8 @@
     return function peindre(p,t){
       var e=ecart(p),dx=round(e*z),sec=p>0.29&&p<0.38?round(sin(p*420)*1.6*z):0,i;
       var verrou=doux((p-0.03)/0.2);
-      G.remplir(0,0,240,205,function(x,y,X,Y){
-        var sx=X+dx;if(sx<J[Y]&&sx<W)return porte.p[Y*W+sx];
-        sx=X-dx;if(sx>=J[Y]&&sx>=0)return porte.p[Y*W+sx];return 0;});
+      var q=G.cible().p,S_=porte.p,Xf=min(W-1,M.ceil(240*z)),X,Y;
+      for(Y=0;Y<H;Y++){var jy=J[Y],o_=Y*W;for(X=0;X<=Xf;X++){var sx=X+dx,c=0;if(sx<jy&&sx<W)c=S_[o_+sx];else{sx=X-dx;if(sx>=jy&&sx>=0)c=S_[o_+sx];}if(c)q[o_+X]=c;}}
       /* le bord des vantaux : chanfrein, ombre et lueur */
       var y;for(y=0;y<205;y+=1/z){var j=joint(y),g=j-e,d=j+e;
         if(e<0.3){G.rect(j-0.5,y,1.6,1.2,K);G.rect(j+1.1,y,0.8,1.2,CHROME.d);}
@@ -275,7 +289,7 @@
     });
     G.eclairer(coffre,lum);G.viser(coffre);[44,196].forEach(function(cx){G.rect(cx-5,11,10,3,ORC);G.tache(cx,18,18,12,ORC,0.3,4);});
 
-    function glisse(f,dx,dy){var a=round(dx*z),b=round(dy*z);G.remplir(0,0,240,205,function(x,y,X,Y){var sx=X-a,sy=Y-b;return sx<0||sx>=W||sy<0||sy>=H?0:f.p[sy*W+sx];});}
+    function glisse(f,dx,dy){G.glisser(f,round(dx*z),round(dy*z),0,0,240,205);}
     /* la levée : arraché, temps d'arrêt, épaulé, jeté */
     function levee(p){
       function seg(a,b){return clamp((p-a)/(b-a),0,1);}
@@ -296,15 +310,15 @@
     return function peindre(p,t){
       var h=levee(p),dh=round(h*z),sortie=doux((p-0.82)/0.17),i;
       var bas=max(0,198-h);
-      if(h<178)G.remplir(0,0,240,min(198,bas),function(x,y,X,Y){var s=Y+dh;return s<H?tole.p[s*W+X]:0;});
-      if(h<0.5)G.remplir(0,197,240,205,function(x,y,X,Y){return tole.p[Y*W+X];});
+      if(h<178)G.glisser(tole,0,-dh,0,0,240,min(198,bas));
+      if(h<0.5)G.glisser(tole,0,0,0,197,240,205);
       /* l'ombre sous le rideau */
       if(h>0.5&&h<200){for(i=0;i<5;i++){var yy=198-h+i*1.4,x;if(yy>204||yy<0)continue;for(x=19;x<221;x++)G.teinte(x,yy,K,0.5-i*0.09);}}
       glisse(sol,0,doux(p/0.3)*10);
       if(p<0.4)cadenas(p);
       /* à la fin, les piliers s'écartent */
       var ecart=sortie*30,de=round(ecart*z),mi=W>>1;
-      G.remplir(0,0,240,205,function(x,y,X,Y){var sx=X<mi?X+de:X-de;return (X<mi?sx<mi:sx>=mi&&sx<W)?piliers.p[Y*W+sx]:0;});
+      G.glisser(piliers,-de,0,0,0,240,205,0,mi-1,0,mi-1);G.glisser(piliers,de,0,0,0,240,205,mi,W-1,mi,W-1);
       /* les contrepoids descendent quand le rideau monte */
       if(sortie<1)[10,230].forEach(function(cx){
         var y=44+h*0.62;cx+=cx<120?-ecart:ecart;
@@ -398,24 +412,35 @@
     });
     G.eclairer(barre,lum);
 
-    function glisse(f,dx,dy){var a=round(dx*z),b=round(dy*z);G.remplir(max(0,dx-1),0,min(240,240+dx+1),205,function(x,y,X,Y){var sx=X-a,sy=Y-b;return sx<0||sx>=W||sy<0||sy>=H?0:f.p[sy*W+sx];});}
-    function moitie(f,gauche,dec){var d=round(dec*z),mi=W>>1;G.remplir(0,0,240,205,function(x,y,X,Y){var sx=gauche?X+d:X-d;return (gauche?(X<mi&&sx<mi):(X>=mi&&sx>=mi&&sx<W))?f.p[Y*W+sx]:0;});}
+    function glisse(f,dx,dy){G.glisser(f,round(dx*z),round(dy*z),max(0,dx-1),0,min(240,240+dx+1),205);}
+    function moitie(f,gauche,dec){var d=round(dec*z),mi=W>>1;
+      if(gauche)G.glisser(f,-d,0,0,0,240,205,0,mi-1,0,mi-1);else G.glisser(f,d,0,0,0,240,205,mi,W-1,mi,W-1);}
 
     /* un vantail qui tourne sur ses gonds en s'éloignant : projection inverse, colonne par colonne */
     var F_=240,CY_=92;
     function vantail(gauche,ang,dec){
       var c=cos(ang),s=sin(ang),dmax=120,scf=F_/(F_+dmax*s),bord=120+(dmax*c-120)*scf,ombre=1-0.62*s;
-      G.remplir(gauche?0:120,0,gauche?120:240,205,function(x,y,X,Y){
-        var xx=(gauche?x:239-x)+dec;if(xx<0||xx>bord)return 0;
-        var den=F_*c-(xx-120)*s;if(den<=0)return 0;
-        var d=F_*xx/den;if(d<0||d>119.6)return 0;
-        var sc=F_/(F_+d*s),v=CY_+(y-CY_)/sc;if(v<0||v>205)return 0;
-        var u=gauche?d:239-d,sx=min(W-1,max(0,round(u*z))),sy=min(H-1,round(v*z)),col=bois.p[sy*W+sx];if(!col)return 0;
-        var k=ombre+(s>0.02?0.3*s*(d/120)*(d/120):0);
+      /* tout ce qui ne dépend que de la colonne est calculé une fois */
+      var X0=max(0,floor((gauche?0:120)*z)),Xf=min(W-1,M.ceil((gauche?120:240)*z)),n=0,CX=[],CS=[],CU=[],CK=[],CB=[],X,Y,i;
+      for(X=X0;X<=Xf;X++){
+        var x=(X+.5)/z-.5,xx=(gauche?x:239-x)+dec;if(xx<0||xx>bord)continue;
+        var den=F_*c-(xx-120)*s;if(den<=0)continue;
+        var d=F_*xx/den;if(d<0||d>119.6)continue;
+        var u=gauche?d:239-d;
+        CX[n]=X;CS[n]=F_/(F_+d*s);CU[n]=min(W-1,max(0,round(u*z)));CK[n]=ombre+(s>0.02?0.3*s*(d/120)*(d/120):0);
         /* l'épaisseur du vantail, éclairée par la salle */
-        if(s>0.04&&d>119.6-9*s)return d>119-9*s+1.4?rgb('#c89050'):rgb('#8a5a2c');
-        if(k>0.99)return col;
-        return (255<<24|min(255,(col>>16&255)*k)<<16|min(255,(col>>8&255)*k)<<8|min(255,(col&255)*k))>>>0;});
+        CB[n]=(s>0.04&&d>119.6-9*s)?(d>119-9*s+1.4?rgb('#c89050'):rgb('#8a5a2c')):0;n++;
+      }
+      var q=G.cible().p,S_=bois.p;
+      for(Y=0;Y<H;Y++){var y=(Y+.5)/z-.5,dy=y-CY_,o_=Y*W;
+        for(i=0;i<n;i++){
+          var v=CY_+dy/CS[i];if(v<0||v>205)continue;
+          var sy=min(H-1,round(v*z)),col=S_[sy*W+CU[i]];if(!col)continue;
+          var k=CK[i];
+          if(CB[i])col=CB[i];else if(!(k>0.99))col=(255<<24|min(255,(col>>16&255)*k)<<16|min(255,(col>>8&255)*k)<<8|min(255,(col&255)*k))>>>0;
+          q[o_+CX[i]]=col;
+        }
+      }
     }
 
     return function peindre(p,t){

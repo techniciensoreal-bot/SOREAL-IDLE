@@ -4,8 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Les savants des labos sont maintenant dessinés en pixel art animé : chacun a sa pièce, sa silhouette et ses gestes.",
-    "Un labo au repos est fermé : sa porte ou son rideau s’ouvre quand tu le mets au travail, et se referme quand il s’arrête.",
-    "Les boutons des labos sont placés sous l’image et ne cachent plus la scène."
+    "Le menu Labos s’ouvre plus vite, et revenir dessus est immédiat.",
+    "Les portes et les rideaux s’ouvrent et se ferment avec plus de fluidité."
   ] };
 })();

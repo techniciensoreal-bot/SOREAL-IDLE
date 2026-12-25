@@ -57,10 +57,10 @@ const joueur = { systemes: { diggerDefinitions: IDLE_NGU_DIGGERS, currencies: { 
 let h = M.html(joueur);
 assert.equal((h.match(/class="lp-labo /g) || []).length, 4, "premier étage seulement");
 assert.ok(!/barbe|NGU|EXP|sang|étoiles|garderie/i.test(h.replace(/<svg[\s\S]*?<\/svg>/g, "")), "aucun nom de labo plus profond");
-// anti-spoil : jamais l'ensemble des décors, ni les images des labos non affichés
-for (const id of ["energyNgu", "magicNgu", "energyBeard", "magicBeard", "pp", "daycare", "blood", "experience"]) assert.ok(!h.includes("decor-" + id), "décor de " + id + " absent de la page");
-for (const id of ["drop", "wandoos", "stats", "adventure"]) assert.ok(h.includes("decor-" + id + ".webp"), "décor de " + id + " présent");
-assert.ok(!h.includes("decors.webp"), "plus de grand décor commun");
+// anti-spoil : une toile par labo affiché, rien pour les autres (ni image, ni toile)
+for (const id of ["energyNgu", "magicNgu", "energyBeard", "magicBeard", "pp", "daycare", "blood", "experience"]) assert.ok(!h.includes('data-labo-anim="' + id + '"'), "toile de " + id + " absente de la page");
+for (const id of ["drop", "wandoos", "stats", "adventure"]) assert.ok(h.includes('data-labo-anim="' + id + '"'), "toile de " + id + " présente");
+assert.ok(!/img\/mineurs|class="lb/.test(h), "plus d'ancien dessin ni d'ancienne image");
 // un labo ouvert dans le premier étage ouvre le suivant
 sys = donnees({ drop: { maxLevel: 3, runLevel: 3, active: true } });
 h = M.html(joueur);
@@ -68,25 +68,19 @@ assert.equal((h.match(/class="lp-labo /g) || []).length, 6, "l'étage suivant ap
 assert.ok(h.includes("lp-labo on") && h.includes("lp-labo neuf"), "états : au travail / pas ouvert");
 assert.ok(h.includes("Mettre au repos") && h.includes("Ouvrir le labo") && h.includes("Améliorer le labo"), "boutons selon l'état");
 assert.ok(!h.includes("niveau actif 0 sur"), "pas de niveau 0 affiché pour un labo ouvert");
-// seul le labo au travail porte lb-on (savant qui s'anime) ; au repos : pénombre et bras baissés
-assert.equal((h.match(/<svg class="lb lb-on"/g) || []).length, 1, "un seul savant au travail");
-assert.ok((h.match(/<svg class="lb"/g) || []).length === 5, "les autres sont au repos");
+// seul le labo au travail a sa toile à « on » ; au repos : salle fermée (dessinée par labos-pixel-v1.js)
+assert.equal((h.match(/data-etat="on"/g) || []).length, 1, "un seul savant au travail");
+assert.equal((h.match(/data-etat="(repos|neuf)"/g) || []).length, 5, "les autres sont au repos");
 assert.ok(/soreal-idle-page-title-v28">Labos</.test(h), "le menu s'appelle Labos");
 assert.ok(!/Mineur|mineur|pelle|pioche/.test(h.replace(/href="[^"]*"/g, "")), "plus aucun mot de mineur dans la page");
 
-// douze scènes différentes, chacune avec son décor, son savant et sa potion
+// chaque labo du moteur a son nom et sa potion
 const ids = IDLE_NGU_DIGGERS.map((d) => d.id);
-const svgs = ids.map((id) => M.scene(id, true));
-assert.equal(new Set(svgs).size, 12, "douze scènes différentes");
-ids.forEach((id, k) => { assert.ok(svgs[k].includes("decor-" + id + ".webp") && svgs[k].includes("lb-deplace"), id + " : son décor et un savant qui marche"); });
-assert.equal(M.scene(ids[0], true), M.scene(ids[0], true), "la scène est identique d'un rendu à l'autre (le redessin périodique ne la remplace pas, règle n°4)");
+assert.equal(new Set(ids.map((id) => ctx.window.__SOREAL_IDLE_LABOS_SAVANTS_V1__.labos[id].nom)).size, 12, "douze noms différents");
 assert.equal(JSON.stringify(M.etages.flatMap((g) => g.ids).sort()), JSON.stringify(ids.slice().sort()), "tous les labos du moteur sont rangés dans un étage");
 const STYLE = document.getElementById("soreal-idle-labos-style-v1").textContent;
-// le style de la page embarque celui des savants
-assert.ok(STYLE.includes("@keyframes") && STYLE.includes(".lb-nuit"), "le style des savants est injecté avec celui de la page");
-assert.ok(/prefers-reduced-motion/.test(STYLE), "mouvement réduit respecté");
-// cadre : toute la scène est le cadre du labo, nom et boutons posés par-dessus
-assert.ok(src.includes(".lp-poste{position:absolute;inset:0}") && src.includes(".lp-hautb,.lp-basb{position:absolute;") && src.includes("aspect-ratio:316/268"), "le dessin remplit le cadre (316 : 268), nom et boutons par-dessus");
+// cadre : la toile est le cadre du labo (316 : 268), nom et boutons autour
+assert.ok(STYLE.includes(".lp-poste{position:absolute;inset:0}") && src.includes(".lp-hautb,.lp-basb{position:absolute;") && src.includes("aspect-ratio:316/268"), "cadre (316 : 268), nom et boutons");
 assert.ok(h.indexOf('class="lp-poste"') < h.indexOf('class="lp-hautb"') && h.indexOf('class="lp-hautb"') < h.indexOf('class="lp-basb"'), "décor dessous, nom en haut, boutons en bas");
 assert.ok(src.includes("var P='html body.soreal-idle-active-v47.soreal-idle-active-v47 ';") && src.includes("Bangers"), "polices du jeu avec la spécificité de la page");
 // anti-spoil (Norman, 2026-11-09) : un labo qui nomme un système verrouillé (barbes, NGU, Wandoos, Magie du sang, garderie) n'apparaît pas

@@ -13,7 +13,7 @@
   "mortsNouvelles": 5,
   "effetsReglables": 5,
   "sonsEffets": 82,
-  "dossiersDeRessources": 31
+  "dossiersDeRessources": 30
  },
  "menus": [
   {
@@ -365,7 +365,6 @@
     "modules/reglages-design-v1.js",
     "modules/release-notes-anciennes-1-v1.js",
     "modules/release-notes-anciennes-2-v1.js",
-    "modules/release-notes-nouveautes-v1.js",
     "modules/release-notes-v1.js",
     "modules/renaissance-fenetre-v1.js",
     "modules/roue-journaliere-v1.js",
@@ -3037,7 +3036,6 @@
     "modules/labos-pixel-stats-v1.js",
     "modules/labos-pixel-v1.js",
     "modules/labos-pixel-wandoos-v1.js",
-    "modules/labos-savants-v1.js",
     "modules/lecteur-chroniques-v1.js",
     "modules/macguffins-v1.js",
     "modules/machine-dessin-v1.js",
@@ -3297,6 +3295,7 @@
     "modules/journal-jeu-v1.js",
     "modules/labos-page-v1.js",
     "modules/labos-pixel-portes-1-v1.js",
+    "modules/labos-pixel-v1.js",
     "modules/macguffins-v1.js",
     "modules/machine-page-vdom-v1.js",
     "modules/meta-progression-v130.js",
@@ -4853,7 +4852,6 @@
     "modules/labos-pixel-stats-v1.js",
     "modules/labos-pixel-v1.js",
     "modules/labos-pixel-wandoos-v1.js",
-    "modules/labos-savants-v1.js",
     "modules/lecteur-chroniques-v1.js",
     "modules/moqueurs-fuite-v1.js",
     "modules/morts-boss-nouvelles-v1.js",
@@ -5628,7 +5626,6 @@
   "img/cuisine": 20,
   "img/macguffins": 22,
   "img/mineurs/fonds": 1,
-  "img/mineurs/labos": 17,
   "img/souhaits": 2,
   "intro": 16,
   "items": 6,

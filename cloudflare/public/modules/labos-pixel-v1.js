@@ -6,7 +6,8 @@
  *   ce fichier                assemble, fait tourner le tout dans un Worker et branche les toiles de la page.
  * La scène est décrite en 240 x 204 unités et rastérisée à la taille réelle de la carte : un pixel du dessin couvre un nombre ENTIER de pixels de l'écran (CSS : image-rendering pixelated).
  * Porte, rideau, grille… (Norman, 2026-12-25) : un labo au repos est FERMÉ ; R.portes[id](G,L) rend peindre(p,t) qui dessine la fermeture par-dessus la salle, p = 0 fermé (tout est caché) … 1 ouvert (rien). Activer ouvre, désactiver joue l'inverse.
- * Ne remplace que les labos enregistrés (__SOREAL_IDLE_LABOS_ANIM_V1__).
+ * Ne remplace que les labos enregistrés (__SOREAL_IDLE_LABOS_ANIM_V1__). Chargé à la première ouverture du menu (groupe « labos » de index.html, ce fichier en dernier).
+ * Une scène n'est préparée que lorsqu'elle est à peindre ; le Worker et ses scènes (une par labo) restent quand on quitte le menu : le retour est immédiat.
  * Dessin seulement pour un labo au travail et visible ; au repos ou mouvements réduits : une image fixe. Aucun setInterval ni requestAnimationFrame. */
 (function(){
   'use strict';
@@ -56,22 +57,30 @@
   /* ====================== le Worker ====================== */
   function ouvrier_(S,scene_){
     var toiles={},scenes={},minuterie=0,cachee=false,reduit=false,prochain=0,cout=0,nb=0,prepa=0,DUREE_PORTE=1.5;
+    /* la scène n'est préparée (une fois par labo et par largeur) qu'au moment de peindre ; l'ancienne largeur d'un labo est libérée */
     function preparer(x){
       var cle=x.id+':'+x.W,s=scenes[cle];
-      if(!s){var t0=performance.now();s=scenes[cle]=scene_(S,x.id,x.W,x.H);prepa=performance.now()-t0;}
+      if(!s){
+        for(var k in scenes)if(k.indexOf(x.id+':')===0)delete scenes[k];
+        var t0=performance.now();s=scenes[cle]=scene_(S,x.id,x.W,x.H);prepa=performance.now()-t0;
+      }
       x.s=s;x.toile.width=x.W;x.toile.height=x.H;x.donnees=x.g.createImageData(x.W,x.H);x.vue=new Uint32Array(x.donnees.data.buffer);
     }
     function peindre(x,t){
+      if(!x.s)preparer(x);
       var t0=performance.now(),s=x.s;
       x.vue.set(s.dessiner(t===undefined?((x.actif||x.ouv>0)&&!reduit?performance.now()/1000%s.duree:s.fixe):t,x.ouv).p);x.g.putImageData(x.donnees,0,0);
       if(!x.actif&&!s.porte){x.g.fillStyle='rgba(10,8,24,.62)';x.g.fillRect(0,0,x.W,x.H);}
-      cout+=performance.now()-t0;nb++;x.dessins++;
+      cout+=performance.now()-t0;nb++;x.dessins++;x.sale=false;
     }
+    /* une scène déjà en mémoire est reprise tout de suite, même avant que l'observateur ait dit « à l'écran » */
+    function reprendre(x){x.s=null;x.sale=true;x.pret=Boolean(scenes[x.id+':'+x.W]);if(x.pret)preparer(x);}
     function vivante(x){return x.vu&&!cachee&&!reduit&&(x.actif||x.ouv>0);}
     /* la porte avance vers l'état voulu ; hors écran ou mouvements réduits, elle y est tout de suite */
     function avancer(x,m){
       var but=x.actif?1:0;
-      if(!x.vu||cachee||reduit||!x.s.porte)x.ouv=but;
+      if(x.vu&&!cachee&&!reduit&&!x.s)preparer(x);
+      if(!x.vu||cachee||reduit||!x.s.porte){if(x.ouv!==but)x.sale=true;x.ouv=but;}
       else if(x.ouv!==but){var pas=Math.min(0.1,(m-(x.vuA||m))/1000)/DUREE_PORTE;x.ouv=but?Math.min(1,x.ouv+pas):Math.max(0,x.ouv-pas);}
       x.vuA=x.ouv===but?0:m;
     }
@@ -80,22 +89,27 @@
       for(var n in toiles){var x=toiles[n];if(vivante(x)||x.ouv!==(x.actif?1:0)){avancer(x,performance.now());peindre(x);if(vivante(x)||x.ouv!==(x.actif?1:0))encore++;}}
       if(encore){var m=performance.now();prochain=Math.max(prochain+1000/30,m-4);minuterie=setTimeout(battre,Math.max(0,prochain-m));}
     }
-    /* ce qui n'est pas animé est peint une fois, seulement s'il est à l'écran */
+    /* ce qui n'est pas animé est peint une fois quand il change, et seulement s'il est à l'écran (ou déjà en mémoire) */
     function revoir(){
-      var encore=false;for(var n in toiles){var x=toiles[n];if(!x.vu||cachee||reduit)x.ouv=x.actif?1:0;if(vivante(x)||x.ouv!==(x.actif?1:0))encore=true;else if(x.vu&&!cachee)peindre(x);}
+      var encore=false;
+      for(var n in toiles){var x=toiles[n],but=x.actif?1:0;
+        if((!x.vu||cachee||reduit)&&x.ouv!==but){x.ouv=but;x.sale=true;}
+        if(vivante(x)||x.ouv!==but)encore=true;
+        else if(x.sale&&!cachee&&(x.vu||x.pret))peindre(x);
+      }
       if(encore&&!minuterie){prochain=performance.now();battre();}
       if(!encore&&minuterie){clearTimeout(minuterie);minuterie=0;}
     }
     self.onmessage=function(ev){
       var d=ev.data,x=toiles[d.n];
-      if(d.type==='ajouter'){x=toiles[d.n]={toile:d.toile,g:d.toile.getContext('2d'),id:d.id,W:d.W,H:d.H,actif:d.actif,ouv:d.ouv,vu:!d.oeil||d.ouv!==(d.actif?1:0),dessins:0};preparer(x);}
+      if(d.type==='ajouter'){x=toiles[d.n]={toile:d.toile,g:d.toile.getContext('2d'),id:d.id,W:d.W,H:d.H,actif:d.actif,ouv:d.ouv,vu:!d.oeil||d.ouv!==(d.actif?1:0),dessins:0};reprendre(x);}
       else if(d.type==='retirer'){delete toiles[d.n];}
-      else if(d.type==='taille'&&x){if(x.W!==d.W){x.W=d.W;x.H=d.H;preparer(x);}}
-      else if(d.type==='actif'&&x){x.actif=d.actif;}
-      else if(d.type==='vu'&&x){x.vu=d.vu;}
-      else if(d.type==='page'){cachee=d.cachee;reduit=d.reduit;}
+      else if(d.type==='taille'&&x){if(x.W!==d.W){x.W=d.W;x.H=d.H;reprendre(x);}}
+      else if(d.type==='actif'&&x){x.actif=d.actif;x.sale=true;}
+      else if(d.type==='vu'&&x){x.vu=d.vu;if(d.vu)x.sale=true;}
+      else if(d.type==='page'){cachee=d.cachee;reduit=d.reduit;for(var m in toiles)toiles[m].sale=true;}
       else if(d.type==='instant'){for(var k in toiles)peindre(toiles[k],d.t);return;}
-      else if(d.type==='bilan'){var b={},tl={};for(var n in toiles){b[n]=toiles[n].dessins;tl[n]=toiles[n].W+'x'+toiles[n].H;}self.postMessage({pixel:b,tailles:tl,enMarche:Boolean(minuterie),msParImage:nb?+(cout/nb).toFixed(2):0,msPreparation:+prepa.toFixed(1)});return;}
+      else if(d.type==='bilan'){var b={},tl={};for(var n in toiles){b[n]=toiles[n].dessins;tl[n]=toiles[n].W+'x'+toiles[n].H;}self.postMessage({pixel:b,tailles:tl,enMarche:Boolean(minuterie),msParImage:nb?+(cout/nb).toFixed(2):0,msPreparation:+prepa.toFixed(1),scenes:Object.keys(scenes)});return;}
       revoir();
     };
   }
@@ -152,7 +166,6 @@
       if(ouvrier)ouvrier.postMessage({type:'retirer',n:e.n});
       return false;
     });
-    if(!suivies.length&&ouvrier){ouvrier.terminate();ouvrier=null;}
   }
   function brancher(el){
     if(!el){if(ouvrier)setTimeout(purger_,0);if(autre)autre.brancher(el);return;}
