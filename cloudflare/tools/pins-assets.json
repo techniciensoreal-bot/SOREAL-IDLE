@@ -556,8 +556,80 @@
   "sha": "ec318946571a1a131982d6b1c21eae94e7a343a8"
  },
  "/modules/labos-page-v1.js": {
-  "pin": 14,
-  "sha": "a696200a3d7d3c393826363324948104dde3b508"
+  "pin": 15,
+  "sha": "8f40346f4c36e676724a59766351cbc51fb84a75"
+ },
+ "/modules/labos-pixel-adventure-v1.js": {
+  "pin": 1,
+  "sha": "44d82d7cd3e1b9f35278bd1685a5090cd02b8f78"
+ },
+ "/modules/labos-pixel-base-v1.js": {
+  "pin": 1,
+  "sha": "68e3937958ec3736abb5a99571ca94a1a555bfcd"
+ },
+ "/modules/labos-pixel-blood-v1.js": {
+  "pin": 1,
+  "sha": "58d8323c83dc3657066045e5021c8f7a695693df"
+ },
+ "/modules/labos-pixel-chance-v1.js": {
+  "pin": 3,
+  "sha": "f39e67d5b30119512393b83fc18c33fe77415c2a"
+ },
+ "/modules/labos-pixel-daycare-v1.js": {
+  "pin": 1,
+  "sha": "5576d84d57ca2f6327a5008a7c7acc0aa75524fe"
+ },
+ "/modules/labos-pixel-energyBeard-v1.js": {
+  "pin": 2,
+  "sha": "225417ab4eee963a01def9b7d5955944454a497f"
+ },
+ "/modules/labos-pixel-energyNgu-v1.js": {
+  "pin": 1,
+  "sha": "6cab189b4fe7a01d81d0aec17b8aa53f4e8d5658"
+ },
+ "/modules/labos-pixel-experience-v1.js": {
+  "pin": 2,
+  "sha": "209108a729156774b9350f3e7a59651c0dbb8705"
+ },
+ "/modules/labos-pixel-magicBeard-v1.js": {
+  "pin": 1,
+  "sha": "cedbe72480bd52befd46fe529ebc144b1d90fe25"
+ },
+ "/modules/labos-pixel-magicNgu-v1.js": {
+  "pin": 1,
+  "sha": "2198185afaf65008c7df9435527981fc2cf43824"
+ },
+ "/modules/labos-pixel-pantin-v1.js": {
+  "pin": 2,
+  "sha": "e8d877ea4ca4790823ef30fdc623b8800c074feb"
+ },
+ "/modules/labos-pixel-portes-1-v1.js": {
+  "pin": 1,
+  "sha": "938dd9d9352654343753994248656dbe7ae052ea"
+ },
+ "/modules/labos-pixel-portes-2-v1.js": {
+  "pin": 1,
+  "sha": "8a323ee73615396eaf945f832fe9327b868054a4"
+ },
+ "/modules/labos-pixel-portes-3-v1.js": {
+  "pin": 1,
+  "sha": "d307d393d74e6c048be0c8407dded45e82cda681"
+ },
+ "/modules/labos-pixel-pp-v1.js": {
+  "pin": 1,
+  "sha": "8cc0fea512a043f5a9e88df7b7b5a1afe5a76a28"
+ },
+ "/modules/labos-pixel-stats-v1.js": {
+  "pin": 1,
+  "sha": "bdbc6ed63a54c134b59848d43d54bf4aad915aa0"
+ },
+ "/modules/labos-pixel-v1.js": {
+  "pin": 4,
+  "sha": "a482455d56be89312d1be00cf3f1f80534c2ae34"
+ },
+ "/modules/labos-pixel-wandoos-v1.js": {
+  "pin": 1,
+  "sha": "6c0560b61f1e3e8c33ff49d40a6d920f53413c59"
  },
  "/modules/labos-savants-v1.js": {
   "pin": 1,
@@ -792,12 +864,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 615,
-  "sha": "48adefd07f062eadb8f6c2dd0ea1c05a770de04e"
+  "pin": 616,
+  "sha": "b5eda92c97de355942887599cc42f4e88663530d"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1264,
-  "sha": "2b9de7940e509600c0883380f01e3c463cab8606"
+  "pin": 1266,
+  "sha": "bc64225e8209e41a14aa61c5e00294b10454f233"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -912,12 +984,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1341,
-  "sha": "3e5aaae5e0066f9ea0ee460fc88b359027e9fd67"
+  "pin": 1342,
+  "sha": "8bee15398dcce70cecc26c7378867717a351a51c"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1162,
-  "sha": "9bc35be093a5e08835d9b5aff7bdfe1be922ab37"
+  "pin": 1163,
+  "sha": "ae8da6681222a93396e226e65f7e60823005ae0d"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1274,6 +1346,10 @@
  "/soreal-idle-labos-habillage-v1.css": {
   "pin": 1,
   "sha": "95a1a9cadb91aaaab54e44d847a9cbf2748ff80d"
+ },
+ "/soreal-idle-labos-scene-v1.css": {
+  "pin": 9,
+  "sha": "b2375c642086d3321869cc81d7a2914815f30e44"
  },
  "/soreal-idle-lisibilite-v1.css": {
   "pin": 6,

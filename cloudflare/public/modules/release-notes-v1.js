@@ -32,6 +32,11 @@
           {menu:'general', titre:'Général', points:[
             'Dans « En direct », chaque évènement n’est plus annoncé qu’une seule fois.'
           ]},
+          {menu:'diggers', titre:'Labos', points:[
+            'Les savants des labos sont maintenant dessinés en pixel art animé : chacun a sa pièce, sa silhouette et ses gestes.',
+            'Un labo au repos est fermé : sa porte ou son rideau s’ouvre quand tu le mets au travail, et se referme quand il s’arrête.',
+            'Les boutons des labos sont placés sous l’image et ne cachent plus la scène.'
+          ]},
           {menu:'ngu', titre:'NGU', points:[
             'La page NGU est maintenant dessinée par la carte graphique : elle demande moins d’efforts à ton appareil, de jour comme de nuit.',
             'De nuit, quand une barre est au maximum, son tuyau est entièrement rempli, avec les étoiles qui défilent par-dessus.'

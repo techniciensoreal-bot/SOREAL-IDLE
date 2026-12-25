@@ -220,7 +220,10 @@
       /* Toujours cliquable (Norman, 2026-11-09 : « ça fonctionne sauf quand c'est placé sur le niveau maximal ») : le moteur ramène le niveau demandé (le plus haut possédé) au plus haut niveau que l'or par seconde supporte (setDiggerLevel, ajuster) ; même posé sur le niveau possédé le plus haut, le clic rabaisse un niveau trop gourmand pour l'or. */
       h('button',{type:'button',class:'lp-btn',onClick:pont_('__setDiggerIdleV47__',id,max,true)},'Au maximum')):null;
     return h('div',{class:'lp-labo '+l.etat,'data-labo':id},
-      h('div',{class:'lp-poste',dangerouslySetInnerHTML:{__html:l.svg}}),
+      /* Labo au savant animé (pixel art, modules/labos-pixel-v1.js) : une toile à la place du dessin SVG. */
+      window.__SOREAL_IDLE_LABOS_ANIM_V1__&&window.__SOREAL_IDLE_LABOS_ANIM_V1__.a(id)
+        ?h('div',{key:'anim',class:'lp-poste'},h('canvas',{class:'lp-toile',ref:function(el){window.__SOREAL_IDLE_LABOS_ANIM_V1__.brancher(el);},'data-labo-anim':id,'data-etat':l.etat,role:'img','aria-label':l.nom}))
+        :h('div',{key:'svg',class:'lp-poste',dangerouslySetInnerHTML:{__html:l.svg}}),
       h('div',{class:'lp-hautb'},
         h('div',{class:'lp-titre'},h('b',null,l.nom),h('span',{class:'lp-niv'},l.niveau,h('br'),l.drain)),
         l.potion?h('div',{class:'lp-potion'},l.potion):null,

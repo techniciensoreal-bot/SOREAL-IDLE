@@ -1,0 +1,8 @@
+/* LABOS : le nom au-dessus, l'image entière au milieu, les boutons dessous (Norman, 2026-12-25 : les boutons ne cachent plus l'image ni les savants). La toile des savants animés est dessinée par modules/labos-3d-v1.js. */
+html body .lp-page .lp-labo{display:flex;flex-direction:column;aspect-ratio:auto;background:#1a1222}
+html body .lp-page .lp-labo .lp-hautb{position:static;order:1;background:linear-gradient(180deg,#261a38,#1a1222);min-height:5.2em}
+html body .lp-page .lp-labo .lp-poste{position:relative;inset:auto;order:2;flex:none;width:100%;aspect-ratio:316/268;border-block:3px solid #000}
+html body .lp-page .lp-labo .lp-basb{position:static;order:3;margin-top:auto;padding-top:7px;background:#1a1222}
+html body .lp-page .lp-labo .lp-toile{display:block;width:100%;height:100%}
+/* labos en pixel art : un pixel du dessin couvre un nombre entier de pixels de l écran, sans lissage */
+html body .lp-page .lp-toile[data-labo-anim]{image-rendering:pixelated}
