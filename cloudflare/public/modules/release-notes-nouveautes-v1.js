@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Chaque arbre a une nouvelle porte au thème de son fruit, et la couleur de sa carte s’accorde avec elle."
+    "Manger trop de fruits d’un coup a désormais des conséquences…"
   ] };
 })();
