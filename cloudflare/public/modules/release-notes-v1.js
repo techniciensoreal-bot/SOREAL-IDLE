@@ -44,6 +44,9 @@
             'Le pan du turban retombe mieux sur l’épaule.',
             'Le savant passe derrière sa barre avant de la soulever.'
           ]},
+          {menu:'wandoos', titre:'Wandoos', points:[
+            'Une fois le niveau maximum atteint, les copies ne sont plus consommées : un message le dit et la copie reste dans le sac.'
+          ]},
           {menu:'yggdrasil', titre:'Yggdrasil', points:[
             'Manger trop de fruits d’un coup a désormais des conséquences…',
             'Chaque arbre a une nouvelle porte au thème de son fruit, et la couleur de sa carte s’accorde avec elle.',

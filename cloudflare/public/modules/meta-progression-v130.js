@@ -190,7 +190,7 @@
       function messageCopieWandoosV1_(code){
         const m=String(code||'').match(/^NIVEAU_COPIE_INSUFFISANT(?::([0-9]+))?/);
         if(m)return '⚠️ Pas assez de niveaux sur cette copie'+(m[1]?' : il faut qu’elle soit au niveau '+m[1]+' ou plus pour passer l’OS au niveau '+m[1]:'')+'. Fusionne d’autres copies pour la monter.';
-        if(code==='OS_NIVEAU_MAX')return '⚠️ Le niveau d’OS de cette source est déjà au maximum.';
+        if(code==='OS_NIVEAU_MAX')return '💾 Niveau maximum atteint : cette copie ne peut plus être installée.';
         if(code==='COPIE_WANDOOS_INVALIDE')return '⚠️ Cet objet ne peut pas être installé.';
         return 'Action impossible.';
       }
@@ -641,6 +641,8 @@
             /* Labos (Norman, 2026-11-14 : « j'active un labo et rien ne se passe ») : un refus du moteur (pas assez d'or par seconde, plus de place, labo non ouvert) n'affichait RIEN, la page de toast n'existant pas : maintenant un message visible dit pourquoi. */
             try{const mL=messageRefusLaboV1_(payload,res&&res.message);if(mL){window.__SOREAL_IDLE_META_HOST_V130__.messageFlottantIdleV32_(mL);return;}}catch(_e){}
             try{if(!(payload&&payload.action==='consumeWandoosCopy')&&!(payload&&payload.action==='castBloodSpell')&&res&&res.message&&afficherRefusV1_(res.message))return;}catch(_e){}
+            /* Copie de Wandoos refusée (niveau maximum, niveaux insuffisants) : message bien visible (Norman, 2026-12-26). */
+            try{if(payload&&payload.action==='consumeWandoosCopy'&&res&&res.message){window.__SOREAL_IDLE_META_HOST_V130__.messageFlottantIdleV32_(messageCopieWandoosV1_(res.message));return;}}catch(_e){}
             window.__SOREAL_IDLE_META_HOST_V130__.toastIdleV5_(
               payload&&payload.action==='consumeWandoosCopy'&&res&&res.message
                 ?messageCopieWandoosV1_(res.message)
