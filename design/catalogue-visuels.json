@@ -6,14 +6,14 @@
   "keyframes": 464,
   "fichiersAvecWebAnimations": 22,
   "fichiersCanvas": 17,
-  "pointsEntreeRejouables": 322,
+  "pointsEntreeRejouables": 323,
   "mortsDeBase": 3,
   "retoursJoueur": 8,
   "retoursBoss": 7,
   "mortsNouvelles": 5,
   "effetsReglables": 5,
   "sonsEffets": 82,
-  "dossiersDeRessources": 33
+  "dossiersDeRessources": 34
  },
  "menus": [
   {
@@ -3099,6 +3099,7 @@
     "modules/renaissance-fenetre-v1.js",
     "modules/roue-journaliere-v1.js",
     "modules/sang-rituel-decor-v1.js",
+    "modules/sang-video-v1.js",
     "modules/scummvm-page-v1.js",
     "modules/scummvm-progres-v1.js",
     "modules/scummvm-sauvegarde-v1.js",
@@ -5477,6 +5478,7 @@
   "__SOREAL_IDLE_RUNTIME_V1__": "modules/runtime.js",
   "__SOREAL_IDLE_SANG_DECOR_V1__": "modules/sang-rituel-decor-v1.js",
   "__SOREAL_IDLE_SANG_GARDE_V1__": "modules/sang-rituel-garde-v1.js",
+  "__SOREAL_IDLE_SANG_VIDEO_V1__": "modules/sang-video-v1.js",
   "__SOREAL_IDLE_SANS_BULLES_V1__": "modules/sans-bulles-v1.js",
   "__SOREAL_IDLE_SCUMMVM_BASE_V1__": "modules/scummvm-page-v1.js",
   "__SOREAL_IDLE_SCUMMVM_FENETRE_V1__": "modules/scummvm-page-v1.js",
@@ -5675,6 +5677,7 @@
   "magic/safe": 32,
   "perks": 174,
   "player": 3,
+  "sang-videos": 24,
   "shop": 74,
   "titans": 2,
   "trou": 2,

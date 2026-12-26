@@ -864,12 +864,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 629,
-  "sha": "e73976feb952aaed6f8f2a262f794b5ee01146e1"
+  "pin": 630,
+  "sha": "b11a533147a7cee7493e1b4a2961d4e3cf301795"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1278,
-  "sha": "3a6d36db4bae6c466f94cd53ee9d68a0025154d2"
+  "pin": 1280,
+  "sha": "6090edf0cd52043c50515e61d766014f8616f599"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -884,12 +884,16 @@
   "sha": "c34e602f716b3e1dd88f17906c9a100e890b0eb7"
  },
  "/modules/sang-rituel-decor-v1.js": {
-  "pin": 259,
-  "sha": "9f95eab3710dbfcfaeba2bf167b9cc3481011011"
+  "pin": 261,
+  "sha": "8d9da52bd7047191869b8e8e9d85574ac6caa70d"
  },
  "/modules/sang-rituel-garde-v1.js": {
   "pin": 1,
   "sha": "6d1a0324269c5de5095e2bcd802a7c20e6ae7210"
+ },
+ "/modules/sang-video-v1.js": {
+  "pin": 2,
+  "sha": "e5b4a25e7a2f826495c999f37036b5937d42c9a3"
  },
  "/modules/sans-bulles-v1.js": {
   "pin": 3,
@@ -984,12 +988,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1354,
-  "sha": "8cff2d16436184c7e6a59598813705e59c6b0423"
+  "pin": 1355,
+  "sha": "bf6d618d7a5ad1b1a2d21dd4fa877c408c1f991b"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1175,
-  "sha": "39ed355d778763faf4f4ee9849f9c8d01b4cf932"
+  "pin": 1176,
+  "sha": "24c7d75b96fcd96105d11dca9434c1a3d2ed338d"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1394,6 +1398,10 @@
  "/soreal-idle-renaissance.css": {
   "pin": 5,
   "sha": "a5842ac2de89e3be4f477314dc8002e382f93062"
+ },
+ "/soreal-idle-sang-video.css": {
+  "pin": 2,
+  "sha": "28ddd609d3f0142832391b55d41aaf0d534e9c08"
  },
  "/soreal-idle-scummvm-v1.css": {
   "pin": 16,

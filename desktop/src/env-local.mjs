@@ -18,7 +18,7 @@ const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8", ".webmanifest": "application/manifest+json", ".wasm": "application/wasm", ".svg": "image/svg+xml",
   ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".ico": "image/x-icon",
-  ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".m4a": "audio/mp4", ".mp3": "audio/mpeg", ".opus": "audio/ogg", ".ogg": "audio/ogg", ".wav": "audio/wav", ".onnx": "application/octet-stream"
+  ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".m4a": "audio/mp4", ".mp3": "audio/mpeg", ".opus": "audio/ogg", ".ogg": "audio/ogg", ".wav": "audio/wav", ".mp4": "video/mp4", ".onnx": "application/octet-stream"
 };
 const typeDe = (f) => TYPES[path.extname(f).toLowerCase()] || "application/octet-stream";
 

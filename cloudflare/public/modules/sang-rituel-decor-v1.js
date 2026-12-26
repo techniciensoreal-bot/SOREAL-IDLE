@@ -1873,8 +1873,9 @@ function majVases(){
   suivreVisibilite();
   var sc=document.querySelectorAll('.bm-scene');
   for(var i=0;i<sc.length;i++)majScene(sc[i]);
+  if(window.__SOREAL_IDLE_SANG_VIDEO_V1__)window.__SOREAL_IDLE_SANG_VIDEO_V1__.maj();
 }
-/* Après un redessin de la page (règle « aucun redessin visible », AGENTS.md n°4) : rythme, durée de boucle (--bm-t), classes et approche sont remis tout de suite, dans la même tâche, au lieu d'attendre le prochain tour de 400 ms. */
+/* Après un redessin (AGENTS.md n°4) : tout est remis dans la même tâche. */
 (window.__SOREAL_IDLE_APRES_REDESSIN_V1__=window.__SOREAL_IDLE_APRES_REDESSIN_V1__||[]).push(function(){if(document.querySelector('.bm-scene'))majVases();});
 (window.__SOREAL_IDLE_APRES_REDESSIN_V1__=window.__SOREAL_IDLE_APRES_REDESSIN_V1__||[]).push(function(){var l=document.querySelectorAll('.bm-scene[data-source="sucon"]'),i;for(i=0;i<l.length;i++)if(l[i].__m)sangTrace(l[i],l[i].__m,l[i].__g==null?(l[i].__gT==null?1:l[i].__gT):l[i].__g);});
 var tic=0;

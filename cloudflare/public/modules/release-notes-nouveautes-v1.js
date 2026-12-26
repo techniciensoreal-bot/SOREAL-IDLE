@@ -4,8 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Lhu présente l’Aventure aux débutants : équiper un objet, choisir une zone, puis fusionner deux pièces identiques, sans jamais empêcher de jouer.",
-    "Une bulle de Lhu laissée longtemps à l’écran ne reste plus figée : la toucher la fait toujours avancer.",
-    "Les décors de nuit des arbres sont plus nets : le grain du ciel a disparu."
+    "Chaque sacrifice est maintenant une vraie scène animée, bien plus sanglante.",
+    "Chaque rituel a son propre rideau : il s’ouvre quand tu places de la Magie et se ferme quand tu la retires."
   ] };
 })();
