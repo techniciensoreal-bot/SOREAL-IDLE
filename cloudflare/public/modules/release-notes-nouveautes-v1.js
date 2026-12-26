@@ -4,7 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Le menu Labos s’ouvre plus vite, et revenir dessus est immédiat.",
-    "Les portes et les rideaux s’ouvrent et se ferment avec plus de fluidité."
+    "Version Windows : le menu d’administration affiche maintenant la liste des joueurs."
   ] };
 })();

@@ -143,7 +143,7 @@ export function ecrireLiaison(dossier, { jeton, email, expire, decision }, chiff
 
 /* ---------- transmission des appels de la page au serveur (application reliée) ---------- */
 /* Les envois d'administration (voix générées, histoires, purge) vont aussi au serveur : le compte local de l'exe n'est pas administrateur, seul le compte relié l'est (Norman, 2026-10-28 : « le souci de génération de voix n'arrive qu'avec l'exe »). */
-const ROUTES_ADMIN = ["/api/v1/voice-upload", "/api/v1/story-upload", "/api/v1/voice-purge"];
+const ROUTES_ADMIN = ["/api/v1/voice-upload", "/api/v1/story-upload", "/api/v1/voice-purge", "/api/v1/admin/joueurs"];   /* « Joueurs » (menu Admin) : la liste n’existe que sur le serveur */
 export function estRouteAdmin(chemin) { return ROUTES_ADMIN.includes(chemin); }
 export function transmissible(chemin) {
   return chemin === "/api/v1/call" || chemin === "/api/v1/profil-badavatar" || chemin === "/api/v1/scummvm-acces" || chemin === "/api/v1/scummvm-sauvegardes" ||chemin.startsWith("/api/v1/local/") || ROUTES_ADMIN.includes(chemin);

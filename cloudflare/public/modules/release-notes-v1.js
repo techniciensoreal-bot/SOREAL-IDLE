@@ -20,10 +20,20 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'9.7',
+    courante:'9.8',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'9.8',
+        nom:'Liste des joueurs',
+        date:'2026-12-26',
+        groupes:[
+          {menu:'general', titre:'Général', points:[
+            'Version Windows : le menu d’administration affiche maintenant la liste des joueurs.'
+          ]}
+        ]
+      },
       {
         version:'9.7',
         nom:'NGU plus léger',
