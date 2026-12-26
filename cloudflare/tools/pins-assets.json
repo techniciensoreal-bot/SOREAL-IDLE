@@ -864,8 +864,8 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 625,
-  "sha": "15e91b19e48c3ccf86983d41cfa474734ebe5ce8"
+  "pin": 626,
+  "sha": "caf10c85dc2bdc5d6f93e7322770a7372e30fc2f"
  },
  "/modules/release-notes-v1.js": {
   "pin": 1275,
@@ -1176,8 +1176,8 @@
   "sha": "044f14ca6060aa8ffd069b5b7193bd8e44a9af38"
  },
  "/modules/ygg-scenes-v1.js": {
-  "pin": 3,
-  "sha": "790766939fffd062b8e838086121cf9bb955c88b"
+  "pin": 5,
+  "sha": "cf7ce5c19c3b4a56ec0162e36a64a8379e3a0892"
  },
  "/modules/yggdrasil-diggers-page-v1.js": {
   "pin": 5,

@@ -107,7 +107,9 @@
     powerBeta:['#3f8fd8','#0d3466','#b8e4ff','cristal'],powerDelta:['#6b3fa0','#21103c','#b48ae8','eclair'],luck:['#3fa53a','#0d4210','#9ae66e','trefle'],arbitrariness:['#e0609a','#5c1238','#ffd34a','de'],numbers:['#2aa9a0','#04403c','#9af0e6','chiffre'],
     rage:['#2b2326','#000000','#ff7a1f','flamme'],macguffinAlpha:['#a8742a','#3c2200','#ffd86a','rune'],watermelon:['#ef4f5f','#1d5a20','#ff9aa4','pepin'],macguffinBeta:['#2f55c8','#0a1c55','#8fb0ff','etoile'],quirks:['#b8d820','#3f4a00','#efff8a','bulle'],
     angryMayo:['#e8581c','#5a1600','#ffc24a','piment'],sadMayo:['#7fa8c0','#22404f','#d6f0ff','larme'],moldyMayo:['#8a8a3a','#2f3010','#b8d070','champignon'],ayyMayo:['#9ae626','#2a5200','#e6ffa0','oeil'],cincoMayo:['#e8862a','#5a2a00','#2ac8c0','confetti'],prettyMayo:['#f49ac0','#7a2450','#ffd8e8','coeur']};
-  function caca_(){return CACAS[id]||CACAS.gold;}
+  /* Au sol (Norman, 2026-12-26 : « un mélange de brun caca et de la couleur du fruit ») : brun=1 pour les parties brunes. */
+  var brun=0;
+  function caca_(){var p=CACAS[id]||CACAS.gold;return brun?['#7a4512','#2e1600','#b9843f',p[3]]:p;}
   function ornement_(x,y,k,i){
     var p=caca_(),o=p[3],a,n;g.save();g.translate(x,y);g.scale(k,k);g.lineWidth=1.8;g.strokeStyle=p[1];g.lineJoin='round';g.lineCap='round';
     function plein(c){g.fillStyle=c;g.stroke();g.fill();}
@@ -137,16 +139,41 @@
   function crotte_(x,y,k,i){g.save();g.translate(x,y);g.scale(k,k);g.lineJoin='round';g.lineWidth=3;g.strokeStyle=caca_()[1];g.fillStyle=caca_()[0];
     [[0,0,15,7],[1,-8,11,6],[0,-15,7,5]].forEach(function(q){rond(q[0],q[1],q[2],q[3]);g.stroke();g.fill();});
     g.beginPath();g.moveTo(-3,-18);g.quadraticCurveTo(2,-28,7,-24);g.quadraticCurveTo(3,-23,3,-18);g.closePath();g.stroke();g.fill();g.globalAlpha*=.75;g.fillStyle=caca_()[2];rond(-6,-9,4,2,-.4);g.fill();g.globalAlpha/=.75;g.restore();ornement_(x+(al((i||0)+4)-.5)*8*k,y-12*k,k*.95,i||0);}
+  var crottes_={};
+  function crotteImage_(x,y,k,i){
+    var cle=id+':'+(i%4)+':'+brun,c=crottes_[cle];
+    if(!c){c=crottes_[cle]=toile_(144,144);var avant=g;g=c.getContext('2d');g.setTransform(2,0,0,2,72,100);g.globalAlpha=1;crotte_(0,0,1,i%4);g=avant;}
+    g.drawImage(c,x-36*k,y-50*k,72*k,72*k);
+  }
+  /*
+   * À 24 fruits (Norman, 2026-12-26 : « des explosions de diarrhée brune qui giclent à chaque pas du personnage ») : un pas tous les π/11 s (le rythme de la marche). Toutes les gouttes d'une image sont tracées en UN seul chemin (un contour, un remplissage) : des
+   * dizaines de gouttes par pas sans ralentir, même avec plusieurs arbres en même temps.
+   */
+  function explosions_(t,s,depart,bout,x0,x1){
+    var PAS=Math.PI/11,VIE=.62,dernier=Math.floor(t/PAS),m,i,age,x,ne,an,v,r,px,py,taches=[],gouttes=[];
+    for(m=0;m<Math.ceil(VIE/PAS)+1;m++){
+      age=t-(dernier-m)*PAS;ne=s-age;if(age>VIE||ne<depart||ne>bout)continue;
+      x=L(x0,x1,entre(ne,depart,bout))-30;var germe=(dernier-m)%97;
+      for(i=0;i<22;i++){an=Math.PI*(.62+al(i+germe*7)*.86);v=110+al(i*3+germe)*260;r=(3+al(i*5+germe)*8)*(1-age/VIE*.6);
+        px=x+Math.cos(an)*v*age*1.15;py=SOL-30-Math.sin(an)*v*age+520*age*age;if(py>SOL+10){py=SOL+6+al(i)*8;taches.push([px,py,r*1.5,r*.55]);}else gouttes.push([px,py,r,r]);}
+      if(age<.16){var e=age/.16;for(i=0;i<9;i++){an=i*.7+germe;gouttes.push([x+Math.cos(an)*26*e,SOL-26+Math.sin(an)*18*e,13*(1-e)+4,13*(1-e)+4]);}}
+    }
+    var tous=taches.filter(function(q,j){return j%2;}).concat(gouttes);if(!tous.length)return;
+    g.beginPath();tous.forEach(function(q){g.moveTo(q[0]+q[2],q[1]);g.ellipse(q[0],q[1],q[2],q[3],0,0,7);});
+    g.lineWidth=4;g.strokeStyle='#2e1600';g.stroke();g.fillStyle='#7a4512';g.fill();
+    g.beginPath();taches.forEach(function(q,j){if(j%2)return;g.moveTo(q[0]+q[2],q[1]);g.ellipse(q[0],q[1],q[2],q[3],0,0,7);});g.lineWidth=3;g.strokeStyle=caca_()[1];g.stroke();g.fillStyle=caca_()[0];g.fill();
+  }
   function coulee_(x0,x,t,k,fondu){
     var fin=x-26,liquide=CL((k-.12)/.5),i,px,h,pas=58-30*k;
     if(fin<=x0)return;
     g.save();g.globalAlpha=fondu;
     if(liquide>0){var ep=6+30*liquide;g.lineCap='round';g.lineJoin='round';
-      [[caca_()[1],ep+5],[caca_()[0],ep],[caca_()[2],ep*.22]].forEach(function(passe,m){g.strokeStyle=passe[0];g.lineWidth=passe[1];g.beginPath();
+      [['#2e1600',ep+5],['#7a4512',ep],[caca_()[0],ep*.34]].forEach(function(passe,m){g.strokeStyle=passe[0];g.lineWidth=passe[1];g.beginPath();
         for(px=x0;px<=fin;px+=9){h=SOL-2-(m===2?ep*.18:0)+Math.sin(px*.09)*3*liquide+Math.sin(px*.23)*2;if(px===x0)g.moveTo(px,h);else g.lineTo(px,h);}g.stroke();});
-      for(px=x0+8,i=0;px<fin;px+=26,i++){g.fillStyle=caca_()[0];g.strokeStyle=caca_()[1];g.lineWidth=2.5;rond(px+al(i)*14,SOL-2+(al(i+3)-.5)*30*liquide,(5+al(i+7)*11)*liquide,(3+al(i+9)*4)*liquide);g.stroke();g.fill();if(i%2===0)ornement_(px,SOL-2+(al(i+13)-.5)*14,.9,i+60);}
+      for(px=x0+8,i=0;px<fin;px+=26,i++){g.fillStyle=i%2?caca_()[0]:'#7a4512';g.strokeStyle=i%2?caca_()[1]:'#2e1600';g.lineWidth=2.5;rond(px+al(i)*14,SOL-2+(al(i+3)-.5)*30*liquide,(5+al(i+7)*11)*liquide,(3+al(i+9)*4)*liquide);g.stroke();g.fill();if(i%2===0)ornement_(px,SOL-2+(al(i+13)-.5)*14,.9,i+60);}
     }
-    for(px=x0+14,i=0;px<fin;px+=pas+170*liquide,i++)crotte_(px+(al(i)-.5)*10,SOL+2+(al(i+5)-.5)*12,(.95+.35*k)*(.8+al(i+11)*.4),i);
+    for(px=x0+14,i=0;px<fin;px+=pas+170*liquide,i++)crotteImage_(px+(al(i)-.5)*10,SOL+2+(al(i+5)-.5)*12,(.95+.35*k)*(.8+al(i+11)*.4),(brun=i%2,i));
+    brun=0;
     if(k>.45){g.lineWidth=2.5;for(i=0;i<Math.round(3+6*k);i++){px=L(x0,fin,al(i+21));var ph=(t*.7+al(i+31))%1;g.strokeStyle='rgba(140,200,60,'+(.75*(1-ph)*CL(ph*4))+')';g.beginPath();
         for(var j=0;j<=14;j++){var yy=SOL-14-ph*46-j*2.6,xx=px+Math.sin(j*.75+t*5+i)*5;if(j)g.lineTo(xx,yy);else g.moveTo(xx,yy);}g.stroke();}}
     if(k>.65){g.fillStyle='#1a1a1a';for(i=0;i<5;i++){px=L(x0,fin,al(i+41))+Math.sin(t*7+i*2)*16;h=SOL-42+Math.cos(t*9+i*3)*13;rond(px,h,3,2.4);g.fill();g.fillStyle='rgba(255,255,255,.8)';rond(px-3,h-3,3,1.8,-.6);g.fill();rond(px+3,h-3,3,1.8,.6);g.fill();g.fillStyle='#1a1a1a';}}
@@ -195,6 +222,7 @@
     if(s<.35)c.verts.forEach(function(f){var e=EA*f.k*f.s*(1-s/.35);poser_(spr,f.x,f.y-44*e,e,f.r);});
     if(malade&&s>depart&&s<bout)jet_(G.x,t,grav);
     Pz().dessiner(g,id,G.x,SOL,G,t);
+    if(malade&&n>=24&&s>depart&&s<bout+.62)explosions_(t,s,depart,bout,der,dehors);
     if(malade&&s>fin+.3&&s<bout)gouttes_(G.x,t);
     var ecart=Math.min(.07,.55/n);
     c.murs.forEach(function(f,k){
@@ -222,26 +250,28 @@
   function image_(cv,t,anime){
     var vit=cv.parentNode;if(!vit)return;
     var w=vit.clientWidth;if(!w)return;
-    var r=vit.getBoundingClientRect();if(r.bottom<0||r.top>(window.innerHeight||900))return;
+    var r=vit.getBoundingClientRect();if(r.bottom<0||r.top>(window.innerHeight||900))return false;
     var dpr=Math.min(2,window.devicePixelRatio||1),px=Math.round(w*dpr);
     if(cv.width!==px){cv.width=cv.height=px;cv.__sig=null;}
     id=cv.getAttribute('data-ygg-toile');
     var sc=scenes[id];if(sc&&(Date.now()-sc.depart)/1000>sc.duree){delete scenes[id];sc=null;pops[id]=null;cv.__sig=null;}
     var fruits=sc?null:lire_([].slice.call(vit.querySelectorAll('img.ygg-fruit:not(.ygg-anim-fruit)')));
-    if(!anime){var sig=JSON.stringify(fruits);if(cv.__sig===sig)return;cv.__sig=sig;}
+    if(!anime){var sig=JSON.stringify(fruits);if(cv.__sig===sig)return false;cv.__sig=sig;}
     g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,px,px);g.setTransform(px/600,0,0,px/600,0,0);
     if(sc)scene_(sc,(Date.now()-sc.depart)/1000,t);
     else arbre_(fruits,t,Boolean(vit.closest&&vit.closest('.ygg-carte.ygg-alerte')),anime);
+    return true;
   }
   /* une seule boucle, arrêtée dès qu'aucune toile n'est à l'écran */
+  var PAR_IMAGE=6,tour=0;
   function suivante_(){window.requestAnimationFrame(boucle_);}
   function boucle_(ms){
     var toiles=document.querySelectorAll('canvas.ygg-toile');
     if(!toiles.length||!D()||!Pz()){enCours=false;return;}
     suivante_();
-    if(ms-dernier<32)return;dernier=ms;
-    var anime=!reduit_();
-    for(var i=0;i<toiles.length;i++){try{image_(toiles[i],ms/1000,anime);}catch(e){if(!boucle_.signale){boucle_.signale=true;console.error(e);}}}
+    /* Beaucoup d'arbres en même temps (Norman, 2026-12-26 : « que tout reste fluide même si toutes les animations vont en même temps ») : au plus PAR_IMAGE toiles dessinées par image d'écran, à tour de rôle, chacune au plus 30 fois par seconde. */
+    var anime=!reduit_(),N=toiles.length,faites=0,i,cv;
+    for(i=0;i<N&&faites<PAR_IMAGE;i++){cv=toiles[tour%N];tour=(tour+1)%N;if(ms-(cv.__vu||0)<31)continue;cv.__vu=ms;try{if(image_(cv,ms/1000,anime))faites++;}catch(e){if(!boucle_.signale){boucle_.signale=true;console.error(e);}}}
   }
   function reveiller(){if(enCours||typeof window.requestAnimationFrame!=='function')return;enCours=true;suivante_();}
   /* Manger / récolter : renvoie la durée de la scène en secondes (0 : pas de scène, la page garde son animation simple). */
