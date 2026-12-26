@@ -45,6 +45,7 @@
             'Le savant passe derrière sa barre avant de la soulever.'
           ]},
           {menu:'yggdrasil', titre:'Yggdrasil', points:[
+            'Chaque arbre a une nouvelle porte au thème de son fruit, et la couleur de sa carte s’accorde avec elle.',
             'Chaque arbre de l’Arbre-Monde a un nouveau décor dans le même style que ses fruits, avec une version de jour et une version de nuit qui suivent le lever et le coucher du soleil.',
             'Les fruits sont accrochés dans le feuillage de chaque arbre et sont un peu plus petits.',
             'Quand tu manges ou récoltes, tous les fruits mûrs tombent et un personnage propre à l’arbre vient les avaler ou ramasser les graines.',

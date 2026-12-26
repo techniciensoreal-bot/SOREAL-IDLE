@@ -13,7 +13,7 @@
   "mortsNouvelles": 5,
   "effetsReglables": 5,
   "sonsEffets": 82,
-  "dossiersDeRessources": 32
+  "dossiersDeRessources": 33
  },
  "menus": [
   {
@@ -5680,6 +5680,7 @@
   "trou": 2,
   "voice-en": 16,
   "wandoos": 1,
-  "yggdrasil/decors": 42
+  "yggdrasil/decors": 42,
+  "yggdrasil/portes": 21
  }
 }

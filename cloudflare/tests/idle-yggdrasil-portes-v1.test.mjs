@@ -50,7 +50,7 @@ function htmlPorte(api, p) { const el = docPreact.createElement("div"); rendrePr
 {
   const m = monde();
   const h = htmlPorte(m.api, { id: "gold", ouvre: false, referme: false });
-  assert.ok(h.includes('src="/api/idle/media/ygg?name=gold&amp;porte=1"') && h.includes('data-porte-img="1"'), "image de la porte du fruit");
+  assert.ok(h.includes('src="/yggdrasil/portes/gold-v1.webp"') && h.includes('data-porte-img="1"'), "image de la porte du fruit");
   assert.ok(!/<svg|THEMES_|ygg-porte-emb/.test(h), "plus aucune ancienne porte dessinée");
   const f24 = src.match(/var FRUITS_24_={([^}]*)};/)[1].split(",").map((x) => x.split(":")[0]);
   assert.equal(f24.length, 21);
@@ -153,7 +153,7 @@ console.log("idle-yggdrasil-portes-v1: OK");
   assert.ok(new Set(Object.values(valeurs).map((v) => v.join())).size >= 14, "des couleurs variées d'une porte à l'autre");
   assert.ok(src.includes("'data-fruit':id,style:c.styleCarte") && src.includes("styleCarte:styleCarte_(id,max||alerte)"), "la carte porte les couleurs de sa porte");
   assert.ok(src.includes(".ygg-carte.magie[data-fruit]{background:linear-gradient(100deg,transparent 35%,hsl(var(--yg-h2,"), "le cadre suit la porte, même pour les fruits de magie");
-  assert.ok(src.includes("arbitrariness:[28,75,184,60]"), "Arbitraire : deux couleurs (orange et turquoise)");
+  assert.ok(src.includes("arbitrariness:[346,62,42,85]"), "Arbitraire : deux couleurs (orange et turquoise)");
   assert.ok(src.includes(".ygg-vitre.ygg-decor::before{content:\"\";position:absolute;inset:0;z-index:6;") && src.includes("inset 0 0 14px 3px rgba(0,0,0,.6)"), "ombrage dans le cadre de chaque image");
   for (const sel of [".ygg-carte[data-fruit] .ygg-btn.vert{", ".ygg-carte[data-fruit] .ygg-btn.vert:disabled{", '.ygg-carte[data-fruit] .ygg-mode button[aria-pressed="true"]{', ".ygg-carte[data-fruit] .ygg-poop{", ".ygg-carte[data-fruit] .ygg-auto{"]) assert.ok(src.includes(sel), "boutons accordés à la porte : " + sel);
   assert.ok(src.includes(".ygg-carte[data-fruit] .ygg-btn.vert{color:hsl(var(--yg-h,130) 70% 9%);background:linear-gradient(180deg,hsl(var(--yg-h,130) var(--yg-s,50%) 66%)"), "boutons CLAIRS (66 %) sur un fond foncé (30 % à 13 %) : jamais la même couleur que le fond");
