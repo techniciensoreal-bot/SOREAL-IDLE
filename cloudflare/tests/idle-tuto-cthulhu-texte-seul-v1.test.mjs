@@ -19,7 +19,7 @@ assert.ok(tuto.includes('data-sans-traduction="1"') && tuto.includes("trad.tradu
 assert.ok(tuto.includes("'#'+ID+'.tu-bulle .tu-texte .tu-reste{visibility:hidden}'"), "la bulle garde sa taille finale pendant l'écriture");
 // 3. un toucher avance, sans atteindre le jeu
 assert.ok(tuto.includes("function toucherDialogue_(s)") && tuto.includes("if(!d.fini){finirDictee_(s,d);return;}"), "un toucher pendant l'écriture l'affiche en entier ; un toucher sur un texte fini passe au suivant");
-assert.ok(/window\.addEventListener\('click',function\(ev\)\{\s*var s=dialogueTouche_\(\);[^]*ev\.cancelable\)ev\.preventDefault\(\);\s*ev\.stopPropagation\(\);ev\.stopImmediatePropagation\(\);\s*toucherDialogue_\(s\);/.test(tuto), "le clic est annulé et fait avancer le dialogue");
+assert.ok(/window\.addEventListener\('click',function\(ev\)\{\s*var s=dialogueTouche_\(true\);[^]*if\(Date\.now\(\)-s\.debutEtape<=TOUCHER_MAX_MS\)\{\s*if\(ev\.cancelable\)ev\.preventDefault\(\);\s*ev\.stopPropagation\(\);ev\.stopImmediatePropagation\(\);\s*\}\s*toucherDialogue_\(s\);/.test(tuto), "le clic est annulé (3 minutes au plus) et fait TOUJOURS avancer le dialogue : jamais de bulle figée");
 assert.ok(tuto.includes("['pointerdown','mousedown','touchstart','pointerup','mouseup','touchend','dblclick']"), "pression / relâchement arrêtés (pas annulés : le « clic » du toucher reste produit)");
 assert.ok(/if\(!s\|\|!s\.guide\|\|!s\.guide\.mascotte\|\|s\.attenteClic\|\|s\.sceneEnCours\|\|s\.cache\|\|!s\.dict\)return null;/.test(tuto), "rien n'est intercepté sur une étape qui demande de cliquer, pendant une scène de vol, ni sans texte écrit");
 assert.ok(tuto.includes("TOUCHER_MAX_MS=180000"), "garde-fou : jamais un écran verrouillé plus de 3 minutes");

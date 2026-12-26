@@ -43,6 +43,33 @@ function menuActif_(){
   var r=document.querySelector('.soreal-idle-page-root-v28[data-menu]');
   return r?String(r.getAttribute('data-menu')||''):'';
 }
+/*
+ * Attentes du jeu (Norman, 2026-12-26 : « on doit la choisir pour passer à l'étape suivante. Ensuite, il faut attendre qu'il y ait 2 fois le même objet pour qu'il dise qu'il faut fusionner » et « Lhu peut rester là mais pas empêcher de jouer. Il revient
+ * aux bons moments ») : 'zone' = une autre zone que la Zone sûre est choisie ; 'cube' = le Cube tutoriel est porté ; 'objet' = une pièce à porter est dans le sac et aucune n'est portée (le cube ne compte pas) ; 'equipe' = une pièce est portée ; 'doublon' = deux exemplaires d'une même pièce (ni boost ni consommable) sont là.
+ */
+function conditionRemplie_(c,j){
+  var a=j&&j.systemes&&j.systemes.adventure;if(!a)return false;
+  /* La visite de l'Aventure est pour les débutants : jamais aux joueurs qui ont déjà trouvé de l'équipement (ils resteraient avec Lhu à attendre le cube ou la Zone Tutoriel), et la suite (équiper, fusionner) seulement après elle. */
+  if(c==='novice')return !Object.keys(a.itemList||{}).some(function(k){return k.indexOf(':')>0&&k.indexOf('boost:')!==0;});
+  if((c==='objet'||c==='doublon')&&!dejaVu_(j,'tuto:aventure-zone'))return false;
+  if(c==='zone')return Boolean(a.selectedZone&&a.selectedZone!=='safe');
+  var piece=function(o){return Boolean(o&&o.definitionId&&!o.consumable&&o.kind!=='boost'&&o.kind!=='cube'&&o.slot&&o.slot!=='special');};
+  var portes={};Object.keys(a.equipment||{}).forEach(function(k){[].concat(a.equipment[k]).forEach(function(id){if(id)portes[id]=1;});});
+  var porte=function(){return (a.inventory||[]).some(function(o){return piece(o)&&portes[o.id];});};
+  if(c==='cube')return (a.inventory||[]).some(function(o){return o&&o.definitionId==='tutorialCube'&&portes[o.id];});
+  if(c==='zone-tutoriel')return a.selectedZone==='tutorial';
+  if(c==='equipe')return porte();
+  if(c==='objet')return !porte()&&(a.inventory||[]).some(piece);
+  if(c==='doublon'){var vu={};return (a.inventory||[]).some(function(o){if(!piece(o))return false;if(vu[o.definitionId])return true;vu[o.definitionId]=1;return false;});}
+  return true;
+}
+function jeu_(){var h=window.__SOREAL_IDLE_META_HOST_V130__;return h&&typeof h.getIdleEtat==='function'?h.getIdleEtat():null;}
+/* Pendant une attente, Lhu va se mettre dans un coin, en bas à droite. */
+function ranger_(){
+  var coin=document.getElementById('sorealIdleTutorielCoinV1');
+  if(!coin){coin=document.createElement('div');coin.id='sorealIdleTutorielCoinV1';coin.style.cssText='position:fixed;right:8px;bottom:8px;width:70px;height:12px;pointer-events:none';document.body.appendChild(coin);}
+  var sc=window.__SOREAL_IDLE_CTHULHU_SCENE_V1__;try{if(sc&&sc.existe())sc.jouer('place',{sur:'#sorealIdleTutorielCoinV1'});}catch(_e){}
+}
 function cibler_(selecteur){
   if(!selecteur)return null;
   try{return document.querySelector(selecteur);}catch(_e){return null;}
@@ -544,12 +571,13 @@ function demarrerDictee_(s){
   },CADENCE_DICTEE_MS);
 }
 /* Un toucher est attendu ? (bulle de Cthulhu visible, sans élément à cliquer, sans scène de vol, jamais plus de 3 minutes de suite : garde-fou). */
-function dialogueTouche_(){
+function dialogueTouche_(memeAncien){
   var s=etat.enCours;
   if(!s||!s.guide||!s.guide.mascotte||s.attenteClic||s.sceneEnCours||s.cache||!s.dict)return null;
+  if(s.guide.etapes[s.i]&&s.guide.etapes[s.i].attendre)return null;   /* étape d'attente : le jeu reste entièrement libre */
   var b=document.getElementById(ID);
   if(!b||b.hidden||!b.classList.contains('tu-bulle'))return null;
-  if(Date.now()-s.debutEtape>TOUCHER_MAX_MS)return null;
+  if(!memeAncien&&Date.now()-s.debutEtape>TOUCHER_MAX_MS)return null;
   return s;
 }
 function toucherDialogue_(s){
@@ -609,13 +637,13 @@ function afficherEtape_(garderTaille){
     (s.guide.mascotte?mascotteHtml_(e):'')+
     '<div class="tu-haut"><span class="tu-titre">'+esc_(e.titre||s.guide.titre||'')+'</span><span class="tu-compte">'+(s.i+1)+'/'+nbEtapes+'</span></div>'+
     '<div class="tu-texte"'+(dialogue?' data-sans-traduction="1"':'')+'>'+paragraphes+'</div>'+
-    (dialogue&&!s.attenteClic?'<div class="tu-toucher" hidden>Touchez l’écran</div>':'')+
+    (dialogue&&!s.attenteClic&&!e.attendre?'<div class="tu-toucher" hidden>Touchez l’écran</div>':'')+
     (s.attenteClic?'<div class="tu-indice">'+(e.scene||e.surbrillance===false?'👆 Clique pour continuer.':'👆 Clique sur l’élément entouré pour continuer.')+'</div>':'')+
     '<div class="tu-actions">'+
       '<button type="button" class="discret" data-tu="ecouter" title="Écouter cette étape" aria-label="Écouter cette étape">🔊</button>'+
       (avecLhu&&!s.apercu?'':'<button type="button" class="discret" data-tu="passer">'+(s.apercu?'Fermer':'Passer')+'</button>')+
       '<button type="button" data-tu="prec" '+(s.i<=0?'disabled':'')+'>◀ Précédent</button>'+
-      '<button type="button" class="principal" data-tu="suiv" '+(s.attenteClic?'hidden':'')+'>'+(dernier?'Terminé ✔':'Suivant ▶')+'</button>'+
+      '<button type="button" class="principal" data-tu="suiv" '+(s.attenteClic||e.attendre?'hidden':'')+'>'+(dernier?'Terminé ✔':'Suivant ▶')+'</button>'+
     '</div>';
   reglerMascotteGrande_(b,e);
   /* La cible peut mettre un instant à apparaître (changement de menu) : on la fait défiler dans l'écran dès qu'elle existe. */
@@ -672,7 +700,17 @@ function suivre_(){
     s.i=iEtape+1;afficherEtape_(true);return;
   }
   /* Bulle de Lhu (Norman, 2026-11-07 : « juste une bulle avec du texte ; quand le temps prévu pour lire est passé, ça passe à la bulle suivante ; quand il nous demande de faire un truc, sa bulle disparaît ») : aucun bouton. Le temps de lecture écoulé (et la voix finie), la bulle suivante vient seule ; sur une étape qui demande un clic, la bulle se range et l'élément qui clignote reste seul. */
-  if(b.classList.contains('tu-bulle')&&!s.sceneEnCours&&s.guide.mascotte){
+  if(e.attendre&&!s.sceneEnCours){
+    /* La bulle reste le temps de la lire, puis se range et Lhu s'écarte ; l'étape suivante vient quand le joueur a fait ce qui est demandé. */
+    var lu=(s.dict?s.dict.fini&&Date.now()-s.dict.finiA>=2500:Date.now()-s.debutEtape>=s.tempsLecture);
+    if(lu&&s.range!==s.i){s.range=s.i;b.hidden=true;if(c)c.hidden=true;retirerAnneaux_();ranger_();}
+    if(s.range===s.i)anneaux_(e);   /* ce qui doit clignoter continue de clignoter pendant l'attente */
+    if(Date.now()-s.debutEtape>=1500&&conditionRemplie_(e.attendre,jeu_())){
+      if(s.i>=s.guide.etapes.length-1){fermer_(true);return;}
+      s.i+=1;afficherEtape_(true);return;
+    }
+    if(s.range===s.i)return;
+  }else if(b.classList.contains('tu-bulle')&&!s.sceneEnCours&&s.guide.mascotte){
     /* Dialogue de Cthulhu (2026-11-09) : rien ne passe tout seul ; le toucher fait avancer (toucherDialogue_). Seule une étape qui demande de cliquer sur un élément range la bulle, un moment après la fin de l'écriture. */
     if(s.attenteClic&&s.dict&&s.dict.fini&&Date.now()-s.dict.finiA>=RANGER_APRES_MS&&!b.hidden)b.hidden=true;
   }else if(b.classList.contains('tu-bulle')&&!s.sceneEnCours&&pretASuivre_(s)){
@@ -753,11 +791,14 @@ function clicRefuse_(ev){
   },true);
 });
 window.addEventListener('click',function(ev){
-  var s=dialogueTouche_();
+  var s=dialogueTouche_(true);
   if(!s)return;
   if(ev.target&&ev.target.closest&&ev.target.closest('#'+ID+' [data-tu]'))return;
-  if(ev.cancelable)ev.preventDefault();
-  ev.stopPropagation();ev.stopImmediatePropagation();
+  /* Une bulle restée plus de trois minutes (joueur parti) ne bloque plus le jeu : le toucher passe AUSSI au jeu, mais il fait toujours avancer (avant : la bulle restait figée pour toujours). */
+  if(Date.now()-s.debutEtape<=TOUCHER_MAX_MS){
+    if(ev.cancelable)ev.preventDefault();
+    ev.stopPropagation();ev.stopImmediatePropagation();
+  }
   toucherDialogue_(s);
 },true);
 /*
@@ -814,9 +855,9 @@ function demander_(cle,contexte,j){
     var hote=window.__SOREAL_IDLE_META_HOST_V130__,jeu=(hote&&typeof hote.getIdleEtat==='function'&&hote.getIdleEtat())||j;
     for(var i=0;i<guides.length;i++){
       if(dejaVu_(jeu,guides[i].vuId))continue;
-      if(etat.enCours)return;
+      if(guides[i].quand&&contexte.menu){(etat.attentes||(etat.attentes={}))[guides[i].id]={guide:guides[i],menu:contexte.menu};continue;}
+      if(etat.enCours)continue;   /* les guides qui attendent leur moment, plus loin dans la liste, sont quand même retenus */
       jouer_(guides[i],{marquerVu:true});
-      return;
     }
   }).catch(function(){delete etat.demandes[cle];});
 }
@@ -835,7 +876,14 @@ function considerer_(j){
   /* Le guide de départ ne commence qu'APRÈS l'introduction, une fois le bouton blanc pressé (Norman, 2026-10-26) : « bienvenue » est marqué à la fermeture de l'intro. */
   if(j.profil&&j.profil.nouveauJoueur&&bienvenueFaite_())demander_('debut',{debut:true},j);
   var m=menuActif_();
-  if(m)demander_('menu:'+m,{menu:m},j);
+  /* Guides qui attendent leur moment (guide.quand) : joués sur leur menu dès que la situation se présente. */
+  Object.keys(etat.attentes||{}).forEach(function(id){
+    var w=etat.attentes[id];
+    if(etat.enCours||w.menu!==m||!conditionRemplie_(w.guide.quand,j))return;
+    delete etat.attentes[id];
+    if(!dejaVu_(j,w.guide.vuId))jouer_(w.guide,{marquerVu:true});
+  });
+  if(m&&!etat.enCours)demander_('menu:'+m,{menu:m},j);
   var sel=Math.floor(Number(j.bossSelection));
   if(sel>=2){
     var boss=sel-1,record=Math.floor(Number(j.systemes&&j.systemes.records&&j.systemes.records.highestBoss))||0;

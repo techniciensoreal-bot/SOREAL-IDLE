@@ -45,10 +45,10 @@ const guide = (extra) => Object.assign({ id: "g-energie", titre: "Énergie", dec
   /* Norman (2026-11-04) : l'ancien tutoriel et le nouveau (court) sont supprimés : plus aucune graine, plus aucun guide créé d'office, et SEULS les guides de Cthulhu (mascotte) sont servis aux joueurs. */
   assert.equal(IDLE_TUTORIEL_SEED_V1.length, 0, "plus de graine");
   /* Norman (2026-11-07) : un SEUL guide créé d'office, celui de Lhu (une fois ; le supprimer ne le recrée pas). */
-  assert.deepEqual(lireGuidesV1(sql).map((g) => g.id), ["lhu-debut"], "le guide de Lhu au départ");
+  assert.deepEqual(lireGuidesV1(sql).map((g) => g.id), ["lhu-debut", "aventure-zone", "aventure-equiper", "aventure-fusion"], "les guides de Lhu (départ et Aventure)");
   assert.equal(guidesPourJoueurV1(sql, { debut: true }).length, 1);
   assert.equal(guidesPourJoueurV1(sql, { debut: true })[0].etapes[0].scene, "arrivee");
-  supprimerGuideV1(sql, "lhu-debut");
+  for (const id of ["lhu-debut", "aventure-zone", "aventure-equiper", "aventure-fusion"]) supprimerGuideV1(sql, id);
   assert.deepEqual(lireGuidesV1(sql), [], "supprimé : il ne revient pas");
   assert.deepEqual(guidesPourJoueurV1(sql, { debut: true }), []);
   enregistrerGuideV1(sql, guide({ id: "sans-cthulhu", titre: "Autre", declencheur: { type: "debut" }, mascotte: false }), 500);
@@ -169,8 +169,20 @@ console.log("Tutoriel éditable (premier jet, réglages): OK");
   const moteur = readFileSync("cloudflare/public/modules/tutoriel-v1.js", "utf8");
   assert.ok(moteur.includes("var DELAI_SUIVANT_MS=30000;") && moteur.includes("s.attenteClic=Boolean(e.avanceAuClic&&e.cible&&e.cible.selecteur);"), "attente du clic, délai de 30 s");
   assert.ok(moteur.includes("cible.contains(ev.target)") && moteur.includes("setTimeout(suite,DELAI_APRES_CLIC_MS);") && moteur.includes("var DELAI_APRES_CLIC_MS=400;"), "un clic sur la cible fait avancer, après que le jeu a traité le clic");
-  assert.ok(moteur.includes("(s.attenteClic?'hidden':'')") && moteur.includes("bs.hidden=false"), "le bouton Suivant est caché puis revient (jamais bloquant)");
+  assert.ok(moteur.includes("(s.attenteClic||e.attendre?'hidden':'')") && moteur.includes("bs.hidden=false"), "le bouton Suivant est caché puis revient (jamais bloquant)");
   const editeur = readFileSync("cloudflare/public/modules/admin-tutoriel-v1.js", "utf8");
   assert.ok(editeur.includes('data-champ="avanceAuClic"') && editeur.includes("Passe à l’étape suivante quand le joueur clique sur l’élément montré"), "case dans l'éditeur");
 }
 console.log("Tutoriel éditable (avance au clic): OK");
+
+/* Chaque attente écrite dans les guides d'Aventure est connue de la page (une condition inconnue passe tout de suite). */
+{
+  const { IDLE_TUTORIEL_AVENTURE_V1 } = await import("../src/idle-tutoriel-v1.js");
+  const page = (await import("node:fs")).readFileSync("cloudflare/public/modules/tutoriel-v1.js", "utf8");
+  for (const g of IDLE_TUTORIEL_AVENTURE_V1) {
+    const n = normaliserGuideV1(g);
+    assert.equal(n.quand || "", g.quand || "", g.id + " : le moment est conservé");
+    n.etapes.forEach((e, i) => assert.equal(e.attendre || "", g.etapes[i].attendre || "", g.id + " : l'attente est conservée"));
+    for (const c of [g.quand, ...g.etapes.map((e) => e.attendre)].filter(Boolean)) assert.ok(page.includes("c==='" + c + "'"), "condition connue de la page : " + c);
+  }
+}

@@ -214,7 +214,7 @@ function pageHtml_(){
 /* ---------- aperçu ---------- */
 
 function pourLecteur_(g){
-  return {id:g.id||'apercu',titre:g.titre||'Aperçu',vuId:'apercu',etapes:g.etapes.map(function(e){return {titre:e.titre,texte:e.texte,menu:e.menu,cible:e.cible&&e.cible.selecteur?e.cible:null,placement:e.placement,surbrillance:e.surbrillance!==false,avanceAuClic:Boolean(e.avanceAuClic&&e.cible&&e.cible.selecteur),attendreVoix:e.attendreVoix!==false,humeur:e.humeur||'',scene:e.scene||'',mascotteSur:e.mascotteSur||'',clignote:Boolean(e.clignote&&e.cible&&e.cible.selecteur),clignoteAussi:e.clignoteAussi||'',attendreVictoire:Boolean(e.attendreVictoire)};}),afficher:g.afficher!==false,mascotte:g.mascotte===true};
+  return {id:g.id||'apercu',titre:g.titre||'Aperçu',vuId:'apercu',etapes:g.etapes.map(function(e){return {attendre:e.attendre||'',titre:e.titre,texte:e.texte,menu:e.menu,cible:e.cible&&e.cible.selecteur?e.cible:null,placement:e.placement,surbrillance:e.surbrillance!==false,avanceAuClic:Boolean(e.avanceAuClic&&e.cible&&e.cible.selecteur),attendreVoix:e.attendreVoix!==false,humeur:e.humeur||'',scene:e.scene||'',mascotteSur:e.mascotteSur||'',clignote:Boolean(e.clignote&&e.cible&&e.cible.selecteur),clignoteAussi:e.clignoteAussi||'',attendreVictoire:Boolean(e.attendreVictoire)};}),afficher:g.afficher!==false,mascotte:g.mascotte===true};
 }
 function apercu_(guide,apres){
   var T=window.__SOREAL_IDLE_TUTORIEL_V1__;

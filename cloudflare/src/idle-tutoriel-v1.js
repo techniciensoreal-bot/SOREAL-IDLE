@@ -79,13 +79,13 @@ export function normaliserGuideV1(brut) {
       }
     }
     const placement = IDLE_TUTO_PLACEMENTS_V1.includes(String(etape.placement)) ? String(etape.placement) : "auto";
-    return { humeur: IDLE_TUTO_HUMEURS_V1.includes(String(etape.humeur)) ? String(etape.humeur) : "", titre: texteNettoye(etape.titre, 80), texte: texteNettoye(etape.texte, MAX_TEXTE), menu, cible, placement, surbrillance: etape.surbrillance !== false, avanceAuClic: etape.avanceAuClic === true && Boolean(cible), attendreVoix: etape.attendreVoix !== false, scene: IDLE_TUTO_SCENES_V1.includes(String(etape.scene)) ? String(etape.scene) : "", mascotteSur: scenePlace(etape.mascotteSur), clignote: etape.clignote === true && Boolean(cible), clignoteAussi: scenePlace(etape.clignoteAussi), attendreVictoire: etape.attendreVictoire === true };
+    return { ...(["zone", "zone-tutoriel", "cube", "equipe"].includes(etape.attendre) ? { attendre: etape.attendre } : {}), humeur: IDLE_TUTO_HUMEURS_V1.includes(String(etape.humeur)) ? String(etape.humeur) : "", titre: texteNettoye(etape.titre, 80), texte: texteNettoye(etape.texte, MAX_TEXTE), menu, cible, placement, surbrillance: etape.surbrillance !== false, avanceAuClic: etape.avanceAuClic === true && Boolean(cible), attendreVoix: etape.attendreVoix !== false, scene: IDLE_TUTO_SCENES_V1.includes(String(etape.scene)) ? String(etape.scene) : "", mascotteSur: scenePlace(etape.mascotteSur), clignote: etape.clignote === true && Boolean(cible), clignoteAussi: scenePlace(etape.clignoteAussi), attendreVictoire: etape.attendreVictoire === true };
   });
   if (!etapes.some((e) => e.texte || e.titre)) throw new Error("TUTO_ETAPES_VIDES");
   const vuBrut = String(g.vuId == null ? "" : g.vuId).trim();
   const vuId = vuBrut && vuBrut.length <= 80 && /^[A-Za-z0-9_:.-]+$/.test(vuBrut) ? vuBrut : "tuto:" + id;
   const ordre = Number.isFinite(Number(g.ordre)) ? Math.max(-9999, Math.min(9999, Math.floor(Number(g.ordre)))) : 0;
-  return { id, titre, declencheur, actif: g.actif !== false, afficher: g.afficher !== false, mascotte: g.mascotte === true, ordre, vuId, etapes };
+  return { id, titre, declencheur, ...(["novice", "objet", "doublon"].includes(g.quand) ? { quand: g.quand } : {}), actif: g.actif !== false, afficher: g.afficher !== false, mascotte: g.mascotte === true, ordre, vuId, etapes };
 }
 
 
@@ -163,6 +163,32 @@ export const IDLE_TUTORIEL_LHU_V1 = Object.freeze({
   ],
 });
 
+/*
+ * Guides du menu Aventure (Norman, 2026-12-26), créés UNE fois (clé seed_aventure_v1) et modifiables dans l'Admin : (1) choisir une zone, la suite attend le choix ; (2) équiper la première pièce obtenue ; (3) la fusion, seulement quand deux exemplaires de la même pièce sont là.
+ */
+export const IDLE_TUTORIEL_AVENTURE_V1 = Object.freeze([
+  { id: "aventure-zone", titre: "Aventure : choisir une zone", declencheur: { type: "menu", menu: "aventure" }, quand: "novice", mascotte: true, ordre: 0, etapes: [
+    { titre: "Lhu", menu: "aventure", attendreVoix: false, scene: "place", mascotteSur: ".soreal-idle-page-root-v28 .soreal-idle-zone-picker-v1", surbrillance: false,
+      texte: "Bienvenue dans le menu Aventure ! C'est un petit jeu de rôle dans le jeu : tu tapes des bestioles, tu ramasses leur butin, et tes entraînements deviennent des attaques." },
+    { titre: "Lhu", menu: "aventure", attendre: "cube", attendreVoix: false, scene: "place", mascotteSur: "#soreal-idle-v138-bag-section", clignote: true,
+      cible: { selecteur: "#soreal-idle-v138-bag-section [data-item-version*=\"tutorialCube\"]", libelle: "Le Cube tutoriel" },
+      texte: "Ce cube dans ton sac, c'est le Cube tutoriel. Glisse-le sur un emplacement d'accessoire pour l'équiper : c'est comme ça qu'on porte un objet." },
+    { titre: "Lhu", menu: "aventure", attendre: "zone-tutoriel", attendreVoix: false, scene: "place", mascotteSur: ".soreal-idle-page-root-v28 .soreal-idle-zone-picker-v1", clignote: true,
+      cible: { selecteur: ".soreal-idle-page-root-v28 .soreal-idle-zone-picker-v1", libelle: "La barre des zones" },
+      texte: "Maintenant, choisis la Zone Tutoriel dans la barre qui clignote. Les ennemis ne sortent que hors de la Zone sûre. Les boss lâchent parfois de l'EXP." },
+  ] },
+  { id: "aventure-equiper", titre: "Aventure : équiper", declencheur: { type: "menu", menu: "aventure" }, quand: "objet", mascotte: true, ordre: 1, etapes: [
+    { titre: "Lhu", menu: "aventure", attendre: "equipe", attendreVoix: false, scene: "place", mascotteSur: "#soreal-idle-v138-bag-section",
+      cible: { selecteur: "#soreal-idle-v138-bag-section", libelle: "Le sac" },
+      texte: "Oh, du matos ! Équipe-le, comme le cube. L'équipement te renforce en Aventure, mais aussi en Attaque et en Défense." },
+  ] },
+  { id: "aventure-fusion", titre: "Aventure : fusionner", declencheur: { type: "menu", menu: "aventure" }, quand: "doublon", mascotte: true, ordre: 2, etapes: [
+    { titre: "Lhu", menu: "aventure", attendreVoix: false, scene: "place", mascotteSur: "#soreal-idle-v138-bag-section",
+      cible: { selecteur: "#soreal-idle-v138-bag-section", libelle: "Le sac" },
+      texte: "Tiens, tu as deux fois le même objet. Glisse l'un sur l'autre pour les fusionner : il monte de niveau." },
+  ] },
+]);
+
 /* Insère le premier jet UNE fois : les supprimer ne le recrée pas. */
 function insererGraineTutorielV1(sql) {
   const maintenant = Date.now();
@@ -179,6 +205,13 @@ function insererGraineTutorielV1(sql) {
     const g = normaliserGuideV1(IDLE_TUTORIEL_LHU_V1);
     sql.exec("INSERT OR IGNORE INTO idle_tutoriel(id,json,maj) VALUES(?,?,?)", g.id, JSON.stringify(g), maintenant);
     sql.exec("INSERT OR REPLACE INTO idle_tutoriel_meta(k,v) VALUES('seed_lhu_v1','1')");
+  }
+  if (!sqlRows(sql.exec("SELECT v FROM idle_tutoriel_meta WHERE k='seed_aventure_v1'"))[0]) {
+    for (const brut of IDLE_TUTORIEL_AVENTURE_V1) {
+      const g = normaliserGuideV1(brut);
+      sql.exec("INSERT OR IGNORE INTO idle_tutoriel(id,json,maj) VALUES(?,?,?)", g.id, JSON.stringify(g), maintenant);
+    }
+    sql.exec("INSERT OR REPLACE INTO idle_tutoriel_meta(k,v) VALUES('seed_aventure_v1','1')");
   }
 }
 
@@ -263,5 +296,5 @@ export function guidesPourJoueurV1(sql, contexte) {
     if (ctx.boss != null) return g.declencheur.type === "boss" && g.declencheur.boss === Math.floor(Number(ctx.boss));
     return false;
   });
-  return bons.map((g) => ({ id: g.id, titre: g.titre, vuId: g.vuId, declencheur: g.declencheur, afficher: g.afficher !== false, mascotte: g.mascotte === true, etapes: g.etapes }));
+  return bons.map((g) => ({ id: g.id, titre: g.titre, vuId: g.vuId, declencheur: g.declencheur, ...(g.quand ? { quand: g.quand } : {}), afficher: g.afficher !== false, mascotte: g.mascotte === true, etapes: g.etapes }));
 }

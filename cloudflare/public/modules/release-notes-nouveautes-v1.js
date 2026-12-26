@@ -4,6 +4,8 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Une fois le niveau maximum atteint, les copies ne sont plus consommées : un message le dit et la copie reste dans le sac."
+    "Lhu présente l’Aventure aux débutants : équiper un objet, choisir une zone, puis fusionner deux pièces identiques, sans jamais empêcher de jouer.",
+    "Une bulle de Lhu laissée longtemps à l’écran ne reste plus figée : la toucher la fait toujours avancer.",
+    "Les décors de nuit des arbres sont plus nets : le grain du ciel a disparu."
   ] };
 })();

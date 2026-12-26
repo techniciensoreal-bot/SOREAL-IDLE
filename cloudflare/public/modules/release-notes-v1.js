@@ -33,6 +33,8 @@
             'Version Windows : le menu d’administration affiche maintenant la liste des joueurs.'
           ]},
           {menu:'aventure', titre:'Aventure', points:[
+            'Lhu présente l’Aventure aux débutants : équiper un objet, choisir une zone, puis fusionner deux pièces identiques, sans jamais empêcher de jouer.',
+            'Une bulle de Lhu laissée longtemps à l’écran ne reste plus figée : la toucher la fait toujours avancer.',
             'Le Cube de l’infini a un cadre qui change de couleur et s’embellit à chaque évolution.',
             'Le Cube de l’infini a de nouvelles images pour certaines de ses évolutions.'
           ]},
@@ -48,6 +50,7 @@
             'Une fois le niveau maximum atteint, les copies ne sont plus consommées : un message le dit et la copie reste dans le sac.'
           ]},
           {menu:'yggdrasil', titre:'Yggdrasil', points:[
+            'Les décors de nuit des arbres sont plus nets : le grain du ciel a disparu.',
             'Manger trop de fruits d’un coup a désormais des conséquences…',
             'Chaque arbre a une nouvelle porte au thème de son fruit, et la couleur de sa carte s’accorde avec elle.',
             'Chaque arbre de l’Arbre-Monde a un nouveau décor dans le même style que ses fruits, avec une version de jour et une version de nuit qui suivent le lever et le coucher du soleil.',

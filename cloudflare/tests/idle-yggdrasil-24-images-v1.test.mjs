@@ -41,6 +41,6 @@ assert.ok(page.includes("__SOREAL_IDLE_YGG_DECOR_V1__"), "la page demande le dé
 /* Décors peints du jeu (Norman, 2026-12-26) : une image de jour et une de nuit par arbre, choisies comme pour le Trou sans fond (lever et coucher du soleil). */
 const scenes = fs.readFileSync("cloudflare/public/modules/ygg-scenes-v1.js", "utf8");
 assert.ok(scenes.includes("__SOREAL_IDLE_TROU_NUIT_V1__.estNuit()") && scenes.includes("'/yggdrasil/decors/'"), "jour ou nuit selon le soleil");
-for (const id of ids) for (const suffixe of ["", "-nuit"]) assert.ok(fs.statSync("cloudflare/public/yggdrasil/decors/" + id + suffixe + "-v1.webp").size > 5000, "décor présent : " + id + suffixe);
+for (const id of ids) for (const suffixe of ["-v1", "-nuit-v2"]) assert.ok(fs.statSync("cloudflare/public/yggdrasil/decors/" + id + suffixe + ".webp").size > 5000, "décor présent : " + id + suffixe);
 
 console.log("idle-yggdrasil-24-images-v1: OK");

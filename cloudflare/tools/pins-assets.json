@@ -20,8 +20,8 @@
   "sha": "3354d024c640b24e2a0ebbf0d20fd360fb4f530c"
  },
  "/modules/admin-tutoriel-v1.js": {
-  "pin": 16,
-  "sha": "4e642c2cb2d950c2280a01ada3d0b8a846f90434"
+  "pin": 17,
+  "sha": "ee066b21bc2648ea3cfda5b8d63552e04c514f77"
  },
  "/modules/adventure-fond-zone-v1.js": {
   "pin": 4,
@@ -724,8 +724,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 443,
-  "sha": "b383d017d58488db3f32d2e4487ce8c351b25232"
+  "pin": 444,
+  "sha": "a3f4a69967eb8886fe3e74fe334fd21df4e9b3e7"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -864,12 +864,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 628,
-  "sha": "ab40075abe5925d620773ac51fd31b2f44015b4c"
+  "pin": 629,
+  "sha": "e73976feb952aaed6f8f2a262f794b5ee01146e1"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1277,
-  "sha": "5ae21eb3e3e7d88db3fd14608fdee67198f37c11"
+  "pin": 1278,
+  "sha": "3a6d36db4bae6c466f94cd53ee9d68a0025154d2"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -984,12 +984,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1353,
-  "sha": "2f944025d36c951fc52885551433fab77c17297e"
+  "pin": 1354,
+  "sha": "8cff2d16436184c7e6a59598813705e59c6b0423"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1174,
-  "sha": "887479b72a3d5b69da71cf5381134876360e1f0f"
+  "pin": 1175,
+  "sha": "39ed355d778763faf4f4ee9849f9c8d01b4cf932"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1024,8 +1024,8 @@
   "sha": "f8b3d289afb3b67ce0259c2d2fd75de66f62397c"
  },
  "/modules/tutoriel-v1.js": {
-  "pin": 48,
-  "sha": "15498c251a39722295c131e377721a0730d368bf"
+  "pin": 56,
+  "sha": "b9ac0ab0cf228edd23cb72040fd29fd93257f4e5"
  },
  "/modules/ui-actions-rapides-v1.js": {
   "pin": 4,
@@ -1176,8 +1176,8 @@
   "sha": "044f14ca6060aa8ffd069b5b7193bd8e44a9af38"
  },
  "/modules/ygg-scenes-v1.js": {
-  "pin": 5,
-  "sha": "cf7ce5c19c3b4a56ec0162e36a64a8379e3a0892"
+  "pin": 6,
+  "sha": "05f3fbeff0b62f8ea6d06ac84665d1e150ef0d22"
  },
  "/modules/yggdrasil-diggers-page-v1.js": {
   "pin": 5,

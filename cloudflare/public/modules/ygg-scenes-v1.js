@@ -39,7 +39,7 @@
   /* L'arbre peint, de JOUR ou de NUIT (Norman, 2026-12-26 : « comme le money pit, suivant les heures du lever du soleil ») : même calcul que le Trou sans fond (trou-nuit-v1.js). */
   function decor_(fruit){
     var nuit=false;try{nuit=window.__SOREAL_IDLE_TROU_NUIT_V1__.estNuit();}catch(_e){}
-    return '/yggdrasil/decors/'+encodeURIComponent(fruit)+(nuit?'-nuit':'')+'-v1.webp';
+    return '/yggdrasil/decors/'+encodeURIComponent(fruit)+(nuit?'-nuit-v2':'-v1')+'.webp';
   }
   window.__SOREAL_IDLE_YGG_DECOR_V1__=decor_;
   /* couleurs relevées sur l'arbre peint, pour les feuilles posées devant les fruits */
