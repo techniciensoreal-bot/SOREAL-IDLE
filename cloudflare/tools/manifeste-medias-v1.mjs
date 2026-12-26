@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = join(RACINE, "public");
-export const DOSSIERS_MEDIAS = ["shop", "dos-cartes", "perks", "img", "magic", "garderie", "cthulhu", "intro", "chargement", "icons", "trou", "machine-v2", "machine-v3", "wandoos", "fonts"];
+export const DOSSIERS_MEDIAS = ["shop", "dos-cartes", "perks", "img", "magic", "garderie", "cthulhu", "intro", "chargement", "icons", "trou", "machine-v2", "machine-v3", "wandoos", "fonts", "yggdrasil"];
 const EXT_MEDIA = ["png", "jpg", "jpeg", "webp", "gif", "svg", "avif", "mp3", "m4a", "ogg", "wav", "woff", "woff2", "ttf", "otf"];
 const EXT_ORPHELINS = ["png", "jpg", "jpeg", "webp", "gif", "svg", "avif", "mp3", "m4a", "ogg", "wav"];
 /* Dossiers de public/ dont les fichiers sont servis par un nom construit cote serveur ou par table (jamais cites tels quels dans le code public) : exclus des orphelins. */

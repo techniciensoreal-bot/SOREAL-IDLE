@@ -19,24 +19,20 @@ assert.equal(choisirCleYggR2_(plat, "gold"), "idle/yggdrasil/Fruit_of_Gold.png",
 const src = fs.readFileSync(new URL("../public/modules/yggdrasil-elfes-v1.js", import.meta.url), "utf8");
 const debut = src.indexOf("function heuresPousse_"), fin = src.indexOf("function intensiteAura_");
 const code = src.slice(debut, src.indexOf("  /*", src.indexOf("function fruitsArbre_"))) ;
-const C = vm.runInNewContext(code + "({heuresPousse_,fruitsArbre_,emplacements_,CANOPEE_DEFAUT_,CANOPEES_})");
+const C = vm.runInNewContext(code + "({heuresPousse_,fruitsArbre_,emplacements_,TIGES_})");
 const g = (growth) => ({ growth });
-/* Emplacements AU HASARD dans le feuillage (Norman, 2026-10-29 : « pas en lignes trop propres ») */
-const IDS = ["gold", "powerAlpha", "luck", "knowledge", "numbers", "watermelon", "prettyMayo"];
+/* Emplacements propres à chaque arbre (Norman, 2026-12-26 : « c'est la tige qui doit absolument être dans le feuillage », jamais sur le tronc), relevés sur l'arbre peint. */
+const IDS = Object.keys(C.TIGES_);
+assert.equal(IDS.length, 21, "un relevé par arbre");
 for (const id of IDS) {
-  const E = C.emplacements_(id), c = C.CANOPEES_[id] || C.CANOPEE_DEFAUT_;
+  const T = C.TIGES_[id], E = C.emplacements_(id);
   assert.equal(E.length, 24, id + " : 24 emplacements, un par heure");
-  assert.equal(new Set(E.map((e) => e[0] + "," + e[1])).size, 24, id + " : tous différents");
-  for (const [x, y] of E) assert.ok(((x - c.cx) / c.rx) ** 2 + ((y - c.cy) / c.ry) ** 2 <= 1.001, id + " : dans le feuillage (" + x + "," + y + ")");
-  for (let i = 0; i < 24; i++) for (let j = i + 1; j < 24; j++) assert.ok(Math.hypot(E[i][0] - E[j][0], (E[i][1] - E[j][1]) * 0.67) >= 3.2, id + " : jamais l'un sur l'autre (" + i + "," + j + ")");
-  const lignes = new Set(E.map((e) => Math.round(e[1] / 2))), colonnes = new Set(E.map((e) => Math.round(e[0] / 2)));
-  assert.ok(lignes.size >= 13 && colonnes.size >= 14, id + " : ni lignes ni colonnes (" + lignes.size + " hauteurs et " + colonnes.size + " largeurs différentes)");
+  assert.equal(new Set(T.map((e) => e[0] + "," + e[1])).size, 24, id + " : tous différents");
+  for (const [x, y] of T) assert.ok(x >= 10 && x <= 90 && y >= 9 && y <= 60 && !(Math.abs(x - 50) < 8 && y > 56), id + " : tige dans le feuillage, pas sur le tronc (" + x + "," + y + ")");
+  for (let k = 0; k < 24; k++) assert.ok(E[k][0] === T[k][0] && E[k][1] > T[k][1] && E[k][1] - T[k][1] < 6, id + " : le fruit pend sous sa tige");
   assert.ok(E.some((e) => e[2] > 4) && E.some((e) => e[2] < -4) && new Set(E.map((e) => e[3])).size > 6, id + " : rotations et tailles variées");
-  assert.deepEqual(C.emplacements_(id), E, id + " : toujours les mêmes pour le même fruit (chez tout le monde)");
 }
 assert.notDeepEqual(C.emplacements_("gold"), C.emplacements_("luck"), "chaque arbre a sa disposition");
-const tot = C.emplacements_("gold"); let pairesProches = 0; for (let i = 1; i < 6; i++) if (Math.hypot(tot[i][0] - tot[0][0], tot[i][1] - tot[0][1]) < 14) pairesProches++;
-assert.ok(pairesProches <= 3, "les premiers fruits sont déjà répartis dans tout l'arbre");
 assert.equal(C.fruitsArbre_(g(0)).length, 0, "aucun fruit au départ");
 assert.equal(C.fruitsArbre_(g(0.5)).length, 1, "le premier fruit commence à pousser tout de suite");
 assert.equal(C.fruitsArbre_(g(10)).length, 10, "à 10 h : dix fruits");

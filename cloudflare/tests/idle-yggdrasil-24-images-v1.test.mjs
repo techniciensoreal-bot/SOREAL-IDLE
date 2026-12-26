@@ -37,6 +37,10 @@ const page = fs.readFileSync("cloudflare/public/modules/yggdrasil-elfes-v1.js", 
 const liste = page.match(/var FRUITS_24_=\{([^}]*)\};/)[1].split(",").map((x) => x.split(":")[0].trim());
 assert.deepEqual(liste.slice().sort(), ids.slice().sort(), "les 21 fruits aux 24 images");
 assert.ok(page.includes("&fruit=1"), "la page demande l'image du fruit (posée 24 fois sur l'arbre, une par heure de pousse)");
-assert.ok(page.includes("&decor=1"), "la page demande le décor");
+assert.ok(page.includes("__SOREAL_IDLE_YGG_DECOR_V1__"), "la page demande le décor");
+/* Décors peints du jeu (Norman, 2026-12-26) : une image de jour et une de nuit par arbre, choisies comme pour le Trou sans fond (lever et coucher du soleil). */
+const scenes = fs.readFileSync("cloudflare/public/modules/ygg-scenes-v1.js", "utf8");
+assert.ok(scenes.includes("__SOREAL_IDLE_TROU_NUIT_V1__.estNuit()") && scenes.includes("'/yggdrasil/decors/'"), "jour ou nuit selon le soleil");
+for (const id of ids) for (const suffixe of ["", "-nuit"]) assert.ok(fs.statSync("cloudflare/public/yggdrasil/decors/" + id + suffixe + "-v1.webp").size > 5000, "décor présent : " + id + suffixe);
 
 console.log("idle-yggdrasil-24-images-v1: OK");

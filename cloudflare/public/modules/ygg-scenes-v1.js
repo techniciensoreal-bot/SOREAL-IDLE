@@ -7,7 +7,7 @@
   'use strict';
   if(window.__SOREAL_IDLE_YGG_SCENES_V1__)return;
   var D=function(){return window.__SOREAL_IDLE_YGG_DESSINS_V1__;},Pz=function(){return window.__SOREAL_IDLE_YGG_PERSOS_V1__;};
-  var g,id='gold',SP=2,EA=.70,SOL=548,EG=.62;
+  var g,id='gold',SP=2,EA=.63,SOL=548,EG=.56;
   var scenes={},pops={},feuillages={},tampons={},halos={},enCours=false,dernier=0;
   var CL=function(v){return Math.max(0,Math.min(1,v));},L=function(a,b,p){return a+(b-a)*p;},entre=function(s,a,b){return CL((s-a)/(b-a));},ADOU=function(p){return p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;};
   var al=function(n){var s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s);};
@@ -36,13 +36,19 @@
     G.addColorStop(0,'rgba('+l+',.55)');G.addColorStop(1,'rgba('+l+',0)');x.fillStyle=G;x.fillRect(0,0,120,120);
     return halos[id]=c;
   }
+  /* L'arbre peint, de JOUR ou de NUIT (Norman, 2026-12-26 : « comme le money pit, suivant les heures du lever du soleil ») : même calcul que le Trou sans fond (trou-nuit-v1.js). */
+  function decor_(fruit){
+    var nuit=false;try{nuit=window.__SOREAL_IDLE_TROU_NUIT_V1__.estNuit();}catch(_e){}
+    return '/yggdrasil/decors/'+encodeURIComponent(fruit)+(nuit?'-nuit':'')+'-v1.webp';
+  }
+  window.__SOREAL_IDLE_YGG_DECOR_V1__=decor_;
   /* couleurs relevées sur l'arbre peint, pour les feuilles posées devant les fruits */
   function fond_(){
-    var f=feuillages[id];
+    var url=decor_(id),f=feuillages[url];
     if(!f){
-      f=feuillages[id]={px:null};var im=new Image();
+      f=feuillages[url]={px:null};var im=new Image();
       im.onload=function(){try{var c=toile_(120,120),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,120,120);f.px=x.getImageData(0,0,120,120).data;}catch(_e){}};
-      im.src='/api/idle/media/ygg?name='+encodeURIComponent(id)+'&decor=1';
+      im.src=url;
     }
     return f.px;
   }

@@ -166,7 +166,7 @@
       '.ygg-vitre.ygg-decor .ygg-fruit.ygg-anim-fruit{transition:none;filter:saturate(.9) contrast(.97) brightness(.96) blur(.45px) drop-shadow(0 1.5px 2px rgba(15,8,0,.55))}',
       '.ygg-part{position:absolute;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;pointer-events:none;will-change:transform,opacity}',
       /* Arbre (Norman, 2026-10-29 : « les images du R2 sont des arbres, on oublie la terre ; les fruits sont posés sur l'arbre, de taille normale ») : le décor est l'arbre ; chaque heure de pousse ajoute un fruit sur l'un des 24 emplacements (voir EMPLACEMENTS_). Un fruit mûr a sa taille pleine ; celui de l'heure en cours grossit. Aucune image de terre. */
-      '.ygg-vitre.ygg-decor .ygg-fruit{inset:auto;z-index:1;left:var(--ygg-x);top:var(--ygg-y);width:13%;height:auto;aspect-ratio:1;object-fit:contain;transform:translate(-50%,-50%) rotate(var(--ygg-r,0deg)) scale(calc(var(--ygg-k,1)*var(--ygg-s,1)));transition:transform 4s linear,filter 4s linear;filter:saturate(.9) contrast(.97) brightness(.96) blur(.45px) drop-shadow(0 1.5px 2px rgba(15,8,0,.55));}',
+      '.ygg-vitre.ygg-decor .ygg-fruit{inset:auto;z-index:1;left:var(--ygg-x);top:var(--ygg-y);width:11.7%;height:auto;aspect-ratio:1;object-fit:contain;transform:translate(-50%,-50%) rotate(var(--ygg-r,0deg)) scale(calc(var(--ygg-k,1)*var(--ygg-s,1)));transition:transform 4s linear,filter 4s linear;filter:saturate(.9) contrast(.97) brightness(.96) blur(.45px) drop-shadow(0 1.5px 2px rgba(15,8,0,.55));}',
       /* Aura (Norman, 2026-10-29) : de la couleur du fruit, elle brille de plus en plus avec les heures de pousse, jusqu'à la 24e. */
       /* Aura des fruits mûrs, prêts à être récoltés (Norman, 2026-10-29) : de la couleur du fruit, douce ; le fruit qui pousse encore n'en a pas. */
       '.ygg-vitre.ygg-decor .ygg-fruit.ygg-mur{filter:saturate(.9) contrast(.97) brightness(.96) blur(.45px) drop-shadow(0 1.5px 2px rgba(15,8,0,.5)) drop-shadow(0 0 3px var(--ygg-aura)) drop-shadow(0 0 8px color-mix(in srgb,var(--ygg-aura) 65%,transparent))}',
@@ -354,37 +354,18 @@
    */
   function heuresPousse_(v){return Math.max(0,Math.min(Number(v.growth)||0,24));}
   /*
-   * Emplacements AU HASARD dans le feuillage (Norman, 2026-10-29 : « des fruits ne sont pas dans le feuillage ; ils doivent avoir l'air placés au hasard, pas en lignes trop propres ») : pour chaque arbre, une zone de feuillage (ellipse en % de l'image : centre, demi-largeur, demi-hauteur,
-   * avec un tronc à éviter) ; 24 points tirés par « meilleur candidat » (chaque nouveau fruit, parmi 40 tirages, est le plus éloigné des précédents : répartition naturelle, jamais de grille), avec une graine propre au fruit (toujours le même arbre pour le même fruit, chez tout le monde),
-   * puis une légère rotation et une taille un peu variable. L'ordre d'apparition est l'ordre du tirage : les premiers fruits sont déjà bien répartis dans tout l'arbre.
+   * Emplacements des 24 fruits, PROPRES À CHAQUE ARBRE (Norman, 2026-12-26 : « c'est la tige qui doit absolument être dans le feuillage », jamais sur le tronc). Chaque couple est la position de la TIGE, en % de l'image, relevée sur le feuillage de l'arbre peint
+   * (yggdrasil/decors/<fruit>-v1.webp) ; l'ordre est celui de l'apparition (les premiers fruits sont déjà répartis dans tout l'arbre). La tige est à 44 px x 0,63 au-dessus du centre du fruit sur la toile de 600 px (ygg-scenes-v1.js), d'où le décalage vertical.
    */
-  var CANOPEE_DEFAUT_={cx:50,cy:32,rx:34,ry:22};
-  var CANOPEES_={};
-  function graine_(id){var h=2166136261;for(var i=0;i<id.length;i++){h^=id.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
-  function alea_(g){return function(){g=(g+0x6D2B79F5)>>>0;var t=g;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+  var TIGES_={"adventure":[[60,21],[20,26],[38,42],[82,32],[38,13],[62,42],[79,15],[44,27],[66,10],[68,31],[26,37],[52,12],[25,16],[55,33],[32,25],[71,22],[84,23],[36,33],[71,39],[47,19],[46,35],[53,25],[39,21],[61,28]],"angryMayo":[[57,21],[16,32],[84,34],[32,13],[38,39],[63,39],[77,18],[41,25],[47,11],[69,28],[27,25],[64,12],[25,39],[74,38],[57,31],[34,31],[79,27],[67,20],[48,19],[24,17],[40,16],[49,28],[55,13],[34,21]],"arbitrariness":[[59,31],[17,44],[31,15],[66,59],[84,41],[38,59],[55,10],[37,35],[78,23],[20,28],[67,44],[32,47],[65,19],[77,52],[42,21],[72,33],[58,51],[43,11],[31,25],[25,37],[44,51],[23,52],[83,31],[41,43]],"ayyMayo":[[57,29],[27,57],[74,57],[24,18],[83,32],[72,13],[30,37],[42,20],[70,42],[18,31],[44,32],[70,28],[60,18],[24,46],[34,27],[34,15],[63,36],[77,48],[32,50],[74,35],[69,20],[69,51],[26,29],[22,38]],"cincoMayo":[[57,24],[15,38],[84,40],[30,15],[38,43],[62,43],[79,21],[40,28],[47,12],[20,25],[70,32],[66,14],[28,35],[56,34],[24,44],[73,42],[68,23],[40,19],[31,24],[80,31],[56,15],[48,23],[48,31],[37,35]],"gold":[[57,25],[16,38],[84,40],[30,16],[38,46],[62,46],[76,24],[48,11],[39,30],[64,13],[69,35],[25,28],[54,36],[30,38],[74,46],[42,20],[23,45],[43,38],[80,32],[66,22],[55,17],[48,27],[33,24],[39,12]],"knowledge":[[57,26],[12,39],[87,41],[29,17],[38,44],[64,45],[48,11],[76,27],[40,29],[66,14],[24,30],[24,47],[66,34],[76,47],[41,19],[77,37],[31,37],[56,17],[86,32],[67,23],[22,39],[32,25],[15,31],[48,25]],"luck":[[56,27],[17,48],[79,49],[23,19],[81,25],[41,43],[43,12],[67,14],[62,43],[38,27],[23,34],[31,53],[74,36],[55,16],[68,25],[47,34],[29,43],[34,18],[68,51],[46,21],[63,34],[35,36],[83,41],[28,26]],"macguffinAlpha":[[57,23],[14,37],[86,37],[29,16],[38,41],[64,42],[76,23],[46,11],[41,27],[26,29],[65,13],[67,31],[25,42],[76,42],[39,18],[50,31],[77,33],[55,14],[48,20],[67,21],[34,33],[33,24],[58,33],[18,31]],"macguffinBeta":[[57,26],[18,42],[83,42],[29,19],[40,38],[62,45],[47,12],[74,24],[63,14],[42,25],[27,32],[31,47],[71,36],[57,36],[73,46],[48,32],[37,14],[50,20],[66,29],[81,34],[27,40],[33,26],[66,21],[19,35]],"moldyMayo":[[57,24],[16,41],[85,41],[28,15],[38,35],[77,20],[65,40],[46,11],[22,28],[64,12],[42,23],[30,45],[76,32],[75,45],[68,25],[50,31],[27,36],[32,25],[54,16],[62,32],[37,13],[86,33],[15,33],[23,21]],"numbers":[[57,25],[13,41],[87,41],[27,16],[38,43],[79,22],[65,43],[46,11],[39,27],[66,13],[24,31],[51,37],[75,34],[25,47],[76,47],[64,33],[68,23],[38,17],[48,20],[33,35],[56,12],[21,23],[22,39],[48,29]],"pomegranate":[[57,25],[12,39],[86,42],[28,16],[38,43],[62,43],[77,22],[47,11],[40,28],[64,12],[24,30],[74,35],[24,45],[50,37],[86,30],[75,45],[39,18],[63,33],[33,35],[66,21],[14,30],[49,20],[31,24],[49,29]],"powerAlpha":[[57,24],[14,40],[84,43],[28,16],[38,37],[63,41],[47,9],[76,28],[68,12],[23,29],[41,23],[27,46],[51,35],[73,46],[65,31],[57,14],[85,33],[36,10],[68,22],[74,37],[27,37],[33,29],[48,17],[49,27]],"powerBeta":[[57,27],[19,46],[82,44],[28,20],[39,38],[46,12],[62,44],[75,26],[63,14],[42,25],[25,35],[33,49],[72,37],[50,35],[72,48],[62,35],[33,29],[37,16],[54,18],[66,22],[81,35],[29,42],[25,27],[68,30]],"powerDelta":[[60,29],[15,44],[29,18],[81,50],[38,38],[84,29],[50,12],[63,45],[30,52],[72,18],[17,29],[41,25],[72,35],[87,40],[25,37],[60,18],[30,28],[39,14],[71,52],[50,21],[74,44],[69,26],[31,44],[61,37]],"prettyMayo":[[57,28],[11,43],[87,47],[27,17],[38,48],[63,48],[78,22],[47,12],[38,31],[73,36],[64,14],[22,33],[23,51],[86,36],[75,51],[39,20],[61,38],[29,41],[68,27],[50,21],[29,26],[48,31],[78,43],[40,39]],"quirks":[[57,26],[14,41],[86,43],[28,18],[38,46],[63,46],[47,10],[75,30],[39,30],[68,14],[24,31],[50,38],[25,48],[46,21],[64,35],[75,48],[56,16],[30,39],[37,13],[67,23],[74,39],[85,34],[40,38],[36,22]],"rage":[[58,26],[13,38],[86,42],[35,15],[38,42],[65,43],[78,26],[54,9],[28,29],[43,27],[24,46],[65,16],[68,32],[47,17],[87,32],[76,46],[17,29],[77,37],[29,38],[44,9],[67,24],[37,34],[56,18],[35,24]],"sadMayo":[[57,31],[14,59],[85,60],[19,26],[90,32],[43,9],[38,48],[62,52],[69,14],[13,42],[38,28],[73,39],[76,26],[28,38],[54,18],[86,44],[45,38],[25,53],[34,17],[76,52],[57,42],[64,23],[11,32],[44,20]],"watermelon":[[57,28],[24,60],[78,60],[20,29],[87,34],[38,9],[38,42],[63,9],[66,45],[16,45],[38,25],[74,22],[26,17],[81,46],[38,55],[50,17],[64,58],[72,34],[50,37],[26,39],[28,50],[63,19],[12,36],[73,52]]};
   var MEMO_EMPL_={};
   function emplacements_(id){
     id=String(id||'gold');
     if(MEMO_EMPL_[id])return MEMO_EMPL_[id];
-    var c=CANOPEES_[id]||CANOPEE_DEFAUT_,R=alea_(graine_(id)),pts=[],k,j,t,tir;
-    var dist=function(a,b){var dx=a[0]-b[0],dy=(a[1]-b[1])*0.67;return Math.sqrt(dx*dx+dy*dy);};
-    var dansTronc=function(x,y){return Boolean(c.tronc)&&x>=c.tronc[0]&&x<=c.tronc[1]&&y>=c.tronc[2];};
-    for(k=0;k<24;k++){
-      var meilleur=null,mieux=-1;
-      for(t=0,tir=0;t<40&&tir<400;tir++){
-        var ang=R()*Math.PI*2,ray=Math.sqrt(R());
-        var x=c.cx+Math.cos(ang)*ray*c.rx,y=c.cy+Math.sin(ang)*ray*c.ry;
-        if(dansTronc(x,y))continue;
-        t++;
-        var m=1e9;for(j=0;j<pts.length;j++)m=Math.min(m,dist([x,y],pts[j]));
-        if(!pts.length)m=0;
-        if(m>mieux){mieux=m;meilleur=[x,y];}
-      }
-      if(!meilleur)meilleur=[c.cx,c.cy];
-      pts.push(meilleur);
-    }
-    MEMO_EMPL_[id]=pts.map(function(q){return [Math.round(q[0]*10)/10,Math.round(q[1]*10)/10,Math.round((R()*2-1)*14),Math.round((0.9+R()*0.22)*100)/100];});
-    return MEMO_EMPL_[id];
+    return MEMO_EMPL_[id]=(TIGES_[id]||TIGES_.gold).map(function(q,k){
+      var taille=0.9+((k*37+11)%23)/100;
+      return [q[0],Math.round((q[1]+44*0.63*taille/6)*10)/10,((k*53+7)%29)-14,Math.round(taille*100)/100];
+    });
   }
   /* Les fruits visibles à g heures de pousse : [x, y, taille, rotation en degrés, échelle propre] ; taille 1 = mûr, entre 0 et 1 = en train de pousser. */
   function fruitsArbre_(v,id){
@@ -653,7 +634,7 @@
     var id=c.id,toile=Boolean(scenes_()&&c.arbre&&!(c.porte&&!c.active));
     if(toile)scenes_().reveiller();
     if(c.apercu){apercusOuverts_[id]=Object.assign({nom:c.nom},c.apercu);majInfo_(id);}else{delete apercusOuverts_[id];if(infoOuvert_===id)majInfo_(id);}
-    return h('div',{class:'ygg-vitre ygg-portrait'+(c.decor?' ygg-decor':'')+(toile?' ygg-avec-toile':''),'data-ygg-snap':c.snap?'1':undefined,style:c.decor?{backgroundImage:'url(/api/idle/media/ygg?name='+encodeURIComponent(id)+'&decor=1)'}:undefined},
+    return h('div',{class:'ygg-vitre ygg-portrait'+(c.decor?' ygg-decor':'')+(toile?' ygg-avec-toile':''),'data-ygg-snap':c.snap?'1':undefined,style:c.decor?{backgroundImage:'url('+(window.__SOREAL_IDLE_YGG_DECOR_V1__||function(f){return '/yggdrasil/decors/'+f+'-v1.webp';})(id)+')'}:undefined},
       c.porte&&!c.active?null:(c.arbre?h(Fruits_,{id:id,fruits:c.arbre}):h(Image_,{nom:id,secours:c.emoji})),
       c.porte?h(Porte_,c.porte):null,
       toile?h('canvas',{key:'toile',class:'ygg-toile','data-ygg-toile':id,'data-morph-vivant':true,'aria-hidden':'true'}):null,
