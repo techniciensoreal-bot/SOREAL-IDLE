@@ -245,8 +245,18 @@
         mCapsule(m.x+g*0.8,y-0.6,m.x+g*6*s*k,y,1.1*s,1.4*s);mCapsule(m.x+g*6*s*k,y,m.x+g*9.4*s*k,y+6+w*g*0.5,1.3*s,0.9*s);mCapsule(m.x+g*9.4*s*k,y+6+w*g*0.5,m.x+g*12.6*s*k,y+9+w,0.9*s,0.4);});});
       ligne(m.x-5*s,m.y-2.6+monte,m.x-2,m.y-3+monte,VIOLET.l);
     }
+    /* le pan du turban (Norman, 2026-12-26 : « garder le bonnet avec une partie qui pend, mais mieux faite ») : une vraie bande d'étoffe qui sort de sous le turban, passe derrière l'oreille et tombe sur l'épaule, finie par un galon et des franges.
+     * Toujours dessinée, et dessinée AVANT le turban qui recouvre son attache. */
+    function pan(P,H,y){
+      var s=P.s,d=clamp(sin(2.2+P.th)*4,-1,1),x=H.hx+P.roulis*6+sin(2.2+P.th)*H.rx*1.02,v=sin(temps*PI2*round(duree/1.6)/duree)*1.2;
+      var A=[x,y-3],B=[x+d*5,y+5*s],C=[x+d*7.5+v*0.5,y+15*s],D=[x+d*6+v*1.4,y+25*s];
+      volume(TURBAN,function(){mPoly([[A[0]-3.2,A[1]],[A[0]+3.2,A[1]],[B[0]+3.4,B[1]],[C[0]+2.8,C[1]],[D[0]+3.8,D[1]],[D[0]-3.8,D[1]],[C[0]-2.8,C[1]],[B[0]-3.4,B[1]]]);});
+      ligne(A[0],A[1]+1,B[0],B[1],TURBAN.d);ligne(B[0],B[1],C[0]-d,C[1],TURBAN.d);ligne(C[0]-d,C[1],D[0]-d*1.4,D[1]-3,TURBAN.d);ligne(B[0]+d*1.6,B[1],C[0]+d*1.4,C[1],TURBAN.l);
+      ligne(D[0]-3.4,D[1]-2,D[0]+3.4,D[1]-2,OR.b,1.6);[-2.6,0,2.6].forEach(function(o){ligne(D[0]+o,D[1]+1,D[0]+o+v*0.4,D[1]+4,OR.d);point(D[0]+o+v*0.4,D[1]+4,OR.l);});
+    }
     function turban(P,H){
       var s=P.s,st=sin(P.th),ct=cos(P.th),x=H.hx+P.roulis*6,y=H.hy-H.ry*0.83,rx=H.rx,saute=P.saut>6?-(P.saut-6)*0.18:0;y+=saute;
+      pan(P,H,y);
       volume(TURBAN,function(){mEllipse(x,y-2.4*s,rx*1.2,5*s);mEllipse(x-st*2,y-8*s,rx*0.98,6.4*s);mEllipse(x-st*3+P.roulis*4,y-14*s,rx*0.58,4.6*s);});
       ligne(x-rx*1.1,y-2*s,x+rx*0.2+st*6,y-9.6*s,TURBAN.o);ligne(x+rx*1.1,y-2*s,x-rx*0.2+st*6,y-9.6*s,TURBAN.d);ligne(x-rx*0.9,y-7*s,x+st*4,y-13*s,TURBAN.l);ligne(x+rx*0.85,y-8*s,x+rx*0.2,y-13.6*s,TURBAN.d);
       ligne(x-rx*1.12,y+0.4,x+rx*1.12,y+0.4,OR.b,1.6);
@@ -254,8 +264,6 @@
         volume(MANTEAU,function(){mCapsule(gx,gy-4,gx-2+k,gy-13*s,1.6,2.4);mCapsule(gx-2+k,gy-13*s,gx+1+k*1.8,gy-18*s,2.2,0.5);});
         volume(OR,function(){mEllipse(gx,gy,3.4*max(0.5,ct),4);});disque(gx,gy,1.8*max(0.5,ct),2.4,emi('#ff4a9a'));point(gx-1,gy-1,REFLET);
         if((temps*round(duree/2.7)/duree)%1<0.12)etoile(gx,gy,3,MAUVEC);}
-      /* le pan qui retombe derrière l'oreille */
-      var o=H.sur(2.1,0.5,1.1),v=sin(temps*PI2*round(duree/1.6)/duree)*1.4;if(o.z<0.6){volume(TURBAN,function(){mCapsule(o.x,o.y-3,o.x+(o.x>x?4:-4)+v,o.y+9*s,2.4*s,1.6*s);});point(o.x+(o.x>x?4:-4)+v,o.y+10*s,OR.l);}
       return y;
     }
     function gant(m,s){volume(style.gants,function(){mEllipse(m[0],m[1],3.1*s,3*s);mCapsule(m[0],m[1],m[0]+2,m[1]-3.4,1.3,1.1);});}

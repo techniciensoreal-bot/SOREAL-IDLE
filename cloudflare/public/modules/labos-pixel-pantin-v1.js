@@ -5,7 +5,7 @@
   'use strict';
   function pantin_(G,L){
     var M=Math,sin=M.sin,cos=M.cos,abs=M.abs,round=M.round,floor=M.floor,sqrt=M.sqrt,max=M.max,min=M.min,PI=M.PI,PI2=PI*2;
-    var rgb=G.rgb,emi=G.emi,T=G.T,clamp=G.clamp,mix=G.mix,point=G.point,rect=G.rect,ligne=G.ligne,disque=G.disque,anneau=G.anneau,remplir=G.remplir,teinte=G.teinte,volume=G.volume,mEllipse=G.mEllipse,mCapsule=G.mCapsule,mPoly=G.mPoly;
+    var rgb=G.rgb,emi=G.emi,T=G.T,clamp=G.clamp,mix=G.mix,point=G.point,rect=G.rect,ligne=G.ligne,disque=G.disque,anneau=G.anneau,remplir=G.remplir,teinte=G.teinte,volume=G.volume,mEllipse=G.mEllipse,mCapsule=G.mCapsule,mPoly=G.mPoly,mZone=G.mZone;
     var S=L.style,PEAU=S.peau,ROUX=S.cheveux,BLOUSE=S.blouse,CHEMISE=S.chemise,NOEUD=S.noeud,PANTALON=S.pantalon,SOULIER=S.souliers,GANT=S.gants,OR=S.monture,ROUGE=S.stylo,NEZ=S.nez;
     var K=rgb('#2c1622'),BLANC=rgb('#f4f0f6'),NOIR=rgb('#1c0c14'),ORC=emi('#ffd84a');
     /* ====================== le savant ====================== */
@@ -160,11 +160,11 @@
       if(nez.z>-0.15){volume(NEZ,function(){mEllipse(nez.x+st*1.6,nez.y,2.3*s+abs(st),2*s);});point(nez.x+st*1.6-1,nez.y-1,BLANC);}
       /* la chevelure : calotte calculée sur la sphère de la tête, puis les mèches de devant */
       volume(ROUX,function(){
-        var pas_=1/G.z,x,y;for(y=hy-ry-1;y<=hy+ry;y+=pas_)for(x=hx-rx-1;x<=hx+rx+1;x+=pas_){
-          var u=(x-hx)/(rx+0.8),v=-(y-hy)/(ry+0.8),q=u*u+v*v;if(q>1)continue;
+        mZone(hx-rx-1,hy-ry-1,hx+rx+1,hy+ry,function(x,y){
+          var u=(x-hx)/(rx+0.8),v=-(y-hy)/(ry+0.8),q=u*u+v*v;if(q>1)return false;
           var z=sqrt(1-q),lz=u*st+z*ct,lx=u*ct-z*st;
           var frange=S.frange+0.07*sin(lx*11)+0.05*sin(lx*5+2);
-          if(v>frange||(lz<-0.12&&v>-0.66-lz*0.08)||(lz<0.34&&v>0.34&&abs(lx)>0.72))mEllipse(x,y,.5*pas_,.5*pas_);}
+          return v>frange||(lz<-0.12&&v>-0.66-lz*0.08)||(lz<0.34&&v>0.34&&abs(lx)>0.72);});
         TOUFFES.forEach(function(q){if(sur(q[0],q[1],1).z>0.05)touffe(q);});
       });
       /* des mèches dessinées à l'arrière du crâne */

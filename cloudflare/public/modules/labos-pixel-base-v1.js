@@ -53,6 +53,8 @@
     function mPoly(pts){var P=pts.map(function(p){return [px_(p[0]),px_(p[1])];}),ys=P.map(function(p){return p[1];}),Y,X,i,j;
       for(Y=M.floor(M.min.apply(M,ys));Y<=M.max.apply(M,ys);Y++){var xs=[];for(i=0,j=P.length-1;i<P.length;j=i++){var a=P[i],b=P[j];if((a[1]>Y+.01)!==(b[1]>Y+.01))xs.push(a[0]+(Y+.01-a[1])/(b[1]-a[1])*(b[0]-a[0]));}
         xs.sort(function(p,q){return p-q;});for(i=0;i+1<xs.length;i+=2)for(X=M.round(xs[i]);X<=M.round(xs[i+1]);X++)marque(X,Y);}}
+    /* marque les PIXELS dont le centre est dans la forme (position en unités de scène). Jamais de points posés un à un à une position fractionnaire : entre deux pixels ils ne marquaient rien et la forme clignotait. */
+    function mZone(x0,y0,x1,y1,test){var X,Y;for(Y=M.floor(y0*z);Y<=M.ceil(y1*z);Y++)for(X=M.floor(x0*z);X<=M.ceil(x1*z);X++)if(test((X+.5)/z-.5,(Y+.5)/z-.5))marque(X,Y);}
     var e1=M.max(1,M.round(z)),e2=M.max(2,M.round(2*z)),e3=M.max(3,M.round(3*z));
     /* contour « sélectif » : foncé en bas et à droite, plus doux du côté de la lumière ; ombre en bas à droite, reflet en haut à gauche */
     function volume(t,fn,sans){
@@ -102,7 +104,7 @@
     function coller(img,f){var x,y,p=f.p,q=img.p;for(y=f.y0;y<=f.y1;y++)for(x=f.x0;x<=f.x1;x++){var i=y*W+x;if(p[i])q[i]=(p[i]|0xff000000)>>>0;}}
 
     var o={rgb:rgb,emi:emi,T:T,clamp:clamp,mix:mix,doux:doux,rebond:rebond,alea:alea,bayer:bayer,Feuille:Feuille,viser:viser,vider:vider,point:point,rect:rect,ligne:ligne,remplir:remplir,disque:disque,anneau:anneau,
-      melange:melange,teinte:teinte,tache:tache,volume:volume,mEllipse:mEllipse,mCapsule:mCapsule,mPoly:mPoly,etoile:etoile,lumiere:lumiere,eclairer:eclairer,composer:composer,coller:coller,cible:cible,glisser:glisser};
+      melange:melange,teinte:teinte,tache:tache,volume:volume,mEllipse:mEllipse,mCapsule:mCapsule,mPoly:mPoly,mZone:mZone,etoile:etoile,lumiere:lumiere,eclairer:eclairer,composer:composer,coller:coller,cible:cible,glisser:glisser};
     for(var k in o)G[k]=o[k];
     return G;
   }

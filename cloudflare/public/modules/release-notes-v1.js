@@ -26,11 +26,17 @@
     versions:[
       {
         version:'9.8',
-        nom:'Liste des joueurs',
+        nom:'Retouches des labos',
         date:'2026-12-26',
         groupes:[
           {menu:'general', titre:'Général', points:[
             'Version Windows : le menu d’administration affiche maintenant la liste des joueurs.'
+          ]},
+          {menu:'diggers', titre:'Labos', points:[
+            'Les cheveux et les bonnets des savants ne clignotent plus.',
+            'Le chat porte-bonheur lève maintenant sa patte vers l’avant.',
+            'Le pan du turban retombe mieux sur l’épaule.',
+            'Le savant passe derrière sa barre avant de la soulever.'
           ]}
         ]
       },

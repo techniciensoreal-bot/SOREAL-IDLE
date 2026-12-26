@@ -327,8 +327,8 @@
       if(ct>-0.1){
         var hh=style.carrure.jambes-P.bas*0.7+P.saut,cx=P.x+st*9*s,top=P.y-(hh+9)*s*0.9,bas=P.y-(hh-5.4)*s*0.9,k=max(0.3,ct),ch=top-7*s;
         var masque=function(x,y){var v=(y-top)/(bas-top);if(v<0||v>1)return false;var l=(8.6+v*4.2)*k*s;return abs(x-cx)<=l&&!(v>0.86&&abs(x-cx)>l-(v-0.86)*18)&&libre(x,y);};
-        volume(TABLIER,function(){var p=1/G.z,x,y;for(y=top;y<=bas;y+=p)for(x=cx-13*s;x<=cx+13*s;x+=p)if(masque(x,y))mEllipse(x,y,p*.5,p*.5);
-          for(y=ch;y<top;y+=p)for(x=cx-5.8*k*s;x<=cx+5.8*k*s;x+=p)if(libre(x,y)&&y>hy+ry)mEllipse(x,y,p*.5,p*.5);});
+        volume(TABLIER,function(){G.mZone(cx-13*s,top,cx+13*s,bas,masque);
+          G.mZone(cx-5.8*k*s,ch,cx+5.8*k*s,top,function(x,y){return y<top&&y>hy+ry&&libre(x,y);});});
         for(var x=cx-8.6*k*s;x<=cx+8.6*k*s;x++)if(libre(x,top+1))point(x,top+1,ROSE.b);
         /* la poche au canard */
         var py=top+(bas-top)*0.42;
@@ -337,7 +337,7 @@
       /* le bonnet rose et son revers, le chignon au-dessus */
       var bx=hx-st*1.6,sommet=hy-ry;
       function sphere(a,e,g){var az=a+th;return {x:hx+sin(az)*cos(e)*rx*g,y:hy-sin(e)*ry*g,z:cos(az)*cos(e)};}
-      volume(ROBE,function(){var p=1/G.z,x,y;for(y=sommet-3*s;y<=hy-ry*0.5;y+=p)for(x=bx-rx-2;x<=bx+rx+2;x+=p){var a=(x-bx)/(rx+1.4),b=(y-(hy-ry*0.34))/(ry*0.82+0.6);if(a*a+b*b<=1&&y<hy-ry*0.64+a*a*ry*0.22&&libre(x,y))mEllipse(x,y,p*.5,p*.5);}});
+      volume(ROBE,function(){G.mZone(bx-rx-2,sommet-3*s,bx+rx+2,hy-ry*0.5,function(x,y){var a=(x-bx)/(rx+1.4),b=(y-(hy-ry*0.34))/(ry*0.82+0.6);return a*a+b*b<=1&&y<hy-ry*0.64+a*a*ry*0.22&&libre(x,y);});});
       volume(BLANCT,function(){var i;for(i=-8;i<8;i++){var a=i/8,b=(i+1)/8;mCapsule(bx+a*(rx+0.4),hy-ry*0.64+a*a*ry*0.24,bx+b*(rx+0.4),hy-ry*0.64+b*b*ry*0.24,1.9*s,1.9*s);}});
       var ch2=sphere(PI,1.0,1.1),lag=P.marche?sin(P.saut)*0.6:0;
       volume(CHEVEUX,function(){mEllipse(ch2.x,sommet-4.6*s-lag,6*s,5.4*s);});

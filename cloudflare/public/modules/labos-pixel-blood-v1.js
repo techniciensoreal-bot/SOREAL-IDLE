@@ -301,7 +301,7 @@
         if(face){var c=(x-ox)/orx,d=(y-oy)/ory;if(c*c+d*d<1||(y>oy&&abs(x-ox)<orx*0.86))return false;}
         return libre(x,y);
       }
-      volume(MANTEAU,function(){var p=1/G.z,x,y;for(y=hy-ry-10;y<=hy+ry;y+=p)for(x=hx-rx-12;x<=hx+rx+12;x+=p)if(capuche(x,y))mEllipse(x,y,p*.5,p*.5);});
+      volume(MANTEAU,function(){G.mZone(hx-rx-12,hy-ry-10,hx+rx+12,hy+ry,capuche);});
       if(face){
         for(var k=0;k<=44;k++){var an=PI*(0.86+k/44*1.28),x=ox+cos(an)*(orx+0.8),y=oy+sin(an)*(ory+0.8);if(libre(x,y)){rect(x-.8,y-.8,2,2,CRAMOISI.b);if(an<PI*1.5)point(x-.5,y-.5,CRAMOISI.l);}}
         /* la mèche blanche */

@@ -264,7 +264,12 @@
       if(content){[[-4,-11],[-3,-12],[-2,-11],[0,-11],[1,-12],[2,-11]].forEach(function(p){point(x+p[0],y+p[1],K);});}else{rect(x-4,y-13,2,2,emi('#e8c030'));rect(x+1,y-13,2,2,emi('#e8c030'));rect(x-3,y-13,1,2,K);rect(x+2,y-13,1,2,K);}
       point(x-1,y-10,rgb('#d86878'));point(x-2,y-9,K);point(x,y-9,K);
       rect(x-5,y-7.5,9,2,ROUGE.b);disque(x-1,y-5.4,1.6,1.6,OR.l);
-      var a=-0.9+patte*0.55;volume(CHAT,function(){mCapsule(x+4,y-3,x+5+cos(a)*7,y-3+sin(a)*7,2.1,2.4);});
+      /* maneki-neko (Norman, 2026-12-26 : « sa patte doit aller vers l'avant, pas sur le côté ») : la patte reste levée à côté de la joue et se rabat VERS NOUS (elle descend et grossit, les coussinets disparaissent) */
+      var m=(patte+1)/2,px=x+7.6-m*0.6,py=y-16.6+m*5.2;
+      volume(CHAT,function(){mCapsule(x+4.5,y-4,x+7.8,y-11,2.2,1.9);mCapsule(x+7.8,y-11,px,py,1.9,1.9);});
+      volume(CHAT,function(){mEllipse(px,py,2.5+m*1.2,3-m*0.3);});
+      if(m<0.5){var rose=rgb('#e88a9a');rect(px-1,py,2,2,rose);point(px-1.6,py-1.6,rose);point(px,py-2,rose);point(px+1.4,py-1.6,rose);}
+      else{point(px-1.4,py+1.6,CHAT.o);point(px+0.6,py+1.6,CHAT.o);}
     }
 
     /* ---------- la ronde ---------- */

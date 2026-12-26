@@ -51,7 +51,7 @@
       {x:40,y:70,rx:50,ry:60,c:[0.40,0.22,0.10]},
       {x:200,y:70,rx:50,ry:60,c:[0.40,0.22,0.12]}]);
     function lumPerso(x,y){var l=lum(x,y-6);return [clamp(l[0]*0.82+0.2,0.88,1.06),clamp(l[1]*0.82+0.2,0.82,1.0),clamp(l[2]*0.8+0.22,0.82,1.0)];}
-    var SOL=116,SAC={x:44,y:22},BARRE={x:120,y:135};
+    var SOL=116,SAC={x:44,y:22},BARRE={x:120,y:146};
 
     function poly(t,pts){volume(t,function(){mPoly(pts);});}
     function bloc(t,x,y,w,h){poly(t,[[x,y],[x+w-1,y],[x+w-1,y+h-1],[x,y+h-1]]);}
@@ -175,15 +175,16 @@
     /* ---------- la ronde ---------- */
     var ronde=[
       {geste:'biceps',d:4.6,x:120,y:172,face:0},
-      {aller:[[120,146]]},
-      {geste:'soulever',d:6.4,x:120,y:146,face:0},
-      {aller:[[96,150],[72,143]]},
+      /* la barre est posée DEVANT ses pieds (Norman, 2026-12-26 : « il se place devant et arrive à la prendre, alors qu'il doit être derrière ») : il la contourne par la droite, la soulève de derrière, et repart sans la traverser */
+      {aller:[[170,164],[172,142],[120,144]]},
+      {geste:'soulever',d:6.4,x:120,y:144,face:0},
+      {aller:[[96,142],[72,143]]},
       {geste:'boxer',d:5,x:68,y:143,face:-1.2},
       {aller:[[76,166],[100,180]]},
       {geste:'boire',d:5,x:130,y:180,face:0},
       {aller:[[162,162],[174,141]]},
       {geste:'noter',d:5.6,x:172,y:139,face:2.5},
-      {aller:[[154,160],[120,172]]}
+      {aller:[[184,150],[168,170],[120,172]]}
     ];
     var REPOS={mg:[-12.5,15,2],md:[15,19,7],bas:0,saut:0,etir:1,penche:0,ta:0,tx:0,ty:0,roulis:0,wG:0,wD:0,pf:0.12,sourcil:0,froncer:0,regard:[0,0],yeux:'ouvert',bouche:'sourire',fg:'ouverte',fd:'tient',dface:0,piece:false,fiole:true};
     var VIDE={fiole:false,fg:'poing',fd:'poing'};
@@ -224,7 +225,7 @@
         {y:118,x:170,peindre:function(){tableau(t,D,q);}},
         {y:136,x:44,peindre:function(){sac(t,D,q);}},
         /* la barre portée passe devant lui */
-        {y:porte?999:136,x:BARRE.x,peindre:function(){if(!porte)barre(plie);}}
+        {y:porte?999:BARRE.y,x:BARRE.x,peindre:function(){if(!porte)barre(plie);}}
       ];
     }
     
