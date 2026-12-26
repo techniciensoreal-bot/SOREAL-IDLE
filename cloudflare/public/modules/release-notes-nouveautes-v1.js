@@ -4,9 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Les cheveux et les bonnets des savants ne clignotent plus.",
-    "Le chat porte-bonheur lève maintenant sa patte vers l’avant.",
-    "Le pan du turban retombe mieux sur l’épaule.",
-    "Le savant passe derrière sa barre avant de la soulever."
+    "Un nouveau panneau décore l’un des labos."
   ] };
 })();

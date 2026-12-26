@@ -33,6 +33,7 @@
             'Version Windows : le menu d’administration affiche maintenant la liste des joueurs.'
           ]},
           {menu:'diggers', titre:'Labos', points:[
+            'Un nouveau panneau décore l’un des labos.',
             'Les cheveux et les bonnets des savants ne clignotent plus.',
             'Le chat porte-bonheur lève maintenant sa patte vers l’avant.',
             'Le pan du turban retombe mieux sur l’épaule.',

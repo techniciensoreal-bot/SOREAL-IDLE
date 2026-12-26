@@ -83,7 +83,19 @@
       for(k=0;k<16;k++){ligne(49+k*0.2,146+k*2.6,45+k*0.2,146+k*2.6,rgb('#d8b880'));ligne(186-k*0.2,146+k*2.6,191-k*0.2,146+k*2.6,rgb('#d8b880'));}
       for(var y=SOL;y<SOL+9;y++)for(x=22;x<219;x++)teinte(x,y,rgb('#1c0a04'),.45*(1-(y-SOL)/9));
     }
+    /* le panneau du club (Norman, 2026-12-26 : « écrit quelque part dans la pièce "Club Super Aventure" ») : une planche pendue à la poutre, lettres de 3 x 5 peintes */
+    var LETTRES={C:'111100100100111',L:'100100100100111',U:'101101101101111',B:'110101110101110',S:'111100111001111',P:'111101111100100',E:'111100110100111',R:'110101110101101',A:'010101111101101',V:'101101101101010',N:'110101101101101',T:'111010010010010'};
+    function panneau(){
+      var texte='CLUB SUPER AVENTURE',large=0,i,k;for(i=0;i<texte.length;i++)large+=texte[i]===' '?3:4;large-=1;
+      /* lettres posées en PIXELS entiers (une case = e x e pixels) : à la résolution d'une petite carte, des colonnes comptées en unités de scène se superposaient et une lettre perdait une colonne */
+      var z=G.z,e=Math.max(1,Math.floor(z+0.25)),px=Math.round(120*z-large*e/2),py=Math.round(17*z),x=px/z,y=py/z,larg=large*e/z,haut=5*e/z;
+      [-1,1].forEach(function(g){ligne(120+g*(larg/2-4),8,120+g*(larg/2-4),15,rgb('#c8a86a'));});
+      bloc(BOIS,x-5,y-4,larg+10,haut+8);rect(x-3,y-2,larg+6,haut+4,rgb('#3a2012'));
+      [[x-3,y-2],[x+larg+2,y-2],[x-3,y+haut+1],[x+larg+2,y+haut+1]].forEach(function(q){point(q[0],q[1],rgb('#d8a238'));});
+      for(i=0;i<texte.length;i++){var l=LETTRES[texte[i]];if(!l){px+=3*e;continue;}for(k=0;k<15;k++)if(l[k]==='1')rect((px+(k%3)*e)/z,(py+floor(k/3)*e)/z,e/z,e/z,rgb('#ffe08a'));px+=4*e;}
+    }
     function meubles(){
+      panneau();
       ombreMur(76,26,82,56);ombreMur(26,38,38,30);ombreMur(172,28,40,48);ombreMur(92,108,48,14);
       /* la grande carte au trésor */
       poly(PARCH,[[76,27],[157,25],[158,80],[78,82]]);
