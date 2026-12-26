@@ -32,6 +32,10 @@
           {menu:'general', titre:'Général', points:[
             'Version Windows : le menu d’administration affiche maintenant la liste des joueurs.'
           ]},
+          {menu:'aventure', titre:'Aventure', points:[
+            'Le Cube de l’infini a un cadre qui change de couleur et s’embellit à chaque évolution.',
+            'Le Cube de l’infini a de nouvelles images pour certaines de ses évolutions.'
+          ]},
           {menu:'diggers', titre:'Labos', points:[
             'Un nouveau panneau décore l’un des labos.',
             'Les cheveux et les bonnets des savants ne clignotent plus.',

@@ -2488,6 +2488,7 @@ function toggleCoffreOuvertAdventureIdleV1_(){
       function urlImageCubeInfiniAdventureIdleV1_(tier){
         const n=Math.max(0,idleEntier_(tier));
         /* Historique V8: docs/UI-MONOLITH-HISTORY.md#bloc-285 */
+        if(n===4||n>7)return '/img/cube/tier'+n+'.png?v=1';
         return '/api/idle/media/item?wikiItemId=100&tier='+n+'&name='+encodeURIComponent('THE CUBE');
       }
 
@@ -2507,7 +2508,8 @@ function toggleCoffreOuvertAdventureIdleV1_(){
           'ondragleave="window.__quitterCibleAdventureIdleV138__(event)" '+
           'ondrop="window.__deposerSurCubeAdventureIdleV138__(event)" '+
           'onclick="window.__clicCubeAdventureIdleV138__(event)"'+
-          '>'+
+          ' data-cube-palier="'+Math.min(10,tier)+'">'+
+          '<span class="cube-cadre-v1" aria-hidden="true"><i></i></span>'+
           '<div class="soreal-idle-v138-slot-icon" title="'+titre+'">'+
             '<img src="'+idleHtml_(urlImageCubeInfiniAdventureIdleV1_(tier))+'" alt="" loading="lazy" '+
             'onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\'">'+

@@ -3,7 +3,7 @@
  "resume": {
   "menus": 30,
   "pages": 36,
-  "keyframes": 462,
+  "keyframes": 464,
   "fichiersAvecWebAnimations": 22,
   "fichiersCanvas": 16,
   "pointsEntreeRejouables": 318,
@@ -13,7 +13,7 @@
   "mortsNouvelles": 5,
   "effetsReglables": 5,
   "sonsEffets": 82,
-  "dossiersDeRessources": 30
+  "dossiersDeRessources": 31
  },
  "menus": [
   {
@@ -365,6 +365,7 @@
     "modules/reglages-design-v1.js",
     "modules/release-notes-anciennes-1-v1.js",
     "modules/release-notes-anciennes-2-v1.js",
+    "modules/release-notes-nouveautes-v1.js",
     "modules/release-notes-v1.js",
     "modules/renaissance-fenetre-v1.js",
     "modules/roue-journaliere-v1.js",
@@ -1743,6 +1744,24 @@
    ],
    "utilisePar": [
     "modules/cthulhu-v1.js"
+   ]
+  },
+  {
+   "nom": "cube-cadre-eclat",
+   "definiePar": [
+    "soreal-idle-cube-cadre-v1.css"
+   ],
+   "utilisePar": [
+    "soreal-idle-cube-cadre-v1.css"
+   ]
+  },
+  {
+   "nom": "cube-cadre-tour",
+   "definiePar": [
+    "soreal-idle-cube-cadre-v1.css"
+   ],
+   "utilisePar": [
+    "soreal-idle-cube-cadre-v1.css"
    ]
   },
   {
@@ -5623,6 +5642,7 @@
   "icons": 3,
   "img": 105,
   "img/aventure": 27,
+  "img/cube": 4,
   "img/cuisine": 20,
   "img/macguffins": 22,
   "img/mineurs/fonds": 1,

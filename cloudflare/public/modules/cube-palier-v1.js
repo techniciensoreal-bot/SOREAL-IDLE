@@ -42,7 +42,7 @@ function annoncer(palier,tier){
   if(Number(tier&&tier.dropChancePct)>0)bonus+='<div class="cp-bonus-v1">+'+esc(nb(tier.dropChancePct))+' % de chance de drop</div>';
   if(Number(tier&&tier.goldDropsPct)>0)bonus+='<div class="cp-bonus-v1">+'+esc(nb(tier.goldDropsPct))+' % d’or gagné</div>';
   var box=document.createElement('div');box.id='cube-palier-v1';box.className='cp-fond-v1';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
-  box.innerHTML='<div class="cp-carte-v1"><div class="cp-cube-v1"><img alt="" src="/api/idle/media/item?wikiItemId=100&amp;tier='+esc(palier)+'&amp;name='+encodeURIComponent('THE CUBE')+'"></div>'+
+  box.innerHTML='<div class="cp-carte-v1"><div class="cp-cube-v1"><img alt="" src="'+([4,8,9,10].indexOf(Number(palier))>=0?'/img/cube/tier'+Number(palier)+'.png?v=1':'/api/idle/media/item?wikiItemId=100&amp;tier='+esc(palier)+'&amp;name='+encodeURIComponent('THE CUBE'))+'"></div>'+
     '<div class="cp-titre-v1">Ton Cube de l’infini vient de se transformer !</div>'+
     '<div class="cp-palier-v1">Palier '+esc(palier)+'</div>'+
     '<div class="cp-texte-v1">Il a changé d’apparence et ses bonus ont grandi.</div>'+bonus+

@@ -4,6 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Un nouveau panneau décore l’un des labos."
+    "Le Cube de l’infini a un cadre qui change de couleur et s’embellit à chaque évolution.",
+    "Le Cube de l’infini a de nouvelles images pour certaines de ses évolutions."
   ] };
 })();

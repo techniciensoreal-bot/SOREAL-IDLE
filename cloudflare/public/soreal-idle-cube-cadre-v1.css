@@ -1,0 +1,39 @@
+/* Cube de l'infini : un cadre comme celui d'un objet verrouillé, dont la couleur change à chaque palier et qui s'embellit (Norman, 2026-12-26). data-cube-palier = 0 à 10, posé par le rendu de l'emplacement.
+ * Ajouts successifs : halo (tous), lueur intérieure (3+), second filet (4+), gemmes aux coins (5+), dégradé à deux tons (6+), reflet qui tourne (8+), arc-en-ciel et étincelles (10). Boucles parfaites (un tour complet ; étincelles de 0 à 0). */
+html body .soreal-idle-v138-slot-cube[data-cube-palier]{--c1:154,167,184;--c2:215,224,236;--halo:8px;position:relative;}
+html body .soreal-idle-v138-slot-cube[data-cube-palier="1"]{--c1:76,217,100;--c2:190,255,200;--halo:10px;}
+html body .soreal-idle-v138-slot-cube[data-cube-palier="2"]{--c1:64,156,255;--c2:180,220,255;--halo:11px;}
+html body .soreal-idle-v138-slot-cube[data-cube-palier="3"]{--c1:38,224,214;--c2:200,255,250;--halo:12px;}
+html body .soreal-idle-v138-slot-cube[data-cube-palier="4"]{--c1:160,100,255;--c2:222,200,255;--halo:13px;}
+html body .soreal-idle-v138-slot-cube[data-cube-palier="5"]{--c1:255,82,200;--c2:255,200,238;--halo:14px;}
+html body .soreal-idle-v138-slot-cube[data-cube-palier="6"]{--c1:255,138,36;--c2:255,226,110;--halo:15px;}
+html body .soreal-idle-v138-slot-cube[data-cube-palier="7"]{--c1:255,200,40;--c2:255,246,190;--halo:16px;}
+html body .soreal-idle-v138-slot-cube[data-cube-palier="8"]{--c1:255,56,72;--c2:255,214,90;--halo:17px;}
+html body .soreal-idle-v138-slot-cube[data-cube-palier="9"]{--c1:110,200,255;--c2:255,255,255;--halo:19px;}
+html body .soreal-idle-v138-slot-cube[data-cube-palier="10"]{--c1:255,214,90;--c2:255,255,255;--halo:22px;}
+html body.soreal-idle-active-v47.soreal-idle-active-v47 .soreal-idle-page-root-v28[data-menu] .soreal-idle-v138-slot.soreal-idle-v138-slot-cube[data-cube-palier]:not(.selected){
+  border-color:rgb(var(--c1))!important;
+  box-shadow:0 0 0 2px rgba(var(--c1),.95),0 0 var(--halo) rgba(var(--c1),.6),3px 3px 0 #000!important;}
+.cube-cadre-v1{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;}
+.cube-cadre-v1>i{display:none;}
+.cube-cadre-v1::before,.cube-cadre-v1::after{content:"";position:absolute;inset:0;border-radius:inherit;}
+[data-cube-palier]:is([data-cube-palier="3"],[data-cube-palier="4"],[data-cube-palier="5"],[data-cube-palier="6"],[data-cube-palier="7"],[data-cube-palier="8"],[data-cube-palier="9"],[data-cube-palier="10"])>.cube-cadre-v1{box-shadow:inset 0 0 10px rgba(var(--c1),.65);}
+:is([data-cube-palier="4"],[data-cube-palier="5"],[data-cube-palier="6"],[data-cube-palier="7"],[data-cube-palier="8"],[data-cube-palier="9"],[data-cube-palier="10"])>.cube-cadre-v1::before{inset:3px;border:1px solid rgba(var(--c2),.85);}
+:is([data-cube-palier="5"],[data-cube-palier="6"],[data-cube-palier="7"],[data-cube-palier="8"],[data-cube-palier="9"],[data-cube-palier="10"])>.cube-cadre-v1::after{inset:-2px;
+  background:linear-gradient(45deg,transparent 3px,rgb(var(--c2)) 3px 6px,transparent 6px) left top/9px 9px no-repeat,linear-gradient(-45deg,transparent 3px,rgb(var(--c2)) 3px 6px,transparent 6px) right top/9px 9px no-repeat,
+    linear-gradient(-45deg,transparent 3px,rgb(var(--c2)) 3px 6px,transparent 6px) left bottom/9px 9px no-repeat,linear-gradient(45deg,transparent 3px,rgb(var(--c2)) 3px 6px,transparent 6px) right bottom/9px 9px no-repeat;
+  filter:drop-shadow(0 0 3px rgb(var(--c1)));}
+/* l'anneau : seule l'épaisseur du cadre est visible (masque), son contenu tourne */
+:is([data-cube-palier="6"],[data-cube-palier="7"],[data-cube-palier="8"],[data-cube-palier="9"],[data-cube-palier="10"])>.cube-cadre-v1>i{display:block;position:absolute;inset:-1px;padding:3px;border-radius:inherit;overflow:hidden;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;}
+.cube-cadre-v1>i::before{content:"";position:absolute;left:50%;top:50%;width:200%;aspect-ratio:1;translate:-50% -50%;background:conic-gradient(rgb(var(--c1)),rgb(var(--c2)),rgb(var(--c1)),rgb(var(--c2)),rgb(var(--c1)));}
+:is([data-cube-palier="8"],[data-cube-palier="9"],[data-cube-palier="10"])>.cube-cadre-v1>i::before{animation:cube-cadre-tour 4s linear infinite;}
+[data-cube-palier="9"]>.cube-cadre-v1>i::before{background:conic-gradient(#6ec8ff,#fff,#b48cff,#fff,#6ec8ff);}
+[data-cube-palier="10"]>.cube-cadre-v1>i::before{background:conic-gradient(#ff4d6d,#ffb020,#ffee55,#4ce07a,#39c6ff,#9b6bff,#ff5ad0,#ff4d6d);animation-duration:3s;}
+[data-cube-palier="10"]>.cube-cadre-v1>i{padding:4px;}
+@keyframes cube-cadre-tour{to{rotate:360deg;}}
+[data-cube-palier="10"]>.cube-cadre-v1::before{border:0;inset:5px;
+  background:radial-gradient(circle at 14% 22%,#fff 0 1.5px,transparent 3px),radial-gradient(circle at 84% 16%,#fff 0 1px,transparent 2.5px),radial-gradient(circle at 78% 82%,#fff 0 1.5px,transparent 3px),radial-gradient(circle at 18% 78%,#fff 0 1px,transparent 2.5px);
+  animation:cube-cadre-eclat 2.4s ease-in-out infinite;}
+@keyframes cube-cadre-eclat{0%,100%{opacity:0}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.cube-cadre-v1>i::before,.cube-cadre-v1::before{animation:none!important;}}
