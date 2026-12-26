@@ -560,8 +560,8 @@
   "sha": "ef2af97d3dd1ca12e95741ad3e4a7d6bf6376e4b"
  },
  "/modules/labos-pixel-adventure-v1.js": {
-  "pin": 2,
-  "sha": "b35c905cf6b0c54e07461c8e4ac84951534c072d"
+  "pin": 3,
+  "sha": "94bfa4960f4ad72b6e30dc6dfce4bd4b7ba0bd7b"
  },
  "/modules/labos-pixel-base-v1.js": {
   "pin": 3,
@@ -864,12 +864,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 621,
-  "sha": "19131065275a24c1f1833b469fca7afa52108813"
+  "pin": 622,
+  "sha": "6e24891fc837e07198768b38b014df380d3bdf37"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1271,
-  "sha": "a78ac1d33e273e6b2d2d437a97b16d5e2d547d7e"
+  "pin": 1272,
+  "sha": "30e575bf13248e8838ffd5418ff96f1267e50505"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -984,12 +984,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1347,
-  "sha": "e74f52f8d7c4f80b926c1e4ac11e10e79242240f"
+  "pin": 1348,
+  "sha": "101db2f538172fd05fd51602f241fc7e27f961d0"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1168,
-  "sha": "486f64536174a9c7a6d4a6fd35b75e90ad352b59"
+  "pin": 1169,
+  "sha": "f8f9a8c38006db9f7a19650833065a536a1e7955"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1167,13 +1167,25 @@
   "pin": 7,
   "sha": "a41121f84afde76116c3e32661d9e0d4ad82cdfa"
  },
+ "/modules/ygg-dessins-v1.js": {
+  "pin": 1,
+  "sha": "65ff59abb7908782f02fcb74a2bdb61a0390f5e4"
+ },
+ "/modules/ygg-personnages-v1.js": {
+  "pin": 1,
+  "sha": "044f14ca6060aa8ffd069b5b7193bd8e44a9af38"
+ },
+ "/modules/ygg-scenes-v1.js": {
+  "pin": 1,
+  "sha": "c989413bd3cacf9b90559530261c06616ca22575"
+ },
  "/modules/yggdrasil-diggers-page-v1.js": {
   "pin": 5,
   "sha": "b70d0a1cc9d37c6be0bf093744c101b7cd4e3483"
  },
  "/modules/yggdrasil-elfes-v1.js": {
-  "pin": 114,
-  "sha": "9cf61f7526ab312d0d9c3f715c9bb03647e47866"
+  "pin": 115,
+  "sha": "60899083a81a1d0544c7dba382b8dbcfe572c880"
  },
  "/modules/yggdrasil-sons-v1.js": {
   "pin": 19,

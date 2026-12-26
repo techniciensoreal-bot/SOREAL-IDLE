@@ -160,6 +160,8 @@
       '.ygg-vitre.ygg-decor .ygg-img{inset:0;width:100%;height:100%;object-fit:cover;object-position:center;filter:none;transition:left 4s linear,top 4s linear,width 4s linear,height 4s linear,filter 4s linear,opacity 4s linear;}',
       '.ygg-vitre[data-ygg-snap] .ygg-img{transition:none;}',
       /* Manger ou récolter (Norman, 2026-10-29) : une couche de copies des fruits, épargnée par le redessin (data-morph-garder), joue l'animation pendant que l'arbre réel est déjà vide. */
+      '.ygg-toile{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}',
+      '.ygg-vitre.ygg-avec-toile img.ygg-fruit{visibility:hidden}',
       '.ygg-anim-v1{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}',
       '.ygg-vitre.ygg-decor .ygg-fruit.ygg-anim-fruit{transition:none;filter:saturate(.9) contrast(.97) brightness(.96) blur(.45px) drop-shadow(0 1.5px 2px rgba(15,8,0,.55))}',
       '.ygg-part{position:absolute;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;pointer-events:none;will-change:transform,opacity}',
@@ -646,12 +648,15 @@
     if(a.t==='acquis')return h('div',{class:'ygg-auto'},'⚡ Auto-Activate');
     return h('div',{class:'ygg-auto'},h('button',{type:'button',class:'ygg-btn',disabled:!a.actif,title:a.titre,onClick:function(){window.__acheterAutoYggIdleV1__(a.shopId,a.cap,a.res);}},'Auto-Activate',h('small',null,a.cout+' EXP')));
   }
+  function scenes_(){return window.__SOREAL_IDLE_YGG_SCENES_V1__||null;}
   function Vitre_(c){
-    var id=c.id;
+    var id=c.id,toile=Boolean(scenes_()&&c.arbre&&!(c.porte&&!c.active));
+    if(toile)scenes_().reveiller();
     if(c.apercu){apercusOuverts_[id]=Object.assign({nom:c.nom},c.apercu);majInfo_(id);}else{delete apercusOuverts_[id];if(infoOuvert_===id)majInfo_(id);}
-    return h('div',{class:'ygg-vitre ygg-portrait'+(c.decor?' ygg-decor':''),'data-ygg-snap':c.snap?'1':undefined,style:c.decor?{backgroundImage:'url(/api/idle/media/ygg?name='+encodeURIComponent(id)+'&decor=1)'}:undefined},
+    return h('div',{class:'ygg-vitre ygg-portrait'+(c.decor?' ygg-decor':'')+(toile?' ygg-avec-toile':''),'data-ygg-snap':c.snap?'1':undefined,style:c.decor?{backgroundImage:'url(/api/idle/media/ygg?name='+encodeURIComponent(id)+'&decor=1)'}:undefined},
       c.porte&&!c.active?null:(c.arbre?h(Fruits_,{id:id,fruits:c.arbre}):h(Image_,{nom:id,secours:c.emoji})),
       c.porte?h(Porte_,c.porte):null,
+      toile?h('canvas',{key:'toile',class:'ygg-toile','data-ygg-toile':id,'data-morph-vivant':true,'aria-hidden':'true'}):null,
       c.apercu?h(Apercu_,c.apercu):null,
       c.apercu?h('button',{type:'button',class:'ygg-info-btn','aria-label':'Informations','data-ygg-info':id,onClick:function(e){if(e&&e.stopPropagation)e.stopPropagation();ouvrirInfo_(id);}},'i'):null);
   }
@@ -768,7 +773,7 @@
       var r=img.getBoundingClientRect();if(!r.width)return;
       var vw=window.innerWidth||document.documentElement.clientWidth,vh=window.innerHeight||document.documentElement.clientHeight;
       var cx=r.left+r.width/2,cy=r.top+r.height/2,fin=Math.max(2,vh*1.3/r.height);
-      var src=img.currentSrc||img.src,magie=Boolean(img.closest&&img.closest('.ygg-carte.magie'));
+      var src=img.__dessin||img.currentSrc||img.src,magie=Boolean(img.closest&&img.closest('.ygg-carte.magie'));
       var e=document.createElement('div');e.className='ygg-zoom-v1'+(magie?' magie':'');e.setAttribute('aria-hidden','true');e.setAttribute('data-morph-garder','');
       var im=document.createElement('img');im.src=src;im.alt='';e.appendChild(im);
       e.style.cssText='position:fixed;left:'+cx+'px;top:'+cy+'px;width:'+r.width+'px;height:'+r.height+'px;margin:-'+(r.height/2)+'px 0 0 -'+(r.width/2)+'px;z-index:99999;pointer-events:none;isolation:isolate;will-change:transform,opacity'+(magie?';--ygg-zoom-src:url("'+String(src).replace(/["\\\n]/g,'')+'")':'');
@@ -791,9 +796,21 @@
     /* Seuls les fruits COMPLETS (mûrs) croquent et tombent en graines ; le fruit qui pousse encore (Norman, 2026-10-29) rétrécit seulement jusqu'à disparaître, en silence. */
     var n=imgs.length,nm=imgs.filter(function(im){return im.classList.contains('ygg-mur');}).length,im_=0;
     var pas=nm?Math.max(0.11,Math.min(0.3,2.6/nm)):0.28;
-    if(recolte)son_('recolter');else if(nm)son_('manger',{n:nm,pas:pas});
+    var scene=scenes_(),duree=0,etiquette='';
+    if(recolte&&apercusOuverts_[id])etiquette=(/^\+\S+/.exec(apercusOuverts_[id].recolte||'')||[''])[0];
+    if(scene&&vit&&n)duree=scene.jouer(id,recolte,imgs,etiquette);
+    var bruit=function(){if(recolte)son_('recolter');else if(nm)son_('manger',{n:nm,pas:pas});};
+    if(duree)setTimeout(bruit,recolte?1100:1500);else bruit();
     var reduit=false;try{reduit=Boolean(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(_e){reduit=false;}
     if(!vit||!n||reduit||typeof imgs[0].animate!=='function')return;
+    if(duree){
+      var z0=imgs.filter(function(im){return im.classList.contains('ygg-mur');})[0];
+      if(!recolte&&z0){z0.__dessin=scene.vignette(id);zoomFruit_(z0,0,parseFloat(z0.style.getPropertyValue('--ygg-r'))||0);delete z0.__dessin;}
+      var bout=Date.now()+duree*1000+60;
+      (etat.anim||(etat.anim={}))[id]=bout;
+      setTimeout(function(){if(etat.anim&&etat.anim[id]===bout)delete etat.anim[id];rafraichir_();},duree*1000+100);
+      return;
+    }
     var ov=document.createElement('div');ov.className='ygg-anim-v1';ov.setAttribute('data-morph-garder','');ov.setAttribute('aria-hidden','true');
     var H=vit.clientHeight||200,couleur=AURAS_[id]||'#ffd34a',teintes=[couleur,couleur,'#ffffff','#ffe9a0'];
     var fin=0;

@@ -76,12 +76,32 @@
         var cote=x<22?22-x:x>218?x-218:0;if(y<=SOL+cote*1.35)return 0;
         var u=(x-120)/(y-40)*9+40,i=floor(u),du=u-i,d=y-40,r=floor(d/(18+alea(i)*9)+alea(i+5)*3),r2=floor((d-1.2)/(18+alea(i)*9)+alea(i+5)*3);
         if(du*d/9<0.9||r!==r2)return J;if(alea(floor(x*0.55)+floor(y*2.6)*97)>.93)return rgb('#5c381e');return LAMES[floor(alea(i*19+r*3)*4)];});
-      /* un grand tapis tissé à losanges */
-      function losanges(rx,ry,c){poly({o:c,d:c,b:c,l:c},[[118-rx*0.86,166-ry],[118+rx*0.86,166-ry],[118+rx,166+ry],[118-rx,166+ry]]);}
-      losanges(72,21,rgb('#3a1410'));losanges(69,19.6,rgb('#a04028'));losanges(62,16,rgb('#d8a850'));losanges(58,14.4,rgb('#7c2c20'));
-      var k;for(k=-2;k<=2;k++){var x=118+k*23;poly({o:rgb('#3a1410'),d:rgb('#1c5048'),b:rgb('#24685c'),l:rgb('#24685c')},[[x-10,166],[x,156],[x+10,166],[x,176]]);disque(x,166,3,2,rgb('#e8c060'));}
-      for(k=0;k<16;k++){ligne(49+k*0.2,146+k*2.6,45+k*0.2,146+k*2.6,rgb('#d8b880'));ligne(186-k*0.2,146+k*2.6,191-k*0.2,146+k*2.6,rgb('#d8b880'));}
-      for(var y=SOL;y<SOL+9;y++)for(x=22;x<219;x++)teinte(x,y,rgb('#1c0a04'),.45*(1-(y-SOL)/9));
+      /* le grand tapis à la rose des vents (Norman, 2026-12-26 : « les peluches au bout du tapis ne sont pas bien alignées… les motifs ne sont pas beaux. Refais les »). Dessiné dans SES coordonnées (u en travers, w en profondeur)
+       * puis mis en perspective : bordure, frise et médaillon suivent exactement les bords ; les franges partent de ces mêmes bords. */
+      var TY=145,TH=42,demi=function(y){return 62+10*(y-TY)/TH;};
+      var NOIR=rgb('#3a1410'),ROUGE=rgb('#a04028'),CHAMP=rgb('#7c2c20'),CHAMP2=rgb('#6e261c'),OR=rgb('#d8a850'),CREME=rgb('#efd9a0'),VERT=rgb('#1c5048'),VERT2=rgb('#2c7466');
+      remplir(46,TY+TH,190,TY+TH+2,function(x,y){return y>TY+TH&&y<=TY+TH+1.6&&abs(x-118)<=demi(TY+TH)?rgb('#2a1008'):0;});
+      remplir(46,TY,190,TY+TH,function(x,y){
+        if(y<TY||y>TY+TH)return 0;
+        var u=(x-118)*72/demi(y),w=(y-TY-TH/2)*2,au=abs(u),aw=abs(w),e=Math.min(72-au,42-aw);
+        if(e<0)return 0;
+        if(e<1.8)return NOIR;if(e<4.6)return ROUGE;if(e<6.2)return OR;
+        if(e<14){var t=(72-au<42-aw)?w:u,m=abs(((t+5)%10+10)%10-5)+abs(e-10.1);return m<1.4?ROUGE:m<3.6?CREME:VERT;}
+        if(e<15.6)return OR;if(e<17)return NOIR;
+        /* écoinçons */
+        var c=(55-au)+(25-aw);if(c<11)return c<6?CREME:VERT2;if(c<13)return OR;
+        /* deux petits losanges sur les côtés */
+        var p=abs(au-40)/8+aw/11;if(p<1.25)return p<.35?ROUGE:p<.7?CREME:p<1?VERT:OR;
+        /* le médaillon et sa rose des vents */
+        var d=au/28+aw/23,r=Math.sqrt(u*u+w*w);
+        if(r<3)return ROUGE;if(r<5.2)return OR;
+        if(Math.sqrt(au/22)+Math.sqrt(aw/20)<1)return (u*w>0)?CREME:OR;
+        var g=abs(u+w)*.7071,h=abs(u-w)*.7071;if(Math.sqrt(g/13)+Math.sqrt(h/13)<1)return ROUGE;
+        if(d<.82)return VERT;if(d<.93)return OR;if(d<1.06)return NOIR;
+        return (floor(u/4)+floor(w/4))&1?CHAMP:CHAMP2;});
+      /* les franges des deux bouts : chaque brin naît sur le bord du tapis */
+      var k;for(k=0;k<=14;k++){var fy=TY+1.5+k*(TH-3)/14,dx=demi(fy)-.3;[-1,1].forEach(function(g){ligne(118+g*dx,fy,118+g*(dx+5.5),fy+(k%2?.9:.3),k%2?rgb('#c8a468'):CREME);point(118+g*dx,fy,OR);});}
+      for(var y=SOL;y<SOL+9;y++)for(var x=22;x<219;x++)teinte(x,y,rgb('#1c0a04'),.45*(1-(y-SOL)/9));
     }
     /* le panneau du club (Norman, 2026-12-26 : « écrit quelque part dans la pièce "Club Super Aventure" ») : une planche pendue à la poutre, lettres de 3 x 5 peintes */
     var LETTRES={C:'111100100100111',L:'100100100100111',U:'101101101101111',B:'110101110101110',S:'111100111001111',P:'111101111100100',E:'111100110100111',R:'110101110101101',A:'010101111101101',V:'101101101101010',N:'110101101101101',T:'111010010010010'};

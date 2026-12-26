@@ -112,7 +112,7 @@ if (important > PLAFOND_IMPORTANT) problemes.push(`CSS : ${important} « !import
 const PLAFONDS = {
   importantJs: 348,          /* « !important » dans le JS (chaînes CSS comprises) */
   setInterval: 102,          /* setInterval( */
-  requestAnimationFrame: 105,/* requestAnimationFrame( */
+  requestAnimationFrame: 106,/* requestAnimationFrame( ; 105 -> 106 avec l accord de Norman (2026-12-26) : toiles des arbres d Yggdrasil */
   mutationObserver: 23,     /* new MutationObserver( */
   styleInjecte: 98,         /* createElement('style') : total */
   formateursDupliques: 11,  /* formateurs de durée/nombre définis hors time-format-v1.js / number-format-v1.js */

@@ -4,7 +4,9 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Le Cube de l’infini a un cadre qui change de couleur et s’embellit à chaque évolution.",
-    "Le Cube de l’infini a de nouvelles images pour certaines de ses évolutions."
+    "Le tapis du labo d’aventure a de nouveaux motifs et des franges bien alignées.",
+    "Quand tu manges ou récoltes, tous les fruits mûrs tombent et un personnage propre à l’arbre vient les avaler ou ramasser les graines.",
+    "Un petit « pop » signale un fruit qui vient de mûrir.",
+    "Les fruits de l’Arbre-Monde sont redessinés et animés, directement sur leurs branches."
   ] };
 })();

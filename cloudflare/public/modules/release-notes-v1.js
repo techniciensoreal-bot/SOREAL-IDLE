@@ -37,11 +37,17 @@
             'Le Cube de l’infini a de nouvelles images pour certaines de ses évolutions.'
           ]},
           {menu:'diggers', titre:'Labos', points:[
+            'Le tapis du labo d’aventure a de nouveaux motifs et des franges bien alignées.',
             'Un nouveau panneau décore l’un des labos.',
             'Les cheveux et les bonnets des savants ne clignotent plus.',
             'Le chat porte-bonheur lève maintenant sa patte vers l’avant.',
             'Le pan du turban retombe mieux sur l’épaule.',
             'Le savant passe derrière sa barre avant de la soulever.'
+          ]},
+          {menu:'yggdrasil', titre:'Yggdrasil', points:[
+            'Quand tu manges ou récoltes, tous les fruits mûrs tombent et un personnage propre à l’arbre vient les avaler ou ramasser les graines.',
+            'Un petit « pop » signale un fruit qui vient de mûrir.',
+            'Les fruits de l’Arbre-Monde sont redessinés et animés, directement sur leurs branches.'
           ]}
         ]
       },

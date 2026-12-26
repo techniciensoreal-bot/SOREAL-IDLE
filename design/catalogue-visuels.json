@@ -5,8 +5,8 @@
   "pages": 36,
   "keyframes": 464,
   "fichiersAvecWebAnimations": 22,
-  "fichiersCanvas": 16,
-  "pointsEntreeRejouables": 318,
+  "fichiersCanvas": 17,
+  "pointsEntreeRejouables": 321,
   "mortsDeBase": 3,
   "retoursJoueur": 8,
   "retoursBoss": 7,
@@ -430,6 +430,9 @@
     "modules/walderp-cachette-v1.js",
     "modules/wandoos-retro-v1.js",
     "modules/wishes-page-v1.js",
+    "modules/ygg-dessins-v1.js",
+    "modules/ygg-personnages-v1.js",
+    "modules/ygg-scenes-v1.js",
     "modules/yggdrasil-diggers-page-v1.js",
     "modules/yggdrasil-elfes-v1.js",
     "modules/yggdrasil-sons-v1.js",
@@ -3038,6 +3041,7 @@
     "modules/journal-attaques-v1.js",
     "modules/journal-fr-v1.js",
     "modules/labos-page-v1.js",
+    "modules/labos-pixel-adventure-v1.js",
     "modules/labos-pixel-base-v1.js",
     "modules/labos-pixel-blood-v1.js",
     "modules/labos-pixel-chance-v1.js",
@@ -3138,6 +3142,9 @@
     "modules/walderp-cachette-v1.js",
     "modules/wandoos-retro-v1.js",
     "modules/wishes-page-v1.js",
+    "modules/ygg-dessins-v1.js",
+    "modules/ygg-personnages-v1.js",
+    "modules/ygg-scenes-v1.js",
     "modules/yggdrasil-elfes-v1.js",
     "modules/yggdrasil-sons-v1.js",
     "modules/zones-personnalite-v1.js",
@@ -3357,6 +3364,7 @@
     "modules/voix-nommees-v1.js",
     "modules/wandoos-retro-v1.js",
     "modules/wishes-page-v1.js",
+    "modules/ygg-scenes-v1.js",
     "modules/yggdrasil-elfes-v1.js",
     "soreal-idle-aventure-integration-v1.css",
     "soreal-idle-aventure-panneau-v1.css",
@@ -4891,7 +4899,10 @@
     "modules/tutorial-framing-v1.js",
     "modules/tutoriel-v1.js",
     "modules/ui-amorcage-v1.js",
-    "modules/valise-accident-v1.js"
+    "modules/valise-accident-v1.js",
+    "modules/ygg-dessins-v1.js",
+    "modules/ygg-personnages-v1.js",
+    "modules/ygg-scenes-v1.js"
    ]
   },
   {
@@ -5120,6 +5131,10 @@
   },
   {
    "fichier": "modules/victoire-boss-arcade-v1.js",
+   "contextes": 3
+  },
+  {
+   "fichier": "modules/ygg-scenes-v1.js",
    "contextes": 3
   }
  ],
@@ -5527,8 +5542,11 @@
   "__SOREAL_IDLE_WALDERP_CACHETTE_V1__": "modules/walderp-cachette-v1.js",
   "__SOREAL_IDLE_WANDOOS_V1__": "modules/wandoos-retro-v1.js",
   "__SOREAL_IDLE_WISHES_PAGE_V1__": "modules/wishes-page-v1.js",
+  "__SOREAL_IDLE_YGG_DESSINS_V1__": "modules/ygg-dessins-v1.js",
   "__SOREAL_IDLE_YGG_DIGGERS_PAGE_V1__": "modules/yggdrasil-diggers-page-v1.js",
   "__SOREAL_IDLE_YGG_ETAPE_V1__": "modules/yggdrasil-elfes-v1.js",
+  "__SOREAL_IDLE_YGG_PERSOS_V1__": "modules/ygg-personnages-v1.js",
+  "__SOREAL_IDLE_YGG_SCENES_V1__": "modules/ygg-scenes-v1.js",
   "__SOREAL_IDLE_YGG_SONS_V1__": "modules/yggdrasil-sons-v1.js",
   "__SOREAL_IDLE_YGG_V1__": "modules/yggdrasil-elfes-v1.js",
   "__SOREAL_IDLE_ZONES_STYLE_V1__": "modules/zones-personnalite-v1.js",
