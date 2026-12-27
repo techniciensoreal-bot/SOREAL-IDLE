@@ -462,19 +462,19 @@ function cliquerGauche(){if(ouvert&&page===0)fermerLivre();}   /* l'intérieur d
  * Tourner la feuille. Une feuille a DEUX faces : devant, la page ; derrière, le dos de ses cartes (la future page de gauche). Elle pivote autour des anneaux (le bord gauche de la page de droite), se lève vers le lecteur au milieu du mouvement, projette son ombre sur les pages,
  * puis retombe à gauche (PC) ; en arrière, c'est le mouvement inverse. Sur téléphone (pas de page de gauche) la feuille pivote puis s'efface vers la gauche.
  */
-function tournerUne(sens,D,silencieux){
+function tournerUne(sens,D,silencieux,cible){   /* cible : page d'arrivée d'un saut sur téléphone (un seul glissement) */
   return new Promise(function(ok){
     if(tourne||!ouvert){ok(false);return;}
     var classeur=document.querySelector('.alb-classeur'),livre=classeur&&classeur.querySelector('.alb-livre');
     if(!livre){ok(false);return;}
-    if(!silencieux)son('albumPage');
     var deux=livre.classList.contains('alb-double'),pas=deux?2:1;
-    var p=page,q=p+(sens<0?-pas:pas);
+    var p=page,q=typeof cible==='number'?cible:p+(sens<0?-pas:pas);
     if(sens>0?!peutAvancer():p<=0){ok(false);return;}
     if(q<0)q=0;
     /* les images de la page d'arrivée ne sont pas encore prêtes : on les attend (650 ms au plus) AVANT de tourner, jamais pendant */
     if(passePrepa===q)passePrepa=null;
-    else if(!reduit()&&!pretes(q)){tourne=true;preparer(q).then(function(){tourne=false;passePrepa=q;tournerUne(sens,D,silencieux).then(function(r){ok(r);});});return;}
+    else if(!reduit()&&!pretes(q)){tourne=true;preparer(q).then(function(){tourne=false;passePrepa=q;tournerUne(sens,D,silencieux,cible).then(function(r){ok(r);});});return;}
+    if(typeof cible==='number')son('albumDix');else if(!silencieux)son('albumPage');
     if(etroit()&&(p===0||q===0))glisserVers(classeur,q===0);
     /* TÉLÉPHONE (Norman, 2026-11-09 : « faire tourner les pages vers la gauche redessine énormément de choses ; trouve un moyen moins coûteux pour le téléphone ») : pas de pivot 3D (perspective, translateZ, face arrière, ombres qui s'animent, pages à trous découpés qu'il faut repeindre à chaque image) mais un simple GLISSEMENT à plat de la feuille vers la gauche (transform et opacité seulement, composités sans repeindre), en 0,38 s au lieu de 1,15 s. Le PC garde le tour de page en 3D. */
     if(!deux)D=Math.min(D,380);
@@ -560,6 +560,8 @@ function sauterInterne(n,fini){
   if(total<=0)return fini();
   if(total===1){var t1=tournerUne(sens,DUREE,false);if(tourne)placer(sens>0?'g':'d');t1.then(function(){fini();});return;}   /* une seule feuille : la promesse se termine à la FIN de son animation (elle se terminait tout de suite : la couverture se fermait pendant que la dernière feuille tournait encore, Norman 2026-10-30 : « double mouvement de couverture en fermant ») */
   var p=page,q=p+sens*total*pas;
+  /* TÉLÉPHONE (Norman, 2026-12-27 : « le livre bug quand on passe de 10 pages en 10 pages, trop de redessins ») : pas de feuilles en rafale, UN seul glissement à plat, de la page affichée à la page visée. */
+  if(!deux){tournerUne(sens,DUREE,false,q).then(function(){fini();});return;}
   var pd=livre.querySelector('.alb-page-d'),pg=livre.querySelector('.alb-page-g'),fd=pd.querySelector('.alb-feuille'),fg=pg.querySelector('.alb-feuille');
   if(reduit()||typeof pd.animate!=='function'){afficher(q);setTimeout(verifierPage,450);return fini();}
   /* images de la page visée pas encore prêtes : on les attend (650 ms au plus) avant de lever les feuilles */

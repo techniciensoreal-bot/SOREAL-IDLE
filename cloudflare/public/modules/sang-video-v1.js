@@ -13,7 +13,7 @@
     hickey:{video:'/sang-videos/hickey.mp4?v=1',affiche:'/sang-videos/hickey.webp?v=1',rideau:'/sang-videos/rideau-hickey.webp?v=1'},
     barbedWire:{video:'/sang-videos/barbedWire.mp4?v=1',affiche:'/sang-videos/barbedWire.webp?v=1',rideau:'/sang-videos/rideau-barbedWire.webp?v=1'},
     bloodBank:{video:'/sang-videos/bloodBank.mp4?v=2',affiche:'/sang-videos/bloodBank.webp?v=2',rideau:'/sang-videos/rideau-bloodBank.webp?v=1'},
-    decapitation:{video:'/sang-videos/decapitation.mp4?v=1',affiche:'/sang-videos/decapitation.webp?v=1',rideau:'/sang-videos/rideau-decapitation.webp?v=1'},
+    decapitation:{video:'/sang-videos/decapitation.mp4?v=2',affiche:'/sang-videos/decapitation.webp?v=2',rideau:'/sang-videos/rideau-decapitation.webp?v=1'},
     woodchipper:{video:'/sang-videos/woodchipper.mp4?v=2',affiche:'/sang-videos/woodchipper.webp?v=2',rideau:'/sang-videos/rideau-woodchipper.webp?v=1'},
     insideOut:{video:'/sang-videos/insideOut.mp4?v=1',affiche:'/sang-videos/insideOut.webp?v=1',rideau:'/sang-videos/rideau-insideOut.webp?v=1'}
   };

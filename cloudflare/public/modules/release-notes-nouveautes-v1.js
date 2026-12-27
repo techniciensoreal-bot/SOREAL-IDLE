@@ -4,7 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Deux sacrifices ont une toute nouvelle scène.",
-    "La barre d’avancement d’un des rituels est de retour sous sa scène."
+    "Sur téléphone, sauter de 10 pages dans l’album des cartes est maintenant fluide.",
+    "Encore un sacrifice change entièrement de scène."
   ] };
 })();

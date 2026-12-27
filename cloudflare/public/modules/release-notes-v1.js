@@ -29,7 +29,11 @@
         nom:'Sacrifices au bon moment',
         date:'2026-12-27',
         groupes:[
+          {menu:'chroniques', titre:'Chroniques', points:[
+            'Sur téléphone, sauter de 10 pages dans l’album des cartes est maintenant fluide.'
+          ]},
           {menu:'sang', titre:'Magie du sang', points:[
+            'Encore un sacrifice change entièrement de scène.',
             'Deux sacrifices ont une toute nouvelle scène.',
             'La barre d’avancement d’un des rituels est de retour sous sa scène.',
             'La scène d’un sacrifice ne se joue plus en continu : elle se déclenche seulement quand un niveau de ce rituel est accompli.',

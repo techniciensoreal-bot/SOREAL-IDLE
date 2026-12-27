@@ -32,8 +32,8 @@
   "sha": "1e30a2b1ba49388e569cf2b1502d28016426f1d6"
  },
  "/modules/album-cartes-v1.js": {
-  "pin": 52,
-  "sha": "51e3ef93bb53bed30a0ab9a1dfc9a2efdb029855"
+  "pin": 53,
+  "sha": "74807a30aa195481ae3501ad59c76658e32157f7"
  },
  "/modules/album-titans-v1.js": {
   "pin": 8,
@@ -864,12 +864,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 632,
-  "sha": "cf801360145e637927126d17ac260680636fd357"
+  "pin": 633,
+  "sha": "56a8fdc907b88faa7744ecb53fbacd1da3282f5d"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1282,
-  "sha": "15848e071356dd31feb17aed0ca46bee4f72cd55"
+  "pin": 1284,
+  "sha": "0cab651969a43e1de4494272e070901fe7ba15e3"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -892,8 +892,8 @@
   "sha": "6d1a0324269c5de5095e2bcd802a7c20e6ae7210"
  },
  "/modules/sang-video-v1.js": {
-  "pin": 5,
-  "sha": "c844424ace6983ab48c0db4bd09fa2be80004acb"
+  "pin": 6,
+  "sha": "99e2a9e2459105bbb96ab2a5c2a560edd384cad8"
  },
  "/modules/sans-bulles-v1.js": {
   "pin": 3,
@@ -988,12 +988,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1357,
-  "sha": "1f99488ed935e79fd5f80b67981efb0975988e06"
+  "pin": 1359,
+  "sha": "8f44f00bd2a3e2ac53852b5d00de7a024dcdd0e1"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1178,
-  "sha": "16f0d901fcc5d1cfaa3dcd91bcbc141dc24a7b69"
+  "pin": 1180,
+  "sha": "0935a88dc1d2ec046e69ec77ca2187645873d39f"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
