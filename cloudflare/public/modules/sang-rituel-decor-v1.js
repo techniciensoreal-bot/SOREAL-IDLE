@@ -2109,14 +2109,6 @@ function css(){
     P+'.bm-bouche{position:absolute;left:16px;top:71px;width:72px;height:78px;z-index:7;overflow:visible;transform-origin:14% 50%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}',
     P+'.bm-scene[data-source="sucon"] .bm-ver{left:76px;right:calc(var(--cx) + 25px);top:calc(110px - var(--th,44px)/2);z-index:4}',
     /* un seul appareil (Norman, 2026-10-11) : ventouse, tuyau, coude et embout sont du même caoutchouc ; le tuyau est lisse, de l'épaisseur du coude, et le sang le remplit de gauche à droite */
-    P+'.bm-scene[data-source="sucon"]{--th:28px}',
-    P+'.bm-scene[data-source="sucon"] .bm-ver{border-radius:10px}',
-    P+'.bm-scene[data-source="sucon"] .bm-tuyau{-webkit-mask:none!important;mask:none!important;border-radius:10px;border:1.3px solid #000;box-sizing:border-box;background:linear-gradient(180deg,#6b5a26 0,#2e2c14 50%,#101208 100%)}',
-    P+'.bm-scene[data-source="sucon"] .bm-tuyau::after{background:linear-gradient(180deg,rgba(255,255,255,.3) 0,rgba(255,255,255,0) 36%,rgba(0,0,0,.28) 100%)!important;border-radius:10px}',
-    /* le sang avance dans le ventre comme une barre d'avancement : il remplit toute l'épaisseur du corps, de la tête vers la queue, avec un front brillant */
-    P+'.bm-scene[data-source="sucon"] .bm-tuyau{background:linear-gradient(180deg,#4a4020 0,#22210f 50%,#0c0d06 100%)}',
-    /* la barre pleine est remplacée par des paquets de sang qui avancent dans le ventre (la barre du moteur reste là, invisible, pour donner l'heure) */
-    P+'.bm-scene[data-source="sucon"] .bm-tuyau .bm-sang{opacity:0}',
     P+'.bm-paquets-corps{--bm-k:6;position:absolute;left:75px;top:109px;width:0;height:0;z-index:5;overflow:visible;pointer-events:none;display:none}',
     P+'.bm-scene:has(.bm-tuyau.saigne-v1) .bm-paquets-corps,'+P+'.bm-scene.bm-fige .bm-paquets-corps,'+P+'.bm-paquets-corps:has(.bm-paquet.on){display:block}',
     P+'.bm-scene:not(:has(.bm-tuyau.saigne-v1)) .bm-paquet{animation-play-state:paused!important}',
@@ -2164,9 +2156,6 @@ function css(){
     /* parois translucides (Norman, 2026-10-11) : on voit le décor et le sang à travers le tuyau */
     P+'.bm-tube{z-index:6}',
     /* l'ancien corps (rectangle olive) et son battement sont remplacés par le tuyau d'une pièce */
-    P+'.bm-scene[data-source="sucon"] .bm-tuyau{background:none!important;border:0!important;box-shadow:none!important}',
-    P+'.bm-scene[data-source="sucon"] .bm-tuyau::before,'+P+'.bm-scene[data-source="sucon"] .bm-tuyau::after{display:none!important}',
-    P+'.bm-scene[data-source="sucon"] .bm-ver{animation:none!important;filter:none!important}',
     P+'.bm-scene[data-source="sucon"] .bm-coude{display:block}',
     /* la sangsue de Norman (image 1254 x 1254 ramenée à 400 unités, posée par sangTrace : --sg-s, --sg-ox, --sg-oy) ; ventre transparent par masque, le sang passe derrière (z 5) */
     P+':is(.bm-sangsue-img,.bm-sangsue-gl){display:none;position:absolute;left:var(--sg-ox,0px);top:var(--sg-oy,0px);width:calc(400px*var(--sg-s,.5));height:calc(400px*var(--sg-s,.5));max-width:none;z-index:6;pointer-events:none;-webkit-mask:url("'+SG_MASQUE+'") 0 0/100% 100% no-repeat;mask:url("'+SG_MASQUE+'") 0 0/100% 100% no-repeat}',

@@ -4,7 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "La scène d’un sacrifice ne se joue plus en continu : elle se déclenche seulement quand un niveau de ce rituel est accompli.",
-    "Un des rituels n’a plus de bassine ni de poche à perfusion sous sa scène."
+    "Deux sacrifices ont une toute nouvelle scène.",
+    "La barre d’avancement d’un des rituels est de retour sous sa scène."
   ] };
 })();

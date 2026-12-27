@@ -864,12 +864,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 631,
-  "sha": "458f3541de7730f345a26d76534bd141b5ef0dc9"
+  "pin": 632,
+  "sha": "cf801360145e637927126d17ac260680636fd357"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1281,
-  "sha": "e06b6f4ad13537d0b36743b47f8168496257f62c"
+  "pin": 1282,
+  "sha": "15848e071356dd31feb17aed0ca46bee4f72cd55"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -884,16 +884,16 @@
   "sha": "c34e602f716b3e1dd88f17906c9a100e890b0eb7"
  },
  "/modules/sang-rituel-decor-v1.js": {
-  "pin": 261,
-  "sha": "8d9da52bd7047191869b8e8e9d85574ac6caa70d"
+  "pin": 262,
+  "sha": "30a10288d58f7f78300378a5420fa461626bf385"
  },
  "/modules/sang-rituel-garde-v1.js": {
   "pin": 1,
   "sha": "6d1a0324269c5de5095e2bcd802a7c20e6ae7210"
  },
  "/modules/sang-video-v1.js": {
-  "pin": 3,
-  "sha": "bda8d570f725f693386cbe3648bd28a5e913af33"
+  "pin": 5,
+  "sha": "c844424ace6983ab48c0db4bd09fa2be80004acb"
  },
  "/modules/sans-bulles-v1.js": {
   "pin": 3,
@@ -988,12 +988,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1356,
-  "sha": "3a172211a11f907dfd3971b66a8272814eec21b3"
+  "pin": 1357,
+  "sha": "1f99488ed935e79fd5f80b67981efb0975988e06"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1177,
-  "sha": "e29addadad693a5f7465d56252687b4bf5b6c69a"
+  "pin": 1178,
+  "sha": "16f0d901fcc5d1cfaa3dcd91bcbc141dc24a7b69"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
