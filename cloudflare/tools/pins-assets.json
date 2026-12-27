@@ -864,12 +864,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 630,
-  "sha": "b11a533147a7cee7493e1b4a2961d4e3cf301795"
+  "pin": 631,
+  "sha": "458f3541de7730f345a26d76534bd141b5ef0dc9"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1280,
-  "sha": "6090edf0cd52043c50515e61d766014f8616f599"
+  "pin": 1281,
+  "sha": "e06b6f4ad13537d0b36743b47f8168496257f62c"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -892,8 +892,8 @@
   "sha": "6d1a0324269c5de5095e2bcd802a7c20e6ae7210"
  },
  "/modules/sang-video-v1.js": {
-  "pin": 2,
-  "sha": "e5b4a25e7a2f826495c999f37036b5937d42c9a3"
+  "pin": 3,
+  "sha": "bda8d570f725f693386cbe3648bd28a5e913af33"
  },
  "/modules/sans-bulles-v1.js": {
   "pin": 3,
@@ -988,12 +988,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1355,
-  "sha": "bf6d618d7a5ad1b1a2d21dd4fa877c408c1f991b"
+  "pin": 1356,
+  "sha": "3a172211a11f907dfd3971b66a8272814eec21b3"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1176,
-  "sha": "24c7d75b96fcd96105d11dca9434c1a3d2ed338d"
+  "pin": 1177,
+  "sha": "e29addadad693a5f7465d56252687b4bf5b6c69a"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1400,8 +1400,8 @@
   "sha": "a5842ac2de89e3be4f477314dc8002e382f93062"
  },
  "/soreal-idle-sang-video.css": {
-  "pin": 2,
-  "sha": "28ddd609d3f0142832391b55d41aaf0d534e9c08"
+  "pin": 3,
+  "sha": "67a67c1ed36738e61a6817bce50642fd896a8a24"
  },
  "/soreal-idle-scummvm-v1.css": {
   "pin": 16,

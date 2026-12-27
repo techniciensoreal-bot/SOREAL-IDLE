@@ -48,9 +48,10 @@
     bloc.setAttribute('data-morph-vivant','');
     bloc.setAttribute('aria-hidden','true');
     var v=document.createElement('video');
-    v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.disableRemotePlayback=true;
+    v.muted=true;v.loop=false;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.disableRemotePlayback=true;
     v.poster=MEDIAS[id].affiche;
-    v.addEventListener('ended',function(){v.__attend=true;v.currentTime=0;});
+    /* Une lecture par rituel accompli : à la fin, retour à la première image, immobile. */
+    v.addEventListener('ended',function(){v.__joue=false;v.currentTime=0;});
     bloc.appendChild(v);
     ['g','d'].forEach(function(cote){
       var r=document.createElement('i');
@@ -74,19 +75,21 @@
     var bloc=sc.querySelector('.bm-video')||construire(sc,id,estOuvert);
     bloc.classList.toggle('ouvert',estOuvert);
     var v=bloc.querySelector('video');
-    if(!estOuvert||sc.__vis===false||document.hidden||calme()){
+    if(!estOuvert)v.__joue=false;
+    if(estOuvert&&sc.__vis!==false&&!v.getAttribute('src')&&!v.__charge){
+      v.__charge=true;
+      source(id).then(function(url){v.__charge=false;if(url){v.src=url;majLecture(sc,v);}});
+    }
+    majLecture(sc,v);
+  }
+
+  /* La vidéo ne tourne que pour un rituel accompli (v.__joue), jamais du seul fait que la Magie est placée. */
+  function majLecture(sc,v){
+    if(!v.__joue||sc.__vis===false||document.hidden||calme()){
       if(!v.paused)v.pause();
-      if(!estOuvert)v.__attend=false;
       return;
     }
-    if(!v.getAttribute('src')){
-      if(!v.__charge){
-        v.__charge=true;
-        source(id).then(function(url){v.__charge=false;if(url){v.src=url;lire(v);}});
-      }
-      return;
-    }
-    if(v.paused&&!v.__attend)lire(v);
+    if(v.getAttribute('src')&&v.paused)lire(v);
   }
 
   function maj(){
@@ -96,23 +99,22 @@
   }
 
   /*
-   * Rythme : un sacrifice plus LONG que la vidéo ne la joue qu'une fois, à l'instant où la barre est pleine, puis l'image attend ;
-   * un sacrifice court la laisse tourner en boucle (un peu accélérée quand les fins se suivent à moins d'une seconde).
+   * Rythme (Norman, 2026-12-27) : l'animation ne se déclenche qu'à un niveau atteint. Une fin reçue pendant la lecture ne la relance pas ;
+   * quand les rituels se suivent à moins d'une seconde, la lecture est un peu accélérée.
    */
   function fini(ev){
     var id=ev&&ev.detail&&ev.detail.id;
-    if(IDS.indexOf(id)<0)return;
+    if(IDS.indexOf(id)<0||!(Number(ev.detail.faits)>0))return;
     var maintenant=Date.now(),avant=fins[id];
     fins[id]=maintenant;
-    if(!avant)return;
-    var ecart=(maintenant-avant)/1000/Math.max(1,Number(ev.detail.faits)||1);
-    var l=document.querySelectorAll('.bm-scene[data-bm-id="'+id+'"] .bm-video video');
+    var ecart=avant?(maintenant-avant)/1000/Number(ev.detail.faits):0;
+    var l=document.querySelectorAll('.bm-scene[data-bm-id="'+id+'"]');
     for(var i=0;i<l.length;i++){
-      var v=l[i],long=v.duration>0&&ecart>v.duration*1.4;
-      v.loop=!long;
-      v.playbackRate=ecart<1?1.25:1;
-      v.__attend=false;
-      if(long){v.currentTime=0;if(!calme())lire(v);}
+      var v=l[i].querySelector('.bm-video video');
+      if(!v)continue;
+      v.playbackRate=avant&&ecart<1?1.25:1;
+      v.__joue=true;
+      majLecture(l[i],v);
     }
   }
 

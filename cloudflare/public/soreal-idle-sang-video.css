@@ -11,3 +11,5 @@ html body.soreal-idle-active-v47 .soreal-idle-bloodmagic-v1 .bm-scene.bm-scene.b
 .bm-rideau-d{right:0;background-position:100% 0;transform-origin:100% 50%;box-shadow:-4px 0 10px rgba(0,0,0,.65)}
 .bm-video.ouvert .bm-rideau{transform:scaleX(.09)}
 @media (prefers-reduced-motion:reduce){.bm-rideau{transition:none}}
+/* Banque du sang (Norman, 2026-12-27) : plus de bassine ni de poche à perfusion sous la vidéo. */
+html body.soreal-idle-active-v47 .soreal-idle-bloodmagic-v1 .bm-scene.bm-banque+.bm-bac{display:none}

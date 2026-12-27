@@ -4,7 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Chaque sacrifice est maintenant une vraie scène animée, bien plus sanglante.",
-    "Chaque rituel a son propre rideau : il s’ouvre quand tu places de la Magie et se ferme quand tu la retires."
+    "La scène d’un sacrifice ne se joue plus en continu : elle se déclenche seulement quand un niveau de ce rituel est accompli.",
+    "Un des rituels n’a plus de bassine ni de poche à perfusion sous sa scène."
   ] };
 })();

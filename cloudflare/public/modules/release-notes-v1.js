@@ -20,10 +20,21 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'9.8',
+    courante:'9.9',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'9.9',
+        nom:'Sacrifices au bon moment',
+        date:'2026-12-27',
+        groupes:[
+          {menu:'sang', titre:'Magie du sang', points:[
+            'La scène d’un sacrifice ne se joue plus en continu : elle se déclenche seulement quand un niveau de ce rituel est accompli.',
+            'Un des rituels n’a plus de bassine ni de poche à perfusion sous sa scène.'
+          ]}
+        ]
+      },
       {
         version:'9.8',
         nom:'Retouches des labos',
