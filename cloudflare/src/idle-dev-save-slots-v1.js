@@ -1,3 +1,4 @@
+import { estEmailAdminV1 } from "./idle-comptes-v1.js";
 /*
  * SOREAL IDLE — deux parties pendant la période de développement (2026-09-24, restauré 2026-09-27).
  *
@@ -23,7 +24,6 @@
  */
 export const IDLE_DEV_SAVE_SLOTS_V1 = Object.freeze({
   enabled: true,
-  adminEmail: "technicien.soreal@gmail.com",
   aliasTag: "partieb",
   aliasTags: Object.freeze({ b: "partieb", c: "partiec" }),
   labels: Object.freeze({ b: " (B)", c: " (C)" }),
@@ -45,7 +45,7 @@ export function idleDevSlotsAvailableV1(user) {
 
 /* Vrai pour le compte administrateur : seul lui a les outils d'essai (valeurs de départ, copie de la partie A). */
 export function idleDevEstAdminV1(user) {
-  return IDLE_DEV_SAVE_SLOTS_V1.enabled === true && emailsOfUserV1(user).includes(IDLE_DEV_SAVE_SLOTS_V1.adminEmail);
+  return IDLE_DEV_SAVE_SLOTS_V1.enabled === true && emailsOfUserV1(user).some(estEmailAdminV1);
 }
 
 export function idleDevNormalizeSlotV1(value) {

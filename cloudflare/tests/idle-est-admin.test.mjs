@@ -1,3 +1,4 @@
+import "./_comptes-test.mjs";
 import assert from "node:assert/strict";
 import { lireSrc } from "./_src-sources.mjs";
 import fs from "node:fs";
@@ -34,17 +35,12 @@ assert.ok(
   "Ne doit jamais lire/écrire la feuille JOUEURS ni prendre de verrou -- doit rester un point d'entrée léger, appelable librement à chaque rendu côté client."
 );
 assert.ok(
-  /acces\.emailAutorise[\s\S]{0,40}toLowerCase\(\)[\s\S]{0,40}===[\s\S]{0,10}ADMIN_SOREAL_IDLE_EMAIL/.test(body),
-  "Doit comparer acces.emailAutorise (lowercased) à ADMIN_SOREAL_IDLE_EMAIL -- exactement le même critère que reinitialiserTousLesComptesSorealIdle, jamais un second critère dupliqué (ex. re-tester la liste EMAILS_DEVELOPPEMENT)."
+  body.includes("estEmailAdminV1(acces.emailAutorise)"),
+  "Doit reconnaître l'administrateur par la même fonction que les autres outils d'administration, jamais un second critère."
 );
 assert.ok(
   /isAdmin\s*:/.test(body) && /ok\s*:\s*true/.test(body),
   "Doit répondre {ok:true, isAdmin:<bool>} -- jamais lever/refléter une erreur pour un compte simplement non-admin (seule une session invalide doit faire échouer exigerAccesSorealIdle_)."
-);
-
-assert.ok(
-  source.indexOf("const ADMIN_SOREAL_IDLE_EMAIL = 'technicien.soreal@gmail.com';") < start,
-  "ADMIN_SOREAL_IDLE_EMAIL doit déjà être défini avant cette fonction -- jamais une seconde constante dupliquée."
 );
 
 // --- Enregistrement dans la table de dispatch des opérations IDLE ---

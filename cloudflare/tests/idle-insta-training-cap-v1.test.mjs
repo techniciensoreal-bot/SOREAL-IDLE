@@ -1,3 +1,4 @@
+import "./_comptes-test.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
@@ -18,7 +19,7 @@ function rebirth(avecSynchro, avecAchat = true) {
   const feuille = (nom, lignes) => lignes.forEach((l, i) => sql.exec("INSERT INTO idle_catalog(sheet_name,row_index,row_json,updated_at) VALUES(?,?,?,?)", nom, i + 1, JSON.stringify(l), Date.now()));
   feuille("JOUEURS", [HEADERS_]);
   feuille("IDLE_BOUTIQUE", [["Type", "CoutBase", "Croissance", "BonusParNiveau"], ["production", 20, 1.6, 1], ["capacite", 20, 1.6, 1], ["puissance", 20, 1.6, 1]]);
-  const user = { email: "technicien.soreal@gmail.com", emailConnexion: "technicien.soreal@gmail.com", emails: ["technicien.soreal@gmail.com"], prenom: "Norman" };
+  const user = { email: "admin@soreal.test", emailConnexion: "admin@soreal.test", emails: ["admin@soreal.test"], prenom: "Norman" };
   const T = coord.consumeLaunchTicketV1(coord.createLaunchTicketV1({ source: "tv", user }).ticket).sessionToken;
   const op = (o, ...a) => coord.runStandaloneSessionOperationV1({ sessionToken: T, operation: o, args: [T, ...a] });
   op("obtenirEtatSorealIdle"); op("definirPartieDevSorealIdle", "b"); op("obtenirEtatSorealIdle");

@@ -2,13 +2,14 @@
  * Norman (2026-10-09) : « Sébastien et Saka (Sébastien) sont le même compte : il ne faut afficher que Saka (Sébastien) ». Un même joueur arrive avec des adresses différentes selon le lanceur ;
  * la présence et le fil « En direct » doivent le compter UNE fois (clé = adresse principale de sa ligne de jeu).
  */
+import "./_comptes-test.mjs";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
 const REPO = pathToFileURL(process.cwd()).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const imp = (p) => import(pathToFileURL(process.cwd() + "/cloudflare/" + p).href);
 const { SorealIdleCoordinatorV1 } = await imp("src/index-idle-coordinator-v1.js");
-const ADMIN = "technicien.soreal@gmail.com";
+const ADMIN = "admin@soreal.test";
 const db = new DatabaseSync(":memory:");
 const sql = { exec(q, ...b) { const st = db.prepare(q); if (/^\s*(select|pragma|with)/i.test(q)) return st.all(...b); st.run(...b); return []; } };
 db.exec("CREATE TABLE IF NOT EXISTS legacy_rows(source_key TEXT,row_index INTEGER,values_json TEXT,imported_at INTEGER)");

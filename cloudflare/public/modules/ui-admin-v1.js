@@ -45,15 +45,7 @@
       function lireEstAdminSorealIdle_(){
         if(idleEstAdminV1===true)return true;
         if(idleEstAdminV1===false)return false;
-        try{
-          return Boolean(
-            typeof SOREAL_USER!=='undefined'&&
-            SOREAL_USER&&
-            String(SOREAL_USER.email||'').trim().toLowerCase()==='technicien.soreal@gmail.com'
-          );
-        }catch(e){
-          return false;
-        }
+        return false;   /* seul le serveur dit qui est administrateur (aucune adresse dans la page) */
       }
 
       /* Application Android hors ligne (2026-11-01) : le moteur local joue sur un compte local factice, `reglages` y vaut toujours null. L'administrateur y est PROUVÉ par le serveur de production avec le jeton réel (apk-connexion-v1.js, verifierAdmin) ;

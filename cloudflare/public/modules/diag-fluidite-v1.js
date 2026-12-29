@@ -313,7 +313,9 @@
   function assurerBouton_(){
     try{
       var existant=document.getElementById('soreal-idle-diag-signaler-v1');
-      if(!estAdmin_()){if(existant&&existant.parentNode)existant.parentNode.removeChild(existant);return;}
+      /* Norman (2026-12-28) : pas de bouton 🐞 sur téléphone (portrait ou paysage) ; le journal reste dans les Réglages. */
+      var telephone=Boolean(window.matchMedia&&window.matchMedia('(pointer:coarse) and (max-width:760px), (pointer:coarse) and (max-height:500px)').matches);
+      if(!estAdmin_()||telephone){if(existant&&existant.parentNode)existant.parentNode.removeChild(existant);return;}
       if(existant||!document.body)return;
       var b=document.createElement('button');
       b.id='soreal-idle-diag-signaler-v1';b.type='button';b.textContent='🐞';

@@ -1,3 +1,4 @@
+import "./_comptes-test.mjs";
 import assert from "node:assert/strict";
 import { idleRuntimeTestHooks, runSorealIdleOperation } from "../src/idle-sqlite-runtime.js";
 
@@ -32,9 +33,9 @@ assert.ok(
 {
   const user = {
     prenom: "Norman",
-    email: "technicien.soreal@gmail.com",
-    emailConnexion: "reeeedruuuum@gmail.com",
-    emails: ["technicien.soreal@gmail.com", "reeeedruuuum@gmail.com"]
+    email: "admin@soreal.test",
+    emailConnexion: "dev1@soreal.test",
+    emails: ["admin@soreal.test", "dev1@soreal.test"]
   };
 
   // obtenirAccesSorealIdle ne touche jamais sql (voir le court-circuit

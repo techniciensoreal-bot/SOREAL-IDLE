@@ -1,3 +1,4 @@
+import "./_comptes-test.mjs";
 import assert from "node:assert/strict";
 import { lireUiComplet } from "./_ui-sources.mjs";
 import { readFileSync } from "node:fs";
@@ -8,8 +9,8 @@ import { SorealIdleCoordinatorV1 } from "../src/index-idle-coordinator-v1.js";
  * Norman (2026-10-05) : « modifie la partie B comme tu veux, je ne l'utilise pas, elle est faite pour faire des tests ». preparerPartieTestSorealIdle fixe des valeurs de départ bornées, mais
  * UNIQUEMENT pour l'administrateur et UNIQUEMENT dans la partie B : jamais la vraie partie (A), jamais un autre joueur.
  */
-const ADMIN = "technicien.soreal@gmail.com";
-const AUTRE = "hodappsebastien@gmail.com";
+const ADMIN = "admin@soreal.test";
+const AUTRE = "dev2@soreal.test";
 const db = new DatabaseSync(":memory:");
 const sql = {
   exec(query, ...bindings) {

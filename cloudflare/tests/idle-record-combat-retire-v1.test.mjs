@@ -1,3 +1,4 @@
+import "./_comptes-test.mjs";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { SorealIdleCoordinatorV1 } from "../src/index-idle-coordinator-v1.js";
@@ -17,7 +18,7 @@ const HEADERS = ["ID","Nom","Niveau","XP","Énergie","Énergie max","Prod/s","Fo
 sql.exec("INSERT INTO idle_catalog(sheet_name,row_index,row_json,updated_at) VALUES(?,?,?,?)", "JOUEURS", 1, JSON.stringify(HEADERS), Date.now());
 [["Type", "CoutBase", "Croissance", "BonusParNiveau"], ["production", 20, 1.6, 1], ["capacite", 20, 1.6, 1], ["puissance", 20, 1.6, 1]].forEach((l, i) => sql.exec("INSERT INTO idle_catalog(sheet_name,row_index,row_json,updated_at) VALUES(?,?,?,?)", "IDLE_BOUTIQUE", i + 1, JSON.stringify(l), Date.now()));
 sql.exec("INSERT INTO idle_meta(meta_key,meta_value) VALUES('acces_public','1')");
-const admin = { email: "technicien.soreal@gmail.com", emailConnexion: "technicien.soreal@gmail.com", emails: ["technicien.soreal@gmail.com"], prenom: "Norman" };
+const admin = { email: "admin@soreal.test", emailConnexion: "admin@soreal.test", emails: ["admin@soreal.test"], prenom: "Norman" };
 const sylvain = { email: "sylvain@example.org", emailConnexion: "sylvain@example.org", emails: ["sylvain@example.org"], prenom: "Sylvain", role: "externe", externe: true };
 const opAdmin = (nom, ...args) => runSorealIdleOperation(sql, nom, ["local", ...args], admin);
 opAdmin("obtenirEtatSorealIdle", "local");
@@ -43,11 +44,11 @@ assert.equal(opAdmin("retirerRecordCombatLongAdminSorealIdle", { joueur: "Person
 assert.throws(() => runSorealIdleOperation(sql, "retirerRecordCombatLongAdminSorealIdle", ["local", { joueur: "Sylvain" }], sylvain));
 
 // 4. L'appareil du joueur renvoie encore l'ancien record (sa ligne locale n'a pas changé) : le serveur le remet à zéro (essai sur le compte de l'administrateur, qui a une session).
-const iAdm = index("technicien.soreal@gmail.com");
+const iAdm = index("admin@soreal.test");
 const ligneAdm = () => JSON.parse(sql.exec("SELECT row_json FROM idle_catalog WHERE sheet_name='JOUEURS' AND row_index=?", iAdm)[0].row_json);
 const statsAdm = () => JSON.parse(ligneAdm()[37]);
 { const l = ligneAdm(); const st = JSON.parse(l[37] || "{}"); st.combatBossPlusLongSec = 77.7; st.combatBossPlusLongGagne = false; l[37] = JSON.stringify(st); sql.exec("UPDATE idle_catalog SET row_json=? WHERE sheet_name='JOUEURS' AND row_index=?", JSON.stringify(l), iAdm); }
-assert.ok(opAdmin("retirerRecordCombatLongAdminSorealIdle", { joueur: "technicien.soreal@gmail.com" }).ok);
+assert.ok(opAdmin("retirerRecordCombatLongAdminSorealIdle", { joueur: "admin@soreal.test" }).ok);
 assert.equal(statsAdm().combatBossPlusLongSec, 0);
 const T = coord.consumeLaunchTicketV1(coord.createLaunchTicketV1({ source: "tv", user: admin }).ticket).sessionToken;
 let n = 0;

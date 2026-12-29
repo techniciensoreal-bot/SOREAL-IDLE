@@ -3,6 +3,7 @@
  * Code extrait tel quel ; les fichiers voisins se référencent par import (les fonctions étant hissées, les imports circulaires entre ces fichiers sont sans danger :
  * aucun n'appelle les autres au chargement).
  */
+import { estEmailAdminV1 } from "./idle-comptes-v1.js";
 import { idleDevSlotForUserV1, idleDevSlotsAvailableV1, idleDevEstAdminV1, idleDevEstEmailPartieTestV1, idleDevNormalizeSlotV1 } from "./idle-dev-save-slots-v1.js";
 import { lireProfilIdleV1, noterPassageProfilIdleV1, libelleJoueurIdleV1, nomJeuJoueurIdleV1, definirPseudoProfilIdleV1, listerJoueursExternesIdleV1, profilsParEmailIdleV1 } from "./idle-profile-v1.js";
 import { sqlRows } from "./core/sqlite-core.js";
@@ -190,7 +191,7 @@ export function definirPseudoSorealIdle(sessionToken, pseudo) {
 
 function exigerAdministrateurSorealIdle_(sessionToken) {
   const acces = exigerAccesSorealIdle_(sessionToken);
-  if (extraireEmailsUtilisateurSorealIdle_(acces.user).indexOf(ADMIN_SOREAL_IDLE_EMAIL) === -1) {
+  if (!extraireEmailsUtilisateurSorealIdle_(acces.user).some(estEmailAdminV1)) {
     throw new Error('SOREAL_IDLE_ADMIN_REQUIS');
   }
   if (!__idleCtx.__idleSql) throw new Error('SOREAL_IDLE_BASE_INDISPONIBLE');
@@ -234,7 +235,7 @@ export function definirAccesOuvertSorealIdle(
       acces.user
     );
 
-  if (emails.indexOf(ADMIN_SOREAL_IDLE_EMAIL) === -1) {
+  if (!emails.some(estEmailAdminV1)) {
     throw new Error(
       'SOREAL_IDLE_ADMIN_REQUIS'
     );
@@ -375,7 +376,7 @@ export function classementDebloqueSorealIdle_() {
 export function estAdministrateurSorealIdle_(emailPrincipal, emailConnexion) {
   const emails = [emailPrincipal, emailConnexion]
     .map(function(e) { return String(e || '').trim().toLowerCase(); });
-  return emails.indexOf(ADMIN_SOREAL_IDLE_EMAIL) !== -1;
+  return emails.some(estEmailAdminV1);
 }
 
 /* Fin d'un combat de boss mené à son terme (victoire ou défaite) : sa durée entre au record du joueur, puis le compteur repart de zéro. */
@@ -934,7 +935,6 @@ export function selectionnerBossSorealIdle(
  * cette action précise (et elle seule) au seul Responsable — la liste de
  * développement reste inchangée pour l'accès normal au jeu.
  */
-export const ADMIN_SOREAL_IDLE_EMAIL = 'technicien.soreal@gmail.com';
 
 /*
  * Correctif 2026-09-18 (Norman, en direct, bug confirmé en repro live
@@ -960,8 +960,7 @@ export function estAdminSorealIdle(
   return {
     ok: true,
     isAdmin:
-      String(acces.emailAutorise || '').toLowerCase() ===
-      ADMIN_SOREAL_IDLE_EMAIL
+      estEmailAdminV1(acces.emailAutorise)
   };
 }
 

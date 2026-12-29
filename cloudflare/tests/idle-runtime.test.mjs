@@ -1,4 +1,5 @@
 /* Ce faux SQL ne sait pas lire une ligne à la demande (json_extract) : il joue le mode « tout décoder tout de suite ». Le mode paresseux est couvert par idle-audit-perf-lignes-paresseuses-v1. */
+import "./_comptes-test.mjs";
 import { lireSrc } from "./_src-sources.mjs";
 process.env.SOREAL_IDLE_LIGNES_EAGER = "1";
 import assert from "node:assert/strict";
@@ -133,18 +134,10 @@ const {
 
 // Accès privé : Norman (deux alias e-mail) et Sébastien (trois alias e-mail, accès d'office depuis le 2026-09-27).
 {
-  assert.deepEqual(
-    emailsAutorisesSorealIdle_().sort(),
-    [
-      "reeeedruuuum@gmail.com",
-      "technicien.soreal@gmail.com",
-      /* 2026-09-27 (Norman) : revirement sur la décision du 2026-09-25 ci-dessus -- Sébastien a de nouveau un accès permanent, quel que
-         soit l'état du trophée « Assiduité de bronze » ou de l'interrupteur « accès ouvert ». */
-      "hodappsebastien@gmail.com",
-      "distribution.soreal@gmail.com",
-      "distribution.soreal@rsumb.be"
-    ].sort()
-  );
+  /* 2026-12-29 : la liste ne contient que des empreintes (idle-comptes-v1.js). Cinq comptes réels, plus les cinq fictifs des tests. */
+  const liste = emailsAutorisesSorealIdle_();
+  assert.equal(new Set(liste).size, 10);
+  assert.ok(liste.every((e) => /^[0-9a-f]{64}$/.test(e)), "aucune adresse en clair dans la liste");
 }
 
 // Renaissance : STATS_JSON doit être inclus dans la lecture afin de conserver
@@ -336,7 +329,7 @@ const {
     "J001","Norman",5,20,100,760,"2,34",4,4,3,96,
     "Le Maxity de l’Apocalypse",14000,14000,4,
     new Date(now-5000).toISOString(),"Visible","",
-    "technicien.soreal@gmail.com","reeeedruuuum@gmail.com",
+    "admin@soreal.test","dev1@soreal.test",
     37,"[]","{}","{\"production\":1,\"capacite\":2,\"puissance\":1}",
     0,0,340,340,"",1,"{}",28,"",4,"{}",
     "27/08/2026",18,
@@ -422,9 +415,9 @@ const {
   const sql=new FakeIdleSql(legacy);
   const user={
     prenom:"Norman",
-    email:"technicien.soreal@gmail.com",
-    emailConnexion:"reeeedruuuum@gmail.com",
-    emails:["technicien.soreal@gmail.com","reeeedruuuum@gmail.com"]
+    email:"admin@soreal.test",
+    emailConnexion:"dev1@soreal.test",
+    emails:["admin@soreal.test","dev1@soreal.test"]
   };
 
   const res=runSorealIdleOperation(

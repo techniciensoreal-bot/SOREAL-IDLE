@@ -3,6 +3,7 @@
  * Code extrait tel quel ; les fichiers voisins se référencent par import (les fonctions étant hissées, les imports circulaires entre ces fichiers sont sans danger :
  * aucun n'appelle les autres au chargement).
  */
+import { empreinteEmailV1 } from "./idle-comptes-v1.js";
 import { idleDevSlotForUserV1, idleDevUserForSlotV1, idleDevAliasEmailV1 } from "./idle-dev-save-slots-v1.js";
 import { sqlRows } from "./core/sqlite-core.js";
 import { IDLE_PROTOCOL_VERSION, SpreadsheetApp, __idleCtx, accesOuvertSorealIdle_, accesPublicSorealIdle_ } from "./idle-sqlite-runtime.js";
@@ -424,8 +425,7 @@ export function assurerDonneesJeuSorealIdle_(
 export function emailsAutorisesSorealIdle_() {
   return CONFIG_SOREAL_IDLE
     .EMAILS_DEVELOPPEMENT
-    .map(normaliserEmailSorealIdle_)
-    .filter(Boolean);
+    .slice();
 }
 
 export function extraireEmailsUtilisateurSorealIdle_(
@@ -528,7 +528,7 @@ export function verifierAccesSorealIdle_(
   const emailAutorise =
     emailsUtilisateur.find(
       function(email) {
-        return autorises.indexOf(email) !== -1;
+        return autorises.indexOf(empreinteEmailV1(email)) !== -1;
       }
     ) || (
       accesOuvertSorealIdle_() &&

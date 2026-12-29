@@ -37,7 +37,7 @@ export function serveurReel() {
   const feuille = (nom, lignes) => lignes.forEach((l, i) => sql.exec("INSERT INTO idle_catalog(sheet_name,row_index,row_json,updated_at) VALUES(?,?,?,?)", nom, i + 1, JSON.stringify(l), Date.now()));
   feuille("JOUEURS", [ENTETE]);
   feuille("IDLE_BOUTIQUE", [["Type", "CoutBase", "Croissance", "BonusParNiveau"], ["production", 20, 1.6, 1], ["capacite", 20, 1.6, 1], ["puissance", 20, 1.6, 1]]);
-  const user = { email: "technicien.soreal@gmail.com", emailConnexion: "technicien.soreal@gmail.com", emails: ["technicien.soreal@gmail.com"], prenom: "Norman" };
+  const user = { email: "admin@soreal.test", emailConnexion: "admin@soreal.test", emails: ["admin@soreal.test"], prenom: "Norman" };
   const jeton = coord.consumeLaunchTicketV1(coord.createLaunchTicketV1({ source: "tv", user }).ticket).sessionToken;
   coord.runStandaloneSessionOperationV1({ sessionToken: jeton, operation: "obtenirEtatSorealIdle", args: [jeton] });
   const index = 2;
@@ -167,7 +167,7 @@ export function monde({ exp, store = new Map(), serveur = null, sansMinuterie = 
   mondeApi.win = win;
   mondeApi.action = () => mondeApi.ML.appeler("acheterEntrainementSorealIdle", [], undefined, "fr", "jeton");
   mondeApi.demarrer = () => mondeApi.ML.appeler("obtenirEtatSorealIdle", [], undefined, "fr", "jeton");
-  mondeApi.cle = "etat:2:technicien.soreal@gmail.com";   // « etat:<index de la ligne>:<e-mail> » (moteur-local-v1.js demarrer)
+  mondeApi.cle = "etat:2:admin@soreal.test";   // « etat:<index de la ligne>:<e-mail> » (moteur-local-v1.js demarrer)
   return mondeApi;
 }
 

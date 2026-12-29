@@ -1,3 +1,4 @@
+import { estEmailAdminV1 } from "./idle-comptes-v1.js";
 import { sqlRows } from "./core/sqlite-core.js";
 import { span, spansActiver, spansPrelever } from "./idle-spans-v1.js";
 import {
@@ -39,7 +40,7 @@ import NGU_BOSS_NAMES_FR_V1_SOURCE from "../../design/catalogue/boss.json" with 
 import "./idle-adventure-v47.js";
 import { __idleBuildWorkbook, __idleCanonicalSheetNameV1, __idleCommit, __idleRepairCatalogSheetNamesV1, __idleRestoreCatalogFromLegacyV2, __idleVerrouPerimeV1_ } from "./idle-runtime-classeur.js";
 import { assurerDonneesJeuSorealIdle_, emailsAutorisesSorealIdle_, exigerAccesSorealIdle_, obtenirAccesSorealIdle, obtenirFeuilleJoueursSorealIdle_, trouverLigneJoueurSorealIdle_ } from "./idle-runtime-acces.js";
-import { ADMIN_SOREAL_IDLE_EMAIL, cleJoueurSorealIdle_, demarrerPartieSorealIdle, definirAccesOuvertSorealIdle, definirAccesPublicSorealIdle, definirOrdreMenusSorealIdle, definirPartieDevSorealIdle, definirPseudoSorealIdle, estAdminSorealIdle, identiteJoueurSorealIdle_, listerJoueursExternesSorealIdle, obtenirClassementSorealIdle, obtenirMesRangsSorealIdle, obtenirIdentiteSorealIdle, obtenirPartieDevSorealIdle, reinitialiserCompteCompletSorealIdle, selectionnerBossSorealIdle } from "./idle-runtime-joueurs.js";
+import { cleJoueurSorealIdle_, demarrerPartieSorealIdle, definirAccesOuvertSorealIdle, definirAccesPublicSorealIdle, definirOrdreMenusSorealIdle, definirPartieDevSorealIdle, definirPseudoSorealIdle, estAdminSorealIdle, identiteJoueurSorealIdle_, listerJoueursExternesSorealIdle, obtenirClassementSorealIdle, obtenirMesRangsSorealIdle, obtenirIdentiteSorealIdle, obtenirPartieDevSorealIdle, reinitialiserCompteCompletSorealIdle, selectionnerBossSorealIdle } from "./idle-runtime-joueurs.js";
 import { CONFIG_SOREAL_IDLE, dateSorealIdle_, nombreSorealIdle_ } from "./idle-runtime-config.js";
 import { statsJoueurSorealIdle_ } from "./idle-runtime-collection.js";
 import { annulerVictoireTitanAdminSorealIdle, copierPartieASurBSorealIdle, crediterExpAdminSorealIdle, retirerRecordCombatLongAdminSorealIdle, enregistrerHistoireAdminSorealIdle, enregistrerTexteAdminSorealIdle, enregistrerTutorielAdminSorealIdle, lireBugsSorealIdle, lireGainsExpAdminSorealIdle, listerHistoiresAdminSorealIdle, listerTextesAdminSorealIdle, listerTutorielAdminSorealIdle, obtenirHistoireBossSorealIdle, obtenirIntroSorealIdle, obtenirTextesSurchargesSorealIdle, obtenirTutorielSorealIdle, preparerPartieTestSorealIdle, reglerAncienTutorielAdminSorealIdle, signalerBugSorealIdle, supprimerBugSorealIdle, supprimerHistoireAdminSorealIdle, supprimerTexteAdminSorealIdle, definirValidationVoixAdminSorealIdle, definirChroniqueDefinitiveAdminSorealIdle, marquerChroniqueEntiereAdminSorealIdle, supprimerTutorielAdminSorealIdle } from "./idle-runtime-admin.js";
@@ -890,7 +891,7 @@ function battementSorealIdle(sessionToken, info) {
       dernierFluxId: dernierIdFluxV1(__idleCtx.__idleSql),
       maintenant: Date.now(),
       moi: identiteJoueurSorealIdle_(acces).nomAffiche,
-      estAdmin: String(acces.emailAutorise || '').toLowerCase() === ADMIN_SOREAL_IDLE_EMAIL
+      estAdmin: estEmailAdminV1(acces.emailAutorise)
     };
   }
   const identite = identiteJoueurSorealIdle_(acces);
@@ -898,7 +899,7 @@ function battementSorealIdle(sessionToken, info) {
   const resultat = battementV1(__idleCtx.__idleSql, {
     email: cleJoueurSorealIdle_(acces),
     nom: identite.nomAffiche,
-    admin: String(acces.emailAutorise || '').toLowerCase() === ADMIN_SOREAL_IDLE_EMAIL,
+    admin: estEmailAdminV1(acces.emailAutorise),
     actif: i.actif === true,
     connecte: i.connecte === true,
     activite: i.activite
@@ -980,7 +981,7 @@ function battementSorealIdle(sessionToken, info) {
     dernierFluxId: dernierIdFluxV1(__idleCtx.__idleSql),
     maintenant: Date.now(),
     moi: identite.nomAffiche,
-    estAdmin: String(acces.emailAutorise || '').toLowerCase() === ADMIN_SOREAL_IDLE_EMAIL
+    estAdmin: estEmailAdminV1(acces.emailAutorise)
   };
 }
 
@@ -1003,7 +1004,7 @@ function envoyerChatSorealIdle(sessionToken, message) {
   return envoyerChatV1(__idleCtx.__idleSql, {
     email: cleJoueurSorealIdle_(acces),
     nom: identite.nomAffiche,
-    admin: String(acces.emailAutorise || '').toLowerCase() === ADMIN_SOREAL_IDLE_EMAIL,
+    admin: estEmailAdminV1(acces.emailAutorise),
     texte
   });
 }
@@ -1011,7 +1012,7 @@ function envoyerChatSorealIdle(sessionToken, message) {
 /* Modération : l'administrateur peut retirer un message. */
 function supprimerMessageChatSorealIdle(sessionToken, id) {
   const acces = exigerAccesSorealIdle_(sessionToken);
-  if (String(acces.emailAutorise || '').toLowerCase() !== ADMIN_SOREAL_IDLE_EMAIL) throw new Error('SOREAL_IDLE_ADMIN_REQUIS');
+  if (!estEmailAdminV1(acces.emailAutorise)) throw new Error('SOREAL_IDLE_ADMIN_REQUIS');
   if (!__idleCtx.__idleSql) return { ok: true };
   supprimerMessageChatV1(__idleCtx.__idleSql, id && typeof id === 'object' ? id.id : id);
   return { ok: true };

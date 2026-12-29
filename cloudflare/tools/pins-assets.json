@@ -324,8 +324,8 @@
   "sha": "c96ba038adfb13531cf79d038926e3b21ce7510b"
  },
  "/modules/diag-fluidite-v1.js": {
-  "pin": 34,
-  "sha": "2e4fa89b529b71a3a977aa1283b2c460ef96e043"
+  "pin": 35,
+  "sha": "f327706c8ab7902b82d0a11b4b907681088382c5"
  },
  "/modules/dialogue-site-v1.js": {
   "pin": 2,
@@ -724,8 +724,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 444,
-  "sha": "a3f4a69967eb8886fe3e74fe334fd21df4e9b3e7"
+  "pin": 445,
+  "sha": "5c6b7c79bebe1784a79618c18b1f1fab91dea400"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -864,12 +864,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 633,
-  "sha": "56a8fdc907b88faa7744ecb53fbacd1da3282f5d"
+  "pin": 634,
+  "sha": "c004c36e7958459ca988d17b9baf80995c764987"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1284,
-  "sha": "0cab651969a43e1de4494272e070901fe7ba15e3"
+  "pin": 1285,
+  "sha": "0a9f055e1388cdfa6de2abde41ed9a3c3eb942ac"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -988,12 +988,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1359,
-  "sha": "8f44f00bd2a3e2ac53852b5d00de7a024dcdd0e1"
+  "pin": 1360,
+  "sha": "a1398499ebf965e57ebc2518f37aed04a60e6c6b"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1180,
-  "sha": "0935a88dc1d2ec046e69ec77ca2187645873d39f"
+  "pin": 1181,
+  "sha": "613662753911d08d89295d7526c3c4a0ff94ef50"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1036,8 +1036,8 @@
   "sha": "d9b8e668806e46ffb12742b8b6e50bccf578eb73"
  },
  "/modules/ui-admin-v1.js": {
-  "pin": 3,
-  "sha": "842f859ac3ab20f0a1ee7d6c142c959fbe6df312"
+  "pin": 4,
+  "sha": "ead89557ba0fc530c599acd48f669a52fe815893"
  },
  "/modules/ui-amorcage-v1.js": {
   "pin": 27,

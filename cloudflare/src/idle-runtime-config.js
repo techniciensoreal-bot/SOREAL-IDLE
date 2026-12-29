@@ -1,3 +1,4 @@
+import { IDLE_DEV_EMPREINTES_V1 } from "./idle-comptes-v1.js";
 /*
  * Configuration, déblocages et seuils de puissance du jeu (audit d'architecture, 2026-10-16 : découpage de idle-sqlite-runtime.js).
  * Code extrait tel quel ; les fichiers voisins se référencent par import (les fonctions étant hissées, les imports circulaires entre ces fichiers sont sans danger :
@@ -34,13 +35,7 @@ export const CONFIG_SOREAL_IDLE = {
    * déjà mises en alias entre elles pour la recherche du trophée) sont toutes listées ici pour couvrir chaque façon dont sa session peut
    * se présenter.
    */
-  EMAILS_DEVELOPPEMENT: [
-    'reeeedruuuum@gmail.com',
-    'technicien.soreal@gmail.com',
-    'hodappsebastien@gmail.com',
-    'distribution.soreal@gmail.com',
-    'distribution.soreal@rsumb.be'
-  ],
+  EMAILS_DEVELOPPEMENT: IDLE_DEV_EMPREINTES_V1,   /* empreintes, jamais d'adresse : idle-comptes-v1.js */
 
   COLONNES_JOUEURS: {
     ID: 1,

@@ -135,7 +135,7 @@ const T0 = 1_700_000_000_000;
     assert.ok(f.slice(0, f.indexOf("\n}\n")).includes("exigerAccesSorealIdle_(sessionToken)"), op + " exige un accès au jeu");
   }
   const suppr = runtime.slice(runtime.indexOf("function supprimerMessageChatSorealIdle("));
-  assert.match(suppr.slice(0, suppr.indexOf("\n}\n")), /ADMIN_SOREAL_IDLE_EMAIL\) throw new Error\('SOREAL_IDLE_ADMIN_REQUIS'\)/);
+  assert.match(suppr.slice(0, suppr.indexOf("\n}\n")), /!estEmailAdminV1\(acces\.emailAutorise\)\) throw new Error\('SOREAL_IDLE_ADMIN_REQUIS'\)/);
   assert.match(runtime, /playSeconds: Math\.floor\(positif\(stats && stats\.tempsActifSec\)\)/, "le classement « Temps de jeu » lit le temps ACTIF");
   assert.ok(!/playSeconds: Math\.floor\(positif\(records\.playSeconds\)\)/.test(runtime), "plus le temps écoulé du moteur (rattrapage hors-ligne compris)");
   assert.match(runtime, /tempsActifSec:Math\.max\(0,nombreSorealIdle_\(s\.tempsActifSec,0\)\)/, "champ conservé par le normaliseur de stats");

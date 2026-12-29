@@ -1,3 +1,4 @@
+import "./_comptes-test.mjs";
 import assert from "node:assert/strict";
 import worker from "../src/idle-worker-entry-v1.js";
 
@@ -133,7 +134,7 @@ function envV1() {
     body: JSON.stringify({
       operation: "definirAccesOuvertSorealIdle",
       args: [],
-      user: { email: "technicien.soreal@gmail.com" }
+      user: { email: "admin@soreal.test" }
     })
   }), env);
   assert.equal(response.status, 401);

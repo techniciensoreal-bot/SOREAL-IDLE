@@ -1,4 +1,5 @@
 // Norman (2026-10-30) : choix d'appareil (APK / PC). La partie REMPLACÉE est gardée 30 jours exacts, dans des types à part, sans toucher aux copies initiale / quotidienne / périodique.
+import "./_comptes-test.mjs";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
@@ -15,7 +16,7 @@ const HEADERS_ = new Function(src.match(/const HEADERS_ = (\[.*?\]);/)[1].replac
 const feuille = (nom, lignes) => lignes.forEach((l, i) => sql.exec("INSERT INTO idle_catalog(sheet_name,row_index,row_json,updated_at) VALUES(?,?,?,?)", nom, i + 1, JSON.stringify(l), Date.now()));
 feuille("JOUEURS", [HEADERS_]);
 feuille("IDLE_BOUTIQUE", [["Type", "CoutBase", "Croissance", "BonusParNiveau"], ["production", 20, 1.6, 1], ["capacite", 20, 1.6, 1], ["puissance", 20, 1.6, 1]]);
-const user = { email: "technicien.soreal@gmail.com", emailConnexion: "technicien.soreal@gmail.com", emails: ["technicien.soreal@gmail.com"], prenom: "Norman" };
+const user = { email: "admin@soreal.test", emailConnexion: "admin@soreal.test", emails: ["admin@soreal.test"], prenom: "Norman" };
 const T = coord.consumeLaunchTicketV1(coord.createLaunchTicketV1({ source: "tv", user }).ticket).sessionToken;
 coord.runStandaloneSessionOperationV1({ sessionToken: T, operation: "obtenirEtatSorealIdle", args: [T] });
 const exp = exporterPourMoteurLocalV1(coord, T, "pc");

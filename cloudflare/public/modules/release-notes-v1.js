@@ -20,10 +20,23 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'9.9',
+    courante:'10.0',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'10.0',
+        nom:'Petites retouches',
+        date:'2026-12-29',
+        groupes:[
+          {menu:'general', titre:'Général', points:[
+            'La protection des comptes a été renforcée.'
+          ]},
+          {menu:'tower', titre:'ITOPOD', points:[
+            'Un atout qui n’avait pas d’image en a maintenant une.'
+          ]}
+        ]
+      },
       {
         version:'9.9',
         nom:'Sacrifices au bon moment',

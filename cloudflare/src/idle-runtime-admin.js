@@ -14,7 +14,7 @@ import { surchargesPourJoueurV1, lireTextesV1, enregistrerTexteV1, invaliderCach
 import { histoireBossFrAligneeV1, histoireBossEnOriginaleV1, nomBossEnOriginalV1 } from "./idle-traductions-v1.js";
 import { assurerDonneesJeuSorealIdle_, exigerAccesSorealIdle_, obtenirFeuilleJoueursSorealIdle_, trouverLigneJoueurSorealIdle_ } from "./idle-runtime-acces.js";
 import { LockService, NGU_BOSS_NAMES_FR_V1, SpreadsheetApp, __idleCtx } from "./idle-sqlite-runtime.js";
-import { ADMIN_SOREAL_IDLE_EMAIL } from "./idle-runtime-joueurs.js";
+import { estEmailAdminV1 } from "./idle-comptes-v1.js";
 import { CONFIG_SOREAL_IDLE, nombreSorealIdle_ } from "./idle-runtime-config.js";
 import { initialiserModeleJoueurSorealIdleV41SiNecessaire_ } from "./idle-runtime-aventure.js";
 import { statsJoueurSorealIdle_ } from "./idle-runtime-collection.js";
@@ -59,7 +59,7 @@ export function signalerBugSorealIdle(sessionToken, message, contexte) {
  */
 export function lireBugsSorealIdle(sessionToken, option) {
   const acces = exigerAccesSorealIdle_(sessionToken);
-  if (String(acces.emailAutorise || '').toLowerCase() !== ADMIN_SOREAL_IDLE_EMAIL) throw new Error('SOREAL_IDLE_ADMIN_REQUIS');
+  if (!estEmailAdminV1(acces.emailAutorise)) throw new Error('SOREAL_IDLE_ADMIN_REQUIS');
   if (!__idleCtx.__idleSql) return { ok: true, bugs: [] };
   __idleCtx.__idleSql.exec("CREATE TABLE IF NOT EXISTS idle_bug_reports(id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER, email TEXT, prenom TEXT, message TEXT, contexte TEXT, mail_status TEXT)");
   __idleCtx.__idleSql.exec("CREATE TABLE IF NOT EXISTS idle_bug_vus(email TEXT PRIMARY KEY, dernier INTEGER)");
@@ -79,7 +79,7 @@ export function lireBugsSorealIdle(sessionToken, option) {
 /* Suppression d'un signalement regle (administrateur seulement). */
 export function supprimerBugSorealIdle(sessionToken, id) {
   const acces = exigerAccesSorealIdle_(sessionToken);
-  if (String(acces.emailAutorise || '').toLowerCase() !== ADMIN_SOREAL_IDLE_EMAIL) throw new Error('SOREAL_IDLE_ADMIN_REQUIS');
+  if (!estEmailAdminV1(acces.emailAutorise)) throw new Error('SOREAL_IDLE_ADMIN_REQUIS');
   if (!__idleCtx.__idleSql) return { ok: true };
   __idleCtx.__idleSql.exec("DELETE FROM idle_bug_reports WHERE id=?", Number(id) || 0);
   return { ok: true };
@@ -141,7 +141,7 @@ export function preparerPartieTestSorealIdle(sessionToken, options) {
     /* Nettoyage du fil « En direct » : avant ce correctif, les essais en partie B s'enregistraient sous l'adresse réelle ; purgerFluxDepuis (ms) efface les annonces de ce compte depuis cet instant. */
     const purge = borne(o.purgerFluxDepuis, 0, Date.now());
     if (purge !== null && __idleCtx.__idleSql) {
-      const reel = String(ADMIN_SOREAL_IDLE_EMAIL || '').toLowerCase();
+      const reel = String(acces.emailAutorise || '').toLowerCase().replace(/\+partie[bc]@/, '@');
       __idleCtx.__idleSql.exec('DELETE FROM idle_flux WHERE email=? AND at>=?', reel, purge);
     }
     const boss = borne(o.boss, 0, 140);
@@ -237,11 +237,11 @@ export function preparerPartieTestSorealIdle(sessionToken, options) {
 
 /*
  * Histoires plein écran éditables (voir idle-histoires-v1.js). Joueur : obtenirHistoireBossSorealIdle -- UNIQUEMENT l'histoire du boss
- * demandé (jamais la liste : anti-spoil). Administrateur (technicien.soreal@gmail.com) : lister / enregistrer / supprimer.
+ * demandé (jamais la liste : anti-spoil). Administrateur : lister / enregistrer / supprimer.
  */
 function exigerAdminHistoiresSorealIdle_(sessionToken) {
   const acces = exigerAccesSorealIdle_(sessionToken);
-  if (String(acces.emailAutorise || '').toLowerCase() !== ADMIN_SOREAL_IDLE_EMAIL) throw new Error('SOREAL_IDLE_ADMIN_REQUIS');
+  if (!estEmailAdminV1(acces.emailAutorise)) throw new Error('SOREAL_IDLE_ADMIN_REQUIS');
   if (!__idleCtx.__idleSql) throw new Error('SOREAL_IDLE_SQL_ABSENT');
   return acces;
 }

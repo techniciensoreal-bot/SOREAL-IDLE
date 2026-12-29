@@ -1,6 +1,7 @@
 // Norman (2026-11-03) : l'APK hors ligne affichait la MÊME heure pour la partie du serveur et celle du téléphone, et demandait toujours de choisir.
 // Cause : les deux côtés comparaient « Dernière synchro » (colonne 16), remise à « maintenant » par chaque export du serveur et chaque démarrage du moteur local.
 // Garde : le serveur renvoie progressionAt (dernière progression REELLE reçue), qu'un export ne fait jamais avancer ; le client ne pose plus aucune question.
+import "./_comptes-test.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
@@ -17,7 +18,7 @@ const HEADERS_ = new Function(src.match(/const HEADERS_ = (\[.*?\]);/)[1].replac
 const feuille = (nom, lignes) => lignes.forEach((l, i) => sql.exec("INSERT INTO idle_catalog(sheet_name,row_index,row_json,updated_at) VALUES(?,?,?,?)", nom, i + 1, JSON.stringify(l), Date.now()));
 feuille("JOUEURS", [HEADERS_]);
 feuille("IDLE_BOUTIQUE", [["Type", "CoutBase", "Croissance", "BonusParNiveau"], ["production", 20, 1.6, 1], ["capacite", 20, 1.6, 1], ["puissance", 20, 1.6, 1]]);
-const user = { email: "technicien.soreal@gmail.com", emailConnexion: "technicien.soreal@gmail.com", emails: ["technicien.soreal@gmail.com"], prenom: "Norman" };
+const user = { email: "admin@soreal.test", emailConnexion: "admin@soreal.test", emails: ["admin@soreal.test"], prenom: "Norman" };
 const jeton = (u) => coord.consumeLaunchTicketV1(coord.createLaunchTicketV1({ source: "tv", user: u }).ticket).sessionToken;
 const T = jeton(user);
 coord.runStandaloneSessionOperationV1({ sessionToken: T, operation: "obtenirEtatSorealIdle", args: [T] });

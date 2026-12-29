@@ -1,6 +1,7 @@
 // Sébastien (2026-11-12) : sa partie est revenue de 228 à 225 renaissances ; une vieille copie de l'appareil (7 novembre) a écrasé celle du serveur, acceptée parce que sa date était plus récente.
 // Garde : (1) le serveur refuse (« partie reprise ailleurs ») un envoi normal qui compte MOINS de renaissances que sa ligne, et le garde 30 jours (« appareil-ecrase ») ; un choix d'appareil ou
 // un import par fichier, voulus par le joueur, restent permis ; (2) au démarrage, la page n'adopte jamais une copie qui compte moins de renaissances que le serveur, quelle que soit sa date.
+import "./_comptes-test.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
@@ -17,7 +18,7 @@ const HEADERS_ = new Function(src.match(/const HEADERS_ = (\[.*?\]);/)[1].replac
 const feuille = (nom, lignes) => lignes.forEach((l, i) => sql.exec("INSERT INTO idle_catalog(sheet_name,row_index,row_json,updated_at) VALUES(?,?,?,?)", nom, i + 1, JSON.stringify(l), Date.now()));
 feuille("JOUEURS", [HEADERS_]);
 feuille("IDLE_BOUTIQUE", [["Type", "CoutBase", "Croissance", "BonusParNiveau"], ["production", 20, 1.6, 1], ["capacite", 20, 1.6, 1], ["puissance", 20, 1.6, 1]]);
-const user = { email: "technicien.soreal@gmail.com", emailConnexion: "technicien.soreal@gmail.com", emails: ["technicien.soreal@gmail.com"], prenom: "Norman" };
+const user = { email: "admin@soreal.test", emailConnexion: "admin@soreal.test", emails: ["admin@soreal.test"], prenom: "Norman" };
 const jeton = (u) => coord.consumeLaunchTicketV1(coord.createLaunchTicketV1({ source: "tv", user: u }).ticket).sessionToken;
 const T = jeton(user);
 coord.runStandaloneSessionOperationV1({ sessionToken: T, operation: "obtenirEtatSorealIdle", args: [T] });
@@ -38,7 +39,7 @@ r = recevoirDuMoteurLocalV1(coord, { sessionToken: T, cells: vieille, appareil: 
 assert.equal(r.ok, false); assert.equal(r.conflit, true); assert.equal(r.error, "IDLE_PARTIE_REPRISE_AILLEURS");
 assert.equal(Number(lireLigne()[24]), 228, "la partie du serveur n'est pas écrasée");
 assert.equal(Number(lireLigne()[14]), 116);
-const sauv = listerSauvegardesLocalesV1(coord, "technicien.soreal@gmail.com").filter((s) => s.motif === "appareil-ecrase");
+const sauv = listerSauvegardesLocalesV1(coord, "admin@soreal.test").filter((s) => s.motif === "appareil-ecrase");
 assert.ok(sauv.length >= 1 && sauv[0].renaissances === 225, "la partie refusée est gardée 30 jours, rien n'est perdu");
 
 // 2. Un envoi normal qui progresse (229) est accepté.

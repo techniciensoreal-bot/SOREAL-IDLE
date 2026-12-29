@@ -2,6 +2,7 @@
  * Aide des PARTIES DE RÉFÉRENCE (plan design/ARCHITECTURE-CIBLE.md, § 4 : « parties de référence figées »). Charge le VRAI moteur (celui du serveur et du jeu local) sur une ligne de joueur figée, avec une horloge GELÉE et un hasard à graine :
  * le même scénario donne exactement le même état, quelle que soit la machine ou l'heure. Toute reconstruction du moteur doit reproduire ces états À L'IDENTIQUE.
  */
+import "./_comptes-test.mjs";
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -13,7 +14,7 @@ const src = fs.readFileSync(racine + "/cloudflare/tools/local-dev-server.mjs", "
 const ENTETE = new Function(src.match(/const HEADERS_ = (\[.*?\]);/)[1].replace(/^/, "return "))();
 
 /* Identité d'accès du moteur de test (comme les autres tests) : elle n'existe qu'en mémoire, jamais dans le fichier de la partie de référence (anonymisée). */
-export const EMAIL_REFERENCE = "technicien.soreal@gmail.com";
+export const EMAIL_REFERENCE = "admin@soreal.test";
 
 /* Hasard déterministe (mulberry32) : le moteur tire des boosts d'objets, des repas... avec Math.random. */
 export function figerLeHasard(graine = 20261105) {

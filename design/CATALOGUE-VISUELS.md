@@ -68,7 +68,7 @@ Chaque module expose son API ici : une animation se REJOUE en direct dans le nav
 - `magic/boss` : 299
 - `magic/fonds` : 32
 - `magic/safe` : 32
-- `perks` : 174
+- `perks` : 175
 - `player` : 3
 - `sang-videos` : 24
 - `shop` : 74

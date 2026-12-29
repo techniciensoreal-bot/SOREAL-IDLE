@@ -1,3 +1,4 @@
+import "./_comptes-test.mjs";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { SorealIdleCoordinatorV1 } from "../src/index-idle-coordinator-v1.js";
@@ -24,9 +25,9 @@ const HEADERS = ["ID","Nom","Niveau","XP","Énergie","Énergie max","Prod/s","Fo
 const feuille = (nom, lignes) => lignes.forEach((l, i) => sql.exec("INSERT INTO idle_catalog(sheet_name,row_index,row_json,updated_at) VALUES(?,?,?,?)", nom, i + 1, JSON.stringify(l), Date.now()));
 feuille("JOUEURS", [HEADERS]);
 feuille("IDLE_BOUTIQUE", [["Type", "CoutBase", "Croissance", "BonusParNiveau"], ["production", 20, 1.6, 1], ["capacite", 20, 1.6, 1], ["puissance", 20, 1.6, 1]]);
-const norman = { email: "technicien.soreal@gmail.com", emailConnexion: "technicien.soreal@gmail.com", emails: ["technicien.soreal@gmail.com"], prenom: "Norman" };
+const norman = { email: "admin@soreal.test", emailConnexion: "admin@soreal.test", emails: ["admin@soreal.test"], prenom: "Norman" };
 /* idleTrophee : drapeau posé par le Worker TV (trophée « Assiduité de bronze » débloqué), jamais par le navigateur. */
-const sebastien = { email: "hodappsebastien@gmail.com", emailConnexion: "hodappsebastien@gmail.com", emails: ["hodappsebastien@gmail.com"], prenom: "Sébastien", idleTrophee: true };
+const sebastien = { email: "dev2@soreal.test", emailConnexion: "dev2@soreal.test", emails: ["dev2@soreal.test"], prenom: "Sébastien", idleTrophee: true };
 const sansTrophee = { email: "sans.trophee@example.com", emailConnexion: "sans.trophee@example.com", emails: ["sans.trophee@example.com"], prenom: "Sans", idleTrophee: false };
 const op = (nom, user, ...args) => runSorealIdleOperation(sql, nom, ["x", ...args], user);
 
@@ -67,8 +68,8 @@ function regler(email, records, succes = 0) {
   arr[37] = JSON.stringify(stats);
   db.prepare("update idle_catalog set row_json=? where rowid=?").run(JSON.stringify(arr), l.id);
 }
-regler("technicien.soreal@gmail.com", { highestBoss: 40, totalRebirths: 5, bestNumber: 1200, totalExpEarned: 9000, playSeconds: 7200 }, 12);
-regler("hodappsebastien@gmail.com", { highestBoss: 55, totalRebirths: 2, bestNumber: 300, totalExpEarned: 20000, playSeconds: 3600 }, 4);
+regler("admin@soreal.test", { highestBoss: 40, totalRebirths: 5, bestNumber: 1200, totalExpEarned: 9000, playSeconds: 7200 }, 12);
+regler("dev2@soreal.test", { highestBoss: 55, totalRebirths: 2, bestNumber: 300, totalExpEarned: 20000, playSeconds: 3600 }, 4);
 
 // Tous les joueurs autorisés reçoivent le classement
 let cSeb = op("obtenirClassementSorealIdle", sebastien);

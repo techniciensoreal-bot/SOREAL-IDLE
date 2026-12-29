@@ -1,4 +1,5 @@
 // Norman (2026-11-01) : application Android hors ligne : menu Admin et journal de fluidité (preuve du SERVEUR avec le jeton réel), cache hors ligne, reconnexion du compte (bouton + bandeau une fois par lancement).
+import "./_comptes-test.mjs";
 import fs from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
@@ -141,7 +142,7 @@ const reset = () => { SERV.reseau = true; SERV.status = 200; SERV.corps = { ok: 
 {
   const src = lire("../public/modules/apk-connexion-v1.js");
   assert.ok(src.includes("var CLE_ADMIN='idle_apk_admin_v1'") && !/CLE_ADMIN='(soreal_idle_|sorealIdle)/.test(src), "clé sans préfixe soreal_idle_ : propre à l'appareil");
-  assert.ok(!src.includes("technicien.soreal@gmail.com"), "l'adresse de l'administrateur n'est jamais écrite dans le client de l'application");
+  assert.ok(!src.includes("admin@soreal.test"), "l'adresse de l'administrateur n'est jamais écrite dans le client de l'application");
   assert.ok(!/ferme puis rouvre l’application pour te connecter|Ta connexion au compte a expiré : ferme/.test(src), "anciens messages remplacés par un renvoi vers le bouton");
   assert.ok(!lire("../public/modules/profil-badavatar-v1.js").includes("ferme puis rouvre l’application pour te connecter") && lire("../public/modules/profil-badavatar-v1.js").includes("Reconnecter mon compte"), "profil : renvoi vers le bouton");
   const prefs = lire("../public/modules/prefs-compte-v1.js");

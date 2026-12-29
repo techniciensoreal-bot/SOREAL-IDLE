@@ -166,7 +166,7 @@ Le chat n'a ni signalement, ni sourdine, ni filtre de contenu (seulement 1,5 s e
 `ui-admin-v1.js:112-114` : en cas d'échec réseau de `estAdminSorealIdle`, `idleEstAdminV1=false` est mémorisé (« jamais admin » jusqu'au rechargement). Un administrateur dont la première vérification échoue (hors ligne au chargement) perd ses outils toute la session, alors que `reglages` est normalement dans l'état (l.93). Contraste avec la branche APK (l.59-60, « on ne mémorise RIEN de faux »).
 
 **ADM-02 — Cosmétique — certain**
-`ui-admin-v1.js:52` : e-mail administrateur en dur dans le client (`technicien.soreal@gmail.com`) ; le serveur revérifie de toute façon (toutes les opérations `*Admin*` de `idle-runtime-admin.js` lèvent `SOREAL_IDLE_ADMIN_REQUIS`, vérifié une par une ; `preparerPartieTest`/`copierPartieASurB` exigent `idleDevEstAdminV1`). Branche vraisemblablement morte dans l'application autonome (`SOREAL_USER` n'est qu'un objet vide, `standalone-bridge.js:713`).
+`ui-admin-v1.js:52` : e-mail administrateur en dur dans le client (`admin@soreal.test`) ; le serveur revérifie de toute façon (toutes les opérations `*Admin*` de `idle-runtime-admin.js` lèvent `SOREAL_IDLE_ADMIN_REQUIS`, vérifié une par une ; `preparerPartieTest`/`copierPartieASurB` exigent `idleDevEstAdminV1`). Branche vraisemblablement morte dans l'application autonome (`SOREAL_USER` n'est qu'un objet vide, `standalone-bridge.js:713`).
 
 **ADM-03 — Mineur — famille 2 — certain**
 `textes-admin-v1.js:1325` : appelle `window.__SOREAL_IDLE_FORCER_SYNCHRO_V1__` (jamais défini) après la sauvegarde d'un texte ; le moteur local est tout de même rafraîchi par `callIdleV1` (`standalone-bridge.js:385`), donc sans effet visible, mais le hook est mort.

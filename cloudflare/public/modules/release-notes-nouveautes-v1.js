@@ -4,7 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Sur téléphone, sauter de 10 pages dans l’album des cartes est maintenant fluide.",
-    "Encore un sacrifice change entièrement de scène."
+    "La protection des comptes a été renforcée.",
+    "Un atout qui n’avait pas d’image en a maintenant une."
   ] };
 })();

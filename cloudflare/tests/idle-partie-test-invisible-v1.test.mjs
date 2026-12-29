@@ -1,3 +1,4 @@
+import "./_comptes-test.mjs";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { battementV1, listerEnLigneV1 } from "../src/idle-chat-v1.js";
@@ -8,14 +9,14 @@ import { idleDevEstEmailPartieTestV1 } from "../src/idle-dev-save-slots-v1.js";
  * Norman (2026-10-05) : « les joueurs ne doivent pas voir ce que tu fais » (parties d'essai en B). La partie B (adresse alias « nom+partieb@… ») n'apparaît jamais dans « En direct » ni parmi les joueurs en ligne ;
  * ce qui avait été enregistré avant est effacé. (Le classement l'exclut déjà : joueurExclusClassementSorealIdle_.)
  */
-assert.equal(idleDevEstEmailPartieTestV1("technicien.soreal+partieb@gmail.com"), true);
-assert.equal(idleDevEstEmailPartieTestV1("technicien.soreal@gmail.com"), false);
+assert.equal(idleDevEstEmailPartieTestV1("admin+partieb@soreal.test"), true);
+assert.equal(idleDevEstEmailPartieTestV1("admin@soreal.test"), false);
 assert.equal(idleDevEstEmailPartieTestV1("autre@gmail.com"), false);
 
 const db = new DatabaseSync(":memory:");
 const sql = { exec(q, ...b) { const st = db.prepare(q); if (/^\s*(select|pragma|with)/i.test(q)) return st.all(...b); st.run(...b); return []; } };
-const B = "technicien.soreal+partieb@gmail.com";
-const A = "technicien.soreal@gmail.com";
+const B = "admin+partieb@soreal.test";
+const A = "admin@soreal.test";
 const t0 = 5_000_000;
 
 // Présence : A est vu en ligne, B jamais.

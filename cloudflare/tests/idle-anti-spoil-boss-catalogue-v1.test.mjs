@@ -1,3 +1,4 @@
+import "./_comptes-test.mjs";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
@@ -19,7 +20,7 @@ sql.exec("INSERT INTO idle_catalog(sheet_name,row_index,row_json,updated_at) VAL
 /* Catalogue de 30 boss (le vrai en compte 300) : assez pour vérifier que la liste envoyée n'est jamais le catalogue complet. */
 sql.exec("INSERT INTO idle_catalog(sheet_name,row_index,row_json,updated_at) VALUES(?,?,?,?)", "IDLE_BOSS", 1, JSON.stringify(["ID", "Nom", "PV", "Attaque", "XP", "Pieces", "Histoire", "Actif"]), Date.now());
 for (let i = 1; i <= 30; i += 1) sql.exec("INSERT INTO idle_catalog(sheet_name,row_index,row_json,updated_at) VALUES(?,?,?,?)", "IDLE_BOSS", i + 1, JSON.stringify([i, "Boss secret " + i, 500 * i, 2 * i, 10 * i, 1, "Histoire secrète " + i, true]), Date.now());
-const user = { email: "technicien.soreal@gmail.com", emailConnexion: "technicien.soreal@gmail.com", emails: ["technicien.soreal@gmail.com"], prenom: "Norman" };
+const user = { email: "admin@soreal.test", emailConnexion: "admin@soreal.test", emails: ["admin@soreal.test"], prenom: "Norman" };
 const etat = () => runSorealIdleOperation(sql, "obtenirEtatSorealIdle", ["local"], user).joueur;
 
 // Joueur neuf : seulement le premier boss, jamais le catalogue complet.

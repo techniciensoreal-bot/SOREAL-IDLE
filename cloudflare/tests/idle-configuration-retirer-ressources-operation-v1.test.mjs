@@ -1,3 +1,4 @@
+import "./_comptes-test.mjs";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { SorealIdleCoordinatorV1 } from "../src/index-idle-coordinator-v1.js";
@@ -16,7 +17,7 @@ const HEADERS = ["ID","Nom","Niveau","XP","Énergie","Énergie max","Prod/s","Fo
 const feuille = (nom, lignes) => lignes.forEach((l, i) => sql.exec("INSERT INTO idle_catalog(sheet_name,row_index,row_json,updated_at) VALUES(?,?,?,?)", nom, i + 1, JSON.stringify(l), Date.now()));
 feuille("JOUEURS", [HEADERS]);
 feuille("IDLE_BOUTIQUE", [["Type", "CoutBase", "Croissance", "BonusParNiveau"], ["production", 20, 1.6, 1], ["capacite", 20, 1.6, 1], ["puissance", 20, 1.6, 1]]);
-const user = { email: "technicien.soreal@gmail.com", emailConnexion: "technicien.soreal@gmail.com", emails: ["technicien.soreal@gmail.com"], prenom: "Norman" };
+const user = { email: "admin@soreal.test", emailConnexion: "admin@soreal.test", emails: ["admin@soreal.test"], prenom: "Norman" };
 const op = (nom, ...args) => runSorealIdleOperation(sql, nom, ["local", ...args], user);
 const lire = () => op("obtenirEtatSorealIdle");
 const agir = (action) => { const r = op("agirProgressionSorealIdle", action); assert.ok(r.ok, JSON.stringify(r).slice(0, 400)); return r.joueur; };

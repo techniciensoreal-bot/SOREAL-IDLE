@@ -36,7 +36,10 @@ const HEADERS_ = ["ID","Nom","Niveau","XP","Énergie","Énergie max","Prod/s","F
 const feuille = (nom, lignes) => lignes.forEach((l, i) => sql.exec("INSERT INTO idle_catalog(sheet_name,row_index,row_json,updated_at) VALUES(?,?,?,?)", nom, i + 1, JSON.stringify(l), Date.now()));
 feuille("JOUEURS", [HEADERS_]);
 feuille("IDLE_BOUTIQUE", [["Type", "CoutBase", "Croissance", "BonusParNiveau"], ["production", 20, 1.6, 1], ["capacite", 20, 1.6, 1], ["puissance", 20, 1.6, 1]]);
-const user = { email: "technicien.soreal@gmail.com", emailConnexion: "technicien.soreal@gmail.com", emails: ["technicien.soreal@gmail.com"], prenom: "Norman" };
+/* Pour être administrateur en local : mettre son adresse dans cloudflare/tools/compte-local.txt (fichier ignoré par git). */
+let adresseLocale = "joueur@soreal.test";
+try { adresseLocale = fs.readFileSync(new URL("./compte-local.txt", import.meta.url), "utf8").trim() || adresseLocale; } catch (_e) { /* pas de fichier : compte ordinaire */ }
+const user = { email: adresseLocale, emailConnexion: adresseLocale, emails: [adresseLocale], prenom: "Norman", idleGoogle: true };
 
 let TOK = null;
 if (process.env.PARTIE_B) {

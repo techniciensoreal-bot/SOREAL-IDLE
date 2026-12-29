@@ -1,3 +1,4 @@
+import "./_comptes-test.mjs";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { SorealIdleCoordinatorV1 } from "../src/index-idle-coordinator-v1.js";
@@ -6,7 +7,7 @@ import { estAdresseInviteIdleV1 } from "../src/idle-invite-v1.js";
 /*
  * Norman (2026-12-19) : jouer SANS compte Google (pseudo seul), lier Google plus tard pour retrouver sa partie ailleurs ; les joueurs Google d'avant ne voient aucune différence ; le jeu n'est plus jamais fermé.
  */
-const ADMIN = "technicien.soreal@gmail.com";
+const ADMIN = "admin@soreal.test";
 const db = new DatabaseSync(":memory:");
 const sql = {
   exec(query, ...bindings) {

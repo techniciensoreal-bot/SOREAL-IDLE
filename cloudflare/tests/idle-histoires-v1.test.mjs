@@ -109,7 +109,7 @@ function baseVide() {
     assert.ok(JSON.parse(readFileSync("cloudflare/contracts/idle-protocol.json", "utf8")).operations.includes(op), op + " dans le contrat");
   }
   const bloc = runtime.slice(runtime.indexOf("function exigerAdminHistoiresSorealIdle_"), runtime.indexOf("const IDLE_OPERATIONS={"));
-  assert.match(bloc, /ADMIN_SOREAL_IDLE_EMAIL\) throw new Error\('SOREAL_IDLE_ADMIN_REQUIS'\)/);
+  assert.match(bloc, /!estEmailAdminV1\(acces\.emailAutorise\)\) throw new Error\('SOREAL_IDLE_ADMIN_REQUIS'\)/);
   for (const nom of ["listerHistoiresAdminSorealIdle", "enregistrerHistoireAdminSorealIdle", "supprimerHistoireAdminSorealIdle"]) {
     const f = bloc.slice(bloc.indexOf("function " + nom));
     assert.ok(f.slice(0, f.indexOf("\n}")).includes("exigerAdminHistoiresSorealIdle_(sessionToken)"), nom + " réservée à l'administrateur");

@@ -298,7 +298,7 @@ async function idleCallV1(request, env) {
    * proxy avatar/debug-list) qui faisait confiance à un `user.email`
    * fourni tel quel par l'appelant -- aucune preuve de session, juste une
    * égalité de chaîne plus loin (une opération d'administration
-   * comparait `acces.emailAutorise==='technicien.soreal@gmail.com'`).
+   * comparait `acces.emailAutorise===adresse de l’administrateur`).
    * Recherche exhaustive (TV, APP, IDLE) : AUCUN appelant légitime --
    * TV/APP appellent le Durable Object directement via le binding
    * cross-script (jamais joignable depuis l'internet), jamais cette

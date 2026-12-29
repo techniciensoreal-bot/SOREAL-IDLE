@@ -1,3 +1,4 @@
+import "./_comptes-test.mjs";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { SorealIdleCoordinatorV1 } from "../src/index-idle-coordinator-v1.js";
@@ -24,9 +25,9 @@ const HEADERS = ["ID","Nom","Niveau","XP","Énergie","Énergie max","Prod/s","Fo
 const feuille = (nom, lignes) => lignes.forEach((l, i) => sql.exec("INSERT INTO idle_catalog(sheet_name,row_index,row_json,updated_at) VALUES(?,?,?,?)", nom, i + 1, JSON.stringify(l), Date.now()));
 feuille("JOUEURS", [HEADERS]);
 feuille("IDLE_BOUTIQUE", [["Type", "CoutBase", "Croissance", "BonusParNiveau"], ["production", 20, 1.6, 1], ["capacite", 20, 1.6, 1], ["puissance", 20, 1.6, 1]]);
-const norman = { email: "technicien.soreal@gmail.com", emailConnexion: "technicien.soreal@gmail.com", emails: ["technicien.soreal@gmail.com"], prenom: "Norman" };
+const norman = { email: "admin@soreal.test", emailConnexion: "admin@soreal.test", emails: ["admin@soreal.test"], prenom: "Norman" };
 /* idleTrophee : drapeau posé par le Worker TV (trophée « Assiduité de bronze » débloqué), jamais par le navigateur. */
-const sebastien = { email: "hodappsebastien@gmail.com", emailConnexion: "hodappsebastien@gmail.com", emails: ["hodappsebastien@gmail.com"], prenom: "Sébastien", idleTrophee: true };
+const sebastien = { email: "dev2@soreal.test", emailConnexion: "dev2@soreal.test", emails: ["dev2@soreal.test"], prenom: "Sébastien", idleTrophee: true };
 const sansTrophee = { email: "sans.trophee@example.com", emailConnexion: "sans.trophee@example.com", emails: ["sans.trophee@example.com"], prenom: "Sans", idleTrophee: false };
 const op = (nom, user, ...args) => runSorealIdleOperation(sql, nom, ["x", ...args], user);
 
@@ -85,8 +86,8 @@ function defis(email, records, bestMs) {
   db.prepare("update idle_catalog set row_json=? where rowid=?").run(JSON.stringify(arr), l.id);
 }
 // Norman a battu le boss 60 (Basic débloqué) et fini Basic en 5 000 s ; Sébastien n'a que Basic fini en 4 000 s, mais a aussi fini Troll en 9 000 s (Norman ne l'a pas débloqué)
-defis("technicien.soreal@gmail.com", { highestBoss: 60 }, { basic: 5_000_000 });
-defis("hodappsebastien@gmail.com", { highestBoss: 50 }, { basic: 4_000_000, troll: 9_000_000 });
+defis("admin@soreal.test", { highestBoss: 60 }, { basic: 5_000_000 });
+defis("dev2@soreal.test", { highestBoss: 50 }, { basic: 4_000_000, troll: 9_000_000 });
 
 const cN = op("obtenirClassementSorealIdle", norman);
 assert.ok(!cN.stats.includes("combatLong"), "plus de classement du combat le plus long");

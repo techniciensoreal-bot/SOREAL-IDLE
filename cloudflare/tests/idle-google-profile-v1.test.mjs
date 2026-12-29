@@ -1,3 +1,4 @@
+import "./_comptes-test.mjs";
 import assert from "node:assert/strict";
 import { lireSrc } from "./_src-sources.mjs";
 import { readFileSync } from "node:fs";
@@ -10,7 +11,7 @@ import { verifierJetonGoogleIdleV1, reinitialiserCacheClesGoogleIdleV1 } from ".
  * Norman (2026-09-26) : SOREAL IDLE jouable sans APP / TV, en se connectant avec son compte Google ; un pseudo choisi dans Paramètres est le nom vu des autres
  * (les ouvriers : « Pseudo (Prénom) »). L'administrateur voit l'adresse et le nom Google.
  */
-const ADMIN = "technicien.soreal@gmail.com";
+const ADMIN = "admin@soreal.test";
 
 // ---------------------------------------------------------------- pseudos
 {

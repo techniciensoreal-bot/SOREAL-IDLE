@@ -1,8 +1,9 @@
+import "./_comptes-test.mjs";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { SorealIdleCoordinatorV1 } from "../src/index-idle-coordinator-v1.js";
 import { estAdresseInviteIdleV1 } from "../src/idle-invite-v1.js";
-const ADMIN = "technicien.soreal@gmail.com";
+const ADMIN = "admin@soreal.test";
 const db = new DatabaseSync(":memory:");
 const sql = {
   exec(query, ...bindings) {

@@ -1,3 +1,4 @@
+import "./_comptes-test.mjs";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { SorealIdleCoordinatorV1 } from "../src/index-idle-coordinator-v1.js";
@@ -17,23 +18,23 @@ import {
  * reset régulièrement pour comparer à NGU IDLE. » Vérifié de bout en bout sur un vrai SQLite en mémoire : coordinateur
  * (tickets, sessions) + moteur (lignes JOUEURS).
  */
-const ADMIN = "technicien.soreal@gmail.com";
-const ALIAS = "technicien.soreal+partieb@gmail.com";
+const ADMIN = "admin@soreal.test";
+const ALIAS = "admin+partieb@soreal.test";
 
 // --- Fonctions pures ---
 assert.equal(IDLE_DEV_SAVE_SLOTS_V1.enabled, true, "actif pendant le développement (à passer à false au lancement public)");
 assert.equal(idleDevAliasEmailV1(ADMIN, "b"), ALIAS);
 assert.equal(idleDevAliasEmailV1(ADMIN, "a"), ADMIN, "la partie A garde l'adresse réelle");
 assert.equal(idleDevSlotsAvailableV1({ email: ADMIN }), true);
-assert.equal(idleDevSlotsAvailableV1({ email: "hodappsebastien@gmail.com" }), true, "ouvert à tous les joueurs (2026-10-26)");
-assert.equal(idleDevAliasEmailV1(ADMIN, "c"), "technicien.soreal+partiec@gmail.com", "partie C : sa propre adresse alias");
+assert.equal(idleDevSlotsAvailableV1({ email: "dev2@soreal.test" }), true, "ouvert à tous les joueurs (2026-10-26)");
+assert.equal(idleDevAliasEmailV1(ADMIN, "c"), "admin+partiec@soreal.test", "partie C : sa propre adresse alias");
 assert.equal(idleDevSlotForUserV1({ email: ADMIN, slot: "c" }), "c");
-assert.equal(idleDevEstAdminV1({ email: "hodappsebastien@gmail.com" }), false, "les outils d'essai restent réservés à l'administrateur");
+assert.equal(idleDevEstAdminV1({ email: "dev2@soreal.test" }), false, "les outils d'essai restent réservés à l'administrateur");
 assert.equal(idleDevEstAdminV1({ email: ADMIN }), true);
 assert.equal(idleDevEstEmailPartieTestV1("x+partiec@y.fr"), true);
 assert.equal(idleDevSlotForUserV1({ email: ADMIN, slot: "b" }), "b");
 assert.equal(idleDevSlotForUserV1({ email: ADMIN, slot: "x" }), "a");
-assert.equal(idleDevSlotForUserV1({ email: "hodappsebastien@gmail.com", slot: "b" }), "b", "un autre joueur peut passer en B");
+assert.equal(idleDevSlotForUserV1({ email: "dev2@soreal.test", slot: "b" }), "b", "un autre joueur peut passer en B");
 {
   const b = idleDevUserForSlotV1({ email: ADMIN, emailConnexion: ADMIN, emails: [ADMIN], prenom: "Norman" }, "b");
   assert.deepEqual([b.email, b.emailConnexion, b.emails, b.prenom], [ALIAS, ALIAS, [ALIAS], "Norman (B)"]);
@@ -106,11 +107,11 @@ assert.equal(appeler(autreSession, "obtenirPartieDevSorealIdle").partie, "a");
 
 // Tout autre joueur a aussi les trois parties (2026-10-26), mais pas les outils d'administrateur.
 appeler(norman, "definirAccesOuvertSorealIdle", [true]);
-const sebastien = ouvrirSession("hodappsebastien@gmail.com", "Sébastien", { idleTrophee: true });
+const sebastien = ouvrirSession("dev2@soreal.test", "Sébastien", { idleTrophee: true });
 assert.deepEqual({ ...appeler(sebastien, "obtenirPartieDevSorealIdle") }, { ok: true, actif: false, parties: true, partie: "a" });
 assert.equal(appeler(sebastien, "definirPartieDevSorealIdle", ["c"]).partie, "c");
 appeler(sebastien, "definirAutoBossSuivantSorealIdle", [true]);
-const cleC = "hodappsebastien+partiec@gmail.com";
+const cleC = "dev2+partiec@soreal.test";
 const apresC = lignes();
 assert.ok(apresC[cleC], "la partie C du joueur est une ligne à part");
 assert.equal(apresC[cleC].nom, "Sébastien (C)");

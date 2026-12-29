@@ -1,3 +1,4 @@
+import "./_comptes-test.mjs";
 import assert from "node:assert/strict";
 import { SorealIdleCoordinatorV1 } from "../src/index-idle-coordinator-v1.js";
 
@@ -79,8 +80,8 @@ const createRequest = new Request("https://idle.internal/__soreal-idle-v1/launch
   body: JSON.stringify({
     source: "tv",
     user: {
-      email: "reeeedruuuum@gmail.com",
-      emailConnexion: "reeeedruuuum@gmail.com",
+      email: "dev1@soreal.test",
+      emailConnexion: "dev1@soreal.test",
       prenom: "Norman",
       role: "responsable"
     }

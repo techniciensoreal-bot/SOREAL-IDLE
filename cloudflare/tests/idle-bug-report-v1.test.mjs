@@ -21,7 +21,7 @@ assert.equal(existsSync("integrations/idle-bug-mail"), false, "passerelle mail r
   assert.equal(ops.includes("marquerBugMailSorealIdle"), false);
   const rt = lireSrc("idle-sqlite-runtime.js");
   const supp = rt.slice(rt.indexOf("function supprimerBugSorealIdle"), rt.indexOf("const IDLE_OPERATIONS"));
-  assert.ok(supp.includes("ADMIN_SOREAL_IDLE_EMAIL) throw"), "suppression réservée à l'administrateur");
+  assert.ok(supp.includes("!estEmailAdminV1(acces.emailAutorise)) throw"), "suppression réservée à l'administrateur");
   assert.ok(supp.includes("DELETE FROM idle_bug_reports WHERE id=?"));
 }
 
