@@ -60,12 +60,12 @@
   "sha": "cb32d63e736dec8fe229928c2310aed66cbb7193"
  },
  "/modules/apk-connexion-v1.js": {
-  "pin": 6,
-  "sha": "758af048e86a92e7ab1fa936cca2e11154d9de18"
+  "pin": 7,
+  "sha": "6b0bd91ad6ea07ac0d247ee47a46778eb305c5b7"
  },
  "/modules/apk-synchro-v1.js": {
-  "pin": 9,
-  "sha": "36b1766a5bdbcb59562d5246e5c7956c868b669d"
+  "pin": 10,
+  "sha": "a7842898bdb01af6589ee113089025c6065f1fcc"
  },
  "/modules/apparition-boss-v1.js": {
   "pin": 21,
@@ -724,8 +724,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 446,
-  "sha": "7671c12f111122a73def9ce317e4949bf6430ef2"
+  "pin": 447,
+  "sha": "c5a45accd78f54879459a4b10433e57fa06b1d61"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -864,12 +864,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 639,
-  "sha": "24b37bd79c73314d7ad5640993d7cbdaba8fadc4"
+  "pin": 640,
+  "sha": "c8407a8e3375bc257713bbfb39fbbbc7a3890bc4"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1290,
-  "sha": "edb2d775f688cc63fce530f4a08baed005cda3fc"
+  "pin": 1292,
+  "sha": "f09283fe26973995be5d2206d60b738f7d7b74e6"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -968,8 +968,8 @@
   "sha": "8b1943a4002d3e5db7912a15b1d60c3375a48225"
  },
  "/modules/titans-combat-ecran-v1.js": {
-  "pin": 25,
-  "sha": "f2f4cab113ea7e07c6bc7ce17d385ed336dbc38c"
+  "pin": 26,
+  "sha": "b0f3c77046fbc8514838ff742a8c21110d1e3eda"
  },
  "/modules/titans-comportements-v1.js": {
   "pin": 16,
@@ -988,12 +988,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1365,
-  "sha": "ca3d06097cc9dabe5d7cb78ff87c5955a20ed4fe"
+  "pin": 1367,
+  "sha": "981882bdb7b316e9ec89e4f0918774c6701e1b31"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1186,
-  "sha": "ca2748e44ce7e956362cf91fd1e5e6c4be4d6160"
+  "pin": 1188,
+  "sha": "fe4090ba1e027e36136041b31f4837a9bdcfa018"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,

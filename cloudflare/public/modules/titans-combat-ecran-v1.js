@@ -210,6 +210,15 @@ function css(){
     '#'+ID+' .tcv-cmd .soreal-idle-adventure-manual-grid-v3{display:grid!important;gap:4px}',
     '#'+ID+' .tcv-cmd .soreal-idle-adventure-skill-v3{min-height:44px;padding:3px 2px}',
     '@media (max-height:640px){#'+ID+' .tcv-cmd .soreal-idle-adventure-skill-v3{min-height:36px}#'+ID+' .tcv-barre{height:24px}#'+ID+' .tcv-nom{font-size:24px}}',
+    /* Téléphone (Norman, 2026-12-29 : « on ne voit pas toutes les attaques… je veux tout voir sur le même écran que le titan ») : six petites cases par rangée, sans défilement ; le titan garde la place restante. */
+    '@media (max-width:560px){#'+ID+' .tcv-cmd{max-height:none}'+
+      '#'+ID+' .tcv-cmd .soreal-idle-adventure-manual-v3{padding:4px;gap:3px}'+
+      '#'+ID+' .tcv-cmd .soreal-idle-adventure-idle-ligne-v1{margin:0}#'+ID+' .tcv-cmd .soreal-idle-adventure-idle-toggle-v3{min-height:30px;padding:2px 8px}#'+ID+' .tcv-cmd .soreal-idle-journal-mini-v1{min-height:30px;height:30px}'+
+      '#'+ID+' .tcv-cmd .soreal-idle-adventure-manual-grid-v3{gap:3px}'+
+      '#'+ID+' .tcv-cmd .soreal-idle-adventure-skill-row-v3{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:2px;margin:0;border:0;background:none;box-shadow:none;min-height:0}'+
+      '#'+ID+' .tcv-cmd .soreal-idle-adventure-skill-v3{min-height:0;height:52px;padding:2px 1px;gap:1px}#'+ID+' .tcv-cmd .aventure-emplacement-v2{min-height:0;height:52px}'+
+      '#'+ID+' .tcv-cmd .soreal-idle-adventure-skill-icon-v3{min-height:0;height:32px;width:100%}#'+ID+' .tcv-cmd .soreal-idle-adventure-skill-icon-v3 img{height:32px;width:100%;object-fit:contain}'+
+      '#'+ID+' .tcv-cmd .soreal-idle-adventure-skill-label-v3{font-size:8.5px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}}',
     '#'+ID+' .tcv-pied{flex:0 0 auto;display:flex;justify-content:center}',
     '#'+ID+' .tcv-fuir{padding:8px 22px;border:3px solid #000;border-radius:12px;font:inherit;font-weight:1000;letter-spacing:.06em;text-transform:uppercase;font-size:13px;color:#fff;background:linear-gradient(180deg,#6b6f7a,#33363f);box-shadow:3px 3px 0 #000;cursor:pointer}',
     '#'+ID+' .tcv-fuir:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}',

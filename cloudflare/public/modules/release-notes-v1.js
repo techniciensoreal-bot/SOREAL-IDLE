@@ -30,6 +30,8 @@
         date:'2026-12-29',
         groupes:[
           {menu:'general', titre:'Général', points:[
+            'Sur Android hors ligne, charger la partie du compte reprend aussi tes filtres et tes réglages.',
+            'Sur téléphone, toutes les attaques tiennent à l’écran pendant les grands combats.',
             'Sur Android hors ligne, le téléchargement d’une mise à jour se voit et reprend là où il s’était arrêté.',
             'Sur Android hors ligne, un bouton des Réglages cherche une mise à jour.',
             'La protection des comptes a été renforcée.'

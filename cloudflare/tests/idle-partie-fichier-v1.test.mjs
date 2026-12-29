@@ -64,6 +64,8 @@ assert.equal(stats.metaNgu.petit, 42);
 assert.equal(stats.metaNgu.jourIso, new Date(T0 - 60_000 + DELTA).toISOString(), "date ISO écrite en texte décalée");
 assert.equal(stats.entrainementBase.lastUpdateMs, T0 - 2 + DELTA);
 assert.equal(stats.metaNgu.uiPrefs.soreal_idle_x, "compte", "les préférences d'interface restent celles du compte");
+/* APK hors ligne : la partie vient du serveur du même compte, ses préférences (filtre d'objets…) sont les bonnes (Norman, 2026-12-29). */
+assert.equal(JSON.parse(preparerLignePartieV1(courante, { ...fichier, prefsDuCompte: true }, T1).cells[37]).metaNgu.uiPrefs.soreal_idle_x, "fichier", "partie du serveur : préférences du compte reprises");
 assert.equal(prep.cells[28], new Date(T0 + 180_000 + DELTA).toISOString(), "KO jusqu'à : toujours dans 3 minutes");
 assert.equal(prep.cells[COL_DERNIERE_SYNCHRO_PARTIE_V1], new Date(T1).toISOString(), "dernière synchro = maintenant");
 for (const [i, v] of [[0, "J777"], [1, "Bob"], [16, "Masque"], [17, "Admin"], [18, "bob@example.com"], [19, "bob@example.com"], [35, "2025-05-05T00:00:00.000Z"]]) assert.equal(prep.cells[i], v, "identité du compte conservée : colonne " + i);

@@ -4,7 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Sur Android hors ligne, le téléchargement d’une mise à jour se voit et reprend là où il s’était arrêté.",
-    "Sur Android hors ligne, un bouton des Réglages cherche une mise à jour."
+    "Sur Android hors ligne, charger la partie du compte reprend aussi tes filtres et tes réglages.",
+    "Sur téléphone, toutes les attaques tiennent à l’écran pendant les grands combats."
   ] };
 })();

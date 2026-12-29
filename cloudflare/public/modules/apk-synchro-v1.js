@@ -180,7 +180,7 @@ function adopterServeur(exp,serveur,locale){
 }
 
 function charger(exp,serveur,qui){
-  return etat.moteur.chargerFichier({format:'soreal-idle-partie-v1',version:1,exporteLe:new Date().toISOString(),serveurAt:Number(exp.serveurAt)||Date.now(),nom:String(serveur[1]||''),cells:serveur}).then(function(r){
+  return etat.moteur.chargerFichier({format:'soreal-idle-partie-v1',version:1,prefsDuCompte:true,exporteLe:new Date().toISOString(),serveurAt:Number(exp.serveurAt)||Date.now(),nom:String(serveur[1]||''),cells:serveur}).then(function(r){
     if(!r||!r.ok)return 'chargement-refuse';
     return etat.moteur.exporterLigne().then(function(apres){
       ecrire(CLE_BASE,JSON.stringify({srv:String(serveur[COL_SYNCHRO]),loc:String(apres&&apres[COL_SYNCHRO])}));

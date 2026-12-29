@@ -93,8 +93,9 @@ export function preparerLignePartieV1(courante, fichier, maintenant) {
   }
   /* Identité du compte qui charge (colonnes) */
   for (const i of COLS_IDENTITE_PARTIE_V1) cells[i] = courante && courante[i] !== undefined ? courante[i] : cells[i];
-  /* Préférences d'interface du compte : celles de la partie actuelle, jamais celles du fichier. */
-  try {
+  /* Préférences d'interface du compte : celles de la partie actuelle, jamais celles du fichier. Exception : `prefsDuCompte` (l'APK hors ligne charge la partie de CE compte depuis le serveur) : la ligne chargée porte les vraies préférences du compte
+     (filtre d'objets, cases, réglages) ; garder celles du téléphone les effaçait, puis les renvoyait au serveur (Norman, 2026-12-29). */
+  if (fichier.prefsDuCompte !== true) try {
     const nouv = JSON.parse(cells[COL_STATS_JSON_PARTIE_V1]);
     let anc = null;
     try { anc = courante && courante[COL_STATS_JSON_PARTIE_V1] ? JSON.parse(courante[COL_STATS_JSON_PARTIE_V1]) : null; } catch (_) { anc = null; }

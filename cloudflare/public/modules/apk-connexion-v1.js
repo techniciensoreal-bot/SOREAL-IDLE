@@ -191,7 +191,7 @@ function restaurer(){
       /* la partie de ce téléphone est PLUS avancée que celle du compte : elle est conservée */
       var garderLocale=Array.isArray(locale)&&comparer(locale,attente.cells)>0;
       if(!garderLocale&&Array.isArray(locale)){var pl=progression(locale);if(pl[0]>0||pl[1]>0)ecrire(CLE_SAUVEGARDE,JSON.stringify({cells:locale,le:new Date().toISOString()}));}
-      var suite=garderLocale?Promise.resolve({ok:true}):ML.chargerFichier({format:'soreal-idle-partie-v1',version:1,exporteLe:new Date().toISOString(),serveurAt:Number(attente.serveurAt)||Date.now(),nom:String(attente.nom||''),cells:attente.cells});
+      var suite=garderLocale?Promise.resolve({ok:true}):ML.chargerFichier({format:'soreal-idle-partie-v1',version:1,prefsDuCompte:true,exporteLe:new Date().toISOString(),serveurAt:Number(attente.serveurAt)||Date.now(),nom:String(attente.nom||''),cells:attente.cells});
       return suite.then(function(r){
         if(!r||!r.ok){message('La partie n’a pas pu être chargée : ferme puis rouvre l’application pour réessayer.',true);restaurationLancee=false;return;}
         return appliquerPseudo(attente.pseudo).then(function(){
