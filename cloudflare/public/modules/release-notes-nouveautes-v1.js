@@ -4,6 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "La nuit, ça ne sonne plus comme le jour."
+    "Sur Android hors ligne, le téléchargement d’une mise à jour se voit et reprend là où il s’était arrêté.",
+    "Sur Android hors ligne, un bouton des Réglages cherche une mise à jour."
   ] };
 })();

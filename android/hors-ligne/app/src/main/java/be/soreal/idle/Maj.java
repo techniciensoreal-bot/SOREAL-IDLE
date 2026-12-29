@@ -46,6 +46,13 @@ final class Maj {
     private final File racine;
     private final AtomicBoolean enCours = new AtomicBoolean(false);
     private long derniereVerification = 0;
+    /* Suivi lu par l'écran (barre en haut) et par le bouton « Chercher une mise à jour » : sans lui, le joueur ne voyait rien pendant des centaines de Mo (Norman, 2026-12-29). */
+    volatile boolean suiviActif = false;
+    volatile long suiviTotal = 0;
+    final java.util.concurrent.atomic.AtomicLong suiviRecu = new java.util.concurrent.atomic.AtomicLong();
+    /* Issue de la dernière vérification : "ajour", "trouvee", "incomplete" ou "erreur". */
+    volatile String dernierResultat = "";
+    boolean occupe() { return enCours.get(); }
     /* Code courant en mémoire : fichier() est appelé pour CHAQUE requête de la WebView (des centaines au démarrage) et relisait puis analysait etat.json à chaque fois. Invalidé à chaque écriture de etat.json. */
     private volatile String courantMemo = null;
 
@@ -91,8 +98,24 @@ final class Maj {
         return false;
     }
 
+    /* Un nouvel APK installé par-dessus contient déjà les derniers fichiers : les anciens fichiers téléchargés, qui priment sur lui, sont jetés (la partie, elle, n'est pas dans ce dossier). */
+    private void oublierApresNouvelApk() {
+        try {
+            String installe = String.valueOf(ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).lastUpdateTime);
+            File marque = new File(racine, "apk.json");
+            JSONObject m = lireJson(marque);
+            if (m != null && installe.equals(m.optString("installe", ""))) return;
+            supprimer(racine);
+            courantMemo = null;
+            JSONObject n = new JSONObject();
+            n.put("installe", installe);
+            ecrireJson(marque, n);
+        } catch (Exception x) { /* sans importance */ }
+    }
+
     /* Au lancement, avant de charger la page : active le code téléchargé, ou revient en arrière si la version à l'essai n'a jamais démarré. */
     synchronized void demarrer() {
+        oublierApresNouvelApk();
         try {
             JSONObject e = etat();
             File pret = new File(racine, "pret.json");
@@ -240,9 +263,10 @@ final class Maj {
         if (!force && maintenant - derniereVerification < 30L * 60000L) return;
         if (!enCours.compareAndSet(false, true)) return;
         derniereVerification = maintenant;
+        dernierResultat = "";
         try { verifier(ecouteur, ignorerLimite); }
-        catch (Exception e) { /* hors ligne ou serveur indisponible : on réessaiera */ }
-        finally { enCours.set(false); }
+        catch (Exception e) { /* hors ligne ou serveur indisponible : on réessaiera */ dernierResultat = "erreur"; derniereVerification = 0; }
+        finally { suiviActif = false; enCours.set(false); }
     }
 
     private HttpURLConnection ouvrir(String cle) throws IOException {
@@ -272,7 +296,7 @@ final class Maj {
             try (InputStream is = c.getInputStream(); FileOutputStream os = new FileOutputStream(part)) {
                 byte[] t = new byte[65536];
                 int n;
-                while ((n = is.read(t)) > 0) { os.write(t, 0, n); md5.update(t, 0, n); if (sha256) sha.update(t, 0, n); total += n; }   /* SHA-256 seulement pour le paquet de code : les médias se vérifient par MD5 */
+                while ((n = is.read(t)) > 0) { os.write(t, 0, n); md5.update(t, 0, n); if (sha256) sha.update(t, 0, n); total += n; suiviRecu.addAndGet(n); }   /* SHA-256 seulement pour le paquet de code : les médias se vérifient par MD5 */
             }
         } finally { c.disconnect(); }
         if (tailleAttendue >= 0 && total != tailleAttendue) { part.delete(); throw new IOException("taille inattendue : " + cle); }
@@ -443,22 +467,41 @@ final class Maj {
         /* Code déjà téléchargé et prêt mais pas encore appliqué : on le re-propose à chaque lancement. */
         if (!codeNeuf && pret != null && !shaCode.isEmpty() && shaCode.equals(pret.optString("sha256", "")) && ecouteur != null) ecouteur.pretePourRelance(m.optString("notes", ""));
 
-        if (aTelecharger.isEmpty() && !codeNeuf) return;
+        if (aTelecharger.isEmpty() && !codeNeuf) { dernierResultat = "ajour"; return; }
         if (!ignorerLimite && octets > LIMITE_DONNEES_MOBILES && donneesMobiles()) {   /* gros téléchargement : Wi-Fi seulement, sauf si le joueur le demande */
             if (ecouteur != null) ecouteur.bloqueMobile(octets, m.optString("notes", ""));
             return;
         }
 
-        for (JSONArray f : aTelecharger) {
-            String cle = f.optString(0), etag = f.optString(2);
-            if (cle.isEmpty() || cle.contains("..") || cle.startsWith("/")) continue;
-            try {
-                String[] h = telechargerVers(cle, new File(racine, "medias/" + cle), f.optLong(1, -1), false);
-                if (etag.matches("[0-9a-f]{32}") && !etag.equals(h[0])) { new File(racine, "medias/" + cle).delete(); continue; }
-                etags.put(cle, etag);
-                index.put(cle, f.optLong(1));
-            } catch (Exception x) { /* ce fichier sera repris au prochain passage */ }
+        suiviRecu.set(0);
+        suiviTotal = octets;
+        suiviActif = true;
+        dernierResultat = "trouvee";
+        /* Plusieurs fichiers à la fois (des milliers de petits fichiers), et les index écrits au fil de l'eau : une application fermée en route reprend où elle en était au lieu de tout recommencer. */
+        final JSONObject etagsSuivi = etags, indexSuivi = index;
+        final java.util.concurrent.atomic.AtomicInteger recus = new java.util.concurrent.atomic.AtomicInteger(), rates = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.ExecutorService groupe = java.util.concurrent.Executors.newFixedThreadPool(5);
+        for (final JSONArray f : aTelecharger) {
+            groupe.execute(new Runnable() { @Override public void run() {
+                String cle = f.optString(0), etag = f.optString(2);
+                if (cle.isEmpty() || cle.contains("..") || cle.startsWith("/")) return;
+                try {
+                    String[] h = telechargerVers(cle, new File(racine, "medias/" + cle), f.optLong(1, -1), false);
+                    if (etag.matches("[0-9a-f]{32}") && !etag.equals(h[0])) { new File(racine, "medias/" + cle).delete(); rates.incrementAndGet(); return; }
+                    synchronized (etagsSuivi) {
+                        etagsSuivi.put(cle, etag);
+                        indexSuivi.put(cle, f.optLong(1));
+                        if (recus.incrementAndGet() % 25 == 0) {
+                            ecrireJson(new File(racine, "medias-etags.json"), etagsSuivi);
+                            ecrireJson(new File(racine, "medias-index.json"), indexSuivi);
+                        }
+                    }
+                } catch (Exception x) { rates.incrementAndGet(); /* ce fichier sera repris au prochain passage */ }
+            } });
         }
+        groupe.shutdown();
+        groupe.awaitTermination(12, java.util.concurrent.TimeUnit.HOURS);
+        if (rates.get() > 0) { dernierResultat = "incomplete"; derniereVerification = 0; }
         ecrireJson(new File(racine, "medias-etags.json"), etags);
         ecrireJson(new File(racine, "medias-index.json"), index);
 

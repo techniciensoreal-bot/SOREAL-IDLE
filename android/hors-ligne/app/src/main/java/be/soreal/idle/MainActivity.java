@@ -169,6 +169,8 @@ public class MainActivity extends Activity {
     public class Pont {
         /* La page de démarrage confirme que le jeu démarre : une mise à jour à l'essai devient définitive (Maj.valider). */
         @JavascriptInterface public void demarrageOk() { if (maj != null) maj.valider(); }
+        /* Réglages : « Chercher une mise à jour ». */
+        @JavascriptInterface public void chercherMaj() { runOnUiThread(new Runnable() { @Override public void run() { chercherMiseAJour(); } }); }
         /* Réglages : version du code actif (JSON {code, version, date, enAttente}). */
         @JavascriptInterface public String versionCode() { return maj == null ? "{\"code\":\"embarqué\",\"version\":\"\",\"date\":\"\",\"enAttente\":false}" : maj.versionCode(); }
         @JavascriptInterface public void enregistrer(String nom, String mime, String base64) {
@@ -221,7 +223,10 @@ public class MainActivity extends Activity {
         maj.demarrer();   /* active le code téléchargé au lancement précédent (ou revient en arrière s'il n'a jamais démarré) */
         vue = new WebView(this);
         vue.setBackgroundColor(Color.parseColor("#071226"));
-        setContentView(vue);
+        android.widget.FrameLayout cadre = new android.widget.FrameLayout(this);
+        cadre.addView(vue, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        cadre.addView(creerBandeauMaj(), new android.widget.FrameLayout.LayoutParams(-1, -2, android.view.Gravity.TOP));
+        setContentView(cadre);
         WebSettings s = vue.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -322,6 +327,56 @@ public class MainActivity extends Activity {
             } })
             .setNegativeButton("Plus tard", null)
             .show();
+    }
+
+    /* Barre en haut de l'écran pendant un téléchargement (rien sinon) : le joueur voit que ça avance et qu'il faut laisser le jeu ouvert. */
+    private android.widget.LinearLayout bandeauMaj;
+    private android.widget.TextView texteMaj;
+    private android.widget.ProgressBar barreMaj;
+    private final Runnable suivreMaj = new Runnable() { @Override public void run() {
+        if (maj != null && maj.suiviActif && maj.suiviTotal > 0) {
+            long recu = Math.min(maj.suiviRecu.get(), maj.suiviTotal);
+            barreMaj.setProgress((int) (recu * 1000 / maj.suiviTotal));
+            texteMaj.setText("Mise à jour : " + Math.round(recu / 1048576.0) + " / " + Math.max(1, Math.round(maj.suiviTotal / 1048576.0)) + " Mo. Laisse le jeu ouvert.");
+            bandeauMaj.setVisibility(View.VISIBLE);
+        } else bandeauMaj.setVisibility(View.GONE);
+        bandeauMaj.postDelayed(this, 700);
+    } };
+
+    private View creerBandeauMaj() {
+        bandeauMaj = new android.widget.LinearLayout(this);
+        bandeauMaj.setOrientation(android.widget.LinearLayout.VERTICAL);
+        bandeauMaj.setBackgroundColor(Color.parseColor("#E60B1B39"));
+        bandeauMaj.setPadding(24, 12, 24, 12);
+        texteMaj = new android.widget.TextView(this);
+        texteMaj.setTextColor(Color.WHITE);
+        texteMaj.setTextSize(13);
+        barreMaj = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        barreMaj.setMax(1000);
+        bandeauMaj.addView(texteMaj);
+        bandeauMaj.addView(barreMaj, new android.widget.LinearLayout.LayoutParams(-1, -2));
+        bandeauMaj.setVisibility(View.GONE);
+        bandeauMaj.post(suivreMaj);
+        return bandeauMaj;
+    }
+
+    private void message(String texte) { Toast.makeText(this, texte, Toast.LENGTH_LONG).show(); }
+
+    /* Demande du joueur : sans attendre les 30 minutes, et l'issue est toujours dite. */
+    private void chercherMiseAJour() {
+        if (maj == null) return;
+        final Maj m = maj;
+        if (m.occupe()) { message("Une mise à jour est déjà en cours."); return; }
+        message("Recherche d'une mise à jour…");
+        new Thread(new Runnable() { @Override public void run() {
+            m.verifierEnLigne(ecouteurMaj(), true);
+            runOnUiThread(new Runnable() { @Override public void run() {
+                if (isFinishing()) return;
+                if ("ajour".equals(m.dernierResultat)) message("Le jeu est à jour.");
+                else if ("erreur".equals(m.dernierResultat)) message("Impossible de joindre le serveur. Vérifie ta connexion.");
+                else if ("incomplete".equals(m.dernierResultat)) message("Des fichiers manquent encore : relance la recherche.");
+            } });
+        } }, "maj-apk-demandee").start();
     }
 
     /* Cherche une mise à jour signée (hors ligne : rien ne se passe) ; si du code nouveau est prêt, propose de relancer. */

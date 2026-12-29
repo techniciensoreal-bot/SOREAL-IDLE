@@ -66,7 +66,6 @@ fs.copyFileSync(path.join(depot, "desktop", "graine", "catalogue.json"), path.jo
 const index = {}, etags = {};
 if (!sansMedias) {
   const MED = path.join(depot, "desktop", "medias");
-  let indexRecolte = {}; try { indexRecolte = JSON.parse(fs.readFileSync(path.join(MED, "_index.json"), "utf8")); } catch (_e) { /* pas d'empreintes : tout sera revérifié */ }
   /* Règle STRICTE des voix (desktop/src/voix-utiles.mjs) : seules les voix utiles sont embarquées ; la copie locale n'est pas touchée. */
   const { voixObsoletesAEcarter } = await import("../desktop/src/voix-utiles.mjs");
   const voixEcartees = await voixObsoletesAEcarter(MED);
@@ -80,7 +79,8 @@ if (!sansMedias) {
       fs.mkdirSync(path.dirname(dst), { recursive: true });
       fs.copyFileSync(f, dst);
       index[cleM] = fs.statSync(f).size;
-      if (indexRecolte[cleM]) etags[cleM] = String(indexRecolte[cleM][1] || "");
+      /* Empreinte calculée sur le fichier embarqué (l'etag R2 d'un fichier envoyé d'un bloc est son MD5). Celle de la récolte manquait souvent : l'APK retéléchargeait alors des milliers de fichiers qu'il avait déjà (Norman, 2026-12-29). */
+      etags[cleM] = createHash("md5").update(fs.readFileSync(f)).digest("hex");
     }
   };
   marcher(MED, "");

@@ -31,6 +31,15 @@ assert.match(act, /verifierMiseAJour\(3000\)/);
 // Réseau absent : verifier() lève une exception avalée, aucun dialogue.
 assert.match(maj, /catch \(Exception e\) \{ \/\* hors ligne ou serveur indisponible/);
 
+// ---------- 1 bis. visible et reprise (Norman, 2026-12-29 : « je n'ai pas de moyen de le mettre à jour »)
+assert.match(maj, /newFixedThreadPool\(5\)/, "plusieurs fichiers à la fois");
+assert.match(maj, /recus\.incrementAndGet\(\) % 25 == 0\) \{\s*ecrireJson/, "progression gardée au fil de l'eau");
+assert.match(maj, /oublierApresNouvelApk\(\);/, "un nouvel APK jette les anciens fichiers téléchargés");
+assert.match(act, /suivreMaj/, "barre de progression");
+assert.match(act, /@JavascriptInterface public void chercherMaj\(\)/);
+assert.match(act, /"Le jeu est à jour\."/);
+assert.match(reglages, /window\.AndroidSoreal\.chercherMaj\(\)/, "bouton des Réglages");
+
 // ---------- 2. retour arrière
 assert.match(maj, /e\.put\("retourArriere", true\);/);
 assert.match(maj, /e\.put\("retourArriereDate"/);

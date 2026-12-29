@@ -323,7 +323,8 @@
           (v.version?' <span>·</span> <span>'+idleHtml_(String(v.version))+'</span>':'')+
           (date?' <span>·</span> <span>'+idleHtml_(date)+'</span>':'')+
           (v.enAttente?' <span>·</span> <span>à l’essai</span>':'')+
-        '</div>';
+        '</div>'+
+        (window.AndroidSoreal.chercherMaj?'<button type="button" class="soreal-idle-expand-button-v25" style="margin-top:8px" onclick="window.AndroidSoreal.chercherMaj()">Chercher une mise à jour</button>':'');
       }
       /* Application Android hors ligne seulement (Norman, 2026-11-01) : relance la connexion Google (apk-connexion-v1.js, reconnecter) sans toucher à la partie. Rien n'est affiché ailleurs que dans l'application. */
       function htmlReconnexionApkIdleV1_(){
