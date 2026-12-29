@@ -4,7 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Chaque porte a maintenant sa propre animation d’ouverture.",
-    "Les bords clairs d’une porte sont maintenant noirs."
+    "La nuit, ça ne sonne plus comme le jour."
   ] };
 })();

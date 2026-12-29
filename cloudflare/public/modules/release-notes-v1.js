@@ -33,6 +33,7 @@
             'La protection des comptes a été renforcée.'
           ]},
           {menu:'yggdrasil', titre:'Yggdrasil', points:[
+            'La nuit, ça ne sonne plus comme le jour.',
             'Chaque porte a maintenant sa propre animation d’ouverture.',
             'Les bords clairs d’une porte sont maintenant noirs.',
             'Les fruits pendent maintenant au bout de leur tige, qui reste fixe dans le feuillage.'

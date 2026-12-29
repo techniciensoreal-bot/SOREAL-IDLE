@@ -269,11 +269,14 @@
    * des sons d'ambiance. Aucune condition d'heure (Norman, 2026-10-22 : « à la première ouverture de la porte après un rebirth »). Volume = barre « Sons de l'interface » ; jamais d'erreur si le fichier manque ou si le navigateur refuse la lecture.
    */
   var CLE_COQ_R2='idle/ambient/coq.m4a';
+  /* La nuit (le même décor de nuit que les arbres), un loup hurle à la place du coq (Norman, 2026-12-29). Vrai enregistrement : National Park Service (parc Denali), domaine public, filtré et découpé. */
+  var LOUP_='/yggdrasil/loup-v1.m4a';
+  function nuit_(){try{return Boolean(window.__SOREAL_IDLE_TROU_NUIT_V1__.estNuit());}catch(_e){return false;}}
   function coq(delaiMs){
     var v=volume_();
     if(!(v>0))return false;
     try{
-      var a=new Audio('/api/idle/media/ambient?key='+encodeURIComponent(CLE_COQ_R2));
+      var a=new Audio(nuit_()?LOUP_:'/api/idle/media/ambient?key='+encodeURIComponent(CLE_COQ_R2));
       a.volume=Math.min(1,v);
       setTimeout(function(){try{var p=a.play();if(p&&p.catch)p.catch(function(){});}catch(_e){}},Math.max(0,Number(delaiMs)||0));
       return true;

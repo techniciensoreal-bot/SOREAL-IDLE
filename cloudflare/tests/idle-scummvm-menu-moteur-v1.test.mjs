@@ -29,6 +29,16 @@ assert.ok(!x.state.data || !x.state.data.tracks || Object.keys(x.state.data.trac
 const encore = syncIdleNguState(apres.s, { bosses: 0 }, t0 + 1000);
 assert.ok(idleNguSnapshot(encore, { bosses: 0 }, t0 + 1000).systems.some((e) => e.id === "scummvm"), "toujours ouvert après un Rebirth");
 
+/* ouvert à tort avec l'ancien seuil (boss 30) : refermé tant que le record n'atteint pas le seuil, la progression du jeu reste */
+const ancien = syncIdleNguState({}, { bosses: 59 }, t0);
+ancien.systems.scummvm.unlocked = true;
+ancien.systems.scummvm.data.jeux = { dott: { unites: 12 } };
+const referme = syncIdleNguState(ancien, { bosses: 59 }, t0 + 1000);
+assert.equal(referme.systems.scummvm.unlocked, false, "sous le boss 120 : refermé");
+assert.ok(!idleNguSnapshot(referme, { bosses: 59 }, t0 + 1000).systems.some((e) => e.id === "scummvm"), "le menu disparaît de la réponse");
+assert.equal(referme.systems.scummvm.data.jeux.dott.unites, 12, "progression du jeu conservée");
+assert.equal(syncIdleNguState(referme, { bosses: IDLE_SCUMMVM_BOSS_V1 }, t0 + 2000).systems.scummvm.unlocked, true, "revient au boss 120");
+
 /* registre des constantes SOREAL */
 const reg = JSON.parse(readFileSync("cloudflare/tests/references/constantes-soreal-v1.json", "utf8"));
 assert.ok(reg.entrees.some((e) => e.fichier === "idle-ngu-catalogues.js" && /IDLE_SCUMMVM_BOSS_V1/.test(e.description) && e.statut === "à valider par Norman"), "constante inscrite au registre");

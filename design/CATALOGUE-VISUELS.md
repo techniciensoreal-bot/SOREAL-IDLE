@@ -15,7 +15,7 @@ FICHIER GÉNÉRÉ par `node cloudflare/tools/inventaire-visuels.mjs --ecrire` (n
 - mortsNouvelles : **5**
 - effetsReglables : **5**
 - sonsEffets : **82**
-- dossiersDeRessources : **34**
+- dossiersDeRessources : **35**
 
 ## Menus
 Basic Training (`entrainement`) · Fight Boss (`combat`) · Adventure (`aventure`) · Rebirth (`renaissance`) · Augmentations (`augmentations`) · Advanced Training (`avance`) · Time Machine (`machine`) · Blood Magic (`sang`) · ITOPOD (`tower`) · Item Daycare (`daycare`) · Challenges (`challenges`) · Titans (`titans`) · NGU (`ngu`) · Wandoos (`wandoos`) · Yggdrasil (`yggdrasil`) · Labos (`diggers`) · Beards (`beards`) · MacGuffins (`macguffins`) · Hacks (`hacks`) · Questing (`questing`) · Quirks (`quirks`) · Wishes (`wishes`) · Cards (`cards`) · Cooking (`cooking`) · Énigmes (`scummvm`) · Boutique (`shop`) · Chroniques (`chroniques`) · Chat (`chat`) · Settings (`parametres`) · Admin (`admin`)
@@ -76,6 +76,7 @@ Chaque module expose son API ici : une animation se REJOUE en direct dans le nav
 - `trou` : 2
 - `voice-en` : 16
 - `wandoos` : 1
+- `yggdrasil` : 1
 - `yggdrasil/decors` : 42
 - `yggdrasil/portes` : 63
 

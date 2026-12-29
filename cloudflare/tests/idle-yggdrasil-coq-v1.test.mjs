@@ -35,6 +35,18 @@ volume = 0;
 assert.equal(S.coq(0), false, "volume 0 : aucun son");
 assert.equal(lus.length, 1, "volume 0 : aucun fichier même chargé");
 
+// 1 bis. La nuit (décor de nuit), un loup hurle à la place du coq (Norman, 2026-12-29).
+volume = 0.8;
+fen.__SOREAL_IDLE_TROU_NUIT_V1__ = { estNuit: () => true };
+lus.length = 0;
+assert.equal(S.coq(0), true);
+assert.equal(lus[0].src, "/yggdrasil/loup-v1.m4a", "la nuit : le loup");
+assert.ok(readFileSync(new URL("../public/yggdrasil/loup-v1.m4a", import.meta.url)).length > 10000, "le fichier du loup existe");
+fen.__SOREAL_IDLE_TROU_NUIT_V1__ = { estNuit: () => false };
+lus.length = 0;
+S.coq(0);
+assert.ok(lus[0].src.includes("coq.m4a"), "le jour : le coq");
+
 // 2. Une seule fois par renaissance, à la PREMIÈRE ouverture, à toute heure.
 const debut = page.indexOf("  var CLE_COQ_=");
 const fin = page.indexOf("  function noterPorteVue_(id,vue){");
