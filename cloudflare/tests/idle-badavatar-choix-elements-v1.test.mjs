@@ -127,5 +127,5 @@ assert.ok(!base.parts.Vetements && !base.parts.Accessoires, "le tirage ne donne 
 assert.deepEqual(B.composer(base, { pieces: { Vetements: B0 + "Vetements/inconnu.webp" } }), base, "une clé absente du catalogue est ignorée (jamais une image cassée)");
 /* chemins d'images : copie du tirage = idle/, éléments choisis = shared/ */
 assert.ok(decodeURIComponent(B.urlParDefaut(base.body)).includes("key=idle/badavatars/"), "les corps du tirage viennent des copies idle/");
-assert.ok(decodeURIComponent(B.urlParDefaut(pull)).includes("key=shared/badavatars/Vetements/"), "les éléments choisis viennent de shared/");
+assert.ok(decodeURIComponent(B.urlParDefaut(pull)).includes("key=idle/badavatars/Vetements/"), "les éléments choisis aussi : les applications hors ligne n'emportent que idle/");
 console.log("idle-badavatar-choix-elements-v1: OK");

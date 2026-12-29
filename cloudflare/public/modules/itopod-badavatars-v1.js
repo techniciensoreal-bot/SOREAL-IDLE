@@ -221,20 +221,13 @@
     return sortie;
   }
 
-  /* Les clés des designs sont celles de l'éditeur (shared/badavatars/…) ; les images du tirage sont servies depuis la copie idle/badavatars/… (hors ligne : miroir R2 de l'exe), les autres (éléments choisis) depuis shared/badavatars/. */
   /* Un nom d'équipe = un visage : même nom (casse et accents ignorés) = même personnage, genre et barbe compris. */
   function nomNormalise(nom) { return String(nom == null ? "" : nom).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim(); }
   function tirerPourNom(nom) { return tirer("nom:" + nomNormalise(nom)); }
 
-  var copiesIdle = null;
-  function estCopieIdle(cle) {
-    if (!copiesIdle) {
-      copiesIdle = {};
-      [CAT.bodies.Body_Homme, CAT.bodies.Body_Femme].concat(Object.keys(CAT.parts || {}).map(function (c) { return CAT.parts[c]; })).forEach(function (l) { (l || []).forEach(function (m) { copiesIdle[BASE + m[0]] = true; }); });
-    }
-    return copiesIdle[cle] === true;
-  }
-  function urlParDefaut(cle) { return "/api/idle/media/shared?key=" + encodeURIComponent((estCopieIdle(cle) ? "idle/badavatars/" : BASE) + String(cle).slice(BASE.length)); }
+  /* Les clés des designs sont celles de l'éditeur (shared/badavatars/…) ; toutes les images sont servies depuis la copie idle/badavatars/…, la seule que les applications hors ligne emportent.
+     Un élément ajouté au catalogue doit donc y être copié (2026-12-29 : accessoires et vêtements absents de l'exe et de l'APK). */
+  function urlParDefaut(cle) { return "/api/idle/media/shared?key=" + encodeURIComponent("idle/badavatars/" + String(cle).slice(BASE.length)); }
 
   /* Pile d'images posées comme dans l'éditeur (scène 3/4, chaque image occupe toute la scène, zIndex = order, translate(x,y) en % puis rotate puis scale). */
   function corpsEntree(design) {

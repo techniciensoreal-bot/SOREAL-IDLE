@@ -30,6 +30,7 @@
         date:'2026-12-29',
         groupes:[
           {menu:'general', titre:'Général', points:[
+            'Badavatar : sur les applications Windows et Android hors ligne, les images qui manquaient dans le choix des éléments sont de retour.',
             'Sur Android hors ligne, une ancienne partie du téléphone ne remplace plus ce que tu as fait ensuite ailleurs.',
             'Quand plusieurs portes s’ouvrent, elles le font à tour de rôle : plus de ralentissement.',
             'Sur Android hors ligne, charger la partie du compte reprend aussi tes filtres et tes réglages.',

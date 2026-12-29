@@ -4,7 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Avant de placer une pièce dans une tenue, tu vois ses statistiques.",
-    "Un champ de recherche filtre les pièces avec un mot."
+    "Badavatar : sur les applications Windows et Android hors ligne, les images qui manquaient dans le choix des éléments sont de retour."
   ] };
 })();
