@@ -59,6 +59,21 @@
 .ic-bt.ic-sec{color:#e9efe9;background:linear-gradient(180deg,#2b4637,#1b3024);border-color:#2f4f3f}
 .ic-bt:disabled{opacity:.4;cursor:default}
 @media (prefers-reduced-motion:reduce){.ic-bouton{transition:none}}
+/* Éditeur : la copie des cases d'équipement (Norman, 2026-12-29). */
+.ic-cases{display:grid;grid-template-columns:repeat(3,62px);gap:6px;justify-content:center;margin:6px 0}
+.ic-cases-acc{grid-template-columns:repeat(5,minmax(0,62px));border-top:2px solid #0006;padding-top:8px}
+.ic-case{position:relative;width:100%;aspect-ratio:1;min-width:0;padding:3px;border-radius:10px;border:2px solid #6b5a2c;background:#0f1d16;display:grid;place-items:center;cursor:pointer;font:inherit;color:#9db2a4;overflow:hidden}
+.ic-case img,.ic-piece-img img{width:100%;height:100%;object-fit:contain;min-width:0;min-height:0}
+.ic-case>span{font-size:10px;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.ic-case-vide{border-style:dashed;background:transparent}
+.ic-case-choisie{border-color:#4ade80;box-shadow:0 0 0 2px #4ade8055}
+.ic-case:focus-visible,.ic-piece:focus-visible{outline:3px solid #fff9;outline-offset:2px}
+.ic-choix-case{border:2px solid #c79a3d;border-radius:12px;padding:8px;margin:8px 0;background:#0b140f}
+.ic-pieces{display:flex;flex-direction:column;gap:5px;max-height:240px;overflow:auto}
+.ic-piece{display:flex;align-items:center;gap:10px;flex:none;text-align:left;background:#0f1d16;border:2px solid #2f4f3f;border-radius:10px;padding:4px 8px;cursor:pointer;font:inherit;font-size:12px;color:#e9efe9;min-height:48px}
+.ic-piece-img{position:relative;width:40px;height:40px;flex:none;display:grid;place-items:center;overflow:hidden;font-size:22px}
+.ic-piece.ic-choisi{border-color:#4ade80;background:#173a27}
+.ic-piece.ic-deja{opacity:.6}
 /* Bloc replié : UNE ligne fine (cases à cocher, petites icônes, flèche) ; déplié : le détail ci-dessus (Norman, 2026-11-12). */
 #soreal-idle-inv-timers-v1.ic-ferme{padding:5px 10px;gap:0}
 .ic-fin{display:flex;align-items:center;gap:6px 14px;flex-wrap:nowrap;min-width:0}

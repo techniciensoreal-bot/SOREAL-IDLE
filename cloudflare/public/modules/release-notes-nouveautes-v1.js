@@ -4,7 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Sur Android hors ligne, une ancienne partie du téléphone ne remplace plus ce que tu as fait ensuite ailleurs.",
-    "Quand plusieurs portes s’ouvrent, elles le font à tour de rôle : plus de ralentissement."
+    "En modifiant une tenue enregistrée, tu vois la copie de tes cases et tu y places les pièces une par une.",
+    "Activer une tenue ne change que les cases que tu as remplies : le reste de l’équipement ne bouge pas."
   ] };
 })();

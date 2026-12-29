@@ -38,7 +38,11 @@
             'Sur Android hors ligne, un bouton des Réglages cherche une mise à jour.',
             'La protection des comptes a été renforcée.'
           ]},
-          {menu:'yggdrasil', titre:'Yggdrasil', points:[
+          {menu:'aventure', titre:'Aventure', points:[
+             'En modifiant une tenue enregistrée, tu vois la copie de tes cases et tu y places les pièces une par une.',
+             'Activer une tenue ne change que les cases que tu as remplies : le reste de l’équipement ne bouge pas.'
+           ]},
+           {menu:'yggdrasil', titre:'Yggdrasil', points:[
             'La nuit, ça ne sonne plus comme le jour.',
             'Chaque porte a maintenant sa propre animation d’ouverture.',
             'Les bords clairs d’une porte sont maintenant noirs.',

@@ -472,12 +472,12 @@
   "sha": "82c1710ecb539ba9d9da0468070211749858867d"
  },
  "/modules/inventory-auto-v1.js": {
-  "pin": 40,
-  "sha": "966aff329ce8f04584e461956b232b0184b25cc6"
+  "pin": 41,
+  "sha": "21dcde06e896a85925729897909776a6758a4d57"
  },
  "/modules/inventory-configs-v1.js": {
-  "pin": 8,
-  "sha": "58be6017761dc24625676b1cf8573ab6580aba48"
+  "pin": 10,
+  "sha": "7b29ac8154b8a71e8b1e44582d2e4e3b2b7fb7dc"
  },
  "/modules/inventory-presentation-v1.js": {
   "pin": 2,
@@ -724,8 +724,8 @@
   "sha": "af70ee175e60eb5e6dc1747732b66ca60d36b918"
  },
  "/modules/moteur-local-v1.js": {
-  "pin": 447,
-  "sha": "c5a45accd78f54879459a4b10433e57fa06b1d61"
+  "pin": 449,
+  "sha": "a85b687d6c536bbc021c23162bf5a3c8eba88fcc"
  },
  "/modules/musique-titan-v1.js": {
   "pin": 2,
@@ -864,12 +864,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 641,
-  "sha": "7fdc3892f43deaee46b1b8b918a82310cda74940"
+  "pin": 642,
+  "sha": "51261fedf2b8a34701bf04e6b87573133401b514"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1294,
-  "sha": "be46f830a7893880d45ee48f8558f50afc6fce3f"
+  "pin": 1295,
+  "sha": "e7b1459cf0f6909723f78fcde697aaa218064c16"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -988,12 +988,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1369,
-  "sha": "78acb6b1e3d16aaf1e5b4513388119707742378d"
+  "pin": 1370,
+  "sha": "918d50fb266757fd54786a93209843fc1766d52c"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1190,
-  "sha": "229ede4ebc021c2a8253cf7da8477e824256f39f"
+  "pin": 1191,
+  "sha": "55922482651688b0ca36476aa4f702bfc75203a9"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1348,8 +1348,8 @@
   "sha": "c54a1d46ffc7a0ecc09f5402c2a48d0f9afd4c34"
  },
  "/soreal-idle-inv-configs-v1.css": {
-  "pin": 21,
-  "sha": "841fb82e9d15da05e9fe26711c4b46a40c418cc1"
+  "pin": 22,
+  "sha": "c6552298eab9dc2d477250fc88b4db67a7cd8a97"
  },
  "/soreal-idle-inventaire-barre-v1.css": {
   "pin": 14,

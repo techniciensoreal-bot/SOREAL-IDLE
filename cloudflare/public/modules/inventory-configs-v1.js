@@ -4,7 +4,8 @@
  * « Je veux que les configurations d'équipement se trouvent dans la zone du sac. Je veux qu'on puisse choisir parmi une liste de dessins, pour que ce soit sur le bouton qui permet de sélectionner ce set. Une pièce d'or pour un
  * set gold, puissance magique, puissance énergie, cap magie, cap énergie... On doit pouvoir identifier ce que fait ce set juste avec l'image. »
  *
- * - Une bande de boutons-dessins (un par emplacement débloqué) : toucher = équiper ; le petit crayon ouvre l'éditeur (nom, dessin, enregistrer l'équipement porté, décaler).
+ * - Une bande de boutons-dessins (un par emplacement débloqué) : toucher = équiper ; le petit crayon (ou « + » sur un emplacement libre) ouvre l'éditeur (cases, nom, dessin, décaler).
+ * - L'éditeur est la COPIE des cases d'équipement possédées (Norman, 2026-12-29) : on remplit les cases voulues ; une case vide ne change rien à l'activation (modes loadoutSlot / loadoutSave du moteur).
  * - Un dessin = une icône de base (éclair = Énergie, orbe = Magie, pièce = Or...) + une pastille qui dit l'effet (flèche = Puissance, plafond = Cap, horloge = Vitesse, barres = Barres).
  *   Le catalogue couvre les 29 types d’effets d’objets du jeu (IDLE_SPECIAL_BONUS_TYPES_V1_, soreal-idle-ui.js) plus Puissance / Endurance / PV.
  * - ANTI-SPOIL (règle n°2) : l'éditeur ne propose que les dessins des effets déjà découverts (système débloqué) ; la bande n'existe que si au moins un emplacement est débloqué. Aucun total, aucun cadenas.
@@ -162,7 +163,7 @@
     var ps=porte.specials||{},cs=conf.specials||{},cles={};
     Object.keys(ps).forEach(function(k){cles[k]=1;});Object.keys(cs).forEach(function(k){cles[k]=1;});
     Object.keys(cles).forEach(function(k){ligne(lib(k),ps[k],cs[k],2);});
-    return '<div class="ic-groupe ic-groupe-tete">Si tu enregistres l’équipement porté ici</div>'+(p.length?'<div class="ic-total ic-diff">'+p.join('')+'</div>':'<div class="ic-total"><span>Aucun changement</span></div>');
+    return '<div class="ic-groupe ic-groupe-tete">Si tu copies ici l’équipement porté</div>'+(p.length?'<div class="ic-total ic-diff">'+p.join('')+'</div>':'<div class="ic-total"><span>Aucun changement</span></div>');
   }
 
   /* ---------- bande des configurations (dans le bloc de modules/inventory-auto-v1.js) ---------- */
@@ -186,7 +187,7 @@
       if(vide&&!nom&&!(lo&&lo.icon)){
         if(libreVue)continue;
         libreVue=true;
-        cases.push('<span class="ic-cfg ic-vide"><button type="button" class="ic-mini-bt" aria-label="Enregistrer mon équipement actuel dans la configuration '+(i+1)+'" onclick="window.__inventaireAutoConfigV1__(\'sauver\','+i+')">+</button></span>');
+        cases.push('<span class="ic-cfg ic-vide"><button type="button" class="ic-mini-bt" aria-label="Créer la configuration '+(i+1)+'" onclick="window.__inventaireAutoConfigV1__(\'editer\','+i+')">+</button></span>');
         continue;
       }
       var actif=!vide&&entier(s.loadoutActif)===i&&s.loadoutActif!==undefined&&s.loadoutActif!==null;   /* set ACTIVÉ (2026-11-15) : le moteur le dit, plus de comparaison avec l'équipement porté */
@@ -208,7 +209,7 @@
       var vide=!lo||lo.vide||!(lo.items&&lo.items.length);
       var nom=lo&&lo.name?String(lo.name):'';
       if(vide&&!nom&&!(lo&&lo.icon)){
-        cases.push('<div class="ic-cfg ic-vide"><button type="button" class="ic-bouton" aria-label="Enregistrer mon équipement actuel dans la configuration '+(i+1)+'" onclick="window.__inventaireAutoConfigV1__(\'sauver\','+i+')">+</button><span class="ic-nom">'+(i+1)+'</span></div>');
+        cases.push('<div class="ic-cfg ic-vide"><button type="button" class="ic-bouton" aria-label="Créer la configuration '+(i+1)+'" onclick="window.__inventaireAutoConfigV1__(\'editer\','+i+')">+</button><span class="ic-nom">'+(i+1)+'</span></div>');
         continue;
       }
       var actif=!vide&&entier(s.loadoutActif)===i&&s.loadoutActif!==undefined&&s.loadoutActif!==null;   /* set ACTIVÉ (2026-11-15) : le moteur le dit, plus de comparaison avec l'équipement porté */
@@ -222,6 +223,76 @@
       '</div>');
     }
     return '<div class="ic-configs"><div class="ic-configs-tete"><b>Configurations</b><span>Touche : active ou désactive · crayon : modifie</span>'+(bascule||'')+'</div><div class="ic-bande">'+cases.join('')+'</div></div>';
+  }
+
+  /* ---------- cases de la configuration (copie des cases d'équipement possédées) ---------- */
+  var NOMS_CASES={weapon:'Arme',head:'Casque',weapon2:'Seconde arme',chest:'Torse',legs:'Pantalon',boots:'Bottes'};
+  var choix=null;   /* case en cours de remplissage : {slot,k} */
+  function reg(){return window.__SOREAL_IDLE_REG__||{};}
+  function objets(j){
+    var a=aventure(j)||{},m=new Map(),coffre=new Set();
+    (Array.isArray(a.inventory)?a.inventory:[]).forEach(function(o){if(o&&o.id)m.set(String(o.id),o);});
+    (Array.isArray(a.coffreSlots)?a.coffreSlots:[]).forEach(function(x){var o=x&&x.item;if(o&&o.id&&!m.has(String(o.id))){m.set(String(o.id),o);coffre.add(String(o.id));}});
+    return {par:m,coffre:coffre};
+  }
+  function icone(o){var f=reg().iconeObjetAdventureIdleV138_;return f?f(o):html(o.name||'?');}
+  function contenuCases(lo){
+    var c={},acc=[];
+    ((lo&&lo.items)||[]).forEach(function(x){if(x.slot==='accessory')acc[x.case===undefined?acc.length:entier(x.case)]=String(x.id);   /* sans numéro : aucune case vide avant, dans l'ordre */else c[x.slot]=String(x.id);});
+    return {core:c,acc:acc};
+  }
+  function caseHtml(o,id,slot,k,libelle){
+    var choisie=choix&&choix.slot===slot&&choix.k===k;
+    var titre=id?(o?String(o.name||''):'objet absent'):libelle+' : vide';
+    return '<button type="button" class="ic-case'+(id?'':' ic-case-vide')+(choisie?' ic-case-choisie':'')+'" data-case="'+slot+(slot==='accessory'?k:'')+'" title="'+html(titre)+'" aria-label="'+html(libelle+' : '+(id?titre:'vide'))+'" onclick="window.__SOREAL_IDLE_INV_CONFIGS_V1__.choisirCase(\''+slot+'\','+k+')">'+(id?(o?icone(o):'?'):'<span>'+html(libelle)+'</span>')+'</button>';
+  }
+  function casesHtml(j,lo){
+    var a=aventure(j)||{},o=objets(j),c=contenuCases(lo);
+    var seconde=!!(a.secondWeaponUnlocked||c.core.weapon2);
+    function une(slot){var id=c.core[slot]||'';return caseHtml(o.par.get(id),id,slot,-1,NOMS_CASES[slot]);}
+    var nbAcc=Math.max(entier(a.accessorySlotsCapacity||2),c.acc.length),acc=[];
+    for(var k=0;k<nbAcc;k++){var id=c.acc[k]||'';acc.push(caseHtml(o.par.get(id),id,'accessory',k,'Acc. '+(k+1)));}
+    return '<div class="ic-cases">'+une('weapon')+une('head')+(seconde?une('weapon2'):'<i></i>')+'<i></i>'+une('chest')+'<i></i><i></i>'+une('legs')+'<i></i><i></i>'+une('boots')+'<i></i></div>'+
+      '<div class="ic-cases ic-cases-acc">'+acc.join('')+'</div>';
+  }
+  /* Pièces possédées (sac et Coffre) qui vont dans la case : même règle que le moteur (convientCaseLoadoutV1). */
+  function candidats(j,slot){
+    var a=aventure(j)||{},o=objets(j),table=reg().ADVENTURE_SLOT_EMPLACEMENT_V1||{},l=[];
+    o.par.forEach(function(x){
+      if(x.kind==='boost'||x.kind==='quest'||x.consumable)return;
+      if(x.kind==='cube'){if(slot==='accessory'&&!(a.cube&&a.cube.unlocked))l.push(x);return;}
+      if(x.slot==='special'||x.slot==='paper')return;
+      var place=table[String(x.slot||'')]||String(x.slot||'');
+      var piece=['head','chest','legs','boots','weapon'].indexOf(place)!==-1;
+      if(slot==='accessory'?!piece:place===(slot==='weapon2'?'weapon':slot))l.push(x);
+    });
+    return l.sort(function(x,y){return String(x.name||'').localeCompare(String(y.name||''))||entier(y.level)-entier(x.level);});
+  }
+  function choixHtml(j,lo){
+    if(!choix)return '';
+    var c=contenuCases(lo),o=objets(j),acc=choix.slot==='accessory';
+    var actuel=acc?c.acc[choix.k]||'':c.core[choix.slot]||'';
+    var dedans={};Object.keys(c.core).forEach(function(k){dedans[c.core[k]]=1;});c.acc.forEach(function(id){if(id)dedans[id]=1;});
+    var l=candidats(j,choix.slot);
+    return '<div class="ic-choix-case"><div class="ic-groupe ic-groupe-tete">'+html(acc?'Accessoire '+(choix.k+1):NOMS_CASES[choix.slot])+' : choisis une pièce</div><div class="ic-pieces">'+
+      '<button type="button" class="ic-piece'+(actuel?'':' ic-choisi')+'" onclick="window.__SOREAL_IDLE_INV_CONFIGS_V1__.poser(\'\')"><span class="ic-piece-img">∅</span><span>Laisser vide</span></button>'+
+      l.map(function(x){
+        var id=String(x.id);
+        return '<button type="button" class="ic-piece'+(id===actuel?' ic-choisi':(dedans[id]?' ic-deja':''))+'" onclick="window.__SOREAL_IDLE_INV_CONFIGS_V1__.poser(\''+html(id)+'\')"><span class="ic-piece-img">'+icone(x)+'</span><span>'+html(x.name||'')+(entier(x.level)>0?' · Niv. '+entier(x.level):'')+(o.coffre.has(id)?' · au coffre':'')+(dedans[id]&&id!==actuel?' · déjà placé':'')+'</span></button>';
+      }).join('')+'</div></div>';
+  }
+  function choisirCase(slot,k){
+    choix=choix&&choix.slot===slot&&choix.k===entier(k)?null:{slot:String(slot),k:entier(k)};
+    dessiner();
+    var z=choix&&document.querySelector('#soreal-idle-inv-editeur-v1 .ic-choix-case');
+    if(z&&z.scrollIntoView)z.scrollIntoView({block:'nearest'});
+  }
+  function poser(id){
+    if(!choix||idx<0)return;
+    var c={slot:choix.slot,k:choix.k,itemId:String(id||'')};
+    choix=null;
+    window.__inventaireAutoConfigV1__('case',idx,c);
+    dessiner();
   }
 
   /* ---------- éditeur ---------- */
@@ -256,11 +327,13 @@
     return '<div class="ic-fenetre" role="dialog" aria-modal="true" aria-labelledby="ic-titre">'+
       '<h2 id="ic-titre">Configuration '+(idx+1)+'</h2>'+
       '<div class="ic-champ"><input type="text" id="ic-nom-champ" maxlength="24" value="'+html(nom)+'" placeholder="Nom (ex. : Boss, Aventure…)" aria-label="Nom de la configuration" onchange="window.__inventaireAutoConfigV1__(\'nom\','+idx+',this.value)"></div>'+
+      '<div class="ic-groupe ic-groupe-tete">Remplis les cases à changer : une case vide reste comme tu la portes</div>'+casesHtml(j,lo)+choixHtml(j,lo)+
       (vide?'':'<div class="ic-groupe ic-groupe-tete">Bonus apportés par cette configuration</div>'+(totalHtml(lo&&lo.total)||'<div class="ic-total"><span>Aucun bonus</span></div>'))+
       (s&&s.totalPorte?'<div class="ic-groupe ic-groupe-tete">Équipement porté en ce moment</div>'+(totalHtml(s.totalPorte)||'<div class="ic-total"><span>Aucun bonus</span></div>')+(vide?'':differenceHtml(s.totalPorte,lo&&lo.total)):'')+
       '<div class="ic-groupe ic-groupe-tete">Choisis un dessin</div>'+parGroupe+
       '<div class="ic-actions">'+
-        '<button type="button" class="ic-bt" onclick="window.__inventaireAutoConfigV1__(\'sauver\','+idx+')">'+(vide?'Enregistrer mon équipement ici':'Remplacer par mon équipement actuel')+'</button>'+
+        '<button type="button" class="ic-bt" onclick="window.__inventaireAutoConfigV1__(\'sauver\','+idx+')">'+(vide?'Copier mon équipement actuel':'Remplacer par mon équipement actuel')+'</button>'+
+        (vide?'':'<button type="button" class="ic-bt ic-sec" onclick="window.__inventaireAutoConfigV1__(\'vider\','+idx+')">Vider les cases</button>')+
         '<button type="button" class="ic-bt ic-sec"'+(idx<=0?' disabled':'')+' onclick="window.__inventaireAutoConfigV1__(\'gauche\','+idx+')">◀ Décaler</button>'+
         '<button type="button" class="ic-bt ic-sec"'+(idx>=nb-1?' disabled':'')+' onclick="window.__inventaireAutoConfigV1__(\'droite\','+idx+')">Décaler ▶</button>'+
         '<button type="button" class="ic-bt ic-sec" onclick="window.__SOREAL_IDLE_INV_CONFIGS_V1__.fermer()">Fermer</button>'+
@@ -283,6 +356,7 @@
   }
   function ouvrir(i,j){
     if(j)dernierEtat=j;
+    if(idx!==entier(i))choix=null;
     idx=entier(i);
     var n=noeud();
     n.removeAttribute('data-sig');
@@ -292,7 +366,7 @@
     if(champ&&window.matchMedia&&!window.matchMedia('(pointer:coarse)').matches){try{champ.focus({preventScroll:true});}catch(_e){}}
   }
   function fermer(){
-    idx=-1;
+    idx=-1;choix=null;
     var n=document.getElementById('soreal-idle-inv-editeur-v1');
     if(n){n.classList.remove('ic-ouvert');n.removeAttribute('data-sig');n.innerHTML='';}
   }
@@ -302,5 +376,5 @@
   }
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&idx>=0){fermer();ev.stopPropagation();}},true);
 
-  window.__SOREAL_IDLE_INV_CONFIGS_V1__={bande:bande,mini:mini,ouvrir:ouvrir,fermer:fermer,rafraichir:rafraichir,catalogue:catalogue,svg:svg,CATALOGUE:CATALOGUE,etat:function(j){dernierEtat=j;}};
+  window.__SOREAL_IDLE_INV_CONFIGS_V1__={bande:bande,mini:mini,ouvrir:ouvrir,fermer:fermer,rafraichir:rafraichir,catalogue:catalogue,svg:svg,choisirCase:choisirCase,poser:poser,CATALOGUE:CATALOGUE,etat:function(j){dernierEtat=j;}};
 })();

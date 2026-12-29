@@ -331,6 +331,8 @@
       window.__SOREAL_IDLE_DIALOGUE_V1__.confirmer('Enregistrer l’équipement que tu portes dans '+(nom?'« '+nom+' »':'la configuration '+(i+1))+' ? Son contenu actuel sera remplacé.',{titre:'Enregistrer l’équipement',ok:'Enregistrer'}).then(function(ok){if(ok){action('loadoutSave',{index:i});apresAction_();}});
       return;
     }
+    if(op==='case'){action('loadoutSlot',{index:i,slot:extra.slot,case:extra.k,itemId:extra.itemId});apresAction_();return;}
+    if(op==='vider'){action('loadoutSlot',{index:i,slot:'tout'});apresAction_();return;}
     if(op==='nom'){action('loadoutRename',{index:i,name:String(extra==null?'':extra)});apresAction_();return;}
     if(op==='dessin'){action('loadoutIcon',{index:i,icon:String(extra||'')});apresAction_();return;}
     if(op==='gauche'||op==='droite'){var d=op==='gauche'?-1:1;action('loadoutMove',{index:i,direction:d});if(C)C.ouvrir(i+d,dernierEtat);apresAction_();}

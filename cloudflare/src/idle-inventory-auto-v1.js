@@ -98,7 +98,7 @@ import {
 } from "./idle-adventure-v47.js";
 import { macguffinMergeLevelV1 } from "./idle-macguffins-v1.js";
 import { fluxMuetV1 } from "./idle-flux-muet-v1.js";
-import { coffreRetirer, coffreDeposer } from "./idle-adventure-inventaire.js";
+import { coffreRetirer, coffreDeposer, equip, accessoireCasesV1, accessorySlotsCapacityAdventureV1, secondeArmeDebloqueeAdventureV1, idleAdventureObjetNonPortableV1 } from "./idle-adventure-inventaire.js";
 import { idlePerkNiveauxV1, idleQuirkNiveauxV1 } from "./idle-difficulty-gates-v1.js";
 
 import { nombreV1, entierV1 } from "./idle-outils-v1.js";   /* outils communs (identiques aux anciennes définitions locales) */
@@ -127,6 +127,7 @@ const EPS = 1e-9;
 
 /* Nom d'une configuration (Norman, 2026-11-04 : « on doit pouvoir leur donner un nom ») : 24 caractères au plus, espaces compactés, jamais interprété comme du HTML côté client. */
 const IDLE_LOADOUT_NOM_MAX_V1 = 24;
+const IDLE_LOADOUT_ACC_MAX_V1 = 24;
 function nomLoadoutV1(v) { return String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, IDLE_LOADOUT_NOM_MAX_V1); }
 /* Dessin d'une configuration (Norman, 2026-11-12 : « choisir parmi une liste de dessins, pour que ce soit sur le bouton ») : un identifiant court (a-z, 0-9, _ et -, 32 caractères au plus) ; le catalogue des dessins est côté client (inventory-configs-v1.js), le serveur ne garde que l'identifiant, jamais du texte libre. */
 function iconeLoadoutV1(v) { const t = String(v == null ? "" : v).toLowerCase(); return /^[a-z0-9_-]{1,32}$/.test(t) ? t : ""; }
@@ -134,7 +135,7 @@ function normalizeLoadoutV1(raw) {
   if (!raw || typeof raw !== "object") return null;
   const out = {};
   for (const slot of CORE_SLOTS) out[slot] = String(raw[slot] || "");
-  out.accessories = (Array.isArray(raw.accessories) ? raw.accessories : []).map(String).filter(Boolean);
+  out.accessories = casesAccLoadoutV1(raw.accessories);
   out.name = nomLoadoutV1(raw.name);
   /* Additif : le champ n'existe QUE s'il y a un dessin (une partie sans dessin garde exactement le même état qu'avant : parties de référence identiques). */
   const dessin = iconeLoadoutV1(raw.icon);
@@ -142,7 +143,13 @@ function normalizeLoadoutV1(raw) {
   return out;
 }
 /* Une configuration sans aucune pièce (seulement un nom) est VIDE : l'équiper ne déséquipe jamais tout. */
-function loadoutVideV1(lo) { return !lo || (!CORE_SLOTS.some((slot) => lo[slot]) && !(lo.accessories && lo.accessories.length)); }
+function loadoutVideV1(lo) { return !lo || (!CORE_SLOTS.some((slot) => lo[slot]) && !(lo.accessories && lo.accessories.some(Boolean))); }
+/* Accessoires d'une configuration (Norman, 2026-12-29 : « la copie des cases qu'on possède ») : une entrée par CASE, "" = case vide (l'équipement de cette case ne change pas) ; les vides de fin sont retirés. */
+function casesAccLoadoutV1(v) {
+  const out = (Array.isArray(v) ? v : []).slice(0, IDLE_LOADOUT_ACC_MAX_V1).map((x) => String(x || ""));
+  while (out.length && !out[out.length - 1]) out.pop();
+  return out;
+}
 
 /* Un filtre { types, items } nettoyé. */
 function normalizeFilterV1(filtre) {
@@ -228,8 +235,10 @@ function normalizeLoadoutActifV1(v) {
   const av = v.avant && typeof v.avant === "object" ? v.avant : {};
   const avant = {};
   for (const slot of CORE_SLOTS) avant[slot] = String(av[slot] || "");
-  avant.accessories = (Array.isArray(av.accessories) ? av.accessories : []).map(String).filter(Boolean).slice(0, 12);
-  return { index, avant, coffre: coffreEquipesV1(v.coffre) };
+  avant.accessories = casesAccLoadoutV1(av.accessories);
+  /* `touche` : les cases que le set a changées, les seules remises à la désactivation (absent pour un set activé avant : tout est remis). */
+  const touche = Array.isArray(v.touche) ? v.touche.map(String).filter((c) => CORE_SLOTS.includes(c) || /^acc\d{1,2}$/.test(c)) : null;
+  return { index, avant, coffre: coffreEquipesV1(v.coffre), ...(touche ? { touche } : {}) };
 }
 function coffreEquipesV1(v) { return (Array.isArray(v) ? v : []).map((x) => String(x)).filter(Boolean).slice(0, 40); }
 
@@ -776,8 +785,52 @@ function loadoutSaveV1(s, index, env) {
   const eq = s.equipment || {};
   const nomGarde = cfg.loadouts[i] ? cfg.loadouts[i].name : "";
   const iconeGardee = cfg.loadouts[i] ? cfg.loadouts[i].icon : "";
-  cfg.loadouts[i] = normalizeLoadoutV1({ ...eq, accessories: Array.isArray(eq.accessories) ? eq.accessories : [], name: nomGarde, icon: iconeGardee });
+  cfg.loadouts[i] = normalizeLoadoutV1({ ...eq, accessories: accessoireCasesV1({ ...s, equipment: X({ ...eq, accessories: eq.accessories || [] }) }), name: nomGarde, icon: iconeGardee });
   return { index: i, loadout: X(cfg.loadouts[i]) };
+}
+
+/*
+ * Remplir ou vider UNE case d'une configuration (Norman, 2026-12-29 : « la copie des cases qu'on possède [...] si je ne place que 4 anneaux, il n'y a que les anneaux qui doivent changer »). itemId vide = case vide.
+ * La même pièce (ou le même objet) ne figure qu'une fois : elle quitte son ancienne case. index -1 = « tout vider ».
+ */
+function loadoutSlotV1(s, index, slot, rang, itemId, env) {
+  const cfg = cfgV1(s);
+  const i = I(index, -1);
+  if (i < 0 || i >= Math.max(0, I(env?.loadoutSlots, 0))) throw new Error("LOADOUT_VERROUILLE");
+  const lo = cfg.loadouts[i] || normalizeLoadoutV1({ accessories: [] });
+  if (slot === "tout") {
+    for (const c of CORE_SLOTS) lo[c] = "";
+    lo.accessories = [];
+    cfg.loadouts[i] = lo;
+    return { index: i, slot };
+  }
+  const acc = slot === "accessory";
+  const k = I(rang, -1);
+  if (acc ? (k < 0 || k >= Math.min(IDLE_LOADOUT_ACC_MAX_V1, accessorySlotsCapacityAdventureV1(s))) : !CORE_SLOTS.includes(slot)) throw new Error("SLOT_INVALIDE");
+  if (slot === "weapon2" && !secondeArmeDebloqueeAdventureV1(s)) throw new Error("SECONDE_ARME_VERROUILLEE");
+  const id = String(itemId || "");
+  const tous = [...(s.inventory || []), ...Object.values(s.coffre || {})].filter((o) => o && o.id);
+  if (id) {
+    const o = tous.find((x) => String(x.id) === id);
+    if (!o) throw new Error("OBJET_INTROUVABLE");
+    if (!convientCaseLoadoutV1(s, o, slot)) throw new Error("SLOT_INVALIDE");
+    const meme = (autre) => autre === id || Boolean(o.definitionId) && tous.find((x) => String(x.id) === autre)?.definitionId === o.definitionId;
+    for (const c of CORE_SLOTS) if (lo[c] && meme(lo[c])) lo[c] = "";
+    lo.accessories = lo.accessories.map((x) => (x && meme(x) ? "" : x));
+  }
+  if (acc) {
+    while (lo.accessories.length <= k) lo.accessories.push("");
+    lo.accessories[k] = id;
+    lo.accessories = casesAccLoadoutV1(lo.accessories);
+  } else lo[slot] = id;
+  cfg.loadouts[i] = lo;
+  return { index: i, slot, ...(acc ? { case: k } : {}), itemId: id };
+}
+function convientCaseLoadoutV1(s, o, slot) {
+  if (o.kind === "boost" || o.kind === "quest" || o.consumable || idleAdventureObjetNonPortableV1(o) || (o.kind === "cube" && s.cube?.unlocked)) return false;
+  const place = idleAdventureEmplacementV1(o.slot);
+  if (slot === "accessory") return !["head", "chest", "legs", "boots", "weapon"].includes(place);
+  return place === (slot === "weapon2" ? "weapon" : slot);
 }
 
 /* Renommer une configuration (même vide) : le nom seul ne change aucune pièce. */
@@ -831,8 +884,19 @@ function equipementAvantV1(w) {
   const eq = w.equipment || {};
   const out = {};
   for (const slot of CORE_SLOTS) out[slot] = String(eq[slot] || "");
-  out.accessories = (Array.isArray(eq.accessories) ? eq.accessories : []).map(String);
+  out.accessories = accessoireCasesV1(w).slice();
   return out;
+}
+/* Met l'anneau `id` dans la case k (déjà porté : il échange sa place ; sinon l'occupant de la case retourne au sac). */
+function placerAccessoireLoadoutV1(w, k, id, gardes) {
+  let cases = accessoireCasesV1(w);
+  if (k >= cases.length || cases[k] === id || CORE_SLOTS.some((slot) => w.equipment[slot] === id)) return;
+  if (!w.equipment.accessories.includes(id)) {
+    libererMemeObjetV1(w, id, gardes);
+    cases = accessoireCasesV1(w);
+    if (cases[k]) idleAdventureUnequipItemV1(w, cases[k]);
+  }
+  try { equip(w, id, "accessory", k); } catch (_) { /* objet devenu inéquipable : case inchangée */ }
 }
 function dansSacV1(w, id) { return w.inventory.some((o) => String(o.id) === String(id)); }
 function ecrireActifV1(w, actif) {
@@ -856,7 +920,9 @@ function loadoutDesactiverV1(w) {
   if (!actif) return false;
   const av = actif.avant;
   const voulusAvant = [...CORE_SLOTS.map((slot) => av[slot]), ...av.accessories].filter(Boolean);
+  const touche = actif.touche ? new Set(actif.touche) : null;
   for (const slot of CORE_SLOTS) {
+    if (touche && !touche.has(slot)) continue;
     const id = av[slot];
     if (id) {
       if (dansSacV1(w, id) && w.equipment[slot] !== id) { libererMemeObjetV1(w, id, voulusAvant); try { idleAdventureEquipItemV1(w, id, slot); } catch (_) { /* objet devenu inéquipable : case inchangée */ } }
@@ -864,14 +930,16 @@ function loadoutDesactiverV1(w) {
       idleAdventureUnequipItemV1(w, w.equipment[slot]);
     }
   }
-  const voulus = av.accessories.filter((id) => dansSacV1(w, id));
-  for (const id of (Array.isArray(w.equipment.accessories) ? w.equipment.accessories.slice() : [])) {
-    if (!voulus.includes(String(id))) idleAdventureUnequipItemV1(w, id);
-  }
-  for (const id of voulus) {
-    if (w.equipment.accessories.includes(id) || CORE_SLOTS.some((slot) => w.equipment[slot] === id)) continue;
-    libererMemeObjetV1(w, id, voulusAvant);
-    try { idleAdventureEquipItemV1(w, id, "accessory"); } catch (_) { /* plus de case libre : ignoré */ }
+  const nbCases = Math.max(accessoireCasesV1(w).length, av.accessories.length);
+  for (let k = 0; k < nbCases; k++) {
+    if (touche && !touche.has("acc" + k)) continue;
+    const id = av.accessories[k] || "";
+    if (id) {
+      if (dansSacV1(w, id)) placerAccessoireLoadoutV1(w, k, id, voulusAvant);
+    } else {
+      const occupant = accessoireCasesV1(w)[k];
+      if (occupant && !voulusAvant.includes(occupant)) idleAdventureUnequipItemV1(w, occupant);
+    }
   }
   /* Les pièces tirées du coffre y retournent ; les autres restent dans le sac (elles n'en sont jamais sorties). Une pièce qui ne peut pas rentrer reste dans le sac. */
   for (const id of actif.coffre) {
@@ -914,21 +982,11 @@ function loadoutApplyV1(s, index, env) {
         try { idleAdventureEquipItemV1(w, id, slot); } catch (_) { /* objet devenu inéquipable : case inchangée */ }
       }
     }
-    const accVoulus = (lo.accessories || []).map(String).filter((id) => dansSacV1(w, id));
-    for (const id of accVoulus) {
-      if (w.equipment.accessories.includes(id) || CORE_SLOTS.some((slot) => w.equipment[slot] === id)) continue;
-      libererMemeObjetV1(w, id, voulues);
-      for (let t = 0; t < 12; t++) {
-        try { idleAdventureEquipItemV1(w, id, "accessory"); break; } catch (e) {
-          if (!/EMPLACEMENT_ACCESSOIRE_PLEIN/.test(String(e && e.message))) break;
-          /* plus de case : on libère un accessoire équipé qui n'est pas dans le set (le dernier) */
-          const victime = w.equipment.accessories.slice().reverse().find((x) => !accVoulus.includes(String(x)));
-          if (!victime) break;
-          idleAdventureUnequipItemV1(w, victime);
-        }
-      }
-    }
-    ecrireActifV1(w, { index: i, avant, coffre: retires.slice(0, 40) });
+    (lo.accessories || []).forEach((id, k) => { if (id && dansSacV1(w, id)) placerAccessoireLoadoutV1(w, k, String(id), voulues); });   /* case vide du set : l'anneau de cette case ne change pas */
+    const apres = equipementAvantV1(w);
+    const touche = CORE_SLOTS.filter((slot) => apres[slot] !== avant[slot]);
+    for (let k = 0; k < Math.max(apres.accessories.length, avant.accessories.length); k++) if ((apres.accessories[k] || "") !== (avant.accessories[k] || "")) touche.push("acc" + k);
+    ecrireActifV1(w, { index: i, avant, coffre: retires.slice(0, 40), touche });
   }
   if (idleAdventureInventoryUsedV1(w) > idleAdventureInventoryCapacityV1(w)) throw new Error("SAC_PLEIN");
   idleAdventureSyncInventorySlotsV1(w);
@@ -1028,7 +1086,8 @@ export function applyIdleInventoryAutoActionV1(state, payload, env, rng = Math.r
   if (mode === "transformAll") return idleInventoryTransformAllBoostsV1(s, String(payload.type || ""), env);
   if (mode === "transformBoost") return idleInventoryTransformBoostV1(s, payload.itemId || payload.id, String(payload.type || ""), env);
   if (mode === "loadoutSave") return loadoutSaveV1(s, payload.index, env);
-  if (mode === "loadoutRename") return loadoutRenameV1(s, payload.index, payload.name, env);
+  if (mode === "loadoutSlot") return loadoutSlotV1(s, payload.index, String(payload.slot || ""), payload.case, payload.itemId, env);
+  if (mode === "loadoutRename")return loadoutRenameV1(s, payload.index, payload.name, env);
   if (mode === "loadoutIcon") return loadoutIconV1(s, payload.index, payload.icon, env);
   if (mode === "loadoutMove") return loadoutMoveV1(s, payload.index, payload.direction, env);
   if (mode === "loadoutApply") {
@@ -1149,7 +1208,7 @@ export function idleInventoryAutoSnapshotV1(s, env) {
       name: lo.name || "",
       ...(lo.icon ? { icon: lo.icon } : {}),   /* additif : absent sans dessin (réponses des parties de référence identiques) */
       vide: loadoutVideV1(lo),
-      items: [...CORE_SLOTS.map((slot) => ({ slot, id: lo[slot], name: nom(lo[slot]) })), ...lo.accessories.map((id) => ({ slot: "accessory", id, name: nom(id) }))].filter((x) => x.id),
+      items: [...CORE_SLOTS.map((slot) => ({ slot, id: lo[slot], name: nom(lo[slot]) })), ...lo.accessories.map((id, k) => ({ slot: "accessory", ...(lo.accessories.includes("") ? { case: k } : {}), id, name: nom(id) }))].filter((x) => x.id),
       total: totalLoadoutV1(lo, byId, coffreById)
     } : null)),
     /* Filtre de la zone où se trouve le joueur (un changement de zone change le filtre affiché ET appliqué). */
