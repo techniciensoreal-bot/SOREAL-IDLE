@@ -32,6 +32,7 @@ const code = [
   coupe(/var CLE_COQ_=[^\n]*\n/),
   coupe(/function coqPremiereOuverture_\(vit\)\{[\s\S]*?\n {2}\}\n/),
   coupe(/function noterPorteVue_\(id,vue\)\{[\s\S]*?\n {2}\}\n/),
+  coupe(/function enfiler_\(id\)\{[\s\S]*?\n {2}\}\n/),
   coupe(/function porteDe_\(id,actif\)\{[\s\S]*?\n {2}\}\n/),
   "this.api={porteDe_:porteDe_,Porte_:Porte_,sons:sons,etat:etat,liste:PORTES_IMAGES_};"
 ].join("\n");
@@ -110,6 +111,18 @@ function htmlPorte(api, p) { const el = docPreact.createElement("div"); rendrePr
   assert.ok(ferme(m.api.porteDe_("gold", false)), "fermeture terminée : porte close fixe");
   const m5 = monde();
   assert.ok(ferme(m5.api.porteDe_("luck", false)) && m5.api.sons.length === 0, "pas de fermeture sans ouverture vue");
+}
+// 3 bis. Plusieurs portes au même moment (Norman, 2026-12-29 : « ça lag ») : à tour de rôle, une seule vidéo à la fois, un seul son pour la série.
+{
+  const m = monde();
+  assert.ok(m.api.porteDe_("gold", true).ouvre, "la première s'ouvre");
+  assert.ok(ferme(m.api.porteDe_("luck", true)), "la suivante attend, porte close");
+  m.avancer(1000);
+  assert.ok(ferme(m.api.porteDe_("luck", true)));
+  m.avancer(1700);
+  assert.ok(m.api.porteDe_("luck", true).ouvre, "à son tour");
+  assert.equal(m.api.porteDe_("gold", true), null);
+  assert.equal(m.api.sons.length, 1, "un seul son pour la série");
 }
 // 4. S'ouvre EN DEUX VOLETS comme les anciennes portes (Norman, 2026-11-02) : chaque moitié pivote sur son bord extérieur, une lueur passe, le tout se fond ; la fermeture est la même animation à l'envers ; elle déborde du cadre (rien de noir) ; mouvement réduit : pas d'animation.
 {

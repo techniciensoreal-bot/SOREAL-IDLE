@@ -63,7 +63,10 @@ function trancher(locale,serveur,infos,base){
   var different=pl[0]!==ps[0]||pl[1]!==ps[1];
   if(vide(ps)&&!vide(pl))return {qui:'local',raison:'serveur-vide',different:true,forcer:true};
   if(vide(pl)&&!vide(ps))return {qui:'serveur',raison:'locale-vide',different:true,forcer:false};
-  var c=comparerChiffres([pl[0],pl[1],tempsDeJeu(locale)],[ps[0],ps[1],avant?Number(avant[2])||0:tempsDeJeu(serveur)]);
+  /* À renaissances et boss égaux, la DATE passe avant le temps de jeu (Norman, 2026-12-29) : le temps de jeu du téléphone compte à l'ouverture toute l'absence, celui du serveur est lu sans elle ; une vieille copie gagnait et effaçait
+     les sets et les configurations faits sur le PC. Le temps de jeu ne départage plus que sans dates fiables. */
+  var datees=Number(infos.locAt)>0&&Number(infos.srvAt)>0&&Math.abs(Number(infos.locAt)-Number(infos.srvAt))>TOLERANCE_DATE_MS;
+  var c=comparerChiffres([pl[0],pl[1],datees?0:tempsDeJeu(locale)],[ps[0],ps[1],datees?0:(avant?Number(avant[2])||0:tempsDeJeu(serveur))]);
   if(c>0)return {qui:'local',raison:'progression',different:different,forcer:!(base&&String(base.srv)===String(serveur[COL_SYNCHRO]))};
   if(c<0)return {qui:'serveur',raison:'progression',different:different,forcer:false};
   var locAt=Number(infos.locAt),srvAt=Number(infos.srvAt);

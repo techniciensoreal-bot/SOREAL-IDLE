@@ -479,17 +479,25 @@
     try{localStorage.setItem(CLE_PORTES_VUES_,JSON.stringify({r:o.r,v:o.v}));}catch(_e){}
   }
   /* Les portes restent en place tant que Norman n'a pas fourni les siennes (une par arbre et fruit) : mettre PORTES_ACTIVES_ à false seulement à ce moment-là (2026-11-02 : retirées trop tôt, puis remises). */
+  /* Les portes s'ouvrent À TOUR DE RÔLE (Norman, 2026-12-29 : « ça lag » : toutes les vidéos se décodaient en même temps) : chacune réserve son créneau après la précédente et reste close en attendant. Un seul son pour toute la série. */
+  function enfiler_(id){
+    var m=Date.now(),debut=Math.max(m,etat.finFile||0);
+    etat.ouvre[id]=debut;(etat.attente||(etat.attente={}))[id]={premiere:debut===m};etat.finFile=debut+dureeOuverture_(id)*reglages_().porte;
+    if(debut>m&&typeof rafraichir_==='function')setTimeout(rafraichir_,debut-m+20);
+  }
   function porteDe_(id,actif){
     if(PORTES_IMAGES_[id]!==true)return null;
-    var A=etat.actif||(etat.actif={}),F=etat.referme||(etat.referme={});
+    var A=etat.actif||(etat.actif={}),F=etat.referme||(etat.referme={}),Q=etat.attente||(etat.attente={});
+    var close={id:id,ouvre:false,referme:false};
     if(!actif){
+      if(Q[id]&&Date.now()<etat.ouvre[id])return close;
       /* l'animation de manger / récolter joue sur les fruits : la porte ne se referme qu'après (animer_ redessine la page à la fin) */
       if(etat.anim&&etat.anim[id]&&Date.now()<etat.anim[id])return null;
       /* Norman (2026-10-27) : « les portes font un rollback à l'ouverture » : une réponse en retard qui annonce encore le fruit inactif juste après l'activation refermait la porte en pleine ouverture (puis elle se rouvrait). Pendant l'animation d'ouverture, on ne referme jamais : si le fruit est vraiment inactif, la fermeture se joue juste après. */
       if(etat.ouvre&&etat.ouvre[id]&&Date.now()-etat.ouvre[id]<dureeOuverture_(id)*reglages_().porte)return {id:id,ouvre:true,referme:false};
       /* Le fruit vient d'être mangé ou récolté (il était actif, il ne l'est plus : l'auto ne l'a pas relancé) : la porte se referme, avec l'animation d'ouverture à l'envers et un son de fermeture à part. */
       if(A[id]){delete A[id];F[id]=Date.now();sonPorteUnique_('ferme',nomSonFerme_(),reglages_().porte,1200);}
-      etat.fermees[id]=true;delete etat.ouvre[id];noterPorteVue_(id,false);
+      etat.fermees[id]=true;delete etat.ouvre[id];delete Q[id];noterPorteVue_(id,false);
       if(F[id]&&Date.now()-F[id]<DUREE_OUVERTURE_*reglages_().porte)return {id:id,ouvre:false,referme:true};
       delete F[id];
       return {id:id,ouvre:false,referme:false};
@@ -497,8 +505,15 @@
     A[id]=true;delete F[id];
     if(!etat.fermees[id]&&!etat.ouvre[id]&&!porteVue_(id))etat.fermees[id]=true;   /* premiere visite depuis la renaissance : la porte s'ouvre meme si le fruit est deja actif */
     var vit=reglages_().porte;
-    if(etat.fermees[id]){delete etat.fermees[id];etat.ouvre[id]=Date.now();noterPorteVue_(id,true);if(sonPorteUnique_('ouvre',nomSonPorte_(),vit,1200))coqPremiereOuverture_(vit);}
+    if(etat.fermees[id]){delete etat.fermees[id];enfiler_(id);}
     var t=etat.ouvre[id];
+    if(t&&Q[id]){
+      if(Date.now()<t)return close;
+      /* Créneau passé sans avoir été affiché (menu quitté entre-temps) : la porte reprend sa place dans la file. */
+      if(Date.now()-t>=dureeOuverture_(id)*vit){enfiler_(id);t=etat.ouvre[id];if(Date.now()<t)return close;}
+      var premiere=Q[id].premiere;delete Q[id];noterPorteVue_(id,true);
+      if(premiere&&sonPorteUnique_('ouvre',nomSonPorte_(),vit,1200))coqPremiereOuverture_(vit);
+    }
     if(t&&Date.now()-t<dureeOuverture_(id)*vit)return {id:id,ouvre:true,referme:false};
     delete etat.ouvre[id];
     return null;

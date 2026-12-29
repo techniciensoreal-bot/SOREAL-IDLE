@@ -77,6 +77,8 @@ const exportSrv = (cells) => ({ ok: true, serveurAt: 5000, joueurs: { ligne: JSO
   const avecTemps = (ren, boss, sec) => { const c = ligne(ren, boss, "x"); c[37] = JSON.stringify({ ngu: { records: { playSeconds: sec } } }); return c; };
   assert.equal(t(avecTemps(0, 9, 5000), avecTemps(0, 9, 4000), {}, null).qui, "local", "même progression : le temps de jeu cumulé départage");
   assert.equal(t(avecTemps(0, 9, 4000), avecTemps(0, 9, 5000), {}, null).qui, "serveur", "même progression : le temps de jeu cumulé départage (serveur)");
+  /* Vieille copie du téléphone au temps de jeu gonflé par l'absence : le PC, plus récent, gagne (Norman, 2026-12-29). */
+  assert.equal(t(avecTemps(0, 9, 9000), avecTemps(0, 9, 4000), { locAt: 1_000_000, srvAt: 2_000_000 }, null).qui, "serveur", "même progression : la plus récente gagne, pas le temps de jeu");
   assert.equal(t(ligne(0, 9, "x"), ligne(0, 9, "y"), { locAt: T0, srvAt: T0 + 5 * MIN }, null).qui, "serveur", "mêmes chiffres, serveur plus récent : serveur (jamais écrasé par l'ancien)");
   assert.equal(t(ligne(0, 9, "x"), ligne(0, 9, "y"), { locAt: T0, srvAt: T0 + 5 * MIN }, null).different, false, "mêmes chiffres : pas de message");
 }

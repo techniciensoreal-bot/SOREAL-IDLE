@@ -4,7 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Sur Android hors ligne, charger la partie du compte reprend aussi tes filtres et tes réglages.",
-    "Sur téléphone, toutes les attaques tiennent à l’écran pendant les grands combats."
+    "Sur Android hors ligne, une ancienne partie du téléphone ne remplace plus ce que tu as fait ensuite ailleurs.",
+    "Quand plusieurs portes s’ouvrent, elles le font à tour de rôle : plus de ralentissement."
   ] };
 })();

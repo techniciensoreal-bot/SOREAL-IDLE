@@ -64,8 +64,8 @@
   "sha": "6b0bd91ad6ea07ac0d247ee47a46778eb305c5b7"
  },
  "/modules/apk-synchro-v1.js": {
-  "pin": 10,
-  "sha": "a7842898bdb01af6589ee113089025c6065f1fcc"
+  "pin": 11,
+  "sha": "ec483926f4fd9448e531211f937511bb9aa908b5"
  },
  "/modules/apparition-boss-v1.js": {
   "pin": 21,
@@ -864,12 +864,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 640,
-  "sha": "c8407a8e3375bc257713bbfb39fbbbc7a3890bc4"
+  "pin": 641,
+  "sha": "7fdc3892f43deaee46b1b8b918a82310cda74940"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1292,
-  "sha": "f09283fe26973995be5d2206d60b738f7d7b74e6"
+  "pin": 1294,
+  "sha": "be46f830a7893880d45ee48f8558f50afc6fce3f"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -988,12 +988,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1367,
-  "sha": "981882bdb7b316e9ec89e4f0918774c6701e1b31"
+  "pin": 1369,
+  "sha": "78acb6b1e3d16aaf1e5b4513388119707742378d"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1188,
-  "sha": "fe4090ba1e027e36136041b31f4837a9bdcfa018"
+  "pin": 1190,
+  "sha": "229ede4ebc021c2a8253cf7da8477e824256f39f"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1188,8 +1188,8 @@
   "sha": "b70d0a1cc9d37c6be0bf093744c101b7cd4e3483"
  },
  "/modules/yggdrasil-elfes-v1.js": {
-  "pin": 119,
-  "sha": "f8c3e4f72478ff8fa422493be5b3f6ab534e7782"
+  "pin": 120,
+  "sha": "4cb41c5ec563cf07d58d7287e0004af38643595a"
  },
  "/modules/yggdrasil-sons-v1.js": {
   "pin": 20,
