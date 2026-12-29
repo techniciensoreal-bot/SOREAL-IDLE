@@ -4,7 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "En modifiant une tenue enregistrée, tu vois la copie de tes cases et tu y places les pièces une par une.",
-    "Activer une tenue ne change que les cases que tu as remplies : le reste de l’équipement ne bouge pas."
+    "Avant de placer une pièce dans une tenue, tu vois ses statistiques.",
+    "Un champ de recherche filtre les pièces avec un mot."
   ] };
 })();

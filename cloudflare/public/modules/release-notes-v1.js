@@ -39,6 +39,8 @@
             'La protection des comptes a été renforcée.'
           ]},
           {menu:'aventure', titre:'Aventure', points:[
+             'Avant de placer une pièce dans une tenue, tu vois ses statistiques.',
+             'Un champ de recherche filtre les pièces avec un mot.',
              'En modifiant une tenue enregistrée, tu vois la copie de tes cases et tu y places les pièces une par une.',
              'Activer une tenue ne change que les cases que tu as remplies : le reste de l’équipement ne bouge pas.'
            ]},

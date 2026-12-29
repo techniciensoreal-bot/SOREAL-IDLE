@@ -268,18 +268,48 @@
     });
     return l.sort(function(x,y){return String(x.name||'').localeCompare(String(y.name||''))||entier(y.level)-entier(x.level);});
   }
+  /* Statistiques d'UNE pièce, montrées dans la liste AVANT de la placer (Norman, 2026-12-29) : mêmes libellés que le total d'une configuration. */
+  function statsPiece(x){
+    var sp={};
+    if(Array.isArray(x.specialsAll)&&x.specialsAll.length)x.specialsAll.forEach(function(v){if(v&&v.type)sp[v.type]=(sp[v.type]||0)+(Number(v.value)||0);});
+    else if(x.specialType&&Number(x.special)>0)sp[x.specialType]=Number(x.special);
+    var h=totalHtml({power:Number(x.power)||0,toughness:Number(x.toughness)||0,hp:0,regen:0,specials:sp});
+    return h?h.replace(/^<div/,'<span').replace(/<\/div>$/,'</span>'):'';
+  }
+  /* Recherche par mot (Norman, 2026-12-29 : « on doit aussi pouvoir rechercher avec un mot pour filtrer les items. Gold ») : sur le nom ET les libellés des bonus, sans accents ni majuscules ; gardée d'une case à l'autre tant que l'éditeur est ouvert. */
+  var recherche='';
+  function plat(v){return String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+  function textePiece(x){
+    var t=[x.name];
+    if(Array.isArray(x.specialsAll)&&x.specialsAll.length)x.specialsAll.forEach(function(v){if(v&&v.type&&Number(v.value)>0)t.push(lib(v.type));});
+    else if(x.specialType&&Number(x.special)>0)t.push(lib(x.specialType));
+    return plat(t.join(' '));
+  }
+  function correspond(texte){return plat(recherche).split(/\s+/).every(function(m){return !m||texte.indexOf(m)!==-1;});}
+  function filtrer(v){
+    recherche=String(v==null?'':v);
+    var n=document.getElementById('soreal-idle-inv-editeur-v1');
+    if(!n)return;
+    var vues=0;
+    Array.prototype.forEach.call(n.querySelectorAll('.ic-piece[data-texte]'),function(b){b.hidden=!correspond(b.getAttribute('data-texte'));if(!b.hidden)vues++;});
+    var rien=n.querySelector('.ic-rien');
+    if(rien)rien.hidden=vues>0||!n.querySelector('.ic-piece[data-texte]');
+  }
   function choixHtml(j,lo){
     if(!choix)return '';
     var c=contenuCases(lo),o=objets(j),acc=choix.slot==='accessory';
     var actuel=acc?c.acc[choix.k]||'':c.core[choix.slot]||'';
     var dedans={};Object.keys(c.core).forEach(function(k){dedans[c.core[k]]=1;});c.acc.forEach(function(id){if(id)dedans[id]=1;});
     var l=candidats(j,choix.slot);
-    return '<div class="ic-choix-case"><div class="ic-groupe ic-groupe-tete">'+html(acc?'Accessoire '+(choix.k+1):NOMS_CASES[choix.slot])+' : choisis une pièce</div><div class="ic-pieces">'+
+    return '<div class="ic-choix-case"><div class="ic-groupe ic-groupe-tete">'+html(acc?'Accessoire '+(choix.k+1):NOMS_CASES[choix.slot])+' : choisis une pièce</div>'+
+      '<div class="ic-champ"><input type="search" id="ic-recherche" autocomplete="off" value="'+html(recherche)+'" placeholder="Rechercher (ex. : Gold)" aria-label="Rechercher une pièce" oninput="window.__SOREAL_IDLE_INV_CONFIGS_V1__.filtrer(this.value)"></div>'+
+      '<div class="ic-pieces">'+
       '<button type="button" class="ic-piece'+(actuel?'':' ic-choisi')+'" onclick="window.__SOREAL_IDLE_INV_CONFIGS_V1__.poser(\'\')"><span class="ic-piece-img">∅</span><span>Laisser vide</span></button>'+
       l.map(function(x){
         var id=String(x.id);
-        return '<button type="button" class="ic-piece'+(id===actuel?' ic-choisi':(dedans[id]?' ic-deja':''))+'" onclick="window.__SOREAL_IDLE_INV_CONFIGS_V1__.poser(\''+html(id)+'\')"><span class="ic-piece-img">'+icone(x)+'</span><span>'+html(x.name||'')+(entier(x.level)>0?' · Niv. '+entier(x.level):'')+(o.coffre.has(id)?' · au coffre':'')+(dedans[id]&&id!==actuel?' · déjà placé':'')+'</span></button>';
-      }).join('')+'</div></div>';
+        var texte=textePiece(x);
+        return '<button type="button" data-texte="'+html(texte)+'"'+(correspond(texte)?'':' hidden')+' class="ic-piece'+(id===actuel?' ic-choisi':(dedans[id]?' ic-deja':''))+'" onclick="window.__SOREAL_IDLE_INV_CONFIGS_V1__.poser(\''+html(id)+'\')"><span class="ic-piece-img">'+icone(x)+'</span><span class="ic-piece-txt"><span>'+html(x.name||'')+(entier(x.level)>0?' · Niv. '+entier(x.level):'')+(o.coffre.has(id)?' · au coffre':'')+(dedans[id]&&id!==actuel?' · déjà placé':'')+'</span>'+statsPiece(x)+'</span></button>';
+      }).join('')+'<div class="ic-rien"'+(l.length&&!l.some(function(x){return correspond(textePiece(x));})?'':' hidden')+'>Aucune pièce trouvée</div></div></div>';
   }
   function choisirCase(slot,k){
     choix=choix&&choix.slot===slot&&choix.k===entier(k)?null:{slot:String(slot),k:entier(k)};
@@ -344,6 +374,7 @@
     if(!n||idx<0||!dernierEtat)return;
     var champ=document.getElementById('ic-nom-champ');
     var saisie=champ&&document.activeElement===champ;
+    var cherche=document.activeElement&&document.activeElement.id==='ic-recherche'?document.activeElement.selectionStart:null;
     var defil=n.firstChild?n.firstChild.scrollTop:0;
     var neuf=contenuEditeur(dernierEtat);
     if(n.getAttribute('data-sig')===neuf)return;
@@ -352,11 +383,12 @@
       var valeur=champ.value;n.innerHTML=neuf;var c2=document.getElementById('ic-nom-champ');if(c2){c2.value=valeur;c2.focus();}
     }else n.innerHTML=neuf;
     n.setAttribute('data-sig',neuf);
+    if(cherche!==null){var r=document.getElementById('ic-recherche');if(r){r.focus({preventScroll:true});try{r.setSelectionRange(cherche,cherche);}catch(_e){}}}   /* la frappe n'est pas interrompue par une réponse du moteur */
     if(n.firstChild)n.firstChild.scrollTop=defil;
   }
   function ouvrir(i,j){
     if(j)dernierEtat=j;
-    if(idx!==entier(i))choix=null;
+    if(idx!==entier(i)){choix=null;recherche='';}
     idx=entier(i);
     var n=noeud();
     n.removeAttribute('data-sig');
@@ -366,7 +398,7 @@
     if(champ&&window.matchMedia&&!window.matchMedia('(pointer:coarse)').matches){try{champ.focus({preventScroll:true});}catch(_e){}}
   }
   function fermer(){
-    idx=-1;choix=null;
+    idx=-1;choix=null;recherche='';
     var n=document.getElementById('soreal-idle-inv-editeur-v1');
     if(n){n.classList.remove('ic-ouvert');n.removeAttribute('data-sig');n.innerHTML='';}
   }
@@ -376,5 +408,5 @@
   }
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&idx>=0){fermer();ev.stopPropagation();}},true);
 
-  window.__SOREAL_IDLE_INV_CONFIGS_V1__={bande:bande,mini:mini,ouvrir:ouvrir,fermer:fermer,rafraichir:rafraichir,catalogue:catalogue,svg:svg,choisirCase:choisirCase,poser:poser,CATALOGUE:CATALOGUE,etat:function(j){dernierEtat=j;}};
+  window.__SOREAL_IDLE_INV_CONFIGS_V1__={bande:bande,mini:mini,ouvrir:ouvrir,fermer:fermer,rafraichir:rafraichir,catalogue:catalogue,svg:svg,choisirCase:choisirCase,poser:poser,filtrer:filtrer,CATALOGUE:CATALOGUE,etat:function(j){dernierEtat=j;}};
 })();
