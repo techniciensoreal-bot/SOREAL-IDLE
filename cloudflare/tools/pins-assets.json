@@ -864,12 +864,12 @@
   "sha": "44eb3f3046ebf2be08a5e68d7c974e367e00b2df"
  },
  "/modules/release-notes-nouveautes-v1.js": {
-  "pin": 635,
-  "sha": "011e3a4ef8540c98aaa161b4e9843be79ba5f831"
+  "pin": 636,
+  "sha": "4ad49b775a4b777a8e5dbddc41b601bc3a752019"
  },
  "/modules/release-notes-v1.js": {
-  "pin": 1286,
-  "sha": "180d28222054d1dbe805db91254ecd3ba62d51c8"
+  "pin": 1287,
+  "sha": "5c6faf8d97e94bba357a2031ad8c5adf3a504358"
  },
  "/modules/renaissance-fenetre-v1.js": {
   "pin": 5,
@@ -988,12 +988,12 @@
   "sha": "fcc4aaa0b8a50ea56ea231b7bfbc0455409f427b"
  },
  "/modules/traduction-anglais-dict-v1.json": {
-  "pin": 1361,
-  "sha": "56fa4960b32344334dc372f4a00c84caf40c00a3"
+  "pin": 1362,
+  "sha": "57c648976f3bcf350adba12f991a0be2718af5ec"
  },
  "/modules/traduction-anglais-v1.js": {
-  "pin": 1182,
-  "sha": "9bd88079709925414e63a13c0caf9747d99f791c"
+  "pin": 1183,
+  "sha": "2f29b66e2b2413d2d01fa41c4368356b875229f1"
  },
  "/modules/traduction-interface-v1.js": {
   "pin": 12,
@@ -1188,8 +1188,8 @@
   "sha": "b70d0a1cc9d37c6be0bf093744c101b7cd4e3483"
  },
  "/modules/yggdrasil-elfes-v1.js": {
-  "pin": 117,
-  "sha": "dc88eeaa6f9818fe9efc76ce948109cfd0f47b64"
+  "pin": 119,
+  "sha": "f8c3e4f72478ff8fa422493be5b3f6ab534e7782"
  },
  "/modules/yggdrasil-sons-v1.js": {
   "pin": 19,

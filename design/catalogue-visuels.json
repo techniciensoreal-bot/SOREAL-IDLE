@@ -365,6 +365,7 @@
     "modules/reglages-design-v1.js",
     "modules/release-notes-anciennes-1-v1.js",
     "modules/release-notes-anciennes-2-v1.js",
+    "modules/release-notes-nouveautes-v1.js",
     "modules/release-notes-v1.js",
     "modules/renaissance-fenetre-v1.js",
     "modules/roue-journaliere-v1.js",
@@ -5683,6 +5684,6 @@
   "voice-en": 16,
   "wandoos": 1,
   "yggdrasil/decors": 42,
-  "yggdrasil/portes": 21
+  "yggdrasil/portes": 63
  }
 }

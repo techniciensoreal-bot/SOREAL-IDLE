@@ -152,6 +152,11 @@
       /* Fermeture : exactement les mêmes images que l'ouverture, jouées à l'envers (elle retombe en accélérant, puis claque). */
       '.ygg-porte.referme .ygg-porte-g,.ygg-porte.referme .ygg-porte-d{animation:yggHerse calc(2.2s*var(--vit,1)) cubic-bezier(.45,.02,.2,1) both reverse;}',
       '.ygg-porte.referme .ygg-porte-lueur{animation:yggPorteLueur calc(2.2s*var(--vit,1)) ease-out both reverse;}',
+      /* Porte en vidéo : l'image reste affichée jusqu'à la première image de la vidéo, puis la vidéo (fond transparent) prend sa place, exactement sur le cadre. */
+      '.ygg-porte.video .ygg-porte-g,.ygg-porte.video .ygg-porte-d,.ygg-porte.video .ygg-porte-lueur{animation:none!important;}',
+      '.ygg-porte.video.joue .ygg-porte-g,.ygg-porte.video.joue .ygg-porte-d,.ygg-porte.video.referme .ygg-porte-g,.ygg-porte.video.referme .ygg-porte-d{visibility:hidden;}',
+      '.ygg-porte.video{clip-path:inset(6.1644%);}',
+      '.ygg-porte-video{position:absolute;left:6.1644%;top:6.1644%;width:87.6712%;height:87.6712%;z-index:2;object-fit:fill;}',
       '@media (prefers-reduced-motion:reduce){.ygg-porte.ouvre,.ygg-porte.referme{display:none;}}',
       '.ygg-portrait .ygg-img{inset:3%;width:94%;height:94%;}',
       /* Fruits aux 24 images : même cadre portrait 4/5 que l'or et les fruits de Puissance (les cartes d'une rangée restent alignées) ; le décor carré est recadré au centre (le fruit et sa terre y tiennent) et l'image du fruit, fond transparent, est recadrée de la même façon pour se superposer exactement, sans marge ni ombre portée. */
@@ -408,10 +413,26 @@
   /* Couleurs des cadres (Norman, 2026-11-02 : « pour chacun des cadres d'Yggdrasil, adapte les couleurs par rapport à la porte qu'il a ») : [teinte en degrés, saturation en %, et pour une porte à DEUX couleurs : teinte et saturation de la seconde] de la couleur du CHAMP de chaque porte (pas de son liseré doré). Le cadre de la carte, la plaque du nom et la barre de croissance en dérivent. */
   var PALETTES_PORTES_={gold:[42,70],powerAlpha:[8,65],powerBeta:[206,80],powerDelta:[276,55],adventure:[26,55],knowledge:[268,50],pomegranate:[356,60],luck:[118,50],arbitrariness:[346,62,42,85],numbers:[174,55],rage:[22,75],macguffinAlpha:[36,65],watermelon:[108,58],macguffinBeta:[212,65],quirks:[18,60],angryMayo:[2,75],sadMayo:[212,28],moldyMayo:[28,48],ayyMayo:[172,50],cincoMayo:[176,58,24,85],prettyMayo:[340,62]};
   var PORTES_IMAGES_={gold:true,powerAlpha:true,powerBeta:true,powerDelta:true,adventure:true,knowledge:true,pomegranate:true,luck:true,arbitrariness:true,numbers:true,rage:true,macguffinAlpha:true,watermelon:true,macguffinBeta:true,quirks:true,angryMayo:true,sadMayo:true,moldyMayo:true,ayyMayo:true,cincoMayo:true,prettyMayo:true};
+  /* Ouvertures en vidéo à fond transparent (Norman, 2026-12-29 : « pour chacune des portes, une vidéo d'ouverture ; toutes différentes ») : yggdrasil/portes/<fruit>-ouvre-v1.webm, et -ferme-v1.webm (la même à l'envers). Safari et iPhone ne savent pas lire la transparence : ils gardent la herse. */
+  function videoPorteOk_(){
+    try{
+      var n=navigator.userAgent;
+      if(/iPad|iPhone|iPod/.test(n)||(/Safari/.test(n)&&!/Chrome|Chromium|Android|Edg/.test(n)))return false;
+      return Boolean(document.createElement('video').canPlayType('video/webm; codecs="vp9"'));
+    }catch(_e){return false;}
+  }
+  /* Durée de l'ouverture : celle de la vidéo (Quirks, plus élaborée, dure plus longtemps). */
+  function dureeOuverture_(id){return id==='quirks'&&videoPorteOk_()?4500:DUREE_OUVERTURE_;}
   function Porte_(p){
-    var img=function(){return h('img',{src:'/yggdrasil/portes/'+encodeURIComponent(p.id)+'-v1.webp',alt:'',draggable:false});};
-    return h('div',{class:'ygg-porte'+(p.ouvre?' ouvre':'')+(p.referme?' referme':''),'data-porte-img':'1',style:{'--vit':String(reglages_().porte)},'aria-hidden':'true'},
-      h('i',{class:'ygg-porte-lueur'}),h('div',{class:'ygg-porte-g'},img()),h('div',{class:'ygg-porte-d'},img()));
+    var img=function(){return h('img',{src:'/yggdrasil/portes/'+encodeURIComponent(p.id)+(p.id==='rage'?'-v2':'-v1')+'.webp',alt:'',draggable:false});};
+    var genre=p.ouvre?'ouvre':(p.referme?'ferme':''),video=Boolean(genre)&&videoPorteOk_();
+    /* Porte close : la vidéo d'ouverture est mise en cache d'avance, pour qu'elle démarre sans attendre. */
+    if(!genre&&videoPorteOk_()){var P=Porte_.charges||(Porte_.charges={});if(!P[p.id]){P[p.id]=1;try{var l=document.createElement('link');l.rel='prefetch';l.href='/yggdrasil/portes/'+encodeURIComponent(p.id)+'-ouvre-v1.webm';document.head.appendChild(l);}catch(_e){}}}
+    return h('div',{class:'ygg-porte'+(p.ouvre?' ouvre':'')+(p.referme?' referme':'')+(video?' video':''),'data-porte-img':'1',style:{'--vit':String(reglages_().porte)},'aria-hidden':'true'},
+      h('i',{class:'ygg-porte-lueur'}),h('div',{class:'ygg-porte-g'},img()),h('div',{class:'ygg-porte-d'},img()),
+      video?h('video',{key:genre,class:'ygg-porte-video',src:'/yggdrasil/portes/'+encodeURIComponent(p.id)+'-'+genre+'-v1.webm',muted:true,autoplay:true,playsinline:true,preload:'auto',
+        onPlaying:function(e){e.target.parentNode.classList.add('joue');},
+        onError:function(e){e.target.parentNode.classList.remove('video');e.target.style.display='none';}}):null);
   }
   /* Porte à afficher pour ce fruit : close tant qu'il n'est pas actif ; ouverture (une seule fois) quand on le voit passer à actif. */
   /* Bruit de la porte : « porte » (pierre, lourde) ou « porteBois ». */
@@ -465,7 +486,7 @@
       /* l'animation de manger / récolter joue sur les fruits : la porte ne se referme qu'après (animer_ redessine la page à la fin) */
       if(etat.anim&&etat.anim[id]&&Date.now()<etat.anim[id])return null;
       /* Norman (2026-10-27) : « les portes font un rollback à l'ouverture » : une réponse en retard qui annonce encore le fruit inactif juste après l'activation refermait la porte en pleine ouverture (puis elle se rouvrait). Pendant l'animation d'ouverture, on ne referme jamais : si le fruit est vraiment inactif, la fermeture se joue juste après. */
-      if(etat.ouvre&&etat.ouvre[id]&&Date.now()-etat.ouvre[id]<DUREE_OUVERTURE_*reglages_().porte)return {id:id,ouvre:true,referme:false};
+      if(etat.ouvre&&etat.ouvre[id]&&Date.now()-etat.ouvre[id]<dureeOuverture_(id)*reglages_().porte)return {id:id,ouvre:true,referme:false};
       /* Le fruit vient d'être mangé ou récolté (il était actif, il ne l'est plus : l'auto ne l'a pas relancé) : la porte se referme, avec l'animation d'ouverture à l'envers et un son de fermeture à part. */
       if(A[id]){delete A[id];F[id]=Date.now();sonPorteUnique_('ferme',nomSonFerme_(),reglages_().porte,1200);}
       etat.fermees[id]=true;delete etat.ouvre[id];noterPorteVue_(id,false);
@@ -478,7 +499,7 @@
     var vit=reglages_().porte;
     if(etat.fermees[id]){delete etat.fermees[id];etat.ouvre[id]=Date.now();noterPorteVue_(id,true);if(sonPorteUnique_('ouvre',nomSonPorte_(),vit,1200))coqPremiereOuverture_(vit);}
     var t=etat.ouvre[id];
-    if(t&&Date.now()-t<DUREE_OUVERTURE_*vit)return {id:id,ouvre:true,referme:false};
+    if(t&&Date.now()-t<dureeOuverture_(id)*vit)return {id:id,ouvre:true,referme:false};
     delete etat.ouvre[id];
     return null;
   }

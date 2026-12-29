@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
  */
 const src = readFileSync("cloudflare/public/modules/yggdrasil-elfes-v1.js", "utf8");
 const porte = src.slice(src.indexOf("function porteDe_(id,actif){"), src.indexOf("var vit=reglages_().porte;"));
-assert.ok(porte.includes("if(etat.ouvre&&etat.ouvre[id]&&Date.now()-etat.ouvre[id]<DUREE_OUVERTURE_*reglages_().porte)return {id:id,ouvre:true,referme:false};"), "pas de fermeture pendant l'ouverture");
+assert.ok(porte.includes("if(etat.ouvre&&etat.ouvre[id]&&Date.now()-etat.ouvre[id]<dureeOuverture_(id)*reglages_().porte)return {id:id,ouvre:true,referme:false};"), "pas de fermeture pendant l'ouverture");
 assert.ok(porte.indexOf("return {id:id,ouvre:true,referme:false};") < porte.indexOf("F[id]=Date.now()"), "la garde passe avant le déclenchement de la fermeture");
 assert.ok(src.includes(".ygg-vitre[data-ygg-snap] .ygg-img{transition:none;}"), "transition coupée pour le rendu concerné");
 assert.ok(src.includes("return Boolean(o)&&(o.id!==id||s<o.s-0.0005||f<o.f-0.0005);"), "recul de la pousse ou autre fruit sur la carte = prise de taille immédiate");

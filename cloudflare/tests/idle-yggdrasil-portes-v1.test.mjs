@@ -18,6 +18,8 @@ const code = [
   coupe(/var REGLAGES_DEFAUT_=\{[^\n]*\n/),
   coupe(/function reglages_\(\)\{[^\n]*\n/),
   coupe(/var PORTES_IMAGES_=\{[^\n]*\n/),
+  coupe(/function videoPorteOk_\(\)\{[\s\S]*?\n {2}\}\n/),
+  coupe(/function dureeOuverture_\(id\)\{[^\n]*\n/),
   coupe(/function Porte_\(p\)\{[\s\S]*?\n {2}\}\n/),
   coupe(/var dernierSonPorte_=\{\};\n/),
   coupe(/function sonPorteUnique_\([^)]*\)\{[\s\S]*?\n {2}\}\n/),
@@ -121,6 +123,12 @@ function htmlPorte(api, p) { const el = docPreact.createElement("div"); rendrePr
   assert.ok(src.includes("@media (prefers-reduced-motion:reduce){.ygg-porte.ouvre,.ygg-porte.referme{display:none;}}"), "mouvement réduit : pas d'animation");
   const corps = src.slice(src.indexOf("function porteDe_(id,actif){"), src.indexOf("function porteDe_(id,actif){") + 1800);
   assert.ok(!corps.includes("setInterval") && !corps.includes("setTimeout"), "aucune minuterie pour les portes");
+}
+// 4 bis. Vidéos d'ouverture (Norman, 2026-12-29) : une ouverture et une fermeture par fruit ; le moteur qui ne sait pas les lire garde la herse.
+{
+  for (const id of src.match(/var FRUITS_24_={([^}]*)};/)[1].split(",").map((x) => x.split(":")[0]))
+    for (const genre of ["ouvre", "ferme"]) assert.ok(readFileSync("cloudflare/public/yggdrasil/portes/" + id + "-" + genre + "-v1.webm").length > 1000, id + " : vidéo " + genre);
+  assert.ok(src.includes("'-'+genre+'-v1.webm'") && src.includes("/iPad|iPhone|iPod/"), "vidéo selon ouverture / fermeture, pas sur iPhone");
 }
 // 5. Branchement : la porte est dans la vitre de chaque fruit, selon son état actif.
 assert.ok(src.includes("c.porte&&!c.active?null:(c.arbre?h(Fruits_,{id:id,fruits:c.arbre}):h(Image_,{nom:id,secours:c.emoji})),\n      c.porte?h(Porte_,c.porte):null,") && src.includes("var porte=porteDe_(id,Boolean(v.active));"), "porte dans la vitre de chaque fruit ; aucun fruit dessiné derrière une porte close");

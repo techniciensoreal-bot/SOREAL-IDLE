@@ -77,6 +77,6 @@ Chaque module expose son API ici : une animation se REJOUE en direct dans le nav
 - `voice-en` : 16
 - `wandoos` : 1
 - `yggdrasil/decors` : 42
-- `yggdrasil/portes` : 21
+- `yggdrasil/portes` : 63
 
 Le détail complet (chaque animation, ses fichiers de définition et d'usage) est dans `design/catalogue-visuels.json`.

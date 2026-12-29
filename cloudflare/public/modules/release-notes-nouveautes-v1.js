@@ -4,6 +4,7 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Les fruits pendent maintenant au bout de leur tige, qui reste fixe dans le feuillage."
+    "Chaque porte a maintenant sa propre animation d’ouverture.",
+    "Les bords clairs d’une porte sont maintenant noirs."
   ] };
 })();
