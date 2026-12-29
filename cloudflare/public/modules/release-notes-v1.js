@@ -32,6 +32,9 @@
           {menu:'general', titre:'Général', points:[
             'La protection des comptes a été renforcée.'
           ]},
+          {menu:'yggdrasil', titre:'Yggdrasil', points:[
+            'Les fruits pendent maintenant au bout de leur tige, qui reste fixe dans le feuillage.'
+          ]},
           {menu:'tower', titre:'ITOPOD', points:[
             'Un atout qui n’avait pas d’image en a maintenant une.'
           ]}

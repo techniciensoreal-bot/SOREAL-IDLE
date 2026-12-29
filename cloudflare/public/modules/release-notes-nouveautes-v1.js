@@ -4,7 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "La protection des comptes a été renforcée.",
-    "Un atout qui n’avait pas d’image en a maintenant une."
+    "Les fruits pendent maintenant au bout de leur tige, qui reste fixe dans le feuillage."
   ] };
 })();

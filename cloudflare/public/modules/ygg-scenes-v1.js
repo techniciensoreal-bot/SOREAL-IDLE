@@ -30,6 +30,8 @@
   }
   /* queue du fruit en (x,y) */
   function poser_(spr,x,y,e,rot,sx,sy){g.save();g.translate(x,y);g.rotate(rot||0);g.scale(e*(sx||1),e*(sy||1));g.drawImage(spr,-100/1.7,-42/1.7,200/1.7,270/1.7);g.restore();}
+  /* Le bout libre de la tige (14 au-dessus de la queue du dessin) est FIXE dans le feuillage et le fruit pend dessous (Norman, 2026-12-29 : « que le fruit bouge par rapport à cette extrémité de tige, comme dans la vraie vie »). Rend le point où poser la queue, à la taille e, à l'angle a, étiré de sy. */
+  function pendu_(f,e,a,sy){var L=(44+14)*EA*f.s,d=14*e*(sy||1);return {x:f.x+Math.sin(f.r)*L-Math.sin(a)*d,y:f.y-Math.cos(f.r)*L+Math.cos(a)*d};}
   function halo_(){
     if(halos[id])return halos[id];
     var c=toile_(120,120),x=c.getContext('2d'),G=x.createRadialGradient(60,60,6,60,60,60),l=D().LUEURS(id);
@@ -79,11 +81,11 @@
     var spr=[tampon_(id+':0',anime?t:1.3),tampon_(id+':1',anime?t+1.37:1.3)],ha=halo_(),m=0;
     fruits.forEach(function(f,i){
       var depuis=-1;if(f.mur){if(mem.at[m]!=null)depuis=t-mem.at[m];m++;}
-      var e=EA*f.k*f.s*rebond_(depuis),bal=anime?Math.sin(t*1.6+i*1.7)*.07:0,resp=anime?Math.sin(t*2.4+i*2.1)*.03:0;
+      var e=EA*f.k*f.s*rebond_(depuis),bal=anime?Math.sin(t*1.6+i*1.7)*.11:0,resp=anime?Math.sin(t*2.4+i*2.1)*.03:0;
       if(f.mur&&alerte&&anime)e*=1.05+.05*Math.sin(t*3.9);
-      var cx=f.x,cy=f.y,hautX=cx+Math.sin(f.r+bal)*44*e,hautY=cy-Math.cos(f.r+bal)*44*e;
+      var ang=f.r+bal,pos=pendu_(f,e,ang,1+resp),repos=pendu_(f,e,f.r,1),hautX=repos.x,hautY=repos.y,cx=pos.x-Math.sin(ang)*44*e,cy=pos.y+Math.cos(ang)*44*e;
       if(f.mur){var q=anime?.75+.25*Math.sin(t*2.2+i):.85;g.globalAlpha=q;g.drawImage(ha,cx-78*e,cy-72*e,156*e,156*e);g.globalAlpha=1;}
-      poser_(spr[i%2],hautX,hautY,e,f.r+bal,1-resp,1+resp);
+      poser_(spr[i%2],pos.x,pos.y,e,ang,1-resp,1+resp);
       if(f.mur){for(var j=0;j<3;j++)feuille_(hautX+[-4,3,8][j]*e,hautY+(2+al(i*9+j)*6)*e,[2.7,.45,1.0][j]+(anime?Math.sin(t*1.6+i*1.7+.7)*.06:0)+(al(i+j)-.5)*.3,(24+al(i*5+j)*10)*e,j<2?1.1:.85);
         if(anime){var ph=(t*.8+al(i)*3)%3;if(ph<.7)etoile(cx+14*e,cy+12*e,9*e*Math.sin(ph/.7*Math.PI),t,'#fff');}}
       if(depuis>=0)pop_(cx,cy,depuis);
@@ -219,16 +221,16 @@
     if(s>depart){marche_(G,s,depart,bout,der,dehors);G.dir=-1;G.main=null;G.main2=null;G.bouche=malade?1:0;G.saut=0;if(malade){G.content=false;G.accroupi=.35;}}
     if(malade&&s>depart)coulee_(der-20,Math.min(G.x,660),t,grav,1-entre(s,bout+.2,bout+.7));
     /* les fruits pas mûrs s'effacent */
-    if(s<.35)c.verts.forEach(function(f){var e=EA*f.k*f.s*(1-s/.35);poser_(spr,f.x,f.y-44*e,e,f.r);});
+    if(s<.35)c.verts.forEach(function(f){var e=EA*f.k*f.s*(1-s/.35);var q=pendu_(f,e,f.r);poser_(spr,q.x,q.y,e,f.r);});
     if(malade&&s>depart&&s<bout)jet_(G.x,t,grav);
     Pz().dessiner(g,id,G.x,SOL,G,t);
     if(malade&&n>=24&&s>depart&&s<bout+.62)explosions_(t,s,depart,bout,der,dehors);
     if(malade&&s>fin+.3&&s<bout)gouttes_(G.x,t);
     var ecart=Math.min(.07,.55/n);
     c.murs.forEach(function(f,k){
-      var so=S[k],r=s-k*ecart,a=c.deb+k*c.pas,sp=k%2?spr2:spr,e0=EA*f.k*f.s,yf=so.y-84*EG,T0=.55,h0=f.y-44*e0;
-      if(r<0){poser_(sp,f.x,h0,e0,f.r);return;}
-      if(r<T0){p=r/T0;poser_(sp,L(f.x,so.x,p),L(h0,yf,p*p),L(e0,EG,p),L(f.r,-.6,p));return;}
+      var so=S[k],r=s-k*ecart,a=c.deb+k*c.pas,sp=k%2?spr2:spr,e0=EA*f.k*f.s,yf=so.y-84*EG,T0=.55,d0=pendu_(f,e0,f.r),h0=d0.y;
+      if(r<0){poser_(sp,d0.x,h0,e0,f.r);return;}
+      if(r<T0){p=r/T0;poser_(sp,L(d0.x,so.x,p),L(h0,yf,p*p),L(e0,EG,p),L(f.r,-.6,p));return;}
       var w=r-T0;
       if(!recolte){if(s>=a+c.pas*.2)return;var h=Math.abs(Math.sin(w*9))*30*Math.exp(-w*4.5),ec=Math.max(0,1-h/5)*Math.exp(-w*4.5);
         g.fillStyle='rgba(20,8,0,.35)';rond(so.x+4,so.y-3,22,6);g.fill();poser_(sp,so.x,yf-h,EG,-.6*Math.exp(-w*5),1+.3*ec,1-.26*ec);return;}
