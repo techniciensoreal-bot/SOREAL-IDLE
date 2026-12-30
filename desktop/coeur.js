@@ -311,7 +311,7 @@ function installerPontLiaison() {
       const { jeton, expire } = await retour.attente;
       const r = await liaisonModule.reconcilier({
         urlBase: urlProd, jeton, appareil: appareilLiaison,
-        locale: { cells: locale.cells, pseudo: env.pseudoLocal() },
+        locale: { cells: locale.cells, pseudo: env.pseudoLocal(), moteur: env.moteurConstruction },
         dossierMiseDeCote: path.join(app.getPath("userData"), "parties-mises-de-cote"),
         progression: (p) => envoyerPage("liaison:progression", p)
       });

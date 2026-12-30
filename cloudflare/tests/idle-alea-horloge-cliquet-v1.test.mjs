@@ -11,7 +11,7 @@ const PLAFOND_RANDOM = {
 };
 const PLAFOND_DATE_NOW = {
   "idle-adventure-butin.js": 1, "idle-adventure-combat.js": 4, "idle-adventure-v47.js": 2, "idle-basic-training.js": 10, "idle-cards-v1.js": 1, "idle-chat-v1.js": 3, "idle-daycare-v1.js": 2, "idle-flux-v1.js": 3, "idle-gains-v1.js": 1,
-  "idle-google-auth-v1.js": 2, "idle-graine-contenu-v1.js": 1, "idle-histoires-v1.js": 2, "idle-instant-clic-v1.js": 1, "idle-itopod-roster-v1.js": 2, "idle-jour-bruxelles-v1.js": 1, "idle-local-sync-v1.js": 15, "idle-macguffins-v1.js": 2,
+  "idle-google-auth-v1.js": 2, "idle-graine-contenu-v1.js": 1, "idle-histoires-v1.js": 2, "idle-instant-clic-v1.js": 1, "idle-itopod-roster-v1.js": 2, "idle-jour-bruxelles-v1.js": 1, "idle-local-sync-v1.js": 16 /* 2026-12-30 : heure du serveur pour la copie d’un envoi refusé (moteur ancien), hors du moteur de jeu */, "idle-macguffins-v1.js": 2,
   "idle-media-v1.js": 7, "idle-ngu-actions.js": 2, "idle-ngu-bonus.js": 3, "idle-ngu-catalogues.js": 1, "idle-ngu-etat.js": 2, "idle-ngu-ressources.js": 1, "idle-ngu-snapshot.js": 2, "idle-ngu-systemes.js": 3, "idle-partie-fichier-v1.js": 2,
   "idle-profil-badavatar-v1.js": 1, "idle-profile-v1.js": 2, "idle-questing-v1.js": 2, "idle-relais-apk-v1.js": 2, "idle-runtime-actions.js": 7, "idle-runtime-admin.js": 3, "idle-runtime-aventure.js": 1, "idle-runtime-boss.js": 2,
   "idle-runtime-catalogue.js": 4, "idle-runtime-classeur.js": 4, "idle-runtime-collection.js": 1, "idle-runtime-combat.js": 2, "idle-runtime-config.js": 3, "idle-runtime-etat.js": 10, "idle-runtime-joueurs.js": 3,

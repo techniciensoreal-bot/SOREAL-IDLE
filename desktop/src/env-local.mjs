@@ -271,6 +271,7 @@ export async function creerEnvLocal(opt) {
   const { SorealIdleCoordinatorV1 } = await import(src("index-idle-coordinator-v1.js"));
   const entree = (await import(src("idle-worker-entry-v1.js"))).default;
   const { appliquerGraineContenuV1 } = await import(src("idle-graine-contenu-v1.js"));
+  const { MOTEUR_CONSTRUCTION_V1 } = await import(src("idle-moteur-construction-v1.js"));
   const { db, sql, transactionSync } = ouvrirBaseOuRestaurer(opt.fichierBase);
   copierBaseDuJour(db, opt.fichierBase);
   db.exec("CREATE TABLE IF NOT EXISTS legacy_rows(source_key TEXT,row_index INTEGER,values_json TEXT,imported_at INTEGER)");
@@ -337,6 +338,7 @@ export async function creerEnvLocal(opt) {
     renouvelerSession: () => { session = nouvelleSession(); return session; },
     /* Application reliée à un compte : la page reçoit le jeton de session du SERVEUR (celui du compte), pas une session locale ; il reste le même d'un lancement à l'autre, ce qui permet de rouvrir le jeu sans internet (dernier export gardé sous son empreinte). */
     definirSessionExterne: (s) => { session = { token: String(s.token), expiresAt: Number(s.expiresAt) || (Date.now() + 14 * 86400000) }; },
+    moteurConstruction: MOTEUR_CONSTRUCTION_V1,
     /* La partie locale du joueur : { index, cells } ou null (feuille JOUEURS de la base de l'application ; l'adresse est en colonnes 18 et 19). */
     ligneJoueur: (email) => {
       const mail = String(email || opt.utilisateur.email).toLowerCase();

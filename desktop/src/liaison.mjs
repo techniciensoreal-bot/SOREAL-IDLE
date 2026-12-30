@@ -111,7 +111,7 @@ export async function reconcilier({ urlBase = URL_PRODUCTION, jeton, appareil, l
     const cells = locale.cells.slice();
     cells[COL_DERNIERE_SYNCHRO] = new Date(Math.max(Date.now(), Number(exp.donnees.serveurAt) || 0) + 1).toISOString();   /* version de la ligne : toujours plus récente que celle que le serveur vient de donner (la lecture de l'état l'a avancée) */
     let p;
-    try { p = await appelServeur(urlBase, jeton, "/api/v1/local/push", { methode: "POST", corps: { cells, flux: [], gains: [], appareil, depuis: Number(exp.donnees.serveurAt) || maintenant, rev: 1, importPartie: true }, fetchFn }); }
+    try { p = await appelServeur(urlBase, jeton, "/api/v1/local/push", { methode: "POST", corps: { cells, flux: [], gains: [], appareil, depuis: Number(exp.donnees.serveurAt) || maintenant, rev: 1, importPartie: true, moteur: locale.moteur }, fetchFn }); }
     catch (_e) { throw new Error("SERVEUR_INDISPONIBLE"); }
     if (!p.ok || !p.donnees || p.donnees.ok === false || p.donnees.ecrit !== true) throw new Error("ENVOI_REFUSE");
     /* le pseudo choisi sur cet ordinateur, si le compte n'en a pas encore */

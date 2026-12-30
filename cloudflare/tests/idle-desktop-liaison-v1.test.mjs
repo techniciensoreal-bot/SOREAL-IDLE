@@ -1,3 +1,4 @@
+import { MOTEUR_CONSTRUCTION_V1 } from "../src/idle-moteur-construction-v1.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import http from "node:http";
@@ -66,7 +67,7 @@ const ligneDuServeur = (email) => { for (const l of prod.sql.exec("SELECT row_js
   assert.ok(serv, "ligne du compte sur le serveur");
   const locale = serv.slice(); locale[24] = 3; locale[14] = 25; locale[1] = "Nom local"; locale[18] = "joueur@soreal-idle.local";
   const dossier = path.join(tmp, "de-cote1"), signaux = [];
-  const r = await L.reconcilier({ urlBase, jeton, appareil: "exe-test", locale: { cells: locale, pseudo: "Zedpseudo" }, dossierMiseDeCote: dossier, progression: (p) => signaux.push(p.etape) });
+  const r = await L.reconcilier({ urlBase, jeton, appareil: "exe-test", locale: { moteur: MOTEUR_CONSTRUCTION_V1, cells: locale, pseudo: "Zedpseudo" }, dossierMiseDeCote: dossier, progression: (p) => signaux.push(p.etape) });
   assert.equal(r.decision, "locale"); assert.equal(r.email, "compte1@example.com");
   assert.deepEqual(signaux, ["verification", "comparaison", "envoi"]);
   const apres = ligneDuServeur("compte1@example.com");
@@ -89,7 +90,7 @@ const ligneDuServeur = (email) => { for (const l of prod.sql.exec("SELECT row_js
   prod.sql.exec("UPDATE idle_catalog SET row_json=? WHERE sheet_name='JOUEURS' AND json_extract(row_json,'$[18]')='compte2@example.com'", JSON.stringify(serv));
   const locale = serv.slice(); locale[24] = 1; locale[14] = 8; locale[1] = "Joueur local";
   const dossier = path.join(tmp, "de-cote2");
-  const r = await L.reconcilier({ urlBase, jeton, appareil: "exe-test2", locale: { cells: locale, pseudo: "" }, dossierMiseDeCote: dossier });
+  const r = await L.reconcilier({ urlBase, jeton, appareil: "exe-test2", locale: { moteur: MOTEUR_CONSTRUCTION_V1, cells: locale, pseudo: "" }, dossierMiseDeCote: dossier });
   assert.equal(r.decision, "serveur");
   assert.equal(Number(ligneDuServeur("compte2@example.com")[24]), 5, "le serveur n'a pas bougé");
   const f = fs.readdirSync(dossier); assert.ok(f.length === 1 && f[0].startsWith("partie-de-cet-ordinateur-"), "la partie locale est mise de côté (rechargeable avec « Charger une partie »)");

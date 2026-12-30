@@ -1,3 +1,4 @@
+import { MOTEUR_CONSTRUCTION_V1 } from "../src/idle-moteur-construction-v1.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -145,7 +146,7 @@ if (fs.existsSync(fichierGraine) && fs.existsSync(fichierWasm)) {
     cells = cells.slice();
     cells[15] = new Date(Date.now() + i * 1000).toISOString();
     cells[20] = String(1000 + i);
-    const r = await appeler("POST", "/api/v1/local/push", jeton, { cells, flux: [], gains: [], appareil: "essai", depuis: exp.serveurAt, rev: i });
+    const r = await appeler("POST", "/api/v1/local/push", jeton, { cells, flux: [], gains: [], appareil: "essai", depuis: exp.serveurAt, rev: i, moteur: MOTEUR_CONSTRUCTION_V1 });
     assert.equal(r.ok, true, "envoi accepté : " + JSON.stringify(r).slice(0, 200));
     assert.equal(r.ecrit, true);
     assert.equal(JSON.parse(kv.get("lignes").find((l) => l[0] === exp.joueurs.index)[1])[20], String(1000 + i), "la ligne gardée est celle qui vient d'être envoyée (avant la réponse)");

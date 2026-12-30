@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Les fruits sont de nouveau bien placés sur leurs arbres."
+    "Une application restée sur une ancienne version ne peut plus remplacer ta partie par une version appauvrie : elle demande sa mise à jour."
   ] };
 })();

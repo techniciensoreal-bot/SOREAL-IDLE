@@ -129,7 +129,8 @@ function voile(id,titre,texte,bouton){
   d.innerHTML='<div style="max-width:420px;background:#12182b;border:1px solid #3b4670;border-radius:14px;padding:22px;color:#e8ecfa;text-align:center"><div style="font-size:20px;font-weight:700;margin-bottom:10px">'+titre+'</div><div style="font-size:15px;color:#aab3d1;margin-bottom:'+(bouton?'16':'0')+'px">'+texte+'</div>'+(bouton?'<button type="button" style="font-size:16px;padding:10px 18px;border-radius:10px;border:0;background:#4f7cff;color:#fff;cursor:pointer" onclick="location.reload()">'+bouton+'</button>':'')+'</div>';
   document.body.appendChild(d);
 }
-function afficherConflit(){
+function afficherConflit(ancien){
+  if(ancien){voile('sorealIdleApkConflitV1','Nouvelle version du jeu','Mets l’application à jour pour continuer. Ta partie est gardée sur cet appareil.','Recharger');return;}
   voile('sorealIdleApkConflitV1','Partie reprise sur un autre appareil','Cette partie vient d’être ouverte ailleurs. Recharge l’application pour la reprendre là où elle en est.','Recharger');
 }
 
@@ -137,13 +138,13 @@ function afficherConflit(){
 function pousser(cells,choix){
   if(etat.conflit||etat.enVol||etat.arrete)return Promise.resolve(false);
   etat.enVol=true;
-  var corps={cells:cells,flux:[],gains:[],appareil:appareil(),depuis:etat.depuis,rev:1};
+  var corps={cells:cells,flux:[],gains:[],appareil:appareil(),depuis:etat.depuis,rev:1,moteur:etat.moteur&&etat.moteur.construction?etat.moteur.construction():0};
   /* Premier envoi réussi : le serveur en garde d'abord une copie (« avant-import »), même s'il vient de le faire pour l'export. */
   if(choix)corps.choixAppareil=true;   /* la partie du téléphone REMPLACE celle du serveur (copie « avant-choix-appareil », 30 jours) */
   else if(!etat.premierEnvoiFait)corps.importPartie=true;
   return appeler('/api/v1/local/push',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corps)}).then(function(r){
     var d=r.d;
-    if(d&&d.conflit){etat.conflit=true;afficherConflit();return false;}
+    if(d&&d.conflit){etat.conflit=true;afficherConflit(d.error==='IDLE_MOTEUR_ANCIEN');return false;}
     /* Reçu mais refusé (le serveur en détient une plus récente) : pas une sauvegarde ; l'envoi sera retenté. */
     if(d&&d.ok&&d.ecrit!==false){
       etat.premierEnvoiFait=true;

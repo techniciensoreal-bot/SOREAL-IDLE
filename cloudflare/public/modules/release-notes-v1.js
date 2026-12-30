@@ -29,6 +29,9 @@
         nom:'Repères de couleur',
         date:'2026-12-30',
         groupes:[
+          {menu:'general', titre:'Général', points:[
+            'Une application restée sur une ancienne version ne peut plus remplacer ta partie par une version appauvrie : elle demande sa mise à jour.'
+          ]},
           {menu:'ngu', titre:'NGU', points:[
             'Un tuyau où tu as placé une ressource se repère d’un coup d’œil : cadre vert pour l’énergie, bleu pour la magie.'
           ]},

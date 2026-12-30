@@ -12,6 +12,7 @@ import { idleDevSlotForUserV1, idleDevUserForSlotV1 } from "./idle-dev-save-slot
 import { lireTextesV1, estCleEnV1 } from "./idle-textes-v1.js";
 import { invaliderTrajectoireV1 } from "./idle-runtime-etat.js";
 import { ETAT_VERSION_COURANTE, etatVersionDeLigneV1 } from "./idle-migrations-v1.js";
+import { MOTEUR_MINIMUM_V1 } from "./idle-moteur-construction-v1.js";
 
 const sv = (v) => String(v == null ? "" : v).trim();
 const COL_DERNIERE_SYNCHRO = 15;            // colonne 16 (base 0)
@@ -117,7 +118,7 @@ const SAUVEGARDE_QUOTIDIENNES_MS = 30 * 24 * 3600 * 1000;
  * « liaison-ecrasee » (Norman, 2026-12-19) : la partie que le joueur n'a PAS gardée quand il lie son compte Google à une partie d'invité (idle-invite-v1.js), même durée de 30 jours.
  */
 export const SAUVEGARDE_CHOIX_APPAREIL_MS = 30 * 24 * 3600 * 1000;
-const MOTIFS_A_PART_SQL = "'quotidienne','initiale','avant-choix-appareil','appareil-ecrase','liaison-ecrasee'";
+const MOTIFS_A_PART_SQL = "'quotidienne','initiale','avant-choix-appareil','appareil-ecrase','liaison-ecrasee','moteur-ancien'";
 
 function assurerSauvegardes(coord) {
   coord.sql.exec("CREATE TABLE IF NOT EXISTS idle_sauvegardes_locales(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, at INTEGER NOT NULL, motif TEXT NOT NULL, row_json TEXT NOT NULL)");
@@ -132,7 +133,7 @@ function copier(coord, email, rowJson, motif, now, appareil = "") {
   coord.sql.exec("INSERT INTO idle_sauvegardes_locales(email,at,motif,row_json,appareil) VALUES(?,?,?,?,?)", email, now, motif, rowJson, sv(appareil).slice(0, 64));
   coord.sql.exec("DELETE FROM idle_sauvegardes_locales WHERE email=? AND motif NOT IN (" + MOTIFS_A_PART_SQL + ") AND id NOT IN (SELECT id FROM idle_sauvegardes_locales WHERE email=? AND motif NOT IN (" + MOTIFS_A_PART_SQL + ") ORDER BY id DESC LIMIT ?)", email, email, SAUVEGARDE_RECENTES_MAX);
   coord.sql.exec("DELETE FROM idle_sauvegardes_locales WHERE email=? AND motif='quotidienne' AND at < ?", email, now - SAUVEGARDE_QUOTIDIENNES_MS);
-  coord.sql.exec("DELETE FROM idle_sauvegardes_locales WHERE motif IN ('avant-choix-appareil','appareil-ecrase','liaison-ecrasee') AND at < ?", now - SAUVEGARDE_CHOIX_APPAREIL_MS);
+  coord.sql.exec("DELETE FROM idle_sauvegardes_locales WHERE motif IN ('avant-choix-appareil','appareil-ecrase','liaison-ecrasee','moteur-ancien') AND at < ?", now - SAUVEGARDE_CHOIX_APPAREIL_MS);
 }
 
 /* Copie la ligne actuelle du serveur si le calendrier ci-dessus le demande (ou toujours, avec « motifForce »). */
@@ -373,6 +374,32 @@ function statsJsonLisibleV1(cells) {
   const v = cells[COL_STATS_JSON];
   if (typeof v !== "string" || v === "") return true;   /* absent : une ligne de service ou de test, pas une copie tronquée */
   try { const o = JSON.parse(v); return Boolean(o) && typeof o === "object" && !Array.isArray(o); } catch (_e) { return false; }
+}
+
+/*
+ * Envoi d'un moteur trop ancien (idle-moteur-construction-v1.js) : jamais appliqué. Appelé par la route du serveur AVANT recevoirDuMoteurLocalV1 ; retourne null si l'envoi peut continuer.
+ * « conflit » : les pages d'avant cette protection ne connaissent que lui ; elles s'arrêtent d'envoyer et affichent leur écran « Recharger », au lieu d'échouer sans un mot.
+ * La partie refusée est gardée 30 jours (« moteur-ancien », au plus une par jour) : ce qui a été joué hors ligne n'est pas perdu. Une « sauvegarde seule » n'est jamais appliquée : elle passe.
+ */
+export function refuserMoteurAncienV1(coord, p) {
+  if (!p || p.sauvegardeSeule === true || Number(p.moteur) >= MOTEUR_MINIMUM_V1) return null;
+  const maintenant = Date.now();
+  const s = coord.standaloneSessionV1(p.sessionToken);
+  if (!s.ok) return null;   /* la réception répond elle-même à une session refusée */
+  const index = indexLigneJoueur(coord, s.user);
+  const mail = emailsDe(effectif(s.user))[0] || "";
+  if (index && mail && Array.isArray(p.cells) && p.cells.length >= 30 && p.cells.length <= 200 && statsJsonLisibleV1(p.cells) && JSON.stringify(p.cells).length <= 1500000) {
+    assurerSauvegardes(coord);
+    if (!coord.sqlAll("SELECT 1 AS x FROM idle_sauvegardes_locales WHERE email=? AND motif='moteur-ancien' AND at>=? LIMIT 1", mail, maintenant - 24 * 3600 * 1000)[0]) {
+      const actuelle = coord.sqlAll("SELECT row_json FROM idle_catalog WHERE sheet_name='JOUEURS' AND row_index=?", index)[0];
+      let serveur = [];
+      try { serveur = JSON.parse(actuelle.row_json); } catch (_) {}
+      const copie = p.cells.slice();
+      for (const c of COLS_DU_SERVEUR) copie[c] = serveur[c];
+      copier(coord, mail, JSON.stringify(copie), "moteur-ancien", maintenant, p.appareil);
+    }
+  }
+  return { ok: false, conflit: true, ecrit: false, error: "IDLE_MOTEUR_ANCIEN", serveurAt: maintenant };
 }
 
 export function recevoirDuMoteurLocalV1(coord, p) {

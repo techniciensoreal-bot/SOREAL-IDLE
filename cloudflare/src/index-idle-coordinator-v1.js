@@ -10,7 +10,7 @@ import { listerJoueursAdminIdleV1 } from "./idle-joueurs-admin-v1.js";
 import { creerInviteIdleV1, adresseInvitePourCleIdleV1, utilisateurInviteIdleV1, utilisateurGoogleLieIdleV1, lierInviteGoogleIdleV1 } from "./idle-invite-v1.js";
 import { idleScummvmSauvegardesTraiterV1 } from "./idle-scummvm-sauvegardes-v1.js";
 import { idleScummvmCompteAutoriseV1 } from "./idle-scummvm-acces-v1.js";
-import { exporterPourMoteurLocalV1, recevoirDuMoteurLocalV1, lireAlertesLocalesV1, listerSauvegardesLocalesV1, restaurerSauvegardeLocaleV1, localActifV1, definirLocalActifV1, noterActionServeurV1, textesPourMoteurLocalV1 } from "./idle-local-sync-v1.js";
+import { exporterPourMoteurLocalV1, recevoirDuMoteurLocalV1, refuserMoteurAncienV1, lireAlertesLocalesV1, listerSauvegardesLocalesV1, restaurerSauvegardeLocaleV1, localActifV1, definirLocalActifV1, noterActionServeurV1, textesPourMoteurLocalV1 } from "./idle-local-sync-v1.js";
 
 /*
  * SOREAL — Idle Coordinator (Durable Object dédié, 2026-09-09).
@@ -731,7 +731,7 @@ export class SorealIdleCoordinatorV1 {
     }
     if (path === "/__soreal-idle-v1/local-push") {
       const p = await request.json().catch(() => ({}));
-      return Response.json(recevoirDuMoteurLocalV1(this, p), { headers: { "cache-control": "no-store" } });
+      return Response.json(refuserMoteurAncienV1(this, p) || recevoirDuMoteurLocalV1(this, p), { headers: { "cache-control": "no-store" } });
     }
     if (path === "/__soreal-idle-v1/local-sauvegardes") {
       const p = await request.json().catch(() => ({}));

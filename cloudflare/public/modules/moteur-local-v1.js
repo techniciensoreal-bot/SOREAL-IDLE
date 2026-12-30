@@ -152,7 +152,7 @@
   }
 
   const appareil="a"+Math.random().toString(36).slice(2)+Date.now().toString(36);
-  let depuis=0,conflit=false;
+  let depuis=0,conflit=false,constructionMoteur=0;
   let ecartInitial=0;
   function ecartServeur(){
     const f=window.__SOREAL_IDLE_ECART_V1__;
@@ -298,7 +298,7 @@
         else copieEnAttente=true;   /* mise de côté non confirmée : la copie d'origine reste en place */
       }
     }
-    worker=new Worker("/moteur-local-worker-v1.js?v=73a509fc3f");
+    worker=new Worker("/moteur-local-worker-v1.js?v=4b073913cd");
     worker.onmessage=function(ev){
       const m=ev.data||{},a=attentes.get(m.id);
       if(!a)return;
@@ -337,12 +337,14 @@
   }
 
   /* Autre appareil (ou autre onglet) arrivé après nous : on arrête d'envoyer et on propose de recharger pour reprendre la partie là où elle en est. */
-  function afficherConflit(){
+  function afficherConflit(ancien){
     if(document.getElementById("sorealIdleConflitLocalV1"))return;
     const d=document.createElement("div");
     d.id="sorealIdleConflitLocalV1";
     d.style.cssText="position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(5,8,18,.88);padding:20px;font-family:inherit";
     d.innerHTML='<div style="max-width:420px;background:#12182b;border:1px solid #3b4670;border-radius:14px;padding:22px;color:#e8ecfa;text-align:center"><div style="font-size:20px;font-weight:700;margin-bottom:10px">Partie reprise sur un autre appareil</div><div style="font-size:15px;color:#aab3d1;margin-bottom:16px">Cette partie vient d’être ouverte ailleurs. Recharge la page pour la reprendre là où elle en est.</div><button type="button" style="font-size:16px;padding:10px 18px;border-radius:10px;border:0;background:#4f7cff;color:#fff;cursor:pointer" onclick="location.reload()">Recharger</button></div>';
+    /* Moteur trop ancien : ce n'est pas un autre appareil, la page doit prendre la nouvelle version. */
+    if(ancien){const t=d.firstChild.children;t[0].textContent="Nouvelle version du jeu";t[1].textContent="Mets le jeu à jour pour continuer. Ta partie est gardée sur cet appareil.";}
     document.body.appendChild(d);
   }
   /* Audit 2026-11-14 : un refus durable (client plus ancien que la sauvegarde du serveur, état jugé plus ancien) laissait le joueur jouer des heures sans que rien ne parte, sans un mot. Après 6 refus de suite (~1 min), un bandeau l'en prévient ; la copie de l'appareil reste son filet. Ajouté à <body> : hors de la page redessinée (règle n°4). */
@@ -420,7 +422,7 @@
       if(rep.status===401||rep.status===403)afficherBandeauSauvegarde("session");
       /* Reçus par le serveur (même si la LIGNE est refusée) : les événements quittent la file du Worker. */
       if(reponse&&reponse.ok&&!reponse.conflit){try{await parler({type:"acquitter",fluxJusqua:dernierN(envoyes.flux.slice(0,Number.isFinite(reponse.fluxTraites)?reponse.fluxTraites:undefined)),gainsJusqua:dernierN(envoyes.gains.slice(0,Number.isFinite(reponse.gainsTraites)?reponse.gainsTraites:undefined))});}catch(_){}}
-      if(reponse&&reponse.conflit){conflit=true;sale=false;afficherConflit();}
+      if(reponse&&reponse.conflit){conflit=true;sale=false;afficherConflit(reponse.error==="IDLE_MOTEUR_ANCIEN");}
       else if(!reponse||!reponse.ok)sale=true;
       else if(reponse.ecrit===false){
         /* Le serveur a REÇU l'état mais l'a REFUSÉ (il en détient un plus récent) : ce n'est pas une sauvegarde. La copie de l'appareil reste, l'envoi sera retenté, le refus est signalé. */
@@ -523,7 +525,9 @@
     copiesEcartees:copiesEcartees,
     /* Lu par le journal de diagnostic : dit POURQUOI la page joue en mode serveur (aller-retours de 0,5 à 1 s) au lieu du jeu local. */
     /* Diagnostic (administrateur) : la ligne du joueur telle que le moteur la détient, pour reproduire hors de la page un calcul lent sur un compte avancé. */
-    exporterLigne:async function(){if(!vivant)return null;const s=await parler({type:"sortant",vider:false});return s&&s.cells?s.cells:null;},
+    exporterLigne:async function(){if(!vivant)return null;const s=await parler({type:"sortant",vider:false});if(s&&s.moteur)constructionMoteur=s.moteur;return s&&s.cells?s.cells:null;},
+    /* Numéro du moteur qui a calculé la dernière ligne exportée (idle-moteur-construction-v1.js) : joint aux envois de l'application Android. */
+    construction:function(){return constructionMoteur;},
     /* Charge une partie (même format que le fichier d'« Exporter ma partie ») dans le moteur, sans interface : utilisé par la restauration de l'application Android hors ligne (modules/apk-connexion-v1.js). Le rechargement de la page est à la charge de l'appelant. */
     chargerFichier:async function(fichier){
       const valide=fichier&&fichier.format==="soreal-idle-partie-v1"&&Array.isArray(fichier.cells)&&fichier.cells.length===38&&typeof fichier.cells[37]==="string";

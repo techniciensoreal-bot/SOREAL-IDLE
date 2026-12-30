@@ -12,6 +12,7 @@ import { spansActiver, spansPrelever, SPANS_V1 } from "../src/idle-spans-v1.js";
 import { validerFichierPartieV1, preparerLignePartieV1 } from "../src/idle-partie-fichier-v1.js";
 import { assurerTextesV1, invaliderCacheTextesBossV1 } from "../src/idle-textes-v1.js";
 import { invaliderTrajectoireV1 } from "../src/idle-runtime-etat.js";
+import { MOTEUR_CONSTRUCTION_V1 } from "../src/idle-moteur-construction-v1.js";
 
 /*
  * HEURE DU SERVEUR : le moteur lit l'heure par Date.now() et new Date(). Dans ce Worker elles valent l'horloge de l'appareil + l'écart mesuré avec le serveur (envoyé par la page à chaque
@@ -172,7 +173,7 @@ self.onmessage = async (ev) => {
       self.postMessage({ id: m.id, ok: true, resultat: res, mesure: { debut: reelDebut, calcul: reelFin - reelDebut, fin: reelFin, spans: SPANS_V1.actif ? spansPrelever() : undefined } });
     } else if (m.type === "sortant") {
       /* Copie : les événements restent en file tant que le serveur ne les a pas acquittés (message « acquitter »). */
-      const out = { cells: ligneJoueur(), flux: sortant.flux.slice(), gains: sortant.gains.slice(), instant: Date.now() };
+      const out = { cells: ligneJoueur(), flux: sortant.flux.slice(), gains: sortant.gains.slice(), instant: Date.now(), moteur: MOTEUR_CONSTRUCTION_V1 };
       if (m.vider) sortant = { flux: [], gains: [] };
       self.postMessage({ id: m.id, ok: true, resultat: out });
     } else if (m.type === "acquitter") {
