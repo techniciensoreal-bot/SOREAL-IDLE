@@ -71,7 +71,7 @@
   var rebond_=function(r){return r>=0&&r<.7?1+.42*Math.sin(r*15)*Math.exp(-r*5):1;};
   /* ---------- l'arbre au repos ---------- */
   function lire_(imgs){
-    if(imgs.length&&imgs[0].x!==undefined)return imgs;   /* déjà lus (arbre en attente de son tour) */
+    if(imgs.length&&!imgs[0].style)return imgs;   /* déjà lus (arbre en attente de son tour) */
     return imgs.map(function(im){var s=im.style,n=function(c,d){var v=parseFloat(s.getPropertyValue(c));return isNaN(v)?d:v;};
       return {x:n('--ygg-x',50)*6,y:n('--ygg-y',40)*6,k:n('--ygg-k',1),r:n('--ygg-r',0)*Math.PI/180,s:n('--ygg-s',1),mur:im.classList.contains('ygg-mur')};});
   }

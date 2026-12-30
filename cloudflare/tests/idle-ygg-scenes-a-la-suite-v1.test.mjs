@@ -11,3 +11,16 @@ assert.ok(y.includes("if(etat.attenteAnim&&etat.attenteAnim[id])return null;"), 
 assert.ok(y.includes("window.scrollBy({top:ecart_(c),behavior:'smooth'})"), "l'arbre en cours est centré");
 assert.ok(lire("cloudflare/public/modules/meta-progression-v130.js").includes("window.__attenteActionsMetaIdleV1__="), "envoi groupé sans déborder la file d'actions");
 console.log("idle-ygg-scenes-a-la-suite-v1 : OK");
+
+/* Une image de la page a elle aussi un « x » (sa position) : elle doit être LUE, pas prise pour des données (arbres vidés, fruit perdu dans le coin). */
+{
+  const source=fs.readFileSync(new URL('../public/modules/ygg-scenes-v1.js',import.meta.url),'utf8');
+  const debut=source.indexOf('  function lire_(imgs){'),fin=source.indexOf('  function arbre_(',debut);
+  const lire=new Function(source.slice(debut,fin)+'return lire_;')();
+  const style={getPropertyValue:(c)=>({'--ygg-x':'60%','--ygg-y':'21%','--ygg-k':'1','--ygg-r':'0deg','--ygg-s':'1'})[c]||''};
+  const image={x:18,y:300,style,classList:{contains:()=>true}};
+  const lu=lire([image])[0];
+  assert.equal(lu.x,360);assert.equal(lu.y,126);assert.equal(lu.mur,true);
+  const donnees=[{x:360,y:126,k:1,r:0,s:1,mur:true}];
+  assert.equal(lire(donnees),donnees);
+}

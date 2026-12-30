@@ -33,6 +33,7 @@
             'Un tuyau où tu as placé une ressource se repère d’un coup d’œil : cadre vert pour l’énergie, bleu pour la magie.'
           ]},
           {menu:'yggdrasil', titre:'Yggdrasil', points:[
+            'Les fruits sont de nouveau bien placés sur leurs arbres.',
             'Quand tu manges ou récoltes, tous les fruits partent d’un coup, puis les arbres jouent leur scène l’un après l’autre, l’arbre en cours au milieu de l’écran.',
             'Touche ou fais défiler l’écran pour qu’il arrête de suivre les arbres.',
             'Le fruit ne vient plus en grand à l’écran.'

@@ -4,8 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Quand tu manges ou récoltes, tous les fruits partent d’un coup, puis les arbres jouent leur scène l’un après l’autre, l’arbre en cours au milieu de l’écran.",
-    "Touche ou fais défiler l’écran pour qu’il arrête de suivre les arbres.",
-    "Le fruit ne vient plus en grand à l’écran."
+    "Les fruits sont de nouveau bien placés sur leurs arbres."
   ] };
 })();
