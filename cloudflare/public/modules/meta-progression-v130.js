@@ -101,6 +101,8 @@
         return Boolean(payload&&payload.action==='adventure'&&payload.adventure&&
           ['startZoneFight','resolveZoneFight','loseZoneFight','zoneKill'].indexOf(payload.adventure.action)!==-1);
       }
+      /* Nombre d'actions pas encore parties ou pas encore répondues : un envoi groupé (« manger tous les fruits ») attend avant d'ajouter la suivante, la file est bornée. */
+      if(typeof window!=='undefined')window.__attenteActionsMetaIdleV1__=function(){return idleMetaFileV1.length+(idleMetaBusyV130?1:0);};
       function viderFileActionsMetaV1_(){
         idleMetaTimerFileV1=0;
         if(idleMetaBusyV130){

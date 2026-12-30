@@ -71,6 +71,7 @@
   var rebond_=function(r){return r>=0&&r<.7?1+.42*Math.sin(r*15)*Math.exp(-r*5):1;};
   /* ---------- l'arbre au repos ---------- */
   function lire_(imgs){
+    if(imgs.length&&imgs[0].x!==undefined)return imgs;   /* déjà lus (arbre en attente de son tour) */
     return imgs.map(function(im){var s=im.style,n=function(c,d){var v=parseFloat(s.getPropertyValue(c));return isNaN(v)?d:v;};
       return {x:n('--ygg-x',50)*6,y:n('--ygg-y',40)*6,k:n('--ygg-k',1),r:n('--ygg-r',0)*Math.PI/180,s:n('--ygg-s',1),mur:im.classList.contains('ygg-mur')};});
   }
@@ -256,11 +257,12 @@
     var dpr=Math.min(2,window.devicePixelRatio||1),px=Math.round(w*dpr);
     if(cv.width!==px){cv.width=cv.height=px;cv.__sig=null;}
     id=cv.getAttribute('data-ygg-toile');
-    var sc=scenes[id];if(sc&&(Date.now()-sc.depart)/1000>sc.duree){delete scenes[id];sc=null;pops[id]=null;cv.__sig=null;}
+    var sc=scenes[id];if(sc&&!sc.attente&&(Date.now()-sc.depart)/1000>sc.duree){delete scenes[id];sc=null;pops[id]=null;cv.__sig=null;}
     var fruits=sc?null:lire_([].slice.call(vit.querySelectorAll('img.ygg-fruit:not(.ygg-anim-fruit)')));
     if(!anime){var sig=JSON.stringify(fruits);if(cv.__sig===sig)return false;cv.__sig=sig;}
     g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,px,px);g.setTransform(px/600,0,0,px/600,0,0);
-    if(sc)scene_(sc,(Date.now()-sc.depart)/1000,t);
+    if(sc&&sc.attente)arbre_(sc.attente,t,false,anime);
+    else if(sc)scene_(sc,(Date.now()-sc.depart)/1000,t);
     else arbre_(fruits,t,Boolean(vit.closest&&vit.closest('.ygg-carte.ygg-alerte')),anime);
     return true;
   }
@@ -284,8 +286,9 @@
     c.depart=Date.now();scenes[fruit]=c;reveiller();
     return c.duree;
   }
-  /* image fixe d'un fruit (zoom plein écran) */
-  function vignette(fruit){if(!D())return '';var avant=id;id=fruit;var u='';try{u=tampon_(fruit+':v',1.3).toDataURL('image/png');}catch(_e){u='';}id=avant;return u;}
-  window.__SOREAL_IDLE_YGG_SCENES_V1__={jouer:jouer,reveiller:reveiller,vignette:vignette};
+  /* Arbre déjà mangé par le moteur mais dont la scène attend son tour : il reste dessiné avec ses fruits. */
+  function attendre(fruit,donnees){scenes[fruit]={attente:donnees,depart:0,duree:0};pops[fruit]=null;reveiller();}
+  function liberer(fruit){var sc=scenes[fruit];if(sc&&sc.attente)delete scenes[fruit];}
+  window.__SOREAL_IDLE_YGG_SCENES_V1__={jouer:jouer,attendre:attendre,liberer:liberer,reveiller:reveiller};
   reveiller();
 })();

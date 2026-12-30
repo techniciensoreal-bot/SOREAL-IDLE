@@ -283,9 +283,6 @@
       '.ygg-carte.magie .ygg-vitre{background:radial-gradient(ellipse at 50% 35%,#3fb3a4,#082a32)}',
       /* Teinte AU-DESSUS de la couche d'animation (z-index 3) : quand on mange, tous les fruits sont remplacés par des copies posées dans cette couche ; avec la teinte en dessous (z-index 2), seul le fruit zoomé gardait son filtre bleuté, les copies perdaient la couleur (Norman, 2026-12-18). */
       '.ygg-carte.magie .ygg-vitre::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(160deg,#22e8c4,#1b9ad8);mix-blend-mode:hue;opacity:.9}',
-      /* Fruit ZOOMÉ à l'écran (Norman, 2026-11-21 : « quand on mange les fruits Grenades, le fruit zoomé perd son filtre bleuté ») : la copie vit sur la page entière, hors de la vitre : elle reçoit le même calque de teinte (hue), découpé sur la silhouette du fruit. */
-      '.ygg-zoom-v1{pointer-events:none}.ygg-zoom-v1 img{display:block;width:100%;height:100%;object-fit:contain}',
-      '.ygg-zoom-v1.magie::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(160deg,#22e8c4,#1b9ad8);mix-blend-mode:hue;opacity:.9;-webkit-mask:var(--ygg-zoom-src) center/contain no-repeat;mask:var(--ygg-zoom-src) center/contain no-repeat}',
       '.ygg-carte.magie .ygg-barre i{background:linear-gradient(180deg,#b6fff0,#27b9b0);box-shadow:0 0 8px rgba(80,240,220,.7)}',
       '.ygg-carte.pousse,.ygg-carte.pret{z-index:1}',
       '.ygg-carte[data-fruit],.ygg-carte.magie[data-fruit]{background:linear-gradient(100deg,transparent 35%,hsl(var(--yg-h2,var(--yg-h,130)) var(--yg-s2,var(--yg-s,50%)) 30%/var(--yg-k,0))),linear-gradient(180deg,hsl(var(--yg-h,130) var(--yg-s,50%) 30%/.97),hsl(var(--yg-h,130) var(--yg-s,50%) 13%/.98));box-shadow:inset 0 0 0 2px hsl(var(--yg-h,130) 75% 68%/.5),inset 0 2px 0 rgba(255,255,255,.16),inset 0 -3px 0 rgba(0,0,0,.4),4px 4px 0 #000}',
@@ -489,6 +486,7 @@
     if(PORTES_IMAGES_[id]!==true)return null;
     var A=etat.actif||(etat.actif={}),F=etat.referme||(etat.referme={}),Q=etat.attente||(etat.attente={});
     var close={id:id,ouvre:false,referme:false};
+    if(etat.attenteAnim&&etat.attenteAnim[id])return null;   /* la porte ne se referme qu'après la scène de cet arbre */
     if(!actif){
       if(Q[id]&&Date.now()<etat.ouvre[id])return close;
       /* l'animation de manger / récolter joue sur les fruits : la porte ne se referme qu'après (animer_ redessine la page à la fin) */
@@ -667,7 +665,7 @@
   }
   function scenes_(){return window.__SOREAL_IDLE_YGG_SCENES_V1__||null;}
   function Vitre_(c){
-    var id=c.id,toile=Boolean(scenes_()&&c.arbre&&!(c.porte&&!c.active));
+    var id=c.id,attente=Boolean(etat.attenteAnim&&etat.attenteAnim[id]),toile=Boolean(scenes_()&&(attente||(c.arbre&&!(c.porte&&!c.active))));
     if(toile)scenes_().reveiller();
     if(c.apercu){apercusOuverts_[id]=Object.assign({nom:c.nom},c.apercu);majInfo_(id);}else{delete apercusOuverts_[id];if(infoOuvert_===id)majInfo_(id);}
     return h('div',{class:'ygg-vitre ygg-portrait'+(c.decor?' ygg-decor':'')+(toile?' ygg-avec-toile':''),'data-ygg-snap':c.snap?'1':undefined,style:c.decor?{backgroundImage:'url('+(window.__SOREAL_IDLE_YGG_DECOR_V1__||function(f){return '/yggdrasil/decors/'+f+'-v1.webp';})(id)+')'}:undefined},
@@ -784,28 +782,6 @@
    * Animation d'usage (Norman, 2026-10-29) : MANGER = les fruits rétrécissent un par un, à tour de rôle, chacun sur un coup de mâchoire (bruit de mâche) ; RÉCOLTER (en graines) = chaque fruit se défait en mini particules qui tombent au sol.
    * Les copies des fruits vivent dans une couche à part (data-morph-garder) : la réponse du moteur vide l'arbre réel tout de suite, la couche continue seule. Sans fruit visible ou avec « réduire les animations » : seulement le son.
    */
-  /* Manger (Norman, 2026-10-29 : « tous les fruits disparaissent sauf un, qui vient en zoom plein écran, hors cadre, et disparaît en fondu », comme la sorcière et le fantôme du thème Halloween de TV et APP) : une copie du fruit, posée sur la page entière (position fixed), part de sa place dans l'arbre, grandit jusqu'à dépasser la hauteur de l'écran en glissant vers le centre, puis s'efface en fondu. Transformations et opacité seulement, sans filtre. */
-  function zoomFruit_(img,k,rot){
-    try{
-      var r=img.getBoundingClientRect();if(!r.width)return;
-      var vw=window.innerWidth||document.documentElement.clientWidth,vh=window.innerHeight||document.documentElement.clientHeight;
-      var cx=r.left+r.width/2,cy=r.top+r.height/2,fin=Math.max(2,vh*1.3/r.height);
-      var src=img.__dessin||img.currentSrc||img.src,magie=Boolean(img.closest&&img.closest('.ygg-carte.magie'));
-      var e=document.createElement('div');e.className='ygg-zoom-v1'+(magie?' magie':'');e.setAttribute('aria-hidden','true');e.setAttribute('data-morph-garder','');
-      var im=document.createElement('img');im.src=src;im.alt='';e.appendChild(im);
-      e.style.cssText='position:fixed;left:'+cx+'px;top:'+cy+'px;width:'+r.width+'px;height:'+r.height+'px;margin:-'+(r.height/2)+'px 0 0 -'+(r.width/2)+'px;z-index:99999;pointer-events:none;isolation:isolate;will-change:transform,opacity'+(magie?';--ygg-zoom-src:url("'+String(src).replace(/["\\\n]/g,'')+'")':'');
-      document.body.appendChild(e);
-      var dx=vw/2-cx,dy=vh/2-cy,t=function(p,sc,rd){return 'translate('+(dx*p).toFixed(1)+'px,'+(dy*p).toFixed(1)+'px) scale('+sc.toFixed(3)+') rotate('+rd+'deg)';};
-      var a=e.animate([
-        {transform:t(0,1,rot),opacity:1},
-        {transform:t(.15,fin*.13+.9,rot+6),opacity:1,offset:.18},
-        {transform:t(.5,fin*.4,rot-4),opacity:1,offset:.6},
-        {transform:t(1,fin,rot+3),opacity:0}
-      ],{duration:2000,easing:'ease-in',fill:'forwards'});
-      a.onfinish=function(){if(e.parentNode)e.parentNode.removeChild(e);};
-      setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e);},3000);
-    }catch(_e){}
-  }
   function animer_(id,mode){
     var recolte=mode==='harvest';
     var vit=null,imgs=[];
@@ -821,8 +797,6 @@
     var reduit=false;try{reduit=Boolean(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(_e){reduit=false;}
     if(!vit||!n||reduit||typeof imgs[0].animate!=='function')return;
     if(duree){
-      var z0=imgs.filter(function(im){return im.classList.contains('ygg-mur');})[0];
-      if(!recolte&&z0){z0.__dessin=scene.vignette(id);zoomFruit_(z0,0,parseFloat(z0.style.getPropertyValue('--ygg-r'))||0);delete z0.__dessin;}
       var bout=Date.now()+duree*1000+60;
       (etat.anim||(etat.anim={}))[id]=bout;
       setTimeout(function(){if(etat.anim&&etat.anim[id]===bout)delete etat.anim[id];rafraichir_();},duree*1000+100);
@@ -831,10 +805,7 @@
     var ov=document.createElement('div');ov.className='ygg-anim-v1';ov.setAttribute('data-morph-garder','');ov.setAttribute('aria-hidden','true');
     var H=vit.clientHeight||200,couleur=AURAS_[id]||'#ffd34a',teintes=[couleur,couleur,'#ffffff','#ffe9a0'];
     var fin=0;
-    var zoomImg=null;
-    if(!recolte){for(var z=0;z<imgs.length;z++)if(imgs[z].classList.contains('ygg-mur')){zoomImg=imgs[z];break;}if(!zoomImg)zoomImg=imgs[0];}
     imgs.forEach(function(img,i){
-      if(img===zoomImg){img.style.visibility='hidden';zoomFruit_(img,0,parseFloat(img.style.getPropertyValue('--ygg-r'))||0);im_+=img.classList.contains('ygg-mur')?1:0;return;}
       var copie=img.cloneNode(false);copie.classList.add('ygg-anim-fruit');
       ov.appendChild(copie);img.style.visibility='hidden';
       var k=(parseFloat(img.style.getPropertyValue('--ygg-k'))||1)*(parseFloat(img.style.getPropertyValue('--ygg-s'))||1);
@@ -899,12 +870,90 @@
     (window.__SOREAL_IDLE_APRES_REDESSIN_V1__=window.__SOREAL_IDLE_APRES_REDESSIN_V1__||[]).push(majActiver_);
     setInterval(function(){if(!document.hidden&&document.querySelector('.ygg-btn[data-ygg-act]'))majActiver_();},500);
   }catch(_e){/* sans minuterie : le redessin de la page suffit */}
+  /*
+   * Les scènes À LA SUITE (Norman, 2026-12-30 : « les fruits doivent se manger tous en même temps, mais les animations peuvent se faire à la suite… que l'écran focus sur la ligne de l'arbre où c'est en train d'arriver… pouvoir changer de menu
+   * et mettre fin au focus automatique »). Les actions partent tout de suite ; chaque arbre garde ses fruits dessinés jusqu'à son tour. L'écran se centre sur l'arbre en cours. Toucher, molette ou clavier : l'écran ne
+   * suit plus (les arbres hors de vue sont alors libérés sans scène). Menu quitté : tout est abandonné, les gains sont déjà acquis.
+   */
+  var suite_={file:[],enCours:null,suivre:false,aEnvoyer:[],envoi:false};
+  function lacher_(){suite_.suivre=false;}
+  function ecouter_(oui){['wheel','touchmove','pointerdown','keydown'].forEach(function(e){window[oui?'addEventListener':'removeEventListener'](e,lacher_,{capture:true,passive:true});});}
+  function enSuite_(){
+    var S=scenes_(),reduit=false;try{reduit=Boolean(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(_e){}
+    return Boolean(!reduit&&S&&S.attendre&&document.querySelector('.ygg-page'));
+  }
+  /* La file des actions est bornée (12) : on envoie tout de suite tant qu'elle a de la place, sinon on attend. */
+  function place_(){var f=window.__attenteActionsMetaIdleV1__;return !(typeof f==='function'&&f()>=8);}
+  function pomper_(){
+    while(suite_.aEnvoyer.length&&place_())action_(suite_.aEnvoyer.shift());
+    suite_.envoi=suite_.aEnvoyer.length>0;
+    if(suite_.envoi)setTimeout(pomper_,30);
+  }
+  function envoyer_(payload){suite_.aEnvoyer.push(payload);if(!suite_.envoi)pomper_();}
+  /* L'arbre tel qu'il est AVANT que le moteur le vide. */
+  function retenir_(id,avecPoop){
+    var t=trouver_(id);
+    if(!t||!(t.v.tier>0))return false;
+    var recolte=choix_(id).mode==='harvest';
+    var fruits=fruitsArbre_(t.v,id).map(function(f){return {x:f[0]*6,y:f[1]*6,k:f[2],r:f[3]*Math.PI/180,s:f[4],mur:f[2]===1};});
+    var a=recolte?apercuVm_(t.d,t.v,{poop:avecPoop}):null;
+    var el={id:id,recolte:recolte,fruits:fruits,etiquette:a?(/^\+\S+/.exec(a.recolte||'')||[''])[0]:'',rang:t.d.fruits.indexOf(t.v)};
+    (etat.attenteAnim||(etat.attenteAnim={}))[id]=el;
+    suite_.file=suite_.file.filter(function(x){return x.id!==id;});suite_.file.push(el);
+    scenes_().attendre(id,fruits);
+    return true;
+  }
+  function relacher_(el){
+    if(etat.attenteAnim&&etat.attenteAnim[el.id]===el){delete etat.attenteAnim[el.id];scenes_().liberer(el.id);}
+  }
+  function finSuite_(){
+    var tous=suite_.file;suite_.file=[];if(suite_.enCours)tous.push(suite_.enCours);suite_.enCours=null;
+    tous.forEach(relacher_);ecouter_(false);rafraichir_();
+  }
+  function bas_(){var h=document.querySelector('.soreal-idle-hud-v2'),r=h&&h.getBoundingClientRect();return r&&r.top<window.innerHeight/3?Math.max(0,r.bottom):0;}
+  function carte_(id){var c=document.querySelector('.ygg-carte[data-fruit="'+id+'"]');return c&&c.offsetParent?c:null;}
+  /* Écart entre le milieu de l'arbre et le milieu de la place libre sous la barre du haut (Norman, 2026-12-30 : « l'arbre n'est pas centré »). */
+  function ecart_(c){var v=c.querySelector('.ygg-vitre')||c,r=v.getBoundingClientRect();return r.top+r.height/2-(bas_()+window.innerHeight)/2;}
+  function visible_(c){var r=c.getBoundingClientRect();return r.bottom>bas_()+r.height/3&&r.top<window.innerHeight-r.height/3;}
+  function suivante_(){
+    if(suite_.enCours)return;
+    var page=document.querySelector('.ygg-page');
+    if(!page||!page.offsetParent){finSuite_();return;}
+    var el=suite_.file.shift();
+    if(!el){ecouter_(false);return;}
+    suite_.enCours=el;
+    var passer=function(){relacher_(el);suite_.enCours=null;rafraichir_();setTimeout(suivante_,60);};
+    var placer=function(essai){
+      if(suite_.enCours!==el)return;
+      var c=carte_(el.id);
+      if(!c){
+        if(essai||!suite_.suivre||el.rang<0){passer();return;}
+        etat.page=Math.floor(el.rang/PAR_PAGE)+1;rafraichir_();setTimeout(function(){placer(1);},250);return;
+      }
+      if(suite_.suivre&&essai<2&&Math.abs(ecart_(c))>24){window.scrollBy({top:ecart_(c),behavior:'smooth'});setTimeout(function(){placer(2);},550);return;}
+      if(!suite_.suivre&&!visible_(c)){passer();return;}
+      jouerArbre_(el,c);
+    };
+    placer(0);
+  }
+  function jouerArbre_(el,carte){
+    var S=scenes_(),vit=carte.querySelector('.ygg-vitre.ygg-decor');
+    var duree=vit?S.jouer(el.id,el.recolte,el.fruits,el.etiquette):0;
+    var nm=el.fruits.filter(function(f){return f.mur;}).length;
+    setTimeout(function(){if(el.recolte)son_('recolter');else if(nm)son_('manger',{n:nm,pas:Math.max(0.11,Math.min(0.3,2.6/nm))});},duree?(el.recolte?1100:1500):0);
+    setTimeout(function(){
+      if(suite_.enCours!==el)return;
+      relacher_(el);suite_.enCours=null;rafraichir_();setTimeout(suivante_,120);
+    },duree*1000+100);
+  }
   function lancerUsage_(id,avecPoop){
     var c=choix_(id);
-    animer_(id,c.mode==='harvest'?'harvest':'eat');
+    var differe=enSuite_()&&retenir_(id,avecPoop);
+    if(!differe)animer_(id,c.mode==='harvest'?'harvest':'eat');
     var payload={action:'useYggFruit',fruit:String(id),mode:c.mode==='harvest'?'harvest':'eat'};
     if(avecPoop)payload.poop=true;
-    action_(payload);
+    envoyer_(payload);
+    if(differe){suite_.suivre=true;ecouter_(false);setTimeout(function(){if(suite_.suivre)ecouter_(true);},0);setTimeout(suivante_,60);}
   }
   var API={
     page:page,
@@ -937,7 +986,7 @@
         var c=choix_(v.def.id);
         var avec=Boolean(c.poop&&poopRestante>0&&poopPermise_(v));
         if(avec){poopRestante-=1;c.poop=false;}
-        setTimeout(function(){lancerUsage_(v.def.id,avec);},i*350);
+        lancerUsage_(v.def.id,avec);
       });
       return cibles.length;
     },
