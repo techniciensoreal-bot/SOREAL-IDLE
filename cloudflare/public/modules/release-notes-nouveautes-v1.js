@@ -4,6 +4,6 @@
  */
 (function(){
   window.__SOREAL_IDLE_NOTES_NOUVEAUTES_V1__ = { lignes: [
-    "Badavatar : sur les applications Windows et Android hors ligne, les images qui manquaient dans le choix des éléments sont de retour."
+    "Un tuyau où tu as placé une ressource se repère d’un coup d’œil : cadre vert pour l’énergie, bleu pour la magie."
   ] };
 })();

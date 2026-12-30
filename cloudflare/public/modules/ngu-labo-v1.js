@@ -553,6 +553,11 @@ var PEINTURE_CSS=(function(){
   });
   /* Cartes en verre sombre : les textes restent lisibles sur le ciel clair et le paysage. */
   o+='.nl-v1 .nl-section .nl-barre{background-color:rgba(12,16,46,.58)}.nl-v1 .nl-eta,.nl-v1 .nl-paliers,.nl-v1 .nl-resume{text-shadow:0 1px 3px #000,0 0 6px #000}';
+  /* Où est la ressource (Norman, 2026-12-30 : « on ne voit pas où on a placé l’énergie ou la magie ») : cadre épais de la couleur de la ressource, fond teinté et « placée » en pastille pleine. Statique : aucune boucle, rien à recalculer. */
+  o+='.nl-v1 .nl-section .nl-barre.actif{--nl-ou:#35e06a;--nl-ou-fond:#0c5226;--nl-ou-txt:#03200d;border-color:var(--nl-ou);outline:3px solid var(--nl-ou);outline-offset:-1px;background-color:color-mix(in srgb,var(--nl-ou-fond) 72%,transparent)}'+
+     '.nl-v1 .nl-section .nl-barre.actif[data-nl-res="magic"]{--nl-ou:#3db8ff;--nl-ou-fond:#0b3f78;--nl-ou-txt:#00182e}'+
+     '.nl-v1 .nl-section .nl-barre.actif .nl-infos>span:first-child{background:var(--nl-ou);color:var(--nl-ou-txt);border-radius:999px;padding:2px 10px;font-weight:900;text-shadow:none}'+
+     '.nl-v1 .nl-section .nl-barre.actif .nl-infos>span:first-child b{color:var(--nl-ou-txt);text-shadow:none}';
   /* Bande de ciel libre en haut : le soleil et la lune ne sont pas cachés par les panneaux. */
   o+='.nl-v1[data-nl-racine]{padding-top:clamp(70px,20vw,200px)}';
   /* Nuages (Norman, 2026-12-24 : « que la page entière forme des nuages avec des formes différentes ; quand on place de l'énergie, tous les nuages se dégagent ») : une seule couche derrière tout le contenu, huit formes rendues sous

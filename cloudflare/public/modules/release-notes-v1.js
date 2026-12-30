@@ -20,10 +20,20 @@
 (function(){
   'use strict';
   window.__SOREAL_IDLE_RELEASE_NOTES_V1__={
-    courante:'10.0',
+    courante:'10.1',
     /* Hommage (Norman, 2026-10-08) : une ligne en bas de CHAQUE note de mise à jour, à conserver dans toutes les versions à venir. */
     hommage:'🐾 En hommage à Grizboule',
     versions:[
+      {
+        version:'10.1',
+        nom:'Repères de couleur',
+        date:'2026-12-30',
+        groupes:[
+          {menu:'ngu', titre:'NGU', points:[
+            'Un tuyau où tu as placé une ressource se repère d’un coup d’œil : cadre vert pour l’énergie, bleu pour la magie.'
+          ]}
+        ]
+      },
       {
         version:'10.0',
         nom:'Petites retouches',
